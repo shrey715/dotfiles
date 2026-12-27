@@ -1,0 +1,206 @@
+/**
+ * @name Dots
+ * @author shrey715
+ * @version 1.0.0
+ * @description Black glass, white and one red, like the desktop
+ * @source https://github.com/shrey715/dotfiles
+ */
+
+/* Written by discord/make */
+:root {
+    --font-primary: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", "JetBrains Mono", "gg mono", monospace !important;
+    --font-headline: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", "JetBrains Mono", "gg mono", monospace !important;
+    --font-code: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", "JetBrains Mono", "gg mono", monospace !important;
+}
+:root, .theme-dark, .theme-darker, .theme-midnight {
+    --neutral-1-hsl: 60.0 8.3% 95.3% !important; --blurple-1-hsl: 60.0 8.3% 95.3% !important;
+    --neutral-2-hsl: 60.0 6.7% 94.1% !important; --blurple-2-hsl: 20.0 21.4% 94.5% !important;
+    --neutral-3-hsl: 60.0 5.9% 93.3% !important; --blurple-3-hsl: 6.7 29.0% 93.9% !important;
+    --neutral-4-hsl: 60.0 5.0% 92.2% !important; --blurple-4-hsl: 4.6 37.1% 93.1% !important;
+    --neutral-5-hsl: 60.0 4.3% 91.0% !important; --blurple-5-hsl: 7.1 43.6% 92.4% !important;
+    --neutral-6-hsl: 60.0 4.0% 90.2% !important; --blurple-6-hsl: 5.7 48.8% 91.6% !important;
+    --neutral-7-hsl: 60.0 3.6% 89.0% !important; --blurple-7-hsl: 2.5 52.2% 91.0% !important;
+    --neutral-8-hsl: 60.0 3.2% 87.8% !important; --blurple-8-hsl: 2.1 56.0% 90.2% !important;
+    --neutral-9-hsl: 60.0 3.0% 87.1% !important; --blurple-9-hsl: 1.9 59.3% 89.4% !important;
+    --neutral-10-hsl: 60.0 2.8% 85.9% !important; --blurple-10-hsl: 0.0 61.4% 88.8% !important;
+    --neutral-11-hsl: 60.0 2.6% 84.7% !important; --blurple-11-hsl: 1.5 63.9% 88.0% !important;
+    --neutral-12-hsl: 60.0 1.2% 83.7% !important; --blurple-12-hsl: 1.4 66.2% 87.3% !important;
+    --neutral-13-hsl: 60.0 2.3% 82.7% !important; --blurple-13-hsl: 1.3 68.1% 86.5% !important;
+    --neutral-14-hsl: 60.0 2.1% 81.6% !important; --blurple-14-hsl: 0.0 67.1% 85.7% !important;
+    --neutral-15-hsl: 60.0 1.0% 80.6% !important; --blurple-15-hsl: 0.0 68.8% 84.9% !important;
+    --neutral-16-hsl: 60.0 1.9% 79.6% !important; --blurple-16-hsl: 0.0 70.4% 84.1% !important;
+    --neutral-17-hsl: 60.0 1.8% 78.4% !important; --blurple-17-hsl: 0.0 71.4% 83.5% !important;
+    --neutral-18-hsl: 60.0 0.9% 77.5% !important; --blurple-18-hsl: 0.0 72.7% 82.7% !important;
+    --neutral-19-hsl: 60.0 1.7% 76.5% !important; --blurple-19-hsl: 0.0 73.9% 82.0% !important;
+    --neutral-20-hsl: 60.0 1.6% 75.3% !important; --blurple-20-hsl: 0.0 75.0% 81.2% !important;
+    --neutral-21-hsl: 60.0 0.8% 74.3% !important; --blurple-21-hsl: 359.2 76.0% 80.4% !important;
+    --neutral-22-hsl: 60.0 1.5% 73.3% !important; --blurple-22-hsl: 359.2 76.9% 79.6% !important;
+    --neutral-23-hsl: 60.0 1.4% 72.2% !important; --blurple-23-hsl: 0.0 77.6% 79.0% !important;
+    --neutral-24-hsl: 60.0 0.7% 71.2% !important; --blurple-24-hsl: 359.3 78.4% 78.2% !important;
+    --neutral-25-hsl: 60.0 1.3% 70.2% !important; --blurple-25-hsl: 359.3 79.1% 77.5% !important;
+    --neutral-26-hsl: 60.0 1.3% 69.0% !important; --blurple-26-hsl: 359.4 79.8% 76.7% !important;
+    --neutral-27-hsl: 60.0 0.6% 68.0% !important; --blurple-27-hsl: 359.4 80.5% 75.9% !important;
+    --neutral-28-hsl: 60.0 1.2% 67.1% !important; --blurple-28-hsl: 358.8 81.1% 75.1% !important;
+    --neutral-29-hsl: 60.0 1.1% 65.9% !important; --blurple-29-hsl: 359.4 81.5% 74.5% !important;
+    --neutral-30-hsl: 60.0 0.6% 64.9% !important; --blurple-30-hsl: 359.5 82.1% 73.7% !important;
+    --neutral-31-hsl: 60.0 0.5% 63.7% !important; --blurple-31-hsl: 358.9 82.6% 72.9% !important;
+    --neutral-32-hsl: 60.0 1.1% 62.7% !important; --blurple-32-hsl: 359.0 83.1% 72.2% !important;
+    --neutral-33-hsl: 60.0 0.5% 61.8% !important; --blurple-33-hsl: 359.0 83.6% 71.4% !important;
+    --neutral-34-hsl: 60.0 0.5% 60.6% !important; --blurple-34-hsl: 359.0 84.0% 70.6% !important;
+    --neutral-35-hsl: 60.0 1.0% 59.6% !important; --blurple-35-hsl: 359.1 84.3% 70.0% !important;
+    --neutral-36-hsl: 60.0 0.5% 58.6% !important; --blurple-36-hsl: 359.1 84.7% 69.2% !important;
+    --neutral-37-hsl: 60.0 0.5% 57.5% !important; --blurple-37-hsl: 359.1 85.1% 68.4% !important;
+    --neutral-38-hsl: 60.0 0.5% 56.7% !important; --blurple-38-hsl: 358.7 84.3% 67.5% !important;
+    --neutral-39-hsl: 60.0 0.4% 55.5% !important; --blurple-39-hsl: 358.8 84.7% 66.7% !important;
+    --neutral-40-hsl: 60.0 0.4% 54.3% !important; --blurple-40-hsl: 358.8 85.1% 65.9% !important;
+    --neutral-41-hsl: 60.0 0.4% 53.5% !important; --blurple-41-hsl: 359.2 85.3% 65.3% !important;
+    --neutral-42-hsl: 60.0 0.4% 52.4% !important; --blurple-42-hsl: 358.8 85.6% 64.5% !important;
+    --neutral-43-hsl: 60.0 0.4% 51.2% !important; --blurple-43-hsl: 358.9 85.9% 63.7% !important;
+    --neutral-44-hsl: 60.0 0.4% 50.4% !important; --blurple-44-hsl: 358.9 86.2% 62.9% !important;
+    --neutral-45-hsl: 60.0 0.4% 49.2% !important; --blurple-45-hsl: 358.6 86.5% 62.2% !important;
+    --neutral-46-hsl: 60.0 0.4% 48.0% !important; --blurple-46-hsl: 358.6 86.8% 61.4% !important;
+    --neutral-47-hsl: 60.0 0.4% 47.3% !important; --blurple-47-hsl: 359.0 87.0% 60.8% !important;
+    --neutral-48-hsl: 60.0 0.4% 46.1% !important; --blurple-48-hsl: 359.0 87.3% 60.0% !important;
+    --neutral-49-hsl: 60.0 0.4% 44.9% !important; --blurple-49-hsl: 358.7 87.5% 59.2% !important;
+    --neutral-50-hsl: 0.0 0.0% 43.9% !important; --blurple-50-hsl: 358.7 87.7% 58.4% !important;
+    --neutral-51-hsl: 60.0 0.5% 42.2% !important; --blurple-51-hsl: 358.7 83.5% 57.3% !important;
+    --neutral-52-hsl: 60.0 0.5% 40.6% !important; --blurple-52-hsl: 358.7 79.5% 56.1% !important;
+    --neutral-53-hsl: 60.0 0.5% 39.0% !important; --blurple-53-hsl: 359.0 75.7% 54.9% !important;
+    --neutral-54-hsl: 60.0 0.5% 37.5% !important; --blurple-54-hsl: 358.9 72.8% 53.9% !important;
+    --neutral-55-hsl: 60.0 0.5% 35.9% !important; --blurple-55-hsl: 358.6 69.4% 52.5% !important;
+    --neutral-56-hsl: 60.0 0.6% 34.3% !important; --blurple-56-hsl: 358.5 66.1% 51.4% !important;
+    --neutral-57-hsl: 60.0 0.6% 32.7% !important; --blurple-57-hsl: 358.5 63.0% 50.2% !important;
+    --neutral-58-hsl: 60.0 0.6% 31.2% !important; --blurple-58-hsl: 358.8 62.4% 49.0% !important;
+    --neutral-59-hsl: 60.0 0.7% 29.6% !important; --blurple-59-hsl: 358.8 62.3% 47.8% !important;
+    --neutral-60-hsl: 60.0 0.7% 28.0% !important; --blurple-60-hsl: 358.8 62.3% 46.9% !important;
+    --neutral-61-hsl: 60.0 0.7% 26.5% !important; --blurple-61-hsl: 358.8 62.2% 45.7% !important;
+    --neutral-62-hsl: 60.0 0.8% 24.9% !important; --blurple-62-hsl: 358.7 62.1% 44.5% !important;
+    --neutral-63-hsl: 60.0 0.8% 23.3% !important; --blurple-63-hsl: 358.7 62.7% 43.1% !important;
+    --neutral-64-hsl: 60.0 0.9% 21.8% !important; --blurple-64-hsl: 358.7 62.6% 42.0% !important;
+    --neutral-65-hsl: 60.0 1.0% 20.2% !important; --blurple-65-hsl: 358.6 62.5% 40.8% !important;
+    --neutral-66-hsl: 60.0 1.1% 18.6% !important; --blurple-66-hsl: 358.6 62.6% 39.8% !important;
+    --neutral-67-hsl: 60.0 1.1% 17.1% !important; --blurple-67-hsl: 358.5 62.4% 38.6% !important;
+    --neutral-68-hsl: 60.0 1.3% 15.5% !important; --blurple-68-hsl: 359.0 62.3% 37.5% !important;
+    --neutral-69-hsl: 60.0 1.4% 13.9% !important; --blurple-69-hsl: 359.0 62.2% 36.3% !important;
+    --neutral-70-hsl: 60.0 1.6% 12.4% !important; --blurple-70-hsl: 358.9 62.0% 35.1% !important;
+    --neutral-71-hsl: 60.0 1.8% 10.8% !important; --blurple-71-hsl: 358.3 62.8% 33.7% !important;
+    --neutral-72-hsl: 60.0 2.1% 9.2% !important; --blurple-72-hsl: 358.3 62.9% 32.7% !important;
+    --neutral-73-hsl: 60.0 2.6% 7.6% !important; --blurple-73-hsl: 358.8 62.7% 31.6% !important;
+    --neutral-74-hsl: 60.0 3.2% 6.1% !important; --blurple-74-hsl: 358.8 62.6% 30.4% !important;
+    --neutral-75-hsl: 60.0 4.3% 4.5% !important; --blurple-75-hsl: 358.7 62.4% 29.2% !important;
+    --neutral-76-hsl: 0.0 0.0% 3.1% !important; --blurple-76-hsl: 358.7 62.2% 28.0% !important;
+    --neutral-77-hsl: 0.0 0.0% 1.6% !important; --blurple-77-hsl: 358.6 62.0% 26.9% !important;
+    --neutral-78-hsl: 0.0 0.0% 0.0% !important; --blurple-78-hsl: 359.3 61.8% 25.7% !important;
+    --neutral-79-hsl: 0.0 0.0% 0.0% !important; --blurple-79-hsl: 359.2 61.9% 24.7% !important;
+    --neutral-80-hsl: 0.0 0.0% 0.0% !important; --blurple-80-hsl: 358.4 63.0% 23.3% !important;
+    --neutral-81-hsl: 0.0 0.0% 0.0% !important; --blurple-81-hsl: 358.3 62.8% 22.2% !important;
+    --neutral-82-hsl: 0.0 0.0% 0.0% !important; --blurple-82-hsl: 358.2 62.6% 21.0% !important;
+    --neutral-83-hsl: 0.0 0.0% 0.0% !important; --blurple-83-hsl: 359.0 62.4% 19.8% !important;
+    --neutral-84-hsl: 0.0 0.0% 0.0% !important; --blurple-84-hsl: 359.0 62.1% 18.6% !important;
+    --neutral-85-hsl: 0.0 0.0% 0.0% !important; --blurple-85-hsl: 358.9 62.2% 17.6% !important;
+    --neutral-86-hsl: 0.0 0.0% 0.0% !important; --blurple-86-hsl: 358.8 61.9% 16.5% !important;
+    --neutral-87-hsl: 0.0 0.0% 0.0% !important; --blurple-87-hsl: 358.8 61.5% 15.3% !important;
+    --neutral-88-hsl: 0.0 0.0% 0.0% !important; --blurple-88-hsl: 358.7 63.4% 13.9% !important;
+    --neutral-89-hsl: 0.0 0.0% 0.0% !important; --blurple-89-hsl: 358.5 63.1% 12.7% !important;
+    --neutral-90-hsl: 0.0 0.0% 0.0% !important; --blurple-90-hsl: 358.4 62.7% 11.6% !important;
+    --neutral-91-hsl: 0.0 0.0% 0.0% !important; --blurple-91-hsl: 358.2 63.0% 10.6% !important;
+    --neutral-92-hsl: 0.0 0.0% 0.0% !important; --blurple-92-hsl: 358.0 62.5% 9.4% !important;
+    --neutral-93-hsl: 0.0 0.0% 0.0% !important; --blurple-93-hsl: 0.0 61.9% 8.2% !important;
+    --neutral-94-hsl: 0.0 0.0% 0.0% !important; --blurple-94-hsl: 0.0 61.1% 7.1% !important;
+    --neutral-95-hsl: 0.0 0.0% 0.0% !important; --blurple-95-hsl: 0.0 61.1% 7.1% !important;
+    --neutral-96-hsl: 0.0 0.0% 0.0% !important; --blurple-96-hsl: 0.0 61.1% 7.1% !important;
+    --neutral-97-hsl: 0.0 0.0% 0.0% !important; --blurple-97-hsl: 0.0 61.1% 7.1% !important;
+    --neutral-98-hsl: 0.0 0.0% 0.0% !important; --blurple-98-hsl: 0.0 61.1% 7.1% !important;
+    --neutral-99-hsl: 0.0 0.0% 0.0% !important; --blurple-99-hsl: 0.0 61.1% 7.1% !important;
+    --neutral-100-hsl: 0.0 0.0% 0.0% !important; --blurple-100-hsl: 0.0 61.1% 7.1% !important;
+}
+.theme-dark, .theme-darker, .theme-midnight {
+    --background-gradient-app-frame: transparent !important;
+    --background-gradient-chat: rgb(0 0 0 / 0.78) !important;
+    --background-gradient-lowest: rgb(0 0 0 / 0.5) !important;
+    --background-gradient-lower: rgb(0 0 0 / 0.5) !important;
+    --background-gradient-low: rgb(0 0 0 / 0.5) !important;
+    --background-gradient-high: rgb(0 0 0 / 0.5) !important;
+    --background-gradient-higher: rgb(0 0 0 / 0.5) !important;
+    --background-gradient-highest: rgb(0 0 0 / 0.5) !important;
+    --app-frame-background: transparent !important;
+    --app-frame-border: rgb(244 244 242 / 0.11) !important;
+    --background-base-lowest: #000000 !important;
+    --background-base-lower: #0a0a0a !important;
+    --background-base-low: #131313 !important;
+    --background-surface-high: #131313 !important;
+    --background-surface-higher: #1b1b1b !important;
+    --background-surface-highest: #262626 !important;
+    --card-background-default: #131313 !important;
+    --modal-background: #131313 !important;
+    --chat-background-default: #131313 !important;
+    --background-mod-muted: rgb(244 244 242 / 0.04) !important;
+    --background-mod-subtle: rgb(244 244 242 / 0.07) !important;
+    --background-mod-normal: rgb(244 244 242 / 0.11) !important;
+    --background-mod-strong: rgb(244 244 242 / 0.16) !important;
+    --interactive-background-hover: rgb(244 244 242 / 0.07) !important;
+    --interactive-background-selected: rgb(244 244 242 / 0.14) !important;
+    --interactive-background-active: rgb(244 244 242 / 0.16) !important;
+    --message-background-hover: rgb(244 244 242 / 0.035) !important;
+    --input-background-default: rgb(244 244 242 / 0.06) !important;
+    --input-border-default: rgb(244 244 242 / 0.11) !important;
+    --border-muted: rgb(244 244 242 / 0.05) !important;
+    --border-subtle: rgb(244 244 242 / 0.11) !important;
+    --border-normal: rgb(244 244 242 / 0.16) !important;
+    --border-strong: rgb(244 244 242 / 0.3) !important;
+    --border-focus: #f4f4f2 !important;
+    --text-strong: #f4f4f2 !important;
+    --text-default: #d7d7d5 !important;
+    --text-subtle: #9c9c9b !important;
+    --text-muted: #7a7a79 !important;
+    --channels-default: #9c9c9b !important;
+    --interactive-text-default: #9c9c9b !important;
+    --interactive-text-hover: #f4f4f2 !important;
+    --interactive-text-active: #f4f4f2 !important;
+    --icon-strong: #f4f4f2 !important;
+    --icon-subtle: #9c9c9b !important;
+    --icon-muted: #7a7a79 !important;
+    --text-link: #79b8ff !important;
+    --text-brand: #f4f4f2 !important;
+    --icon-brand: #f4f4f2 !important;
+    --text-code-title: #f4f4f2 !important;
+    --control-primary-background-default: #f4f4f2 !important;
+    --control-primary-background-hover: #cfcfce !important;
+    --control-primary-background-active: #b7b7b6 !important;
+    --control-primary-text-default: #000000 !important;
+    --control-primary-text-hover: #000000 !important;
+    --control-primary-text-active: #000000 !important;
+    --control-primary-icon-default: #000000 !important;
+    --control-primary-icon-hover: #000000 !important;
+    --control-primary-icon-active: #000000 !important;
+    --tabs-indicator-default: #f4f4f2 !important;
+    --input-border-active: #f4f4f2 !important;
+    --slider-indicator-background: #f4f4f2 !important;
+    --progressbar-indicator-background: #f4f4f2 !important;
+    --background-feedback-notification: #f2383c !important;
+    --badge-notification-background: #f2383c !important;
+    --background-brand: #f2383c !important;
+    --mention-background: rgb(242 56 60 / 0.18) !important;
+    --mention-foreground: #f38d8e !important;
+    --message-mentioned-background-default: rgb(242 56 60 / 0.1) !important;
+    --message-mentioned-background-hover: rgb(242 56 60 / 0.15) !important;
+    --reaction-background-reacted-default: rgb(242 56 60 / 0.18) !important;
+    --reaction-border-reacted-default: #f2383c !important;
+    --reaction-text-reacted-default: #f4f4f2 !important;
+    --status-online: #f4f4f2 !important;
+    --scrollbar-thin-thumb: #262626 !important;
+    --scrollbar-auto-thumb: #262626 !important;
+    --scrollbar-thin-track: transparent !important;
+    --scrollbar-auto-track: transparent !important;
+}
+/* The window itself is glass: Hyprland blurs what is behind it. These are the only parts that need a name of their own. */
+html, body, #app-mount, #app-mount > [class^="appAsidePanelWrapper"], #app-mount [class^="notAppAsidePanel"],
+#app-mount [class^="app_"], #app-mount [class^="layers_"], #app-mount [class^="layer_"], #app-mount [class^="bg_"],
+#app-mount [class^="container_"] > [class^="base_"], #app-mount [class^="page_"] { background: transparent !important; }
+
+/* The edge of the field you type in */
+input:focus, textarea:focus, :has(> input:focus) { border-color: #f4f4f2 !important; }
+
+/* Pills, as in the settings of the desktop */
+:root { --radius-xs: 8px; --radius-sm: 12px; --radius-md: 14px; }
+::selection { background: #f4f4f2; color: #000000; }

@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Writes dots.theme.css, the BetterDiscord theme. Change the colors here.
+
+Discord takes nearly every color from two scales, `neutral` and `blurple`, each from 1 (light) to 100 (dark), and gives
+them names for what they are used for. This sets the scales and some names, and no class names that change weekly.
+"""
+import colorsys
+from pathlib import Path
+
+GROUND, INK, RED = "#000000", "#f4f4f2", "#f2383c"
+LIST, CHAT = .5, .78        # how solid the glass is. 1 is black
+rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
+
+
+def mix(part, color=INK, ground=GROUND):
+    return "#" + "".join(f"{round(a + (b - a) * part):02x}" for a, b in zip(rgb(ground), rgb(color)))
+
+
+def hsl(color):
+    h, l, s = colorsys.rgb_to_hls(*(v / 255 for v in rgb(color)))
+    return f"{h * 360:.1f} {s * 100:.1f}% {l * 100:.1f}%"
+
+
+def clear(part, color=INK):
+    return "rgb({} {} {} / {})".format(*rgb(color), part)
+
+
+CARD, RAISED, LINE = mix(.078), mix(.155), clear(.11)
+FAINT, SOFT, TEXT = mix(.5), mix(.64), mix(.88)
+
+
+def scale(step):
+    """Discord's gray number `step`: light for text, then quickly down to the cards and black of the desktop"""
+    if step <= 50:
+        return mix(1 - (step - 1) * .011)
+    return mix(max(0, .46 - (step - 50) * .0165))
+
+
+def red(step):
+    if step <= 50:
+        return mix((step - 1) / 49, RED, INK)
+    return mix(max(.12, 1 - (step - 50) * .02), RED)
+
+
+names = {
+    # surfaces that lie on the window: glass
+    "background-gradient-app-frame": "transparent", "background-gradient-chat": clear(CHAT, GROUND),
+    **{f"background-gradient-{n}": clear(LIST, GROUND) for n in ("lowest", "lower", "low", "high", "higher", "highest")},
+    "app-frame-background": "transparent", "app-frame-border": LINE,
+    # surfaces of their own
+    "background-base-lowest": GROUND, "background-base-lower": mix(.04), "background-base-low": CARD,
+    "background-surface-high": CARD, "background-surface-higher": mix(.11), "background-surface-highest": RAISED,
+    "card-background-default": CARD, "modal-background": CARD, "chat-background-default": CARD,
+    "background-mod-muted": clear(.04), "background-mod-subtle": clear(.07), "background-mod-normal": clear(.11), "background-mod-strong": clear(.16),
+    "interactive-background-hover": clear(.07), "interactive-background-selected": clear(.14), "interactive-background-active": clear(.16),
+    "message-background-hover": clear(.035), "input-background-default": clear(.06), "input-border-default": LINE,
+    "border-muted": clear(.05), "border-subtle": LINE, "border-normal": clear(.16), "border-strong": clear(.3), "border-focus": INK,
+    # text
+    "text-strong": INK, "text-default": TEXT, "text-subtle": SOFT, "text-muted": FAINT, "channels-default": SOFT,
+    "interactive-text-default": SOFT, "interactive-text-hover": INK, "interactive-text-active": INK,
+    "icon-strong": INK, "icon-subtle": SOFT, "icon-muted": FAINT,
+    "text-link": "#79b8ff", "text-brand": INK, "icon-brand": INK, "text-code-title": INK,
+    # what is on, or the main button, is white with black on it
+    "control-primary-background-default": INK, "control-primary-background-hover": mix(.85), "control-primary-background-active": mix(.75),
+    "control-primary-text-default": GROUND, "control-primary-text-hover": GROUND, "control-primary-text-active": GROUND,
+    "control-primary-icon-default": GROUND, "control-primary-icon-hover": GROUND, "control-primary-icon-active": GROUND,
+    "tabs-indicator-default": INK, "input-border-active": INK, "slider-indicator-background": INK, "progressbar-indicator-background": INK,
+    # red is what is new, or yours
+    "background-feedback-notification": RED, "badge-notification-background": RED, "background-brand": RED,
+    "mention-background": clear(.18, RED), "mention-foreground": mix(.55, RED, INK),
+    "message-mentioned-background-default": clear(.1, RED), "message-mentioned-background-hover": clear(.15, RED),
+    "reaction-background-reacted-default": clear(.18, RED), "reaction-border-reacted-default": RED, "reaction-text-reacted-default": INK,
+    "status-online": INK,
+    "scrollbar-thin-thumb": RAISED, "scrollbar-auto-thumb": RAISED, "scrollbar-thin-track": "transparent", "scrollbar-auto-track": "transparent",
+}
+FONT = '"JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", "JetBrains Mono", "gg mono", monospace'
+
+lines = ["/**", " * @name Dots", " * @author shrey715", " * @version 1.0.0", " * @description Black glass, white and one red, like the desktop",
+         " * @source https://github.com/shrey715/dotfiles", " */", "", "/* Written by discord/make */", ":root {"]
+lines += [f"    --{n}: {FONT} !important;" for n in ("font-primary", "font-headline", "font-code")]
+lines += ["}", ":root, .theme-dark, .theme-darker, .theme-midnight {"]
+for i in range(1, 101):
+    lines.append(f"    --neutral-{i}-hsl: {hsl(scale(i))} !important; --blurple-{i}-hsl: {hsl(red(i))} !important;")
+lines += ["}", ".theme-dark, .theme-darker, .theme-midnight {"]
+lines += [f"    --{n}: {v} !important;" for n, v in names.items()] + ["}"]
+lines += ["""
+/* The window itself is glass: Hyprland blurs what is behind it. These are the only parts that need a name of their own. */
+html, body, #app-mount, #app-mount > [class^="appAsidePanelWrapper"], #app-mount [class^="notAppAsidePanel"],
+#app-mount [class^="app_"], #app-mount [class^="layers_"], #app-mount [class^="layer_"], #app-mount [class^="bg_"],
+#app-mount [class^="container_"] > [class^="base_"], #app-mount [class^="page_"] { background: transparent !important; }
+
+/* The edge of the field you type in */
+input:focus, textarea:focus, :has(> input:focus) { border-color: %s !important; }
+
+/* Pills, as in the settings of the desktop */
+:root { --radius-xs: 8px; --radius-sm: 12px; --radius-md: 14px; }
+::selection { background: %s; color: %s; }
+""".strip("\n") % (INK, INK, GROUND)]
+Path(__file__).with_name("dots.theme.css").write_text("\n".join(lines) + "\n")

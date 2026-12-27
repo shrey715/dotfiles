@@ -32,6 +32,11 @@ if [ -x /usr/bin/zapfast ]; then
     mkdir -p "$apps"
     sed "s#^Exec=zapfast#Exec=$HOME/.local/bin/zapfast#" /usr/share/applications/zapfast.desktop > "$apps/zapfast.desktop"
 fi
+discord=${XDG_DATA_HOME:-$HOME/.local/share}/flatpak/exports/share/applications/com.discordapp.Discord.desktop
+if [ -e "$discord" ]; then
+    link discord/discord "$HOME/.local/bin/discord"
+    sed "s#^Exec=.*#Exec=$HOME/.local/bin/discord @@u %U @@#" "$discord" > "${XDG_DATA_HOME:-$HOME/.local/share}/applications/com.discordapp.Discord.desktop"
+fi
 link bin/updates "$HOME/.local/bin/updates"
 link bin/agenda "$HOME/.local/bin/agenda"
 link cava/config "$c/cava/config"
