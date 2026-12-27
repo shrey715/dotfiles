@@ -1,7 +1,7 @@
 -- A small Neovim: what 0.12 can do by itself, and a few plugins for the rest.
 --   lua/plugins.lua    what is installed          lua/languages.lua   completion, errors, formatting, debugging
 --   lua/keys.lua       every key                  lua/bar.lua         the lines at the top and the bottom
---   colors/dots.lua    the look                   keys.md             the list of keys (Space ?)
+--   colors/dots.lua    the look                   keys.md             the list of keys (:Keys, or ? on the start screen)
 --   lua/papers.lua     PDFs, a page at a time
 --   pack/own           plugins made here: remote.nvim, for work on other computers
 vim.loader.enable()

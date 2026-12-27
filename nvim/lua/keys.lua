@@ -119,5 +119,4 @@ map("n", "<leader>uu", function() vim.cmd.packadd("nvim.undotree"); require("und
 vim.api.nvim_create_user_command("Keys", function()
     Snacks.win({ file = vim.fn.stdpath("config") .. "/keys.md", width = math.min(90, vim.o.columns - 4), height = 0.86, border = "rounded", title = " Keys ", wo = { wrap = false, conceallevel = 2, concealcursor = "nvc", cursorline = false, number = false, relativenumber = false, signcolumn = "no" }, bo = { modifiable = false } })
 end, { desc = "All keys" })
-map("n", "<leader>?", "<Cmd>Keys<CR>", "Keys")
 map("n", "<leader>r", "<Cmd>Remote<CR>", vim.env.NVIM_REMOTE and "Back to this computer" or "Work on another computer")
