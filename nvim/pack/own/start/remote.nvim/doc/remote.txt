@@ -1,0 +1,19 @@
+*remote.nvim*  Work on another computer over SSH
+
+:Remote                                                              *:Remote*
+        Choose a computer from ~/.ssh/config, then a folder. On the other
+        computer: go back to your own, and leave everything open there.
+:Remote {computer}[:{folder}]
+        Go straight there. {computer} can also be user@address.
+:Remote! {computer}
+        Remove everything this has put on that computer, after asking.
+
+                                                              *remote-config*
+Change before you use it: >lua
+        require("remote").config.version = "0.12.4"   -- put over there
+        require("remote").config.sums                 -- its SHA-256 sums
+        require("remote").config.ssh_config           -- ~/.ssh/config
+<
+On the other computer $NVIM_REMOTE is 1 and vim.g.remote_host its name.
+
+ vim:tw=78:ft=help:norl:

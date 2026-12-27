@@ -1,0 +1,235 @@
+#!/usr/bin/env python3
+"""Writes the VS Code theme and packs it into dots-theme.vsix. Change the colors here.
+
+  ./make           write both files
+  ./make install   and install it into VS Code
+"""
+import json
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+VERSION = "1.1.0"
+
+# The window: the same black, white and red as the desktop
+GROUND, INK, RED = "#000000", "#f4f4f2", "#f2383c"
+
+
+def mix(part, color=INK, ground=GROUND):
+    a, b = (bytes.fromhex(c[1:]) for c in (ground, color))
+    return "#" + "".join(f"{round(x + (y - x) * part):02x}" for x, y in zip(a, b))
+
+
+CARD, RAISED, LINE, OUTLINE = mix(.078), mix(.155), mix(.11), mix(.25)
+FAINT, SOFT, TEXT = mix(.46), mix(.64), mix(.85)
+
+# The code. Red is left out, so that it only ever means a mistake.
+KEYWORD = "#c39bff"
+FUNCTION = "#79b8ff"
+TYPE = "#ffd173"
+STRING = "#9ede8b"
+NUMBER = "#ffa866"
+PROPERTY = "#8fdcda"
+PARAMETER = "#f3c6b0"
+SPECIAL = "#ff9ed2"         # decorators, macros, escapes, patterns
+VARIABLE = INK
+OPERATOR = "#b4b4b2"
+BRACKET = "#8e8e8c"
+COMMENT = "#7d7d7a"
+
+GREEN, YELLOW, BLUE = STRING, TYPE, FUNCTION
+
+window = {
+    "foreground": INK, "disabledForeground": FAINT, "descriptionForeground": SOFT, "errorForeground": RED, "icon.foreground": SOFT,
+    "focusBorder": OUTLINE, "contrastBorder": None, "widget.border": RAISED, "widget.shadow": "#00000099", "selection.background": mix(.3), "sash.hoverBorder": OUTLINE,
+    "textLink.foreground": BLUE, "textLink.activeForeground": INK, "textCodeBlock.background": CARD, "textPreformat.foreground": STRING, "textPreformat.background": CARD, "textBlockQuote.background": CARD, "textBlockQuote.border": OUTLINE, "textSeparator.foreground": RAISED,
+    "button.background": INK, "button.foreground": GROUND, "button.hoverBackground": "#ffffff", "button.separator": SOFT, "button.secondaryBackground": RAISED, "button.secondaryForeground": INK, "button.secondaryHoverBackground": mix(.22),
+    "checkbox.background": CARD, "checkbox.border": OUTLINE, "checkbox.foreground": INK, "radio.activeBackground": INK, "radio.activeForeground": GROUND, "radio.activeBorder": INK,
+    "dropdown.background": CARD, "dropdown.border": RAISED, "dropdown.foreground": INK, "dropdown.listBackground": CARD,
+    "input.background": CARD, "input.border": RAISED, "input.foreground": INK, "input.placeholderForeground": FAINT, "inputOption.activeBackground": INK, "inputOption.activeForeground": GROUND, "inputOption.activeBorder": INK,
+    "inputValidation.errorBackground": CARD, "inputValidation.errorBorder": RED, "inputValidation.warningBackground": CARD, "inputValidation.warningBorder": YELLOW, "inputValidation.infoBackground": CARD, "inputValidation.infoBorder": BLUE,
+    "badge.background": RED, "badge.foreground": GROUND, "progressBar.background": RED,
+    "scrollbar.shadow": "#00000000", "scrollbarSlider.background": "#f4f4f21c", "scrollbarSlider.hoverBackground": "#f4f4f233", "scrollbarSlider.activeBackground": "#f4f4f24d",
+
+    "list.activeSelectionBackground": RAISED, "list.activeSelectionForeground": INK, "list.activeSelectionIconForeground": INK, "list.inactiveSelectionBackground": mix(.12), "list.inactiveSelectionForeground": INK, "list.hoverBackground": CARD, "list.focusBackground": RAISED, "list.focusForeground": INK, "list.focusOutline": "#00000000",
+    "list.highlightForeground": RED, "list.focusHighlightForeground": RED, "list.dropBackground": mix(.22), "list.errorForeground": RED, "list.warningForeground": YELLOW, "list.deemphasizedForeground": FAINT, "tree.indentGuidesStroke": mix(.2), "tree.inactiveIndentGuidesStroke": mix(.1),
+    "listFilterWidget.background": CARD, "listFilterWidget.outline": OUTLINE, "listFilterWidget.noMatchesOutline": RED,
+
+    "titleBar.activeBackground": GROUND, "titleBar.activeForeground": INK, "titleBar.inactiveBackground": GROUND, "titleBar.inactiveForeground": FAINT, "titleBar.border": LINE,
+    "commandCenter.background": CARD, "commandCenter.border": RAISED, "commandCenter.foreground": SOFT, "commandCenter.activeBackground": RAISED, "commandCenter.activeForeground": INK, "commandCenter.activeBorder": OUTLINE,
+    "menubar.selectionBackground": RAISED, "menubar.selectionForeground": INK, "menu.background": CARD, "menu.foreground": INK, "menu.border": RAISED, "menu.selectionBackground": RAISED, "menu.selectionForeground": INK, "menu.separatorBackground": RAISED,
+    "activityBar.background": GROUND, "activityBar.foreground": INK, "activityBar.inactiveForeground": FAINT, "activityBar.border": LINE, "activityBar.activeBorder": INK, "activityBarBadge.background": RED, "activityBarBadge.foreground": GROUND,
+    "activityBarTop.foreground": INK, "activityBarTop.inactiveForeground": FAINT, "activityBarTop.activeBorder": INK,
+    "sideBar.background": GROUND, "sideBar.foreground": TEXT, "sideBar.border": LINE, "sideBarTitle.foreground": SOFT, "sideBarSectionHeader.background": GROUND, "sideBarSectionHeader.foreground": INK, "sideBarSectionHeader.border": LINE,
+    "statusBar.background": GROUND, "statusBar.foreground": SOFT, "statusBar.border": LINE, "statusBar.noFolderBackground": GROUND, "statusBar.debuggingBackground": INK, "statusBar.debuggingForeground": GROUND, "statusBarItem.hoverBackground": RAISED, "statusBarItem.hoverForeground": INK,
+    "statusBarItem.remoteBackground": RAISED, "statusBarItem.remoteForeground": INK, "statusBarItem.errorBackground": GROUND, "statusBarItem.errorForeground": RED, "statusBarItem.warningBackground": GROUND, "statusBarItem.warningForeground": YELLOW, "statusBarItem.prominentBackground": RAISED, "statusBarItem.prominentForeground": INK,
+    "panel.background": GROUND, "panel.border": LINE, "panelTitle.activeForeground": INK, "panelTitle.activeBorder": INK, "panelTitle.inactiveForeground": FAINT, "panelSectionHeader.background": GROUND,
+    "editorGroup.border": LINE, "editorGroup.dropBackground": "#f4f4f21c", "editorGroupHeader.tabsBackground": GROUND, "editorGroupHeader.tabsBorder": LINE, "editorGroupHeader.noTabsBackground": GROUND,
+    "tab.activeBackground": GROUND, "tab.activeForeground": INK, "tab.activeBorderTop": RED, "tab.inactiveBackground": GROUND, "tab.inactiveForeground": FAINT, "tab.border": LINE, "tab.hoverBackground": CARD, "tab.hoverForeground": INK, "tab.unfocusedActiveForeground": SOFT, "tab.unfocusedActiveBorderTop": OUTLINE, "tab.selectedBorderTop": RED,
+    "breadcrumb.background": GROUND, "breadcrumb.foreground": FAINT, "breadcrumb.focusForeground": INK, "breadcrumb.activeSelectionForeground": INK, "breadcrumbPicker.background": CARD,
+    "notifications.background": CARD, "notifications.foreground": INK, "notifications.border": RAISED, "notificationCenter.border": RAISED, "notificationCenterHeader.background": CARD, "notificationToast.border": RAISED, "notificationLink.foreground": BLUE, "notificationsErrorIcon.foreground": RED, "notificationsWarningIcon.foreground": YELLOW, "notificationsInfoIcon.foreground": BLUE,
+    "quickInput.background": CARD, "quickInput.foreground": INK, "quickInputTitle.background": CARD, "quickInputList.focusBackground": RAISED, "quickInputList.focusForeground": INK, "quickInputList.focusIconForeground": INK, "pickerGroup.border": RAISED, "pickerGroup.foreground": FAINT,
+    "keybindingLabel.background": RAISED, "keybindingLabel.foreground": INK, "keybindingLabel.border": OUTLINE, "keybindingLabel.bottomBorder": OUTLINE,
+    "settings.headerForeground": INK, "settings.modifiedItemIndicator": RED, "settings.focusedRowBackground": "#00000000", "settings.rowHoverBackground": CARD, "welcomePage.background": GROUND, "welcomePage.tileBackground": CARD, "welcomePage.tileHoverBackground": RAISED, "welcomePage.progress.foreground": RED,
+
+    "editor.background": GROUND, "editor.foreground": INK, "editorCursor.foreground": RED, "editorCursor.background": GROUND, "editorLineNumber.foreground": mix(.3), "editorLineNumber.activeForeground": INK,
+    "editor.lineHighlightBackground": mix(.06), "editor.lineHighlightBorder": "#00000000", "editor.selectionBackground": mix(.24), "editor.inactiveSelectionBackground": mix(.15), "editor.selectionHighlightBackground": "#f4f4f226",
+    "editor.wordHighlightBackground": "#f4f4f21f", "editor.wordHighlightStrongBackground": "#f4f4f230", "editor.findMatchBackground": "#f2383c99", "editor.findMatchBorder": INK, "editor.findMatchHighlightBackground": "#f2383c4d", "editor.findRangeHighlightBackground": "#f4f4f210", "editor.hoverHighlightBackground": "#f4f4f21f", "editor.rangeHighlightBackground": "#f4f4f210",
+    "editorLink.activeForeground": INK, "editorWhitespace.foreground": mix(.2), "editorIndentGuide.background1": mix(.1), "editorIndentGuide.activeBackground1": mix(.32), "editorRuler.foreground": mix(.12), "editorCodeLens.foreground": FAINT, "editorInlayHint.foreground": FAINT, "editorInlayHint.background": CARD, "editorGhostText.foreground": mix(.38), "editorUnnecessaryCode.opacity": "#00000088",
+    "editorBracketMatch.background": "#f4f4f226", "editorBracketMatch.border": SOFT, "editorBracketHighlight.foreground1": TYPE, "editorBracketHighlight.foreground2": KEYWORD, "editorBracketHighlight.foreground3": FUNCTION, "editorBracketHighlight.foreground4": SPECIAL, "editorBracketHighlight.foreground5": PROPERTY, "editorBracketHighlight.foreground6": NUMBER, "editorBracketHighlight.unexpectedBracket.foreground": RED,
+    "editorError.foreground": RED, "editorWarning.foreground": YELLOW, "editorInfo.foreground": BLUE, "editorHint.foreground": SOFT, "problemsErrorIcon.foreground": RED, "problemsWarningIcon.foreground": YELLOW, "problemsInfoIcon.foreground": BLUE,
+    "editorGutter.background": GROUND, "editorGutter.addedBackground": GREEN, "editorGutter.modifiedBackground": YELLOW, "editorGutter.deletedBackground": RED, "editorGutter.foldingControlForeground": FAINT,
+    "editorOverviewRuler.border": "#00000000", "editorOverviewRuler.errorForeground": RED, "editorOverviewRuler.warningForeground": YELLOW, "editorOverviewRuler.infoForeground": BLUE, "editorOverviewRuler.findMatchForeground": "#f2383c99",
+    "editorWidget.background": CARD, "editorWidget.foreground": INK, "editorWidget.border": RAISED, "editorWidget.resizeBorder": OUTLINE, "editorHoverWidget.background": CARD, "editorHoverWidget.border": RAISED, "editorHoverWidget.highlightForeground": RED,
+    "editorSuggestWidget.background": CARD, "editorSuggestWidget.border": RAISED, "editorSuggestWidget.foreground": TEXT, "editorSuggestWidget.selectedBackground": RAISED, "editorSuggestWidget.selectedForeground": INK, "editorSuggestWidget.selectedIconForeground": INK, "editorSuggestWidget.highlightForeground": RED, "editorSuggestWidget.focusHighlightForeground": RED,
+    "editorStickyScroll.background": GROUND, "editorStickyScroll.border": LINE, "editorStickyScrollHover.background": CARD, "minimap.background": GROUND, "minimap.errorHighlight": RED, "minimap.warningHighlight": YELLOW, "minimap.findMatchHighlight": RED,
+    "editorMarkerNavigation.background": CARD, "editorMarkerNavigationError.background": RED, "editorMarkerNavigationWarning.background": YELLOW, "editorMarkerNavigationInfo.background": BLUE,
+    "peekView.border": OUTLINE, "peekViewEditor.background": mix(.04), "peekViewEditorGutter.background": mix(.04), "peekViewEditor.matchHighlightBackground": "#f2383c4d", "peekViewResult.background": CARD, "peekViewResult.fileForeground": INK, "peekViewResult.lineForeground": SOFT, "peekViewResult.matchHighlightBackground": "#f2383c4d", "peekViewResult.selectionBackground": RAISED, "peekViewResult.selectionForeground": INK, "peekViewTitle.background": CARD, "peekViewTitleLabel.foreground": INK, "peekViewTitleDescription.foreground": SOFT,
+
+    "diffEditor.insertedTextBackground": GREEN + "38", "diffEditor.insertedLineBackground": GREEN + "1c", "diffEditor.removedTextBackground": RED + "4d", "diffEditor.removedLineBackground": RED + "24", "diffEditor.diagonalFill": RAISED, "diffEditor.unchangedRegionBackground": CARD, "diffEditor.unchangedRegionForeground": SOFT,
+    "merge.currentHeaderBackground": GREEN + "55", "merge.currentContentBackground": GREEN + "24", "merge.incomingHeaderBackground": BLUE + "55", "merge.incomingContentBackground": BLUE + "24",
+    "gitDecoration.addedResourceForeground": GREEN, "gitDecoration.untrackedResourceForeground": GREEN, "gitDecoration.modifiedResourceForeground": YELLOW, "gitDecoration.stageModifiedResourceForeground": YELLOW, "gitDecoration.renamedResourceForeground": PROPERTY, "gitDecoration.deletedResourceForeground": RED, "gitDecoration.stageDeletedResourceForeground": RED, "gitDecoration.conflictingResourceForeground": NUMBER, "gitDecoration.ignoredResourceForeground": mix(.36), "gitDecoration.submoduleResourceForeground": BLUE,
+
+    "terminal.background": GROUND, "terminal.foreground": INK, "terminal.selectionBackground": mix(.28), "terminalCursor.foreground": RED, "terminalCursor.background": GROUND, "terminal.tab.activeBorder": INK, "terminalCommandDecoration.errorBackground": RED, "terminalCommandDecoration.successBackground": GREEN, "terminalCommandDecoration.defaultBackground": FAINT,
+    "terminal.ansiBlack": RAISED, "terminal.ansiRed": RED, "terminal.ansiGreen": GREEN, "terminal.ansiYellow": YELLOW, "terminal.ansiBlue": BLUE, "terminal.ansiMagenta": KEYWORD, "terminal.ansiCyan": PROPERTY, "terminal.ansiWhite": TEXT,
+    "terminal.ansiBrightBlack": FAINT, "terminal.ansiBrightRed": "#ff6a6d", "terminal.ansiBrightGreen": "#bdf0ae", "terminal.ansiBrightYellow": "#ffe2a3", "terminal.ansiBrightBlue": "#a8d1ff", "terminal.ansiBrightMagenta": "#d9bfff", "terminal.ansiBrightCyan": "#b9efed", "terminal.ansiBrightWhite": "#ffffff",
+
+    "debugToolBar.background": CARD, "debugToolBar.border": RAISED, "editor.stackFrameHighlightBackground": YELLOW + "2e", "editor.focusedStackFrameHighlightBackground": GREEN + "2e", "debugIcon.breakpointForeground": RED, "debugIcon.breakpointDisabledForeground": FAINT, "debugIcon.startForeground": GREEN, "debugIcon.stopForeground": RED, "debugExceptionWidget.background": CARD, "debugExceptionWidget.border": RED,
+    "debugTokenExpression.name": PROPERTY, "debugTokenExpression.value": INK, "debugTokenExpression.string": STRING, "debugTokenExpression.number": NUMBER, "debugTokenExpression.boolean": NUMBER, "debugTokenExpression.error": RED,
+    "testing.iconPassed": GREEN, "testing.iconFailed": RED, "testing.iconErrored": RED, "testing.iconQueued": YELLOW, "testing.iconSkipped": FAINT, "testing.runAction": GREEN,
+    "charts.foreground": INK, "charts.lines": OUTLINE, "charts.red": RED, "charts.green": GREEN, "charts.yellow": YELLOW, "charts.blue": BLUE, "charts.orange": NUMBER, "charts.purple": KEYWORD,
+    "notebook.cellBorderColor": RAISED, "notebook.cellEditorBackground": mix(.05), "notebook.editorBackground": GROUND, "notebook.focusedCellBorder": SOFT, "notebook.selectedCellBackground": GROUND, "notebookStatusSuccessIcon.foreground": GREEN, "notebookStatusErrorIcon.foreground": RED,
+    "chat.requestBackground": CARD, "chat.requestBorder": RAISED, "chat.slashCommandBackground": RAISED, "chat.slashCommandForeground": INK, "chat.avatarBackground": RAISED, "chat.avatarForeground": INK,
+    "extensionButton.prominentBackground": INK, "extensionButton.prominentForeground": GROUND, "extensionButton.prominentHoverBackground": "#ffffff", "extensionIcon.starForeground": YELLOW, "extensionBadge.remoteBackground": RED, "extensionBadge.remoteForeground": GROUND,
+}
+for kind, color in {
+    "class": TYPE, "interface": TYPE, "struct": TYPE, "enumerator": TYPE, "typeParameter": TYPE, "function": FUNCTION, "method": FUNCTION, "constructor": FUNCTION, "variable": INK, "constant": NUMBER, "enumeratorMember": NUMBER, "number": NUMBER, "boolean": NUMBER,
+    "field": PROPERTY, "property": PROPERTY, "key": PROPERTY, "string": STRING, "text": SOFT, "keyword": KEYWORD, "module": TYPE, "namespace": TYPE, "package": TYPE, "event": SPECIAL, "operator": OPERATOR, "snippet": SPECIAL, "file": SOFT, "folder": SOFT, "color": SPECIAL, "unit": NUMBER, "reference": BLUE,
+}.items():
+    window[f"symbolIcon.{kind}Foreground"] = color
+
+# ---- code, by role: first what text patterns call it, then what the language's own tool calls it. Later lines win.
+
+roles = [
+    (COMMENT, "italic", "comment punctuation.definition.comment string.quoted.docstring"),
+    (VARIABLE, "", "variable variable.other source.shell meta.embedded meta.template.expression"),
+    (OPERATOR, "", "keyword.operator punctuation.separator.pointer-access"),
+    (BRACKET, "", "punctuation meta.brace punctuation.separator punctuation.terminator punctuation.accessor"),
+    (KEYWORD, "", "keyword keyword.control storage storage.type storage.modifier keyword.operator.new keyword.operator.expression keyword.operator.logical.python keyword.operator.wordlike keyword.operator.sizeof keyword.operator.delete constant.language.import-export-all variable.language.super"),
+    (KEYWORD, "italic", "variable.language variable.language.this variable.language.self variable.parameter.function.language.special.self variable.parameter.function.language.special.cls"),
+    (TYPE, "", "entity.name.type entity.name.class entity.other.inherited-class support.type support.class entity.name.namespace entity.name.scope-resolution storage.type.numeric storage.type.primitive storage.type.built-in storage.type.string.go storage.type.boolean.go storage.type.java storage.type.cs keyword.type support.type.primitive support.type.builtin entity.name.type.module"),
+    (FUNCTION, "", "entity.name.function support.function meta.function-call.generic meta.function-call.python variable.function entity.name.command support.function.builtin.shell"),
+    (PARAMETER, "italic", "variable.parameter variable.parameter.function-call"),
+    (PROPERTY, "", "variable.other.property variable.other.member variable.other.object.property support.variable.property meta.object-literal.key support.type.property-name entity.name.tag.yaml support.type.property-name.toml keyword.key.toml entity.name.variable.field meta.attribute.python variable.object.property"),
+    (STRING, "", "string punctuation.definition.string string.quoted markup.inline.raw markup.fenced_code.block"),
+    (NUMBER, "", "constant constant.numeric constant.language constant.other variable.other.constant variable.other.enummember support.constant keyword.other.unit entity.name.constant"),
+    (SPECIAL, "", "constant.character.escape string.regexp constant.other.placeholder entity.name.function.decorator punctuation.definition.decorator meta.decorator meta.annotation storage.type.annotation entity.name.function.preprocessor keyword.control.directive punctuation.definition.directive entity.name.function.macro meta.preprocessor.macro punctuation.definition.template-expression punctuation.section.embedded constant.character.format storage.type.string.python variable.other.normal.shell punctuation.definition.variable"),
+    (VARIABLE, "", "variable.other.readwrite.alias variable.other.object variable.other.constant.object variable.other.constant.ts variable.other.constant.tsx variable.other.constant.js variable.other.constant.jsx"),
+    (OPERATOR, "", "storage.type.function.arrow storage.modifier.pointer storage.modifier.reference"),
+    # `a~b` is a b inside an a
+    (SPECIAL, "", "meta.decorator~entity.name.function meta.decorator~variable.other.readwrite meta.function.decorator~support.type"),
+    (COMMENT, "italic", "string.quoted.docstring~punctuation.definition.string"),
+    # web pages and styles
+    (KEYWORD, "", "entity.name.tag"),
+    (TYPE, "italic", "entity.other.attribute-name"),
+    (TYPE, "", "support.class.component entity.other.attribute-name.class.css entity.other.attribute-name.id.css entity.other.attribute-name.pseudo-class.css entity.other.attribute-name.pseudo-element.css"),
+    (PROPERTY, "", "support.type.property-name.css support.type.vendored.property-name.css variable.css variable.scss variable.argument.css"),
+    (NUMBER, "", "support.constant.property-value.css constant.other.color support.constant.font-name.css support.constant.color"),
+    (KEYWORD, "", "keyword.control.at-rule.css punctuation.definition.keyword.css"),
+    # text
+    (INK, "bold", "markup.heading entity.name.section markup.heading.setext punctuation.definition.heading"),
+    (NUMBER, "bold", "markup.bold"),
+    (KEYWORD, "italic", "markup.italic"),
+    (BLUE, "underline", "markup.underline.link string.other.link"),
+    (SOFT, "italic", "markup.quote"),
+    (RED, "", "punctuation.definition.list.begin.markdown"),
+    (None, "strikethrough", "markup.strikethrough"),
+    (GREEN, "", "markup.inserted"), (RED, "", "markup.deleted"), (YELLOW, "", "markup.changed"), (BLUE, "", "meta.diff.range meta.diff.header"),
+    (RED, "underline", "invalid"), (COMMENT, "strikethrough", "invalid.deprecated"),
+]
+names = {
+    "variable": VARIABLE, "variable.readonly": VARIABLE, "variable.readonly:python": NUMBER, "variable.defaultLibrary": TYPE, "parameter": (PARAMETER, "italic"), "property": PROPERTY, "property.readonly": PROPERTY, "enumMember": NUMBER, "event": SPECIAL,
+    "function": FUNCTION, "method": FUNCTION, "macro": SPECIAL, "decorator": SPECIAL, "attribute": SPECIAL, "formatSpecifier": SPECIAL, "escapeSequence": SPECIAL, "regexp": SPECIAL, "label": SPECIAL, "lifetime": SPECIAL,
+    "namespace": TYPE, "module": TYPE, "class": TYPE, "struct": TYPE, "interface": TYPE, "enum": TYPE, "type": TYPE, "typeParameter": TYPE, "builtinType": TYPE, "typeAlias": TYPE,
+    "keyword": KEYWORD, "modifier": KEYWORD, "selfKeyword": (KEYWORD, "italic"), "selfParameter": (KEYWORD, "italic"), "clsParameter": (KEYWORD, "italic"), "builtinConstant": NUMBER,
+    "string": STRING, "number": NUMBER, "boolean": NUMBER, "comment": (COMMENT, "italic"), "operator": OPERATOR, "punctuation": BRACKET, "bracket": BRACKET, "newOperator": KEYWORD, "operatorOverloaded": OPERATOR,
+}
+
+
+def rule(color, style):
+    return {key: value for key, value in (("foreground", color), ("fontStyle", style)) if value is not None}
+
+
+theme = {
+    "$schema": "vscode://schemas/color-theme",
+    "name": "Dots",
+    "type": "dark",
+    "semanticHighlighting": True,
+    "colors": {key: color for key, color in window.items() if color},
+    "tokenColors": [{"scope": [scope.replace("~", " ") for scope in scopes.split()], "settings": rule(color, style)} for color, style, scopes in roles],
+    "semanticTokenColors": {name: rule(*look) if isinstance(look, tuple) else look for name, look in names.items()},
+}
+package = {
+    "name": "dots-theme", "displayName": "Dots", "description": "Black, white and one red, with clear colors for code and pixel icons for files", "version": VERSION, "publisher": "dots", "license": "MIT",
+    "engines": {"vscode": "^1.90.0"}, "categories": ["Themes"], "contributes": {"themes": [{"label": "Dots", "uiTheme": "vs-dark", "path": "./dots-color-theme.json"}], "iconThemes": [{"id": "dots", "label": "Dots", "path": "./dots-icon-theme.json"}]},
+}
+theme_text = json.dumps(theme, indent=2) + "\n"
+
+# ---- file icons: PixelArtIcons by Gerrit Halfmann, in the color of the text next to them.
+# cpp, folder-open, javascript, markdown and typescript are drawn here, because the free set has none.
+
+endings = {
+    "typescript": "ts mts cts d.ts", "javascript": "js mjs cjs", "react": "tsx jsx", "snake": "py pyi pyw", "notebook": "ipynb", "braces": "json jsonc json5 jsonl webmanifest map",
+    "code": "html htm vue svelte astro cs dart", "brackets-angle": "xml xsd xsl plist ui", "hash": "css scss sass less", "markdown": "md mdx markdown",
+    "letter-c": "c", "cpp": "cpp cc cxx c++ ino", "letter-h": "h hpp hh hxx", "letter-r": "rs", "letter-g": "go", "letter-k": "kt kts", "letter-s": "swift", "letter-p": "php", "letter-q": "qml", "letter-z": "zig",
+    "coffee": "java jar class", "diamond-gem": "rb erb gemspec", "moon": "lua", "chart-line": "r rmd", "cpu": "s asm sv v vhd", "gpu": "cu glsl frag vert wgsl hlsl",
+    "terminal": "sh bash zsh fish bat cmd ps1", "sliders-horizontal": "yaml yml toml ini conf cfg properties desktop service rasi", "key": "env pem key crt cer jks p12 pub", "lock": "lock",
+    "database": "sql db sqlite sqlite3 parquet", "grid-3x3": "csv tsv xls xlsx ods tab", "archive": "zip tar gz xz zst bz2 7z rar whl vsix deb rpm", "android": "apk aab dex", "binary": "bin so o a dll exe pyc wasm dat pt pth onnx npy npz",
+    "image": "png jpg jpeg jpegxl gif webp avif bmp ico icns svg xcf psd ai", "video": "mp4 mkv webm mov avi", "music": "mp3 wav flac ogg opus m4a", "letter-a": "ttf otf ttc woff woff2 eot pf2",
+    "article": "pdf doc docx odt tex bib typ epub", "presentation": "ppt pptx odp", "file-text": "txt log rst", "git-commit": "diff patch", "tools": "cmake mk gradle", "test-tube": "test.ts test.tsx test.js test.jsx spec.ts spec.tsx spec.js",
+}
+whole_names = {
+    "npm": "package.json package-lock.json .npmrc", "pnpm": "pnpm-lock.yaml pnpm-workspace.yaml", "docker": "Dockerfile Containerfile docker-compose.yml docker-compose.yaml compose.yml compose.yaml .dockerignore",
+    "git-branch": ".gitignore .gitattributes .gitmodules .gitkeep", "tools": "Makefile makefile CMakeLists.txt justfile meson.build", "shield": "LICENSE LICENSE.md LICENSE.txt COPYING", "book-open": "README README.md README.txt", "gear": "tsconfig.json jsconfig.json .editorconfig .prettierrc .eslintrc.json",
+    "robot": "CLAUDE.md AGENTS.md GEMINI.md copilot-instructions.md llms.txt llms-full.txt", "key": ".env .env.local .env.example .env.development .env.production", "terminal": ".bashrc .zshrc .profile .zshenv", "vercel": "vercel.json .vercelignore", "netlify": "netlify.toml", "deno": "deno.json deno.jsonc", "snake": "requirements.txt pyproject.toml .python-version",
+}
+folders = {"github": ".github", "git-branch": ".git", "gear": ".vscode .config", "package": "node_modules", "test-tube": "test tests __tests__", "images": "images img icons"}
+
+
+def listed(table):
+    return {name: icon for icon, all_names in table.items() for name in all_names.split()}
+
+
+used = sorted({"file", "folder", "folder-open", *endings, *whole_names, *folders})
+icon_theme = {
+    "$schema": "vscode://schemas/icon-theme",
+    "usesCurrentColor": True,
+    "iconDefinitions": {icon: {"iconPath": f"./icons/{icon}.svg"} for icon in used},
+    "file": "file", "folder": "folder", "folderExpanded": "folder-open",
+    "fileExtensions": listed(endings), "fileNames": {name.lower(): icon for name, icon in listed(whole_names).items()}, "folderNames": listed(folders), "folderNamesExpanded": listed(folders),
+}
+icon_text = json.dumps(icon_theme, indent=2) + "\n"
+(HERE / "dots-icon-theme.json").write_text(icon_text)
+(HERE / "dots-color-theme.json").write_text(theme_text)
+
+vsix = HERE / "dots-theme.vsix"
+with zipfile.ZipFile(vsix, "w", zipfile.ZIP_DEFLATED) as pack:
+    pack.writestr("[Content_Types].xml", '<?xml version="1.0" encoding="utf-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension=".json" ContentType="application/json"/><Default Extension=".svg" ContentType="image/svg+xml"/><Default Extension=".txt" ContentType="text/plain"/><Default Extension=".vsixmanifest" ContentType="text/xml"/></Types>')
+    pack.writestr("extension.vsixmanifest", f'''<?xml version="1.0" encoding="utf-8"?>
+<PackageManifest Version="2.0.0" xmlns="http://schemas.microsoft.com/developer/vsx-schema/2011">
+<Metadata><Identity Language="en-US" Id="{package["name"]}" Version="{VERSION}" Publisher="{package["publisher"]}"/><DisplayName>{package["displayName"]}</DisplayName><Description>{package["description"]}</Description><Categories>Themes</Categories>
+<Properties><Property Id="Microsoft.VisualStudio.Code.Engine" Value="{package["engines"]["vscode"]}"/></Properties></Metadata>
+<Installation><InstallationTarget Id="Microsoft.VisualStudio.Code"/></Installation><Dependencies/>
+<Assets><Asset Type="Microsoft.VisualStudio.Code.Manifest" Path="extension/package.json" Addressable="true"/></Assets>
+</PackageManifest>''')
+    pack.writestr("extension/package.json", json.dumps(package, indent=2))
+    pack.writestr("extension/dots-color-theme.json", theme_text)
+    pack.writestr("extension/dots-icon-theme.json", icon_text)
+    pack.write(HERE / "icons" / "LICENSE.txt", "extension/icons/LICENSE.txt")
+    for icon in used:
+        pack.write(HERE / "icons" / f"{icon}.svg", f"extension/icons/{icon}.svg")
+
+if sys.argv[1:] == ["install"]:
+    subprocess.run(["code", "--install-extension", str(vsix), "--force"], check=True)

@@ -1,0 +1,25 @@
+[Unit]
+Description=Clipboard history of %i
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+ConditionPathExists=!%h/.config/desktop/no-clipboard
+
+[Service]
+# Password managers mark what they copy, and cliphist leaves that out.
+ExecStart=/usr/bin/wl-paste --type %i --watch cliphist -max-items 300 store
+Restart=on-failure
+RestartSec=2
+Slice=session.slice
+# It sees everything you copy, so it can't reach a network, get more rights, or grow.
+RestrictAddressFamilies=AF_UNIX
+NoNewPrivileges=yes
+SystemCallArchitectures=native
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictRealtime=yes
+UMask=0077
+MemoryMax=300M
+
+[Install]
+WantedBy=graphical-session.target

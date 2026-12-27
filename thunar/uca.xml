@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<actions>
+<action>
+	<icon>utilities-terminal</icon>
+	<name>Open terminal here</name>
+	<submenu></submenu>
+	<unique-id>1798265893143831-1</unique-id>
+	<command>kitty --directory %f</command>
+	<description></description>
+	<range>1</range>
+	<patterns>*</patterns>
+	<directories/>
+</action>
+<action>
+	<icon>com.microsoft.VSCode</icon>
+	<name>Open in VS Code</name>
+	<submenu></submenu>
+	<unique-id>1798265893143831-2</unique-id>
+	<command>code %F</command>
+	<description></description>
+	<range>*</range>
+	<patterns>*</patterns>
+	<directories/>
+	<text-files/>
+</action>
+<action>
+	<icon>smartphone</icon>
+	<name>Send to phone or tablet</name>
+	<submenu></submenu>
+	<unique-id>1798265893143831-3</unique-id>
+	<command>qs ipc call phone send %U</command>
+	<description></description>
+	<range>*</range>
+	<patterns>*</patterns>
+	<audio-files/>
+	<image-files/>
+	<other-files/>
+	<text-files/>
+	<video-files/>
+</action>
+<action>
+	<icon>preferences-desktop-wallpaper</icon>
+	<name>Use as wallpaper</name>
+	<submenu></submenu>
+	<unique-id>1798265893143831-4</unique-id>
+	<command>qs ipc call settings wallpaper %f</command>
+	<description></description>
+	<range>1</range>
+	<patterns>*</patterns>
+	<image-files/>
+</action>
+</actions>

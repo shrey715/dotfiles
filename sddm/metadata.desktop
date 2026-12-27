@@ -1,0 +1,12 @@
+[SddmGreeterTheme]
+Name=dots
+Description=Black, white and one red
+Author=shrey715
+License=GPL-3.0-only
+Type=sddm-theme
+Version=1.0
+ConfigFile=theme.conf
+MainScript=Main.qml
+Theme-Id=dots
+Theme-API=2.0
+QtVersion=6

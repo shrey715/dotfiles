@@ -1,0 +1,90 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# ● ~/folder  main ●  ·········· 2s  14:05
+# ❯
+add_newline = true
+format = """
+[●](#f2383c) $hostname$directory$git_branch$git_state$git_status$python$nodejs$rust$golang$c$java$conda$fill$cmd_duration$jobs$time
+$character"""
+
+[character]
+success_symbol = '[❯](bold #f4f4f2)'
+error_symbol = '[❯](bold #f2383c)'
+vimcmd_symbol = '[❮](bold #9c9c9a)'
+
+[directory]
+style = 'bold #f4f4f2'
+format = '[$path]($style)[$read_only](#f2383c) '
+truncation_length = 4
+truncation_symbol = '…/'
+read_only = ' locked'
+
+[hostname]
+ssh_only = true
+style = '#f2383c'
+format = '[$hostname]($style) '
+
+[git_branch]
+symbol = ''
+style = '#9c9c9a'
+format = '[$branch]($style) '
+
+[git_status]
+style = '#f2383c'
+format = '([$conflicted$stashed$deleted$modified$staged$untracked$ahead_behind]($style) )'
+conflicted = '✕'
+stashed = ''
+deleted = '●'
+modified = '●'
+renamed = '●'
+staged = '[●](#f4f4f2)'
+untracked = '○'
+ahead = '↑$count'
+behind = '↓$count'
+diverged = '↑$ahead_count↓$behind_count'
+
+[git_state]
+style = '#f2383c'
+format = '[$state $progress_current/$progress_total]($style) '
+
+[fill]
+symbol = '·'
+style = '#4a4a48'
+
+[cmd_duration]
+min_time = 2000
+style = '#9c9c9a'
+format = ' [$duration]($style)'
+
+[jobs]
+symbol = '+'
+style = '#f2383c'
+format = ' [$symbol$number]($style)'
+
+[time]
+disabled = false
+time_format = '%H:%M'
+style = '#9c9c9a'
+format = ' [$time]($style)'
+
+[python]
+style = '#9c9c9a'
+format = '[py $version( \($virtualenv\))]($style) '
+[nodejs]
+style = '#9c9c9a'
+format = '[node $version]($style) '
+[rust]
+style = '#9c9c9a'
+format = '[rust $version]($style) '
+[golang]
+style = '#9c9c9a'
+format = '[go $version]($style) '
+[c]
+style = '#9c9c9a'
+format = '[c]($style) '
+[java]
+style = '#9c9c9a'
+format = '[java $version]($style) '
+[conda]
+style = '#9c9c9a'
+format = '[$environment]($style) '

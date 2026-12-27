@@ -1,0 +1,22 @@
+[Unit]
+Description=Desktop shell
+PartOf=graphical-session.target
+After=graphical-session.target
+ConditionEnvironment=WAYLAND_DISPLAY
+# Never give up: a desktop without a bar has no clock, battery or notifications.
+StartLimitIntervalSec=0
+
+[Service]
+Environment=QS_ICON_THEME=Dots
+ExecStart=/usr/bin/quickshell --no-color
+Restart=always
+RestartSec=1
+RestartSteps=5
+RestartMaxDelaySec=20
+# A leak would end in a restart, long before the computer slows down.
+MemoryHigh=700M
+MemoryMax=1G
+Slice=session.slice
+
+[Install]
+WantedBy=graphical-session.target

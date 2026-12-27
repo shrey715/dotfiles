@@ -1,0 +1,3 @@
+:Remote	remote.txt	/*:Remote*
+remote-config	remote.txt	/*remote-config*
+remote.nvim	remote.txt	/*remote.nvim*

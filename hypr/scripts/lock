@@ -1,0 +1,6 @@
+#!/bin/bash
+# Locks with the lock screen of the shell. If that ever fails to start or crashes, hyprlock takes over.
+pgrep -x hyprlock > /dev/null && exit 0
+exec 9> "$XDG_RUNTIME_DIR/shell-lock"
+flock -n 9 || exit 0
+QS_ICON_THEME=Dots /usr/bin/quickshell --no-color -p "$HOME/.config/quickshell/lock.qml" 9>&- || hyprlock

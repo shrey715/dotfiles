@@ -1,0 +1,48 @@
+#!/bin/bash
+# updates: shows what is new for the system (apt) and the apps (Flatpak), and installs what you choose.
+#   updates -l   only looks, without a password
+set -uo pipefail
+dim=$'\e[2m' red=$'\e[31m' strong=$'\e[1m' plain=$'\e[0m'
+[ -t 1 ] || dim='' red='' strong='' plain=''
+has() { command -v "$1" > /dev/null; }
+title() { printf '\n%s%s%s  %s%s%s\n' "$strong" "$1" "$plain" "$dim" "$2" "$plain"; }
+
+if [ "${1:-}" != -l ] && has apt-get; then
+    sudo apt-get update -qq || echo "${red}Some sources can't be reached${plain}"
+fi
+
+system=() safe=0
+if has apt; then
+    while IFS= read -r line; do system+=("$line"); [[ $line == */*-security* ]] && safe=$((safe + 1)); done < <(LC_ALL=C apt list --upgradable 2> /dev/null | grep /)
+fi
+# The apps, and the parts they share (platforms, graphics drivers), which are only worth one line.
+apps=() parts=0
+if has flatpak; then
+    while IFS= read -r line; do apps+=("$line"); done < <(flatpak remote-ls --updates --app --columns=name,version,download-size 2> /dev/null | sort -u | grep .)
+    parts=$(flatpak remote-ls --updates --runtime --columns=ref 2> /dev/null | sort -u | grep -c .)
+fi
+wide=$(tput cols 2> /dev/null || echo 100)
+
+title "System" "${#system[@]} packages$( ((safe)) && echo ", $safe for security")"
+for line in "${system[@]}"; do
+    # name/where version kind [upgradable from: old]
+    read -r name new _ <<< "$line"; old=${line##*from: }; old=${old%]}
+    mark=' '; [[ $line == */*-security* ]] && mark="${red}●${plain}"
+    # What the distribution adds to a version says nothing here.
+    short="${old%%[+-]*} → ${new%%[+-]*}"; [ "${old%%[+-]*}" = "${new%%[+-]*}" ] && short="$old → $new"
+    printf ' %s %-30s %s%s%s\n' "$mark" "${name%%/*}" "$dim" "${short:0:$((wide - 36))}" "$plain"
+done
+title "Flatpak" "${#apps[@]} apps$( ((parts)) && echo ", $parts shared components")"
+# Tabs next to each other would count as one, so an empty version would take the size.
+for line in "${apps[@]}"; do IFS='|' read -r name new size <<< "${line//$'\t'/|}"; printf '   %-30s %s%-14s %s%s\n' "$name" "$dim" "$new" "$size" "$plain"; done
+echo
+[ "${1:-}" = -l ] && exit
+if ((${#system[@]} + ${#apps[@]} + parts == 0)); then echo "Up to date"; exit; fi
+
+read -rp "Install: [${strong}a${plain}]ll  [${strong}s${plain}]ystem  [${strong}f${plain}]latpak  [${strong}N${plain}]one: " what || exit
+case $what in a | A) what=sp ;; s | S) what=s ;; f | F) what=p ;; *) exit ;; esac
+# apt shows once more what it would do, and what it would remove, before it starts.
+[[ $what == *s* ]] && ((${#system[@]})) && sudo apt upgrade
+[[ $what == *p* ]] && ((${#apps[@]} + parts)) && flatpak update
+[ -e /var/run/reboot-required ] && printf '\n%sRestart required:%s %s\n' "$red" "$plain" "$(sort -u /var/run/reboot-required.pkgs 2> /dev/null | paste -sd' ')"
+true

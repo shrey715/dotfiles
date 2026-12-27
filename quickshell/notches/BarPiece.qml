@@ -1,0 +1,214 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import Quickshell.Bluetooth
+import Quickshell.Networking
+import Quickshell.Services.SystemTray
+import Quickshell.Wayland
+import qs
+import qs.parts
+import qs.services
+import qs.widgets
+
+// One piece of the top bar, such as the clock or the battery. Prefs.sides says which are in which notch. Each opens
+// what it stands for, and hides while there is nothing to show.
+Loader {
+    id: root
+    property string kind
+    property string monitor
+    property bool sits: true                 // the notch shows its pieces, and not a panel
+    readonly property string open: Ui.screen === monitor ? Ui.open : ""
+    readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
+    readonly property var pieces: ({
+        workspaces: spaces, title: named, music: bars, date: day, clock: time, notices: news, weather: sky, processor: busy, record: film,
+        tray: aTray, awake: anEye, drives: aDrive, phone: aPhone, bluetooth: aTooth, vpn: aShield, network: aNetwork, layout: aLayout, brightness: aSun, sound: aSpeaker, battery: aBattery, timer: aTimer, power: aPower
+    })
+    height: Theme.bar
+    visible: item?.wanted ?? true
+    sourceComponent: pieces[kind] ?? null
+
+    // A second click on the same icon closes it. Another one goes to its page.
+    function show(page: string, tab: int): void {
+        if (root.open === "control" && Ui.page === page && (page !== "network" || Ui.tab === tab)) return Ui.close();
+        Ui.tab = tab;
+        Ui.visit(page, root.monitor);
+    }
+    component Lamp: Item {
+        id: lamp
+        property string page
+        property int tab: 0
+        property alias path: sign.path
+        property real size: 18
+        property bool faint: false
+        property bool wanted: true
+        width: size + 10
+        height: Theme.bar
+        Rectangle { anchors.centerIn: parent; width: 30; height: 28; radius: 11; color: over.hovered || root.open === "control" && Ui.page === lamp.page && (lamp.page !== "network" || Ui.tab === lamp.tab) ? Theme.raised : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
+        Icon { id: sign; anchors.centerIn: parent; size: lamp.size; color: lamp.faint ? Theme.soft : Theme.ink }
+        HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.show(lamp.page, lamp.tab) }
+    }
+    // What opens the notifications and the calendar
+    component Hall: MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; cursorShape: Qt.PointingHandCursor; onClicked: mouse => Ui.toggle(mouse.button === Qt.RightButton ? "clockMenu" : "hub", root.monitor) }
+
+    Component {
+        id: spaces
+        Item {
+            width: track.width
+            height: Theme.bar
+            // Between the numbers and with a right click it opens all of them.
+            MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; cursorShape: Qt.PointingHandCursor; onClicked: Ui.toggle("overview", root.monitor) }
+            WorkspaceTrack { id: track; monitor: root.monitor }
+        }
+    }
+    Component {
+        id: named
+        Item {
+            readonly property var window: ToplevelManager.activeToplevel
+            readonly property bool wanted: app.text !== ""
+            width: app.width + 16
+            height: Theme.bar
+            Rectangle { y: 4; width: parent.width; height: Theme.bar - 8; radius: 11; color: over.containsMouse || root.open === "window" ? Theme.raised : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
+            Swap { id: app; x: 8; height: Theme.bar; width: Math.min(implicitWidth, 200); verticalAlignment: Text.AlignVCenter; size: 13; color: over.containsMouse ? Theme.ink : Theme.soft; words: parent.window?.activated ? Apps.entry(parent.window.appId)?.name || parent.window.appId : "" }
+            MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton; cursorShape: Qt.PointingHandCursor; onClicked: Ui.toggle("window", root.monitor) }
+        }
+    }
+    Component { id: bars; Item { readonly property bool wanted: Media.playing; width: 38; height: Theme.bar; Spectre { x: 4; anchors.verticalCenter: parent.verticalCenter; watching: Media.playing && root.sits; columns: 10; rows: 6; pitch: 3; dot: 2; unlit: 0.12 } Hall {} } }
+    Component { id: day; Item { width: words.implicitWidth + 8; height: Theme.bar; SystemClock { id: date; precision: SystemClock.Minutes } Label { id: words; x: 4; height: Theme.bar; verticalAlignment: Text.AlignVCenter; text: Qt.formatDateTime(date.date, Prefs.now.barDate || "ddd d"); size: 15; color: Theme.soft } Hall {} } }
+    Component {
+        id: time
+        Item {
+            width: digits.width + 8
+            height: Theme.bar
+            SystemClock { id: clock; precision: Prefs.now.barSeconds ? SystemClock.Seconds : SystemClock.Minutes }
+            Dots { id: digits; x: 4; anchors.verticalCenter: parent.verticalCenter; text: Prefs.clock(clock.date) + (Prefs.now.barSeconds ? ":" + Qt.formatDateTime(clock.date, "ss") : ""); pitch: 2; dot: 1.5; unlit: 0; colon: Theme.second }
+            Hall {}
+        }
+    }
+    Component { id: news; Item { readonly property bool wanted: Notifs.list.length > 0; width: 16; height: Theme.bar; Rectangle { anchors.centerIn: parent; width: 8; height: 8; radius: 4; color: Notifs.quiet ? Theme.soft : Theme.second } Hall {} } }
+    Component {
+        id: sky
+        Item {
+            readonly property bool wanted: Weather.now !== null
+            width: warm.x + warm.width + 10
+            height: Theme.bar
+            Icon { x: 5; anchors.verticalCenter: parent.verticalCenter; path: Weather.now?.icon ?? Icons.cloud; size: 17 }
+            Dots { id: warm; x: 28; anchors.verticalCenter: parent.verticalCenter; text: String(Weather.now?.warm ?? 0); pitch: 2; dot: 1.5; unlit: 0 }
+            Rectangle { x: warm.x + warm.width + 2; y: Theme.bar / 2 - 7; width: 4; height: 4; radius: 2; color: "transparent"; border { width: 1; color: Theme.ink } }
+            Hall {}
+        }
+    }
+    Component {
+        id: busy
+        Item {
+            width: 54
+            height: Theme.bar
+            Component.onCompleted: Machine.watchers++
+            Component.onDestruction: Machine.watchers--
+            Icon { x: 5; anchors.verticalCenter: parent.verticalCenter; path: Icons.pulse; size: 16 }
+            Dots { x: 27; anchors.verticalCenter: parent.verticalCenter; text: String(Math.round(Machine.processor * 100)); pitch: 2; dot: 1.5; unlit: 0 }
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { Ui.close(); Load.shown = !Load.shown; } }
+        }
+    }
+    // Starts a video of the screen, and shows how long it is while it is made.
+    Component {
+        id: film
+        Item {
+            width: Record.on ? going.width + 10 : 28
+            height: Theme.bar
+            Rectangle { anchors.centerIn: parent; width: parent.width; height: 28; radius: 11; color: over.containsMouse ? Theme.raised : "transparent" }
+            Icon { visible: !Record.on; anchors.centerIn: parent; path: Icons.film; size: 17 }
+            Row {
+                id: going
+                visible: Record.on
+                anchors.centerIn: parent
+                spacing: 7
+                Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 9; height: 9; radius: over.containsMouse ? 2 : 4.5; color: Theme.second }
+                Dots { anchors.verticalCenter: parent.verticalCenter; text: Record.time; pitch: 2; dot: 1.5; unlit: 0; color: Theme.second }
+            }
+            MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Shot.film() }
+        }
+    }
+    Component {
+        id: aTray
+        TrayDrawer {
+            readonly property bool wanted: SystemTray.items.values.length > 0
+            height: Theme.bar
+            onMenuRequested: item => { const same = root.open === "tray" && Ui.tray === item; Ui.close(); if (!same) { Ui.tray = item; Ui.toggle("tray", root.monitor); } }
+        }
+    }
+    Component { id: anEye; Lamp { page: "battery"; wanted: Awake.on; path: Icons.eye } }
+    Component { id: aDrive; Lamp { page: "drives"; wanted: Drives.list.length > 0; path: Icons.usb; size: 16 } }
+    Component { id: aPhone; Lamp { page: "phone"; wanted: Phones.near.length > 0; path: Phones.icon(Phones.phone); size: 16 } }
+    Component { id: aTooth; Lamp { page: "bluetooth"; wanted: Bluetooth.devices.values.some(d => d.connected); path: Icons.bluetooth; size: 16 } }
+    Component { id: aShield; Lamp { page: "network"; tab: 2; wanted: Net.vpnOn; path: Icons.shield; size: 16 } }
+    Component { id: aNetwork; Lamp { page: "network"; tab: Net.cable ? 1 : 0; path: Net.cable ? Icons.cable : Net.airplane ? Icons.plane : root.wifi?.connected ? Icons.wifi : Icons.wifiOff; faint: !Net.cable && !root.wifi?.connected } }
+    Component { id: aSun; Lamp { page: "bright"; path: Icons.sun; WheelHandler { onWheel: event => Brightness.set(Math.max(0.01, Math.min(1, Brightness.value + Math.sign(event.angleDelta.y) * 0.05))) } } }
+    Component { id: aSpeaker; Lamp { page: "sound"; path: Audio.muted ? Icons.muted : Icons.sound; faint: Audio.muted } }
+    Component {
+        id: aLayout
+        Item {
+            readonly property bool wanted: Layouts.several
+            width: tag.width + 14
+            height: Theme.bar
+            Label { id: tag; anchors.centerIn: parent; text: Layouts.tag; size: 12; strong: true }
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Layouts.next() }
+        }
+    }
+    Component {
+        id: aBattery
+        Row {
+            readonly property bool wanted: Power.present
+            height: Theme.bar
+            spacing: 7
+            leftPadding: 4
+            HoverHandler { id: cell; cursorShape: Qt.PointingHandCursor }
+            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.show("battery", 0) }
+            opacity: cell.hovered ? 0.75 : 1
+            Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+            DotBar {
+                anchors.verticalCenter: parent.verticalCenter
+                columns: 9
+                rows: 4
+                pitch: 3
+                dot: 2
+                value: Power.percent / 100
+                color: Power.low ? Theme.alert : Theme.ink
+                last: Power.low || Power.plugged ? Theme.second : Theme.ink
+            }
+            Dots { anchors.verticalCenter: parent.verticalCenter; text: Power.percent; pitch: 2; dot: 1.5; unlit: 0; color: Power.low ? Theme.alert : Theme.ink }
+        }
+    }
+    Component {
+        id: aTimer
+        Item {
+            id: glass
+            readonly property bool wanted: Clocks.next !== null
+            property bool counted: false
+            onWantedChanged: count(wanted)
+            Component.onCompleted: count(wanted)
+            Component.onDestruction: count(false)
+            function count(on: bool): void { if (on !== counted) { counted = on; Clocks.watchers += on ? 1 : -1; } }
+            width: rest.width + 12
+            height: Theme.bar
+            Dots { id: rest; anchors.centerIn: parent; text: glass.wanted ? Clocks.words(Clocks.left(Clocks.next)) : ""; pitch: 2; dot: 1.5; unlit: 0; colon: Theme.second }
+            HoverHandler { cursorShape: Qt.PointingHandCursor }
+            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { Ui.side = 1; Ui.toggle("hub", root.monitor); } }
+        }
+    }
+    Component {
+        id: aPower
+        Item {
+            readonly property bool wanted: true
+            width: 30
+            height: Theme.bar
+            Rectangle { anchors.centerIn: parent; width: 30; height: 28; radius: 11; color: off.hovered ? Theme.raised : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
+            Icon { anchors.centerIn: parent; path: Icons.power; size: 16 }
+            HoverHandler { id: off; cursorShape: Qt.PointingHandCursor }
+            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Ui.leave(0, root.monitor) }
+        }
+    }
+}

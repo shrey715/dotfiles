@@ -1,0 +1,11 @@
+/* Black, white and one red */
+@define-color dots_ground #000000;
+@define-color dots_side #0c0c0c;
+@define-color dots_card #131313;
+@define-color dots_entry #1c1c1c;
+@define-color dots_raised #262626;
+@define-color dots_line #3a3a3a;
+@define-color dots_dim #6e6e6c;
+@define-color dots_soft #9c9c9a;
+@define-color dots_ink #f4f4f2;
+@define-color dots_tint #f2383c;

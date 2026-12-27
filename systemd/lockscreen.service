@@ -1,0 +1,10 @@
+[Unit]
+Description=Lock screen
+# On its own, so that restarting the idle timer or the shell can't end it. Hyprland stays locked when a lock
+# screen dies, so it has to come back by itself. It ends normally only after the right password.
+StartLimitIntervalSec=0
+
+[Service]
+ExecStart=%h/.config/hypr/scripts/lock
+Restart=on-failure
+RestartSec=1

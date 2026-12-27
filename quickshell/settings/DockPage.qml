@@ -1,0 +1,47 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import qs
+import qs.parts
+import qs.services
+
+Column {
+    id: root
+    spacing: 22
+    Group {
+        Level { name: "Size"; setting: "dockSize"; low: 28; high: 72; step: 2 }
+        Line { name: "Auto-hide"; Choice { setting: "dockHide"; values: [{ text: "With open windows", value: "room" }, { text: "Always", value: "always" }, { text: "Never", value: "never" }] } }
+        Line { name: "Magnify on hover"; Flip { setting: "dockGrow" } }
+        Line { name: "Window previews"; Flip { setting: "dockPreviews" } }
+        Line { name: "Show unpinned apps"; Flip { setting: "dockOthers" } }
+        Line { name: "Current workspace only"; Flip { setting: "dockHere" } }
+    }
+    Group {
+        title: "Click"
+        Line { name: "Focused app"; Choice { setting: "dockClick"; values: [{ text: "Minimize", value: "minimize" }, { text: "Next window", value: "next" }, { text: "None", value: "none" }] } }
+        Line { name: "Middle click"; Choice { setting: "dockMiddle"; values: [{ text: "New window", value: "new" }, { text: "Close", value: "close" }, { text: "Minimize", value: "minimize" }] } }
+    }
+    Group {
+        title: "Pinned"
+        Repeater {
+            model: ScriptModel { values: Order.apps }
+            Line {
+                id: app
+                required property string modelData
+                readonly property var entry: DesktopEntries.applications.values.length ? DesktopEntries.byId(modelData) : null
+                readonly property int at: Order.apps.indexOf(modelData)
+                name: entry?.name ?? modelData
+                picture: Apps.picture(entry?.icon ?? "")
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.up; enabledHere: app.at > 0; onTapped: Order.move(app.at, app.at - 1) }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.down; enabledHere: app.at < Order.apps.length - 1; onTapped: Order.move(app.at, app.at + 1) }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.close; onTapped: Order.unpin(app.modelData) }
+            }
+        }
+        Field { id: search; width: parent.width; hint: "Pin app" }
+        Repeater {
+            model: ScriptModel { values: { const words = search.text.trim().toLowerCase(); return words ? DesktopEntries.applications.values.filter(a => !a.noDisplay && !Order.apps.includes(a.id) && a.name.toLowerCase().includes(words)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 6) : []; } }
+            Line { id: found; required property var modelData; name: modelData.name; picture: Apps.picture(modelData.icon); Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.plus; onTapped: { Order.pin(found.modelData.id, -1); search.text = ""; } } }
+        }
+    }
+}

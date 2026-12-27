@@ -1,0 +1,65 @@
+# Drawn by boot/make. Change it there.
+desktop-color: "#000000"
+title-text: ""
+terminal-font: "Text Regular 17"
+terminal-box: "terminal_*.png"
+terminal-border: "0"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+
++ circular_progress {
+    id = "__timeout__"
+    left = 50%-456
+    top = 50%-130
+    width = 260
+    height = 260
+    num_ticks = 36
+    ticks_disappear = true
+    start_angle = -64
+    center_bitmap = "none.png"
+    tick_bitmap = "tick.png"
+}
++ label {
+    id = "__timeout__"
+    left = 50%-398
+    top = 50%-45
+    width = 156
+    height = 91
+    align = "left"
+    font = "Dots Regular 91"
+    color = "#f4f4f2"
+    text = "%02d"
+}
+
++ boot_menu {
+    left = 50%-132
+    top = 50%-182
+    width = 642
+    height = 364
+    item_font = "Text Regular 17"
+    item_color = "#f4f4f2"
+    selected_item_color = "#000000"
+    item_pixmap_style = "item_*.png"
+    selected_item_pixmap_style = "chosen_*.png"
+    item_height = 22
+    item_spacing = 26
+    item_padding = 16
+    icon_width = 0
+    icon_height = 0
+    item_icon_space = 0
+    scrollbar = false
+}
+
+# GRUB draws the last one first
++ image {
+    left = 50%-508
+    top = 50%-182
+    file = "timer.png"
+}
++ image {
+    left = 50%-132
+    top = 50%-182
+    file = "list.png"
+}

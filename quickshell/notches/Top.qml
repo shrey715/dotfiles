@@ -1,0 +1,228 @@
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import Quickshell
+import Quickshell.Hyprland
+import Quickshell.Wayland
+import qs
+import qs.parts
+import qs.services
+
+// Three notches along the top, in one see-through window. It is only as large as the screen while something is
+// open, because every pixel costs memory and is drawn again each time, seen or not. The mask lets the pointer
+// through everywhere else, until something is open: then a click beside it closes it. The room they need is kept
+// free by Reserve.qml.
+PanelWindow {
+    id: root
+    readonly property string monitor: screen.name
+    readonly property string open: Ui.screen === monitor ? Ui.open : ""
+    readonly property var toast: Ui.screen === monitor ? Ui.toast : null
+
+    anchors { top: true; left: true; right: true }
+    readonly property bool tall: busy || left.height > 60 || right.height > 60 || Math.max(middle.height, middle.bodyHeight) > 200
+    implicitHeight: tall ? screen.height : 220
+    exclusionMode: ExclusionMode.Ignore
+    readonly property bool busy: !["", "overview", "leave", "launcher", "board", "arrange"].includes(open)
+    color: "transparent"
+    WlrLayershell.namespace: "notches"
+    WlrLayershell.keyboardFocus: busy ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+
+    // With no windows the desktop shows the time itself, so the notches tuck away.
+    // They come back while something is open, or when the pointer touches the top edge.
+    readonly property bool bare: !(Hyprland.monitorFor(screen)?.activeWorkspace?.toplevels.values.length)
+    readonly property bool tucked: open === "arrange" || Prefs.now.barTuck && bare && !open && !touch.hovered && !late.running
+    Item {
+        anchors.fill: parent
+        HoverHandler { id: touch; onHoveredChanged: if (!hovered) late.restart() }
+        Timer { id: late; interval: 600 }
+    }
+    Item { id: strip; width: parent.width; height: 3 }
+
+    MouseArea { id: beside; anchors.fill: parent; enabled: root.busy; acceptedButtons: Qt.AllButtons; onPressed: Ui.close() }
+    mask: Region {
+        Region { item: root.busy ? beside : null }
+        Region { item: root.bare ? strip : null }
+        Region { item: left }
+        Region { item: middle }
+        Region { item: right }
+    }
+    Shortcut { sequence: "Escape"; enabled: root.busy; onActivated: Ui.page ? Ui.page = "" : Ui.close() }
+
+    // ---- left: workspaces
+
+    Notch {
+        id: left
+        readonly property Item view: ({ window: windowMenu })[root.open]?.item ?? null
+        readonly property bool big: root.open === "window"
+        x: Theme.edge
+        y: root.tucked || !big && !Prefs.sides.left.length ? -Theme.bar - 6 : 0
+        Behavior on y { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
+        bodyWidth: big ? (view?.width ?? 300) + Theme.pad * 2 : start.width + 14
+        bodyHeight: big ? (view?.height ?? 200) + Theme.bar + Theme.pad : Theme.bar
+        corner: big ? 28 : 16
+        glass: big ? 1 : Prefs.now.barGlass
+        quick: !big && height < Theme.bar + 2
+
+        Row { id: start; x: 5; height: Theme.bar; spacing: 3; Repeater { model: Prefs.sides.left; BarPiece { required property string modelData; kind: modelData; monitor: root.monitor } } }
+        View { id: windowMenu; x: Theme.pad; y: Theme.bar; shown: root.open === "window"; sourceComponent: WindowMenu {} }
+    }
+
+    // ---- middle: the clock, and whatever is new
+
+    Notch {
+        id: middle
+        readonly property string now: ["hub", "clips", "symbols", "keys", "clockMenu"].includes(root.open) ? root.open : Clocks.ringing.length ? "ring" : root.toast?.kind ?? "clock"
+        readonly property Item view: ({ hub, clips, symbols, keys, clockMenu, level, words, gauge, track, ring, notification: notice })[now]?.item ?? null
+        readonly property int around: ["hub", "keys", "clockMenu"].includes(now) ? Theme.pad : 0
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: now === "clock" && (root.tucked || !Prefs.sides.middle.length && !Record.on) ? -Theme.bar - 6 : 0
+        Behavior on y { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
+        bodyWidth: now === "clock" ? clock.width + 28 : (view?.width ?? 300) + around * 2
+        bodyHeight: now === "clock" ? Theme.bar : (view?.height ?? Theme.bar) + around * 2
+        glass: now === "clock" ? Prefs.now.barGlass : 1
+        corner: now === "clock" ? 16 : now === "level" || now === "words" ? 20 : 28
+
+        HoverHandler { onHoveredChanged: Ui.hold(hovered) }
+        MouseArea { anchors.fill: parent; enabled: middle.now === "clock"; acceptedButtons: Qt.LeftButton | Qt.RightButton; cursorShape: Qt.PointingHandCursor; onClicked: mouse => Ui.toggle(mouse.button === Qt.RightButton ? "clockMenu" : "hub", root.monitor) }
+
+        Row {
+            id: clock
+            anchors.horizontalCenter: parent.horizontalCenter
+            height: Theme.bar
+            spacing: 3
+            opacity: middle.now === "clock" ? 1 : 0
+            Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+            // While a video is made there is a way to end it, whatever you put in the bar.
+            BarPiece { kind: "record"; monitor: root.monitor; visible: Record.on && ![...Prefs.sides.left, ...Prefs.sides.middle, ...Prefs.sides.right].includes("record") }
+            Repeater { model: Prefs.sides.middle; BarPiece { required property string modelData; kind: modelData; monitor: root.monitor; sits: middle.now === "clock" } }
+        }
+
+        View { id: hub; x: Theme.pad; y: Theme.pad; shown: middle.now === "hub"; sourceComponent: Hub {} }
+        View {
+            id: clockMenu
+            x: Theme.pad
+            y: Theme.pad
+            shown: middle.now === "clockMenu"
+            sourceComponent: Menu {
+                rows: [
+                    { icon: Notifs.quiet ? Icons.bellOff : Icons.bell, text: "Do not disturb", on: Notifs.quiet, run: () => Notifs.quiet = !Notifs.quiet },
+                    Notifs.list.length > 0 && { icon: Icons.close, text: "Clear notifications", run: () => Notifs.clear() },
+                    "line",
+                    { icon: Icons.clip, text: "Clipboard", key: "Super V", run: () => Qt.callLater(Ui.toggle, "clips", root.monitor) },
+                    { icon: Icons.free, text: "Floating workspace", key: "Super T", run: () => Quickshell.execDetached(["hyprctl", "eval", 'require("free")()']) },
+                    { icon: Icons.cog, text: "Settings", key: "Super I", run: () => Prefs.shown = true },
+                    { icon: Icons.list, text: "Keyboard shortcuts", key: "Super /", run: () => Qt.callLater(Ui.toggle, "keys", root.monitor) },
+                    { icon: Icons.again, text: "Restart shell", run: () => Quickshell.execDetached(["systemctl", "--user", "restart", "quickshell"]) }
+                ]
+            }
+        }
+        View { id: keys; x: Theme.pad; y: Theme.pad; shown: middle.now === "keys"; sourceComponent: Shortcuts {} }
+        View { id: clips; shown: middle.now === "clips"; sourceComponent: ClipList { onClosed: Ui.close() } }
+        View { id: symbols; shown: middle.now === "symbols"; sourceComponent: Symbols { onClosed: Ui.close() } }
+        View {
+            id: level
+            shown: middle.now === "level"
+            sourceComponent: Item {
+                width: 300
+                height: 52
+                Icon { x: 18; anchors.verticalCenter: parent.verticalCenter; path: Ui.level?.icon ?? Icons.sound; color: Ui.level?.dim ? Theme.soft : Theme.accent }
+                DotBar {
+                    x: 48
+                    anchors.verticalCenter: parent.verticalCenter
+                    columns: 24
+                    rows: 2
+                    value: (Ui.level?.value ?? 0) / (Ui.level?.most ?? 1)
+                    color: Ui.level?.dim ? Theme.soft : Theme.ink
+                    last: Ui.level?.dim ? Theme.soft : Theme.second
+                }
+                Dots { anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter } text: Math.round((Ui.level?.value ?? 0) * 100); pitch: 3; dot: 2; unlit: 0 }
+            }
+        }
+        View {
+            id: words
+            shown: middle.now === "words"
+            sourceComponent: Row {
+                height: 48
+                spacing: 12
+                leftPadding: 20
+                rightPadding: Ui.words?.choice ? 9 : 22
+                Icon { anchors.verticalCenter: parent.verticalCenter; path: Ui.words?.icon ?? ""; color: Ui.words?.alert ? Theme.alert : Theme.accent }
+                Label { height: 48; verticalAlignment: Text.AlignVCenter; text: Ui.words?.text ?? ""; strong: true }
+                Pick { visible: !!Ui.words?.choice; anchors.verticalCenter: parent.verticalCenter; text: Ui.words?.choice ?? ""; on: true; onTapped: { const run = Ui.words.run; Ui.toast = null; run(); } }
+            }
+        }
+        View {
+            id: gauge
+            shown: middle.now === "gauge"
+            sourceComponent: Item {
+                readonly property var it: Ui.gauge
+                width: 372
+                height: 76
+                Icon { x: 22; y: 17; path: parent.it?.icon ?? ""; size: 20; color: parent.it?.alert ? Theme.alert : Theme.ink }
+                Label { x: 54; y: 15; text: parent.it?.text ?? ""; strong: true }
+                DotBar { x: 54; y: 46; columns: parent.it?.choice ? 24 : 42; pitch: 7; dot: 5; value: parent.it?.value ?? 0; color: parent.it?.alert ? Theme.alert : Theme.ink; last: Theme.second }
+                Pick { visible: !!parent.it?.choice; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } text: parent.it?.choice ?? ""; on: true; onTapped: { const run = parent.it.run; Ui.toast = null; run(); } }
+            }
+        }
+        View { id: ring; shown: middle.now === "ring"; sourceComponent: Ring {} }
+        View { id: track; shown: middle.now === "track"; sourceComponent: Player { width: Theme.panel; height: implicitHeight } }
+        View {
+            id: notice
+            shown: middle.now === "notification"
+            sourceComponent: Notice { width: Theme.panel + 20; height: implicitHeight; it: Ui.notice?.it ?? null; onDone: Ui.toast = null }
+        }
+    }
+
+    // ---- right: status
+
+    Notch {
+        id: right
+        readonly property bool big: ["control", "statusMenu", "tray"].includes(root.open)
+        readonly property Item view: ({ control, statusMenu, tray: trayMenu })[root.open]?.item ?? null
+        anchors { right: parent.right; rightMargin: Theme.edge }
+        y: root.tucked || !big && !Prefs.sides.right.length ? -Theme.bar - 6 : 0
+        Behavior on y { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
+        bodyWidth: big ? Math.max(view?.width ?? 0, 272) + Theme.pad * 2 : status.width + 20
+        bodyHeight: big ? (view?.implicitHeight ?? 200) + Theme.bar + Theme.pad : Theme.bar
+        corner: big ? 28 : 16
+        glass: big ? 1 : Prefs.now.barGlass
+        quick: !big && height < Theme.bar + 2
+
+        MouseArea {
+            width: parent.width
+            height: Theme.bar
+            cursorShape: Qt.PointingHandCursor
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: mouse => Ui.toggle(mouse.button === Qt.RightButton ? "statusMenu" : "control", root.monitor)
+            onWheel: wheel => Audio.step(Math.sign(wheel.angleDelta.y))
+        }
+        Row {
+            id: status
+            anchors { right: parent.right; rightMargin: 14 }
+            height: Theme.bar
+            spacing: 3
+            Repeater { model: Prefs.sides.right; BarPiece { required property string modelData; kind: modelData; monitor: root.monitor } }
+        }
+        View { id: control; x: Theme.pad; y: Theme.bar; shown: root.open === "control"; sourceComponent: Control {} }
+        View { id: trayMenu; x: Theme.pad; y: Theme.bar; shown: root.open === "tray"; sourceComponent: TrayMenu {} }
+        View {
+            id: statusMenu
+            x: Theme.pad
+            y: Theme.bar
+            shown: root.open === "statusMenu"
+            function page(name: string): void { Ui.tab = 0; Ui.visit(name, root.monitor); }
+            sourceComponent: Menu {
+                rows: [
+                    { icon: Icons.wifi, text: "Network", run: () => Qt.callLater(statusMenu.page, "network") },
+                    { icon: Icons.shield, text: Net.vpnOn ? "Disconnect VPN" : "Connect VPN", on: Net.vpnOn, run: () => Net.toggleVpn() },
+                    { icon: Icons.bluetooth, text: "Bluetooth", run: () => Qt.callLater(statusMenu.page, "bluetooth") },
+                    { icon: Icons.sun, text: "Brightness", run: () => Qt.callLater(statusMenu.page, "bright") },
+                    { icon: Icons.bolt, text: "Battery", run: () => Qt.callLater(statusMenu.page, "battery") },
+                    "line",
+                    { icon: Audio.muted ? Icons.muted : Icons.sound, text: "Mute sound", on: Audio.muted, run: () => Audio.sink.muted = !Audio.sink.muted },
+                    { icon: Audio.micMuted ? Icons.micOff : Icons.mic, text: "Mute microphone", on: Audio.micMuted, run: () => Audio.source.muted = !Audio.source.muted }
+                ]
+            }
+        }
+    }
+}

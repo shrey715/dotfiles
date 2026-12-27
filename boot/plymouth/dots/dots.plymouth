@@ -1,0 +1,56 @@
+# Drawn by boot/make. Change it there.
+[Plymouth Theme]
+Name=Dots
+Description=A ring of dots on black
+ModuleName=two-step
+
+[two-step]
+Font=Ubuntu Sans Mono 12
+TitleFont=Ubuntu Sans Mono 20
+ImageDir=/usr/share/plymouth/themes/dots
+HorizontalAlignment=.5
+VerticalAlignment=.5
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.5
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.3
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x000000
+BackgroundEndColor=0x000000
+ProgressBarBackgroundColor=0x262626
+ProgressBarForegroundColor=0xf4f4f2
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+
+[reboot]
+UseEndAnimation=false
+
+[updates]
+SuppressMessages=true
+UseProgressBar=true
+ProgressBarShowPercentComplete=true
+UseEndAnimation=false
+
+[system-upgrade]
+SuppressMessages=true
+UseProgressBar=true
+ProgressBarShowPercentComplete=true
+UseEndAnimation=false
+
+[firmware-upgrade]
+SuppressMessages=true
+UseProgressBar=true
+ProgressBarShowPercentComplete=true
+UseEndAnimation=false
+
+[system-reset]
+SuppressMessages=true
+UseProgressBar=true
+ProgressBarShowPercentComplete=true
+UseEndAnimation=false

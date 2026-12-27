@@ -1,0 +1,66 @@
+/* For GTK 3 and 4 apps, such as Thunar. The colors are in colors.css, and yours from Settings come after them. */
+@import url("colors.css");
+@import url("../desktop/gtk-colors.css");
+@define-color theme_bg_color @dots_ground;
+@define-color theme_fg_color @dots_ink;
+@define-color theme_base_color @dots_ground;
+@define-color theme_text_color @dots_ink;
+/* What is selected is dark grey, not white: the icons are white. */
+@define-color theme_selected_bg_color @dots_line;
+@define-color theme_selected_fg_color @dots_ink;
+@define-color theme_unfocused_selected_bg_color @dots_raised;
+@define-color theme_unfocused_selected_fg_color @dots_ink;
+@define-color theme_unfocused_bg_color @dots_ground;
+@define-color theme_unfocused_fg_color @dots_ink;
+@define-color theme_unfocused_base_color @dots_ground;
+@define-color theme_unfocused_text_color @dots_ink;
+@define-color insensitive_fg_color @dots_dim;
+@define-color borders @dots_raised;
+@define-color accent_bg_color @dots_ink;
+@define-color accent_fg_color @dots_ground;
+@define-color accent_color @dots_ink;
+@define-color destructive_bg_color @dots_tint;
+@define-color window_bg_color @dots_ground;
+@define-color window_fg_color @dots_ink;
+@define-color view_bg_color @dots_ground;
+@define-color view_fg_color @dots_ink;
+@define-color headerbar_bg_color @dots_ground;
+@define-color headerbar_fg_color @dots_ink;
+@define-color sidebar_bg_color @dots_side;
+@define-color card_bg_color @dots_card;
+@define-color dialog_bg_color @dots_card;
+@define-color popover_bg_color @dots_card;
+
+window, .background, headerbar, .titlebar, toolbar, menubar, statusbar, notebook > stack, .view, iconview, treeview.view, scrolledwindow { background-color: @dots_ground; background-image: none; color: @dots_ink; }
+headerbar, .titlebar, toolbar, menubar { border: none; box-shadow: none; }
+.sidebar, .sidebar .view, placessidebar { background-color: @dots_side; border: none; }
+separator, paned > separator { background-color: @dots_entry; background-image: none; }
+
+button { background-image: none; background-color: transparent; border: none; border-radius: 12px; box-shadow: none; text-shadow: none; color: @dots_ink; }
+button:hover { background-color: @dots_raised; }
+button:active, button:checked { background-color: @dots_ink; color: @dots_ground; }
+button:checked image, button:active image { color: @dots_ground; }
+button.suggested-action { background-color: @dots_ink; color: @dots_ground; }
+button.destructive-action { background-color: @dots_tint; color: @dots_ground; }
+
+entry { background-color: @dots_entry; background-image: none; border: 1px solid transparent; border-radius: 14px; box-shadow: none; color: @dots_ink; }
+entry:focus { border-color: @dots_ink; }
+
+.view:selected, iconview:selected, treeview.view:selected, row:selected, .sidebar .view:selected { background-color: @dots_line; color: @dots_ink; border-radius: 12px; }
+.view:selected:backdrop, iconview:selected:backdrop, treeview.view:selected:backdrop, row:selected:backdrop { background-color: @dots_raised; color: @dots_ink; }
+/* Thunar draws the highlight itself, and multiplies a selected icon by this color. White leaves it as it is. */
+.standard-view .view:selected, .standard-view .view:selected:focus, .standard-view .view:selected:backdrop, .standard-view .view:active { background-color: #ffffff; color: @dots_ink; }
+selection { background-color: @dots_ink; color: @dots_ground; }
+
+menu, .menu, .context-menu, popover, popover > contents { background-color: @dots_card; border: 1px solid @dots_raised; border-radius: 14px; padding: 6px; color: @dots_ink; }
+menubar > menuitem { box-shadow: none; }
+menuitem { border-radius: 9px; padding: 6px 10px; }
+menuitem:hover { background-color: @dots_line; color: @dots_ink; }
+
+scrollbar, scrollbar trough { background-color: transparent; border: none; }
+scrollbar slider { background-color: @dots_line; border-radius: 6px; min-width: 6px; min-height: 40px; }
+scrollbar slider:hover { background-color: @dots_soft; }
+progressbar progress, scale highlight { background-color: @dots_ink; background-image: none; }
+progressbar trough, scale trough { background-color: @dots_raised; background-image: none; }
+check:checked, radio:checked, switch:checked { background-color: @dots_tint; background-image: none; color: @dots_ink; border-color: transparent; }
+tooltip, tooltip.background { background-color: @dots_card; border: 1px solid @dots_raised; border-radius: 10px; color: @dots_ink; }

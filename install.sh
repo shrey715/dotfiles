@@ -1,0 +1,60 @@
+#!/bin/bash
+# Links these dotfiles into your home folder. What was there before is kept next to it, ending in .before-dotfiles
+set -euo pipefail
+here=$(cd "$(dirname "$0")" && pwd)
+
+link() { # what, where
+    mkdir -p "$(dirname "$2")"
+    [ "$(readlink -f "$2" 2>/dev/null)" = "$here/$1" ] && return
+    if [ -e "$2" ] || [ -L "$2" ]; then mv -T --backup=numbered "$2" "$2.before-dotfiles"; fi
+    ln -s "$here/$1" "$2"
+    echo "$2"
+}
+c=${XDG_CONFIG_HOME:-$HOME/.config}
+link quickshell "$c/quickshell"
+link hypr "$c/hypr"
+link kitty "$c/kitty"
+link nvim "$c/nvim"
+link gtk/gtk.css "$c/gtk-3.0/gtk.css"
+link gtk/gtk.css "$c/gtk-4.0/gtk.css"
+link gtk/colors.css "$c/gtk-3.0/colors.css"
+link gtk/colors.css "$c/gtk-4.0/colors.css"
+link gtk/settings.ini "$c/gtk-3.0/settings.ini"
+link gtk/settings.ini "$c/gtk-4.0/settings.ini"
+link thunar/uca.xml "$c/Thunar/uca.xml"
+link thunar/helpers.rc "$c/xfce4/helpers.rc"
+link thunar/xdg-terminals.list "$c/xdg-terminals.list"
+link thunar/kitty.desktop "${XDG_DATA_HOME:-$HOME/.local/share}/xfce4/helpers/kitty.desktop"
+link bin/updates "$HOME/.local/bin/updates"
+link bin/agenda "$HOME/.local/bin/agenda"
+link cava/config "$c/cava/config"
+link fastfetch/config.jsonc "$c/fastfetch/config.jsonc"
+link btop/dots.theme "$c/btop/themes/dots.theme"
+link starship/starship.toml "$c/starship.toml"
+link portal/hyprland-portals.conf "$c/xdg-desktop-portal/hyprland-portals.conf"
+link systemd/hyprland-session.target "$c/systemd/user/hyprland-session.target"
+link systemd/quickshell.service "$c/systemd/user/quickshell.service"
+link systemd/clipboard@.service "$c/systemd/user/clipboard@.service"
+link systemd/kdeconnect.service "$c/systemd/user/kdeconnect.service"
+link systemd/lockscreen.service "$c/systemd/user/lockscreen.service"
+
+mkdir -p "$c/commands" "$c/desktop"
+chmod 700 "$c/commands" "$c/desktop"
+touch "$c/desktop/gtk-colors.css" "$c/desktop/kitty-colors.conf"
+[ -e "$c/commands/commands.json" ] || cp "$here/commands.example.json" "$c/commands/commands.json"
+[ -e "$c/desktop/idle.conf" ] || touch "$c/desktop/idle.conf"
+[ -e "$c/hypr/hyprsunset.conf" ] || printf 'profile {\n    time = 6:30\n    identity = true\n}\n\nprofile {\n    time = 19:00\n    temperature = 5000\n}\n' > "$c/hypr/hyprsunset.conf"
+[ -e "$c/wallpaper.jpg" ] || echo "Next: link a picture to $c/wallpaper.jpg"
+[ -e "$HOME/.face" ] || echo "Next: put your picture at ~/.face"
+systemctl --user daemon-reload
+systemctl --user enable quickshell.service clipboard@text.service clipboard@image.service kdeconnect.service 2>/dev/null
+# The shell asks for passwords itself (quickshell/services/Permit.qml). Only one program can.
+systemctl --user mask --now hyprpolkitagent.service 2>/dev/null || true
+"$here/quickshell/icons/make"
+for setting in "cursor-theme Bibata-Modern-Ice" "cursor-size 24" "icon-theme Dots"; do gsettings set org.gnome.desktop.interface $setting; done
+"$here/theme/apply"
+[ -e "$HOME/.face" ] && "$here/fastfetch/logo"
+# Settings needs desk-ask, so without rustc this stops here.
+mkdir -p "$HOME/.local/bin"
+[ "$HOME/.local/bin/desk-ask" -nt "$here/bin/desk-ask.rs" ] || rustc --edition 2024 -O -C panic=abort -C strip=symbols -C overflow-checks=on "$here/bin/desk-ask.rs" -o "$HOME/.local/bin/desk-ask"
+echo "Done. Log out and into Hyprland. For the login screen: ./sddm/install.sh."

@@ -1,0 +1,87 @@
+#!/usr/bin/env python3
+"""Gives other programs the colors you chose in Settings: GTK apps, KDE apps (Kate, Okular, Gwenview, Ark) and kitty.
+Without a choice they are black, white and one red."""
+import configparser, json, os, subprocess
+from pathlib import Path
+
+config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+data_home = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share")
+try:
+    chosen = json.loads((config_home / "desktop/settings.json").read_text())
+except (OSError, ValueError):
+    chosen = {}
+rgb = lambda text: tuple(int(text[i:i + 2], 16) for i in (1, 3, 5))
+ground, face, tint = (rgb(chosen.get(k, d)) for k, d in (("ground", "#000000"), ("ink", "#f4f4f2"), ("tint", "#f2383c")))
+mix = lambda part: tuple(round(g + (f - g) * part) for g, f in zip(ground, face))
+word = lambda c: ",".join(map(str, c))
+code = lambda c: "#%02x%02x%02x" % c
+black, card, raised, line, ink, soft, red = map(word, (ground, mix(0.078), mix(0.155), mix(0.24), face, mix(0.64), tint))
+
+
+def group(ground, other, face=ink):
+    return {"BackgroundNormal": ground, "BackgroundAlternate": other, "ForegroundNormal": face, "ForegroundInactive": soft, "ForegroundActive": ink, "ForegroundLink": ink,
+            "ForegroundVisited": soft, "ForegroundNegative": red, "ForegroundNeutral": "217,190,134", "ForegroundPositive": "163,190,140", "DecorationFocus": ink, "DecorationHover": soft}
+
+
+colors = {
+    "Window": group(black, card), "View": group(black, card), "Button": group(raised, card), "Header": group(black, card), "Tooltip": group(card, black),
+    "Complementary": group(black, card), "Selection": {**group(line, raised), "ForegroundInactive": ink},
+}
+colors_file = data_home / "color-schemes/Dots.colors"
+globals_file = config_home / "kdeglobals"
+
+
+def change(file, sections, drop=()):
+    config = configparser.RawConfigParser(strict=False, delimiters=("=",), comment_prefixes=("#",), interpolation=None)
+    config.optionxform = str
+    if file.exists():
+        config.read_string(file.read_text())
+    for name in [s for s in config.sections() if s.startswith(tuple(drop))] if drop else []:
+        config.remove_section(name)
+    for section, values in sections.items():
+        if not config.has_section(section):
+            config.add_section(section)
+        for key, value in values.items():
+            config[section][key] = value
+    file.parent.mkdir(parents=True, exist_ok=True)
+    with open(file, "w") as out:
+        config.write(out, space_around_delimiters=False)
+
+
+scheme = {f"Colors:{name}": values for name, values in colors.items()}
+scheme["WM"] = {"activeBackground": black, "activeForeground": ink, "inactiveBackground": black, "inactiveForeground": soft}
+scheme["ColorEffects:Inactive"] = {"Enable": "false"}
+change(colors_file, {"General": {"ColorScheme": "Dots", "Name": "Dots"}, **scheme})
+# Outside Plasma they only look for the name of a scheme, under UiSettings.
+change(globals_file, {"General": {"ColorScheme": "Dots", "AccentColor": red}, "UiSettings": {"ColorScheme": "Dots"}, "Icons": {"Theme": "Dots"}, **scheme}, drop=("Colors:", "ColorEffects:"))
+
+desktop = config_home / "desktop"
+desktop.mkdir(parents=True, exist_ok=True)
+plain = not any(k in chosen for k in ("ground", "ink", "tint"))
+(desktop / "gtk-colors.css").write_text("" if plain else "/* Written by theme/apply */\n" + "".join(f"@define-color dots_{name} {code(c)};\n" for name, c in {
+    "ground": ground, "side": mix(0.05), "card": mix(0.078), "entry": mix(0.11), "raised": mix(0.155), "line": mix(0.24), "dim": mix(0.45), "soft": mix(0.64), "ink": face, "tint": tint}.items()))
+kitty = desktop / "kitty-colors.conf"
+if plain:
+    kitty.write_text("")
+else:
+    kitty.write_text(f"""# Written by theme/apply
+background {code(ground)}
+foreground {code(face)}
+selection_background {code(face)}
+selection_foreground {code(ground)}
+cursor {code(tint)}
+cursor_text_color {code(ground)}
+url_color {code(face)}
+active_border_color {code(face)}
+inactive_border_color {code(mix(0.155))}
+active_tab_background {code(face)}
+active_tab_foreground {code(ground)}
+inactive_tab_background {code(mix(0.11))}
+inactive_tab_foreground {code(mix(0.64))}
+color0 {code(mix(0.155))}
+color1 {code(tint)}
+color7 {code(mix(0.85))}
+color8 {code(mix(0.45))}
+color15 {code(face)}
+""")
+subprocess.run(["pkill", "-USR1", "-x", "kitty"])  # open terminals read their colors again

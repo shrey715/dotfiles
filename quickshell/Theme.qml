@@ -1,0 +1,32 @@
+pragma Singleton
+
+import QtQuick
+import Quickshell
+import qs.services
+
+// Every color, size and font of the shell. Black, white and one red, unless you chose others.
+Singleton {
+    // Three colors make all the others. The Colors page of Settings changes them.
+    readonly property color ground: Prefs.now.ground   // notches and dock
+    readonly property color ink: Prefs.now.ink
+    readonly property color second: Prefs.now.tint     // what is new, or today
+    readonly property color card: mix(0.078)           // panels inside them
+    readonly property color raised: mix(0.155)         // buttons and tracks
+    readonly property color soft: mix(0.64)            // second line of text
+    readonly property color accent: ink                // whatever is on
+    readonly property color alert: Prefs.now.tint
+    function mix(part: real): color { return Qt.rgba(ground.r + (ink.r - ground.r) * part, ground.g + (ink.g - ground.g) * part, ground.b + (ink.b - ground.b) * part, 1); }
+
+    readonly property string font: "JetBrainsMono Nerd Font"
+
+    readonly property int bar: Prefs.now.barHeight      // height of a closed notch
+    readonly property int ear: 14      // the curve where a notch meets the edge
+    readonly property int edge: 26     // from the side of the screen to the first notch
+    readonly property int pad: 14
+    readonly property int gap: 10
+    readonly property int panel: 372   // width of what is inside an open notch
+    readonly property int round: 20
+
+    readonly property int fast: 140
+    readonly property int slow: 380
+}

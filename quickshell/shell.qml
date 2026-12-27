@@ -1,0 +1,98 @@
+//@ pragma UseQApplication
+
+import QtQuick
+import Quickshell
+import Quickshell.Io
+import qs
+import qs.commands as Commands
+import qs.desk
+import qs.dock
+import qs.monitor as Monitor
+import qs.notches
+import qs.overview
+import qs.services as Services
+import qs.settings as Settings
+import qs.shot
+
+ShellRoot {
+    Variants {
+        model: Quickshell.screens
+        Scope {
+            id: one
+            required property var modelData
+            Reserve { screen: one.modelData }
+            Top { screen: one.modelData }
+            Dock { screen: one.modelData }
+            Desk { screen: one.modelData; monitor: one.modelData.name }
+            Edge { screen: one.modelData; monitor: one.modelData.name }
+            WindowPopup { screen: one.modelData; monitor: one.modelData.name }
+            Corners { screen: one.modelData }
+            Found { screen: one.modelData }
+            Shot { screen: one.modelData }
+            Editor { screen: one.modelData; monitor: one.modelData.name }
+            Switcher { screen: one.modelData; monitor: one.modelData.name }
+            Overview { screen: one.modelData; monitor: one.modelData.name }
+            Leave { screen: one.modelData; monitor: one.modelData.name }
+            Finder { screen: one.modelData; monitor: one.modelData.name }
+            // Made when it is opened, and gone again once it has faded out
+            LazyLoader {
+                id: arranging
+                readonly property bool wanted: Ui.open === "arrange" && Ui.screen === one.modelData.name
+                onWantedChanged: if (wanted) active = true
+                Arrange { screen: one.modelData; monitor: one.modelData.name; onGone: Qt.callLater(() => { if (!arranging.wanted) arranging.active = false; }) }
+            }
+            Permit { screen: one.modelData; monitor: one.modelData.name }
+        }
+    }
+
+    Commands.Window {}
+    Settings.Window {}
+    Monitor.Window {}
+    IpcHandler { target: "monitor"; function toggle(): void { Ui.close(); Services.Load.shown = !Services.Load.shown; } }
+    IpcHandler {
+        target: "commands"
+        function toggle(): void { Ui.close(); Services.Commands.shown = !Services.Commands.shown; }
+        // One that asks for something opens the launcher with its name filled in.
+        function run(name: string): void { if (Services.Commands.find(name)?.ask) Ui.ask(name); else Services.Commands.run(name, ""); }
+    }
+    // qs ipc call settings set cursor Bibata-Modern-Classic
+    IpcHandler {
+        target: "settings"
+        function toggle(): void { Ui.close(); Services.Prefs.shown = !Services.Prefs.shown; }
+        function open(part: string): void { Ui.close(); Services.Prefs.visit(part); }
+        function wallpaper(file: string): void { Services.Prefs.hang(file); }
+        function set(name: string, value: string): void { if (name in Services.Prefs.standard) Services.Prefs.set(name, typeof Services.Prefs.standard[name] === "string" ? value : JSON.parse(value)); }
+    }
+    IpcHandler { target: "sound"; function step(by: int): void { Services.Audio.step(by); } function talk(on: bool): void { Services.Audio.talk(on); } }
+    IpcHandler { target: "session"; function menu(): void { Ui.leave(0, ""); } function leave(): void { if (Services.Prefs.now.leaveAsk) Ui.leave(2, ""); else Services.Session.leave("logout"); } }
+    // The keys for the light of the screen and of the keyboard
+    IpcHandler { target: "light"; function keys(by: int): void { Services.Brightness.step(by); } function screen(by: int): void { Services.Brightness.nudge(by); } }
+    // From the menu of Thunar
+    IpcHandler { target: "phone"; function send(files: string): void { Services.Phones.give(files); } }
+    IpcHandler {
+        target: "window"
+        function menu(x: int, y: int, kind: string): void { Ui.close(); Services.Tasks.menu = { x, y, screen: Ui.here, barred: kind === "bar" }; }
+    }
+    // The lid and the power button, from Hyprland
+    IpcHandler {
+        target: "power"
+        function lid(state: string): void { Services.Buttons.lid(state === "closed"); }
+        function button(): void { Services.Buttons.button(); }
+    }
+    Component.onCompleted: { Services.Buttons.start(); Services.Walls.start(); Services.Session.start(); Services.Permit.start(); Services.Game.start(); Services.Clocks.start(); Services.Agenda.start(); Services.Tooth.start(); Services.Record.look(); }
+    IpcHandler {
+        target: "shot"
+        function start(): void { Ui.close(); Services.Shot.start(); }
+        function cancel(): void { Services.Shot.cancel(); }
+        function video(): void { Ui.close(); Services.Shot.film(); }
+    }
+    // qs ipc call notch toggle hub|control|overview|launcher|keys
+    IpcHandler {
+        target: "notch"
+        function toggle(name: string): void { Ui.toggle(name, ""); }
+        function close(): void { Ui.close(); }
+        function arrange(what: string): void { Ui.arrange(what, ""); }
+        function clear(): void { Services.Notifs.clear(); }
+        function say(icon: string, text: string): void { Ui.show({ kind: "words", icon: Icons[icon] ?? Icons.bell, text }, 1800); }
+    }
+}

@@ -1,0 +1,14 @@
+#!/bin/bash
+# screenshot area|screen|window: saves to Pictures/Screenshots and copies it.
+set -euo pipefail
+folder="$(xdg-user-dir PICTURES)/Screenshots"
+file="$folder/$(date +%Y-%m-%d_%H-%M-%S).png"
+mkdir -p "$folder"
+
+case "${1:-area}" in
+    area)   shape=$(slurp -d -b 00000088 -c f4f4f2 -s 00000000) || exit 0; grim -g "$shape" "$file" ;;
+    window) grim -g "$(hyprctl -j activewindow | jq -r '"\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')" "$file" ;;
+    screen) grim -o "$(hyprctl -j monitors | jq -r '.[] | select(.focused).name')" "$file" ;;
+esac
+wl-copy --type image/png < "$file"
+notify-send -a Screenshot -i "$file" "Saved and copied" "$(basename "$file")"

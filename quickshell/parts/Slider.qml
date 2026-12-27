@@ -1,0 +1,46 @@
+import QtQuick
+import qs
+
+// Drag, click or scroll. The icon can be tapped.
+Rectangle {
+    id: root
+    property real value: 0
+    property alias icon: icon.path
+    property bool dim: false
+    property string said: Math.round(value * 100)   // what stands at the end
+    property color ground: Theme.raised
+    signal moved(value: real)
+    signal iconTapped
+
+    readonly property int start: 42
+    readonly property int room: width - start - Math.max(52, end.implicitWidth + 28)
+
+    implicitHeight: 40
+    radius: 14
+    color: ground
+
+    Icon { id: icon; x: 13; anchors.verticalCenter: parent.verticalCenter; color: root.dim ? Theme.soft : Theme.ink }
+    DotBar {
+        x: root.start
+        anchors.verticalCenter: parent.verticalCenter
+        columns: Math.floor(root.room / pitch)
+        rows: 3
+        pitch: 7
+        dot: 4
+        value: root.value
+        color: root.dim ? Theme.soft : Theme.ink
+        last: root.dim ? Theme.soft : Theme.second
+    }
+    Label { id: end; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: root.said; size: 13; strong: true }
+
+    MouseArea {
+        anchors.fill: parent
+        property bool onIcon: false
+        cursorShape: Qt.PointingHandCursor
+        function at(x: real): real { return Math.max(0, Math.min(1, (x - root.start) / root.room)); }
+        onPressed: mouse => { onIcon = mouse.x < root.start; if (!onIcon) root.moved(at(mouse.x)); }
+        onPositionChanged: mouse => { if (!onIcon) root.moved(at(mouse.x)); }
+        onReleased: mouse => { if (onIcon && mouse.x < root.start) root.iconTapped(); }
+        onWheel: wheel => root.moved(Math.max(0, Math.min(1, root.value + Math.sign(wheel.angleDelta.y) * 0.04)))
+    }
+}

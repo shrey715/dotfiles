@@ -1,0 +1,24 @@
+#!/bin/bash
+# The light of the screen and of the keyboard: light screen|keys <what>
+#   <what> is a level of the keyboard (0 to 3), a percentage of the screen (1 to 100), or up, down, dim and back.
+#   `dim` remembers what it was for `back`.
+# logind changes it. You may not write to those files yourself, which is why brightnessctl fails.
+case $1 in
+    screen) kind=backlight; for at in /sys/class/backlight/*; do break; done ;;
+    keys)   kind=leds;      for at in /sys/class/leds/*::kbd_backlight; do break; done ;;
+    *)      echo "light screen|keys <what>" >&2; exit 2 ;;
+esac
+[ -r "$at/brightness" ] || exit 0
+now=$(<"$at/brightness") most=$(<"$at/max_brightness") kept="$XDG_RUNTIME_DIR/light-$1"
+if [ "$1" = keys ]; then step=1 low=0 dark=0; else step=$((most / 20)) low=$((most / 100)) dark=$((most / 10)); fi
+case $2 in
+    up)   to=$((now + step)) ;;
+    down) to=$((now - step)) ;;
+    dim)  echo "$now" > "$kept"; to=$((now < dark ? now : dark)) ;;
+    back) [ -r "$kept" ] || exit 0; to=$(<"$kept"); rm -f "$kept" ;;
+    *[!0-9]*|"") echo "light: what is $2?" >&2; exit 2 ;;
+    *)    if [ "$1" = keys ]; then to=$2; else to=$((most * $2 / 100)); fi ;;
+esac
+((to < low)) && to=$low
+((to > most)) && to=$most
+exec busctl call org.freedesktop.login1 /org/freedesktop/login1/session/auto org.freedesktop.login1.Session SetBrightness ssu "$kind" "${at##*/}" "$to"

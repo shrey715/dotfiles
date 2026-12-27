@@ -1,0 +1,6 @@
+#!/bin/sh
+# Rebuilds the Dots icon theme. Run it after installing an app.
+here=$(dirname "$(readlink -f "$0")")
+uv run --quiet --no-project --with PySide6-Essentials python "$here/make.py" 2>&1 | grep -v "^qt.svg"
+gtk-update-icon-cache -qf ~/.local/share/icons/Dots 2>/dev/null
+true

@@ -1,0 +1,261 @@
+#!/usr/bin/python3 -I
+"""Your calendars, for the shell. It answers in JSON.
+
+  agenda list FROM TO        what happens from one day to the other (2026-12-26)
+  agenda add                 reads {title, day, from, to} and puts it in your own calendar
+  agenda drop ID             takes it out again
+  agenda links               the calendars it follows, without their addresses
+  agenda link NAME           reads the address of a calendar (iCal) and follows it
+  agenda unlink ID
+  agenda fetch               gets them all again
+
+An address is as good as a password, so it comes in through a pipe, and stays in a file only you can read.
+"""
+import json, os, re, sys, tempfile, uuid
+from datetime import date, datetime, time, timedelta, timezone
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+folder = lambda name, usual: Path(os.environ.get(name) or Path.home() / usual)
+LINKS = folder("XDG_CONFIG_HOME", ".config") / "desktop/calendars.json"
+CACHE = folder("XDG_CACHE_HOME", ".cache") / "desktop-settings/calendars"
+OWN = folder("XDG_DATA_HOME", ".local/share") / "desktop/calendar.ics"
+MOST = 20_000_000
+
+
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    handle, name = tempfile.mkstemp(dir=path.parent)   # only you can read it, from the first moment
+    with os.fdopen(handle, "w", encoding="utf-8", newline="") as out:
+        out.write(text)
+    os.replace(name, path)
+
+
+def links():
+    try:
+        return [l for l in json.loads(LINKS.read_text()) if isinstance(l, dict)]
+    except (OSError, ValueError):
+        return []
+
+
+# ---- reading iCal
+
+def plain(text):
+    return re.sub(r"\\(.)", lambda m: "\n" if m[1] in "nN" else m[1], text)
+
+
+def events(text):
+    """Every VEVENT as {NAME: [(parameters, value)]}. Alarms inside it are left out."""
+    now, inside = None, 0
+    for line in re.sub(r"\r?\n[ \t]", "", text).splitlines():
+        head, _, value = line.partition(":")
+        # A quoted parameter can have a colon in it.
+        while head.count('"') % 2 and value:
+            more, _, value = value.partition(":")
+            head += ":" + more
+        name, *rest = head.split(";")
+        name = name.upper()
+        if name == "BEGIN":
+            if value.upper() == "VEVENT":
+                now, inside = {}, 0
+            elif now is not None:
+                inside += 1
+        elif name == "END":
+            if value.upper() == "VEVENT" and now is not None:
+                yield now
+                now = None
+            elif now is not None:
+                inside -= 1
+        elif now is not None and not inside:
+            now.setdefault(name, []).append((dict(p.upper().split("=", 1) if "=" not in p else (p.split("=", 1)[0].upper(), p.split("=", 1)[1].strip('"')) for p in rest if "=" in p), value))
+
+
+def moment(parameters, value):
+    """A date for a whole day, or a time that knows its zone."""
+    value = value.strip()
+    if parameters.get("VALUE", "").upper() == "DATE" or re.fullmatch(r"\d{8}", value):
+        return datetime.strptime(value[:8], "%Y%m%d").date()
+    at = datetime.strptime(value[:15], "%Y%m%dT%H%M%S")
+    if value.endswith("Z"):
+        return at.replace(tzinfo=timezone.utc)
+    try:
+        return at.replace(tzinfo=ZoneInfo(parameters["TZID"]))
+    except Exception:
+        return at.replace(tzinfo=here)
+
+
+def lasts(text):
+    m = re.fullmatch(r"([+-]?)P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?", text.strip())
+    if not m:
+        return timedelta()
+    w, d, h, mi, s = (int(v or 0) for v in m.groups()[1:])
+    return timedelta(weeks=w, days=d, hours=h, minutes=mi, seconds=s)
+
+
+def zone():
+    try:
+        return ZoneInfo(os.path.realpath("/etc/localtime").split("zoneinfo/", 1)[1])
+    except Exception:
+        return datetime.now().astimezone().tzinfo
+
+
+here = zone()
+
+
+def between(text, calendar, own, first, last):
+    from dateutil.rrule import rrulestr   # only when there is something to read
+    out, moved, whole = [], {}, list(events(text))
+    for e in whole:
+        if "RECURRENCE-ID" in e and "UID" in e:
+            moved.setdefault(e["UID"][0][1], set()).add(key(moment(*e["RECURRENCE-ID"][0])))
+    for e in whole:
+        try:
+            if e.get("STATUS", [({}, "")])[0][1].upper() == "CANCELLED" or "DTSTART" not in e:
+                continue
+            start = moment(*e["DTSTART"][0])
+            day = not isinstance(start, datetime)
+            end = moment(*e["DTEND"][0]) if "DTEND" in e else start + (lasts(e["DURATION"][0][1]) if "DURATION" in e else timedelta(days=1 if day else 0))
+            length, uid = end - start, e.get("UID", [({}, "")])[0][1]
+            low, high = datetime.combine(first, time.min), datetime.combine(last, time.max)
+            if "RRULE" in e and "RECURRENCE-ID" not in e:
+                # Worked out on the clock of where the event is, so 9:00 stays 9:00 when summer time begins.
+                base = datetime.combine(start, time.min) if day else start.replace(tzinfo=None)
+                rule = e["RRULE"][0][1]
+                until = re.search(r"UNTIL=(\d{8}(?:T\d{6})?)(Z?)", rule)
+                if until:
+                    stop = datetime.strptime(until[1], "%Y%m%dT%H%M%S") if "T" in until[1] else datetime.combine(datetime.strptime(until[1], "%Y%m%d"), time.max)
+                    if until[2] and not day:
+                        stop = stop.replace(tzinfo=timezone.utc).astimezone(start.tzinfo).replace(tzinfo=None)
+                    rule = rule.replace(until[0], "UNTIL=" + stop.strftime("%Y%m%dT%H%M%S"))
+                skip = moved.get(uid, set()) | {key(moment(p, v)) for p, vs in e.get("EXDATE", []) for v in vs.split(",")}
+                starts = [s.date() if day else s.replace(tzinfo=start.tzinfo) for s in rrulestr(rule, dtstart=base).between(low - length - timedelta(days=2), high + timedelta(days=2), inc=True)][:2000]
+                starts += [moment(p, v) for p, vs in e.get("RDATE", []) if p.get("VALUE") != "PERIOD" for v in vs.split(",")]
+                starts = [s for s in starts if key(s) not in skip]
+            else:
+                starts = [start]
+            for s in starts:
+                f = s + length
+                a = datetime.combine(s, time.min) if day else s.astimezone(here).replace(tzinfo=None)
+                b = datetime.combine(f, time.min) if day else f.astimezone(here).replace(tzinfo=None)
+                if a <= high and (b > low or a >= low):
+                    text_of = lambda n: plain(e.get(n, [({}, "")])[0][1]).strip()
+                    out.append({"id": uid if own else "", "title": text_of("SUMMARY") or "No title", "place": text_of("LOCATION")[:200], "from": a.isoformat(timespec="minutes"), "to": b.isoformat(timespec="minutes"), "day": day, "calendar": calendar})
+        except Exception:
+            continue   # one strange event doesn't hide the others
+    return out
+
+
+def key(at):
+    return at.isoformat() if not isinstance(at, datetime) else at.astimezone(timezone.utc).isoformat()
+
+
+def everything(first, last):
+    found = []
+    if OWN.exists():
+        found += between(OWN.read_text(encoding="utf-8", errors="replace"), "", True, first, last)
+    for l in links():
+        file = CACHE / (l["id"] + ".ics")
+        if file.exists():
+            found += between(file.read_text(encoding="utf-8", errors="replace"), l["name"], False, first, last)
+    return sorted(found, key=lambda e: (e["from"], not e["day"], e["title"]))
+
+
+# ---- following others
+
+def get(l):
+    from urllib.request import Request, urlopen
+    try:
+        with urlopen(Request(l["url"], headers={"User-Agent": "calendar"}), timeout=20) as answer:
+            if not answer.geturl().startswith("https://"):
+                raise ValueError
+            raw = answer.read(MOST + 1)
+        text = raw.decode("utf-8", "replace")
+        if len(raw) > MOST or "BEGIN:VCALENDAR" not in text[:2000]:
+            return "That isn't a calendar"
+        write(CACHE / (l["id"] + ".ics"), text)
+        return ""
+    except Exception as e:
+        code = getattr(e, "code", None)
+        return f"The server said {code}" if code else "Can't be reached"   # never the address
+
+
+def fetch(only=None):
+    all = links()
+    for l in all:
+        if only in (None, l["id"]):
+            l["problem"] = get(l)
+            if not l["problem"]:
+                l["when"] = int(datetime.now().timestamp())
+    write(LINKS, json.dumps(all))
+    return all
+
+
+shown = lambda all: [{k: l.get(k) for k in ("id", "name", "when", "problem")} for l in all]
+
+
+# ---- your own
+
+def fold(line):
+    raw, out = line.encode(), []
+    while len(raw) > 73:
+        cut = 73
+        while raw[cut] & 0xC0 == 0x80:
+            cut -= 1
+        out.append(raw[:cut]); raw = b" " + raw[cut:]
+    return b"\r\n".join(out + [raw]).decode()
+
+
+def add(what):
+    title = re.sub(r"([\\;,])", r"\\\1", str(what["title"])[:300]).replace("\n", "\\n")
+    day = date.fromisoformat(what["day"])
+    if what.get("from"):
+        a = datetime.combine(day, time.fromisoformat(what["from"]))
+        b = datetime.combine(day, time.fromisoformat(what["to"])) if what.get("to") else a + timedelta(hours=1)
+        if b <= a:
+            b += timedelta(days=1)
+        name = f";TZID={here.key}" if hasattr(here, "key") else ""
+        when = [f"DTSTART{name}:{a:%Y%m%dT%H%M%S}", f"DTEND{name}:{b:%Y%m%dT%H%M%S}"]
+    else:
+        when = [f"DTSTART;VALUE=DATE:{day:%Y%m%d}", f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}"]
+    old = OWN.read_text(encoding="utf-8", errors="replace") if OWN.exists() else "BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//desktop//agenda//EN\r\nEND:VCALENDAR\r\n"
+    new = ["BEGIN:VEVENT", f"UID:{uuid.uuid4()}", f"DTSTAMP:{datetime.now(timezone.utc):%Y%m%dT%H%M%SZ}", *when, "SUMMARY:" + title, "END:VEVENT"]
+    at = old.rindex("END:VCALENDAR")
+    write(OWN, old[:at] + "\r\n".join(map(fold, new)) + "\r\n" + old[at:])
+
+
+def drop(uid):
+    old = OWN.read_text(encoding="utf-8", errors="replace")
+    write(OWN, re.sub(r"BEGIN:VEVENT\r?\n.*?END:VEVENT\r?\n", lambda m: "" if re.search(rf"^UID:{re.escape(uid)}\s*$", m[0], re.M) else m[0], old, flags=re.S))
+
+
+def main(words):
+    match words:
+        case ["list", first, last]:
+            return everything(date.fromisoformat(first), date.fromisoformat(last))
+        case ["add"]:
+            return add(json.load(sys.stdin))
+        case ["drop", uid]:
+            return drop(uid)
+        case ["links"]:
+            return shown(links())
+        case ["link", name]:
+            url = re.sub(r"^webcal://", "https://", sys.stdin.readline().strip())
+            if not re.fullmatch(r"https://[^\s/]+/\S+", url):
+                return {"problem": "That isn't a link"}
+            one = {"id": uuid.uuid4().hex[:12], "name": name[:60] or "Calendar", "url": url}
+            problem = get(one)
+            if problem:
+                return {"problem": problem}
+            write(LINKS, json.dumps([*links(), {**one, "problem": "", "when": int(datetime.now().timestamp())}]))
+            return shown(links())
+        case ["unlink", which]:
+            write(LINKS, json.dumps([l for l in links() if l["id"] != which]))
+            if re.fullmatch(r"[0-9a-f]{12}", which):
+                (CACHE / (which + ".ics")).unlink(missing_ok=True)
+            return shown(links())
+        case ["fetch"]:
+            return shown(fetch())
+    sys.exit(__doc__)
+
+
+print(json.dumps(main(sys.argv[1:]), ensure_ascii=False))

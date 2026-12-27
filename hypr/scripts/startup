@@ -1,0 +1,8 @@
+#!/bin/bash
+# Opens the apps in ~/.config/autostart, the ones the Settings window lists. systemd makes a unit of each.
+for file in ~/.config/autostart/*.desktop; do
+    [ -e "$file" ] && systemctl --user start "app-$(systemd-escape "$(basename "$file" .desktop)")@autostart.service"
+done
+# Your own scripts, from the Login and logout page
+for file in ~/.config/desktop/login.d/*; do [ -x "$file" ] && [ -f "$file" ] && systemd-run --user --collect --quiet -- "$file"; done
+true

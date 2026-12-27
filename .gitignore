@@ -1,0 +1,6 @@
+# Written by the Commands window
+hypr/commands.lua
+# Written by the Settings window
+hypr/settings.lua
+hypr/shortcuts.lua
+hypr/hyprsunset.conf

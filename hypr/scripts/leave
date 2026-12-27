@@ -1,0 +1,13 @@
+#!/bin/sh
+# leave logout|reboot|poweroff: hyprshutdown asks every app to close first, and shows the ones that still have a
+# question for you. Without it Hyprland just ends, and the apps with it.
+case $1 in
+    logout)   say="Logging out" ;;
+    reboot)   say="Restarting"; then="systemctl reboot" ;;
+    poweroff) say="Shutting down"; then="systemctl poweroff" ;;
+    *) exit 2 ;;
+esac
+# What comes after it only runs once everything is closed, not after Cancel.
+if command -v hyprshutdown > /dev/null; then exec env XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}/hypr/shutdown" hyprshutdown -t "$say" ${then:+--post-cmd "$then"}; fi
+[ -n "$then" ] && exec $then
+exec hyprctl dispatch 'hl.dsp.exit()'

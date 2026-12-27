@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""Draws ~/.face as a small dot matrix for fastfetch, in white and red. Run it again after changing your picture."""
+import subprocess, sys
+from pathlib import Path
+
+face, out = Path.home() / ".face", Path.home() / ".cache/fastfetch-logo.png"
+if not face.exists():
+    sys.exit("There is no picture at ~/.face")
+dots, step = 40, 12
+raw = subprocess.run(["convert", str(face) + "[0]", "-resize", f"{dots}x{dots}^", "-gravity", "center", "-extent", f"{dots}x{dots}", "-normalize", "-depth", "8", "rgb:-"], capture_output=True, check=True).stdout
+pixel = lambda x, y: raw[(y * dots + x) * 3:][:3]
+red = lambda x, y: pixel(x, y)[0] > 90 and pixel(x, y)[0] > 1.7 * max(pixel(x, y)[1:])
+across = [[x for x in range(dots) if red(x, y)] for y in range(dots)]
+down = [[y for y in range(dots) if red(x, y)] for x in range(dots)]
+within = lambda at, line: bool(line) and line[0] <= at <= line[-1]
+svg = []
+for y in range(dots):
+    for x in range(dots):
+        if ((x - dots / 2 + 0.5) ** 2 + (y - dots / 2 + 0.5) ** 2) ** 0.5 > dots / 2:
+            continue  # a round picture
+        r, g, b = pixel(x, y)
+        light = (0.3 * r + 0.59 * g + 0.11 * b) / 255
+        inside = within(x, across[y]) or within(y, down[x])  # what is red stands out, and the rest steps back
+        size = max(0.16, min(1, (r / 255 if red(x, y) else light) ** 0.7)) * step * (0.46 if inside else 0.36)
+        color, seen = ("#f2383c", 1) if red(x, y) else ("#f4f4f2", 1 if inside else 0.42)
+        svg.append(f'<circle cx="{(x + 0.5) * step}" cy="{(y + 0.5) * step}" r="{size:.1f}" fill="{color}" opacity="{seen}"/>')
+side = dots * step
+subprocess.run(["convert", "-background", "none", "svg:-", str(out)], input=f'<svg xmlns="http://www.w3.org/2000/svg" width="{side}" height="{side}">{"".join(svg)}</svg>'.encode(), check=True)

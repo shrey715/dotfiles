@@ -1,0 +1,293 @@
+#!/usr/bin/env python3
+"""Draws the boot menu (GRUB) and the startup and shutdown animation (Plymouth) into grub/ and plymouth/.
+
+Needs Pillow, grub-mkfont and the JetBrainsMono Nerd Font. The README says how to install the result.
+"""
+import math
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+from PIL import Image, ImageDraw
+
+HERE = Path(__file__).resolve().parent
+GRUB = HERE / "grub" / "dots"
+PLYMOUTH = HERE / "plymouth" / "dots"
+
+CARD, RAISED, INK, RED = (0x13,) * 3, (0x26,) * 3, (0xF4, 0xF4, 0xF2), (0xF2, 0x38, 0x3C)
+FINE = 8        # everything is drawn this much larger, then made smaller for smooth edges
+
+# Seven rows of five dots, one base 32 character per row, as in sddm/Dots.qml
+DIGITS = dict(zip("0123456789", "EHHHHHE 4C4444E EH1248V V2421HE 26AIV22 VGU11HE 68GUHHE V124888 EHHEHHE EHHF12C".split()))
+
+RING = 36       # dots in the ring, as around the picture on the login screen
+
+
+def canvas(width, height):
+    image = Image.new("RGBA", (width * FINE, height * FINE), INK + (0,))
+    return image, ImageDraw.Draw(image)
+
+
+def save(image, path):
+    small = image.resize((image.width // FINE, image.height // FINE), Image.LANCZOS)
+    small.save(path, optimize=True)
+
+
+def over(color, part):
+    """`color` this strong on a card, without transparency."""
+    return tuple(round(c + (i - c) * part) for c, i in zip(CARD, color))
+
+
+def circle(draw, x, y, size, color):
+    draw.ellipse([(x - size / 2) * FINE, (y - size / 2) * FINE, (x + size / 2) * FINE - 1, (y + size / 2) * FINE - 1], fill=color)
+
+
+def panel(width, height, radius, color):
+    image, draw = canvas(width, height)
+    draw.rounded_rectangle([0, 0, width * FINE - 1, height * FINE - 1], radius * FINE, fill=color + (255,))
+    return image
+
+
+def nine(name, radius, color):
+    """The nine pieces GRUB builds a stretching box from."""
+    side = radius * 2 + 4
+    whole = panel(side, side, radius, color).resize((side, side), Image.LANCZOS)
+    cuts = {"nw": (0, 0), "n": (1, 0), "ne": (2, 0), "w": (0, 1), "c": (1, 1), "e": (2, 1), "sw": (0, 2), "s": (1, 2), "se": (2, 2)}
+    at = [0, radius, radius + 4, side]
+    for part, (x, y) in cuts.items():
+        whole.crop((at[x], at[y], at[x + 1], at[y + 1])).save(GRUB / f"{name}_{part}.png")
+
+
+# ---- GRUB
+
+HIGH, LIST, GAP = 364, 640, 12      # height of both cards, width of the list, space between them
+ITEM, SPACE, PAD, ROUND = 44, 4, 16, 11
+RADIUS, TICK = 125, 8               # the ring of the countdown
+PITCH, DOT = 13, 10                 # its digits
+INSET = (PITCH - DOT) // 2
+
+
+def digits_font():
+    """The digits as a bitmap font: GRUB draws text without smooth edges, which suits dots."""
+    wide, tall = 6 * PITCH, 7 * PITCH
+    middle = (DOT - 1) / 2
+    disc = [[(x - middle) ** 2 + (y - middle) ** 2 <= (DOT / 2) ** 2 + 0.1 for x in range(DOT)] for y in range(DOT)]
+    lines = ["STARTFONT 2.1", f"FONT -dots-Dots-Medium-R-Normal--{tall}-{tall * 10}-72-72-C-{wide * 10}-ISO10646-1", f"SIZE {tall} 72 72",
+             f"FONTBOUNDINGBOX {wide} {tall} 0 0", "STARTPROPERTIES 4", 'FAMILY_NAME "Dots"', f"PIXEL_SIZE {tall}", f"FONT_ASCENT {tall}", "FONT_DESCENT 0", "ENDPROPERTIES", f"CHARS {len(DIGITS)}"]
+    for digit, rows in DIGITS.items():
+        lines += [f"STARTCHAR {digit}", f"ENCODING {ord(digit)}", f"SWIDTH {wide * 1000 // tall} 0", f"DWIDTH {wide} 0", f"BBX {wide} {tall} 0 0", "BITMAP"]
+        for y in range(tall):
+            row, dy, bits = int(rows[y // PITCH], 32), y % PITCH - INSET, 0
+            for x in range(wide):
+                column, dx = x // PITCH, x % PITCH - INSET
+                on = column < 5 and row >> (4 - column) & 1 and 0 <= dx < DOT and 0 <= dy < DOT and disc[dy][dx]
+                bits = bits << 1 | int(bool(on))
+            size = (wide + 7) // 8
+            lines.append(f"{bits << (size * 8 - wide):0{size * 2}X}")
+        lines.append("ENDCHAR")
+    lines.append("ENDFONT")
+    with tempfile.TemporaryDirectory() as folder:
+        source = Path(folder, "dots.bdf")
+        source.write_text("\n".join(lines) + "\n")
+        subprocess.run(["grub-mkfont", "-n", "Dots", "-s", str(tall), "-o", str(GRUB / "dots.pf2"), str(source)], check=True)
+
+
+def text_font(name, style, size):
+    source = subprocess.run(["fc-match", "-f", "%{file}", f"JetBrainsMono Nerd Font Mono:style={style}"], check=True, capture_output=True, text=True).stdout
+    # Latin letters, punctuation, arrows and the lines around GRUB's editor
+    subprocess.run(["grub-mkfont", "-n", name, "-s", str(size), "-r", "0x20-0x17f,0x2010-0x2027,0x2190-0x2195,0x2500-0x259f,0x25b2-0x25c4,0xfffd-0xfffd", "-o", str(GRUB / f"{name.lower()}.pf2"), source], check=True)
+
+
+def grub():
+    save(panel(LIST, HIGH, 26, CARD), GRUB / "list.png")
+    timer = panel(HIGH, HIGH, 26, CARD)
+    draw = ImageDraw.Draw(timer)
+    middle = HIGH / 2
+    for index in range(RING):
+        # Rounded as GRUB does it, with 256 steps in a circle, so the red dots land exactly on these
+        turn = (index * 256 // RING - 64) / 128 * math.pi
+        circle(draw, middle + int(math.cos(turn) * RADIUS), middle + int(math.sin(turn) * RADIUS), TICK, over(INK, 0.16))
+    left, top = (HIGH - 11 * PITCH) // 2, (HIGH - 7 * PITCH) // 2
+    for column in [0, 1, 2, 3, 4, 6, 7, 8, 9, 10]:
+        for row in range(7):
+            circle(draw, left + column * PITCH + INSET + DOT / 2, top + row * PITCH + INSET + DOT / 2, DOT, over(INK, 0.07))
+    save(timer, GRUB / "timer.png")
+
+    tick, draw = canvas(TICK, TICK)
+    circle(draw, TICK / 2, TICK / 2, TICK, RED)
+    save(tick, GRUB / "tick.png")
+    Image.new("RGBA", (1, 1), (0, 0, 0, 0)).save(GRUB / "none.png")
+    nine("chosen", ROUND, INK)
+    nine("item", ROUND, CARD)        # the same size, so the text stays where it is
+    nine("terminal", 24, (0, 0, 0))
+
+    digits_font()
+    text_font("Text", "Medium", 17)
+
+    wide = HIGH + GAP + LIST
+    x, y = wide // 2, HIGH // 2
+    ring = RADIUS * 2 + TICK + 2
+    (GRUB / "theme.txt").write_text(f"""# Drawn by boot/make. Change it there.
+desktop-color: "#000000"
+title-text: ""
+terminal-font: "Text Regular 17"
+terminal-box: "terminal_*.png"
+terminal-border: "0"
+terminal-left: "0"
+terminal-top: "0"
+terminal-width: "100%"
+terminal-height: "100%"
+
++ circular_progress {{
+    id = "__timeout__"
+    left = 50%-{x - (HIGH - ring) // 2}
+    top = 50%-{ring // 2}
+    width = {ring}
+    height = {ring}
+    num_ticks = {RING}
+    ticks_disappear = true
+    start_angle = -64
+    center_bitmap = "none.png"
+    tick_bitmap = "tick.png"
+}}
++ label {{
+    id = "__timeout__"
+    left = 50%-{x - left}
+    top = 50%-{y - top - 1}
+    width = {12 * PITCH}
+    height = {7 * PITCH}
+    align = "left"
+    font = "Dots Regular 91"
+    color = "#f4f4f2"
+    text = "%02d"
+}}
+
++ boot_menu {{
+    left = 50%-{x - HIGH - GAP}
+    top = 50%-{y}
+    width = {LIST + 2}
+    height = {HIGH}
+    item_font = "Text Regular 17"
+    item_color = "#f4f4f2"
+    selected_item_color = "#000000"
+    item_pixmap_style = "item_*.png"
+    selected_item_pixmap_style = "chosen_*.png"
+    item_height = {ITEM - 2 * ROUND}
+    item_spacing = {SPACE + 2 * ROUND}
+    item_padding = {PAD}
+    icon_width = 0
+    icon_height = 0
+    item_icon_space = 0
+    scrollbar = false
+}}
+
+# GRUB draws the last one first
++ image {{
+    left = 50%-{x}
+    top = 50%-{y}
+    file = "timer.png"
+}}
++ image {{
+    left = 50%-{x - HIGH - GAP}
+    top = 50%-{y}
+    file = "list.png"
+}}
+""")
+
+
+# ---- Plymouth
+
+TURN = 44       # pictures in one turn of the ring, 30 a second
+
+
+def plymouth():
+    side, radius, size = 168, 80, 6
+    for step in range(TURN):
+        image, draw = canvas(side, side)
+        head = step / TURN * RING
+        for index in range(RING):
+            turn = index / RING * 2 * math.pi
+            behind = (head - index) % RING
+            # It also fades in just ahead of the brightest dot, or that dot would jump
+            strength = max(0.16, 1 - behind / 30, 1 - (RING - behind) / 1.5)
+            circle(draw, side / 2 + math.sin(turn) * radius, side / 2 - math.cos(turn) * radius, size, INK + (round(255 * strength),))
+        circle(draw, side / 2, side / 2, 14, RED + (round(255 * (0.65 + 0.35 * math.cos(step / TURN * 2 * math.pi))),))
+        save(image, PLYMOUTH / f"throbber-{step:02}.png")
+
+    # What a question for a password is made of
+    save(panel(296, 46, 15, RAISED), PLYMOUTH / "entry.png")
+    bullet, draw = canvas(12, 12)
+    circle(draw, 6, 6, 8, INK)
+    save(bullet, PLYMOUTH / "bullet.png")
+
+    def glyph(name, paint):
+        image, draw = canvas(24, 24)
+        paint(lambda *points: draw.line([(x * FINE, y * FINE) for x, y in points], fill=INK + (255,), width=2 * FINE, joint="curve"), draw)
+        save(image, PLYMOUTH / f"{name}.png")
+
+    def lock(line, draw):
+        draw.arc([7 * FINE, 2 * FINE, 17 * FINE, 16 * FINE], 180, 360, fill=INK, width=2 * FINE)
+        draw.rounded_rectangle([5 * FINE, 9 * FINE, 19 * FINE, 20 * FINE], 3 * FINE, fill=INK)
+
+    def capslock(line, draw):
+        line((12, 4), (4, 12), (8.5, 12), (8.5, 16), (15.5, 16), (15.5, 12), (20, 12), (12, 4), (4, 12))
+        line((8, 20), (16, 20))
+
+    def keyboard(line, draw):
+        draw.rounded_rectangle([2 * FINE, 6 * FINE, 22 * FINE, 18 * FINE], 3 * FINE, outline=INK, width=2 * FINE)
+        for x in (7, 12, 17):
+            circle(draw, x, 10.5, 2, INK)
+        line((8, 14.5), (16, 14.5))
+
+    glyph("lock", lock)
+    glyph("capslock", capslock)
+    glyph("keyboard", keyboard)
+
+    def progress(name):
+        return f"""
+[{name}]
+SuppressMessages=true
+UseProgressBar=true
+ProgressBarShowPercentComplete=true
+UseEndAnimation=false
+"""
+    (PLYMOUTH / "dots.plymouth").write_text(f"""# Drawn by boot/make. Change it there.
+[Plymouth Theme]
+Name=Dots
+Description=A ring of dots on black
+ModuleName=two-step
+
+[two-step]
+Font=Ubuntu Sans Mono 12
+TitleFont=Ubuntu Sans Mono 20
+ImageDir=/usr/share/plymouth/themes/dots
+HorizontalAlignment=.5
+VerticalAlignment=.5
+DialogHorizontalAlignment=.5
+DialogVerticalAlignment=.5
+TitleHorizontalAlignment=.5
+TitleVerticalAlignment=.3
+Transition=none
+TransitionDuration=0.0
+BackgroundStartColor=0x000000
+BackgroundEndColor=0x000000
+ProgressBarBackgroundColor=0x262626
+ProgressBarForegroundColor=0xf4f4f2
+MessageBelowAnimation=true
+
+[boot-up]
+UseEndAnimation=false
+
+[shutdown]
+UseEndAnimation=false
+
+[reboot]
+UseEndAnimation=false
+""" + "".join(progress(name) for name in ("updates", "system-upgrade", "firmware-upgrade", "system-reset")))
+
+
+for folder, draw_all in (GRUB, grub), (PLYMOUTH, plymouth):
+    shutil.rmtree(folder, ignore_errors=True)
+    folder.mkdir(parents=True)
+    draw_all()

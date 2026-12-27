@@ -1,0 +1,21 @@
+{
+  "Competitive programming template": {
+    "prefix": "cppy",
+    "description": "Competitive programming template",
+    "body": [
+      "import sys",
+      "",
+      "def solve():",
+      "    $0",
+      "",
+      "def main():",
+      "    # input = sys.stdin.readline",
+      "    t = int(input())",
+      "    for _ in range(t):",
+      "        solve()",
+      "",
+      "if __name__ == \"__main__\":",
+      "    main()"
+    ]
+  }
+}
