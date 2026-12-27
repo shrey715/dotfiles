@@ -30,6 +30,7 @@ My Hyprland desktop: black, white and one red, with dot-matrix clocks, bars and 
 - **Game mode**, by itself for a game in full screen
 - **Neovim** in the same look: completion, errors, debugging, several cursors and Claude Code. `remote.nvim`, a plugin made here, works on another computer over SSH the way VS Code does
 - **A theme for VS Code**: the same black window, and a clear color for each part of the code and pixel icons for files. `vscode/make install` adds it
+- **A theme for ZapFast** (WhatsApp) in the same colors. Choose Dots in its settings, under Appearance
 - **`updates`** in a terminal, for apt and Flatpak
 - **Floating or tiled**, for each workspace. Floating windows have title bars with buttons to close, maximize, minimize and keep above. Super + arrows puts them in halves and quarters, Super + Home keeps one above the others and Super + End below
 - **Shake the pointer** and it grows, so you can find it
@@ -100,6 +101,7 @@ To undo, put the two copies back, run `sudo update-alternatives --remove default
 - `hypr/`: Hyprland, the idle timer and the wallpaper
 - `sddm/`: the login screen
 - `vscode/`: the VS Code theme. `vscode/make` has its colors and writes the rest
+- `zapfast/`: the ZapFast theme
 - `boot/`: the boot menu and the startup and shutdown animation. `boot/make` draws them
 - `kitty/`, `starship/`, `gtk/`, `cava/`, `fastfetch/`, `btop/`: the rest
 - `bin/`: `desk-ask` (Rust) finds apps, cursors and devices for the shell, `agenda` reads calendars, and `updates` updates the system from a terminal
