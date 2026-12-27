@@ -8,8 +8,8 @@ import qs
 import qs.parts
 import qs.services
 
-// Three notches along the top, in one see-through window. It is only as large as the screen while something is
-// open, because every pixel costs memory and is drawn again each time, seen or not. The mask lets the pointer
+// Three notches along the top, in one see-through window. It always has the size of the screen: when a window
+// changes its size, Hyprland shows its last picture squeezed into the new one for a moment. The mask lets the pointer
 // through everywhere else, until something is open: then a click beside it closes it. The room they need is kept
 // free by Reserve.qml.
 PanelWindow {
@@ -19,8 +19,7 @@ PanelWindow {
     readonly property var toast: Ui.screen === monitor ? Ui.toast : null
 
     anchors { top: true; left: true; right: true }
-    readonly property bool tall: busy || left.height > 60 || right.height > 60 || Math.max(middle.height, middle.bodyHeight) > 200
-    implicitHeight: tall ? screen.height : 220
+    implicitHeight: screen.height
     exclusionMode: ExclusionMode.Ignore
     readonly property bool busy: !["", "overview", "leave", "launcher", "board", "arrange"].includes(open)
     color: "transparent"
