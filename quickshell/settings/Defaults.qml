@@ -22,7 +22,7 @@ Column {
             required property var modelData
             width: root.width
             name: modelData.kind
-            note: modelData.name || "None"
+            note: modelData.name
             icon: ({ Browser: Icons.globe, Mail: Icons.mail, Folders: Icons.folder, Text: Icons.list, Pictures: Icons.picture, Videos: Icons.film, Music: Icons.note, PDF: Icons.page, Archives: Icons.box })[modelData.kind] ?? Icons.grid
             open: root.open === modelData.kind
             onTapped: root.open = open ? "" : modelData.kind

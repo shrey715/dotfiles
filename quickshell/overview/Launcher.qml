@@ -42,13 +42,13 @@ Item {
     }
     readonly property var results: {
         const text = typed.trim();
-        const line = { key: "run", title: text.replace(/^>\s*/, "") || "Type a command", note: "Run in a terminal", glyph: Icons.prompt };
+        const line = { key: "run", title: text.replace(/^>\s*/, "") || "Command", note: "Terminal", glyph: Icons.prompt };
         const site = /^(https?:\/\/\S+|[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/\S*)?)$/i.test(text) && !Seek.programs[text];
-        const web = { key: "web", title: text, note: site ? "Open" : "Search the web", glyph: site ? Icons.globe : Icons.search };
+        const web = { key: "web", title: text, note: site ? "Open" : "Web", glyph: site ? Icons.globe : Icons.search };
         const sum = Seek.asSum(text);
         if (text.startsWith(">")) return [line];
         const jot = /^note\s+(.+)$/i.exec(text);
-        if (jot) return [{ key: "note", title: jot[1], note: "New note", glyph: Icons.page, text: jot[1] }, web];
+        if (jot) return [{ key: "note", title: jot[1], note: "Note", glyph: Icons.page, text: jot[1] }, web];
         const said = /^(timer|alarm)\s+(.+)$/i.exec(text), when = !said ? null : said[1].toLowerCase() === "timer" ? Clocks.time(said[2]) : Clocks.clock(said[2]);
         if (when) return [{ key: "clock", title: (when.name || (when.ms ? "Timer" : "Alarm")) + (when.ms ? ", " + Clocks.words(when.ms) : " at " + when.time), note: when.ms ? "Start" : "Set", glyph: when.ms ? Icons.hourglass : Icons.bell, when }, web];
         const [first, ...rest] = text.split(/\s+/), found = [];
@@ -228,7 +228,7 @@ Item {
                 Icon { anchors.centerIn: parent; visible: !!item.modelData.glyph; path: item.modelData.glyph ?? ""; size: 17; color: item.current ? Theme.ground : Theme.ink }
                 Label { anchors.centerIn: parent; visible: !item.modelData.picture && !item.modelData.glyph; text: item.modelData.title[0]?.toUpperCase() ?? ""; strong: true; color: item.current ? Theme.ground : Theme.ink }
             }
-            Label { id: title; x: 58; width: Math.min(implicitWidth, note.text ? 230 : parent.width - 76); anchors.verticalCenter: parent.verticalCenter; text: item.modelData.key === "run" ? root.typed.trim().replace(/^>\s*/, "") || "Type a command" : item.modelData.key === "web" ? root.typed.trim() : item.modelData.key === "sum" ? Seek.result : item.modelData.title; size: item.modelData.key === "sum" ? 19 : 15; strong: item.current }
+            Label { id: title; x: 58; width: Math.min(implicitWidth, note.text ? 230 : parent.width - 76); anchors.verticalCenter: parent.verticalCenter; text: item.modelData.key === "run" ? root.typed.trim().replace(/^>\s*/, "") || "Command" : item.modelData.key === "web" ? root.typed.trim() : item.modelData.key === "sum" ? Seek.result : item.modelData.title; size: item.modelData.key === "sum" ? 19 : 15; strong: item.current }
             Label { id: note; anchors { left: title.right; leftMargin: 14; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } horizontalAlignment: Text.AlignRight; text: item.modelData.note; size: 12; color: Theme.soft }
             HoverHandler { cursorShape: Qt.PointingHandCursor; onPointChanged: if (hovered && root.moved(point.scenePosition)) { root.steered = true; list.currentIndex = item.index; } }
             TapHandler { onTapped: root.open(item.modelData) }

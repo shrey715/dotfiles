@@ -58,7 +58,7 @@ FloatingWindow {
         width: 312
         height: parent.height
 
-        Dots { x: 24; y: 26; text: "COMMANDS"; pitch: 3; dot: 2; unlit: 0 }
+        Title { x: 22; y: 22; text: "Commands"; size: 30 }
         Button { anchors { right: parent.right; rightMargin: 14 } y: 22; size: 38; icon: Icons.plus; on: root.fresh; onTapped: root.open(null) }
         Field { id: search; x: 16; y: 74; width: parent.width - 30; hint: "Search" }
 
@@ -130,8 +130,8 @@ FloatingWindow {
                 Column { width: parent.width - 204; spacing: 6; Head { text: "Description" } Field { id: about; width: parent.width; onAccepted: root.save() } }
             }
             Item { width: 1; height: 4 }
-            Head { text: "Command ($1, $@ for arguments)" }
-            Field { id: run; width: parent.width; lines: 9; onAccepted: root.save() }
+            Head { text: "Command  $1 $@" }
+            Field { id: run; code: true; width: parent.width; lines: 9; onAccepted: root.save() }
             Item { width: 1; height: 4 }
 
             Row {
@@ -147,7 +147,7 @@ FloatingWindow {
                         radius: 13
                         color: Theme.raised
                         border { width: 1.5; color: catcher.activeFocus ? Theme.second : "transparent" }
-                        Label { x: 14; anchors.verticalCenter: parent.verticalCenter; text: catcher.activeFocus ? "Press shortcut" : root.keys || "None"; color: root.keys && !catcher.activeFocus ? Theme.ink : Theme.soft }
+                        Label { x: 14; anchors.verticalCenter: parent.verticalCenter; value: root.keys !== "" && !catcher.activeFocus; text: catcher.activeFocus ? "Press shortcut" : root.keys || "None"; color: root.keys && !catcher.activeFocus ? Theme.ink : Theme.soft }
                         Icon { visible: root.keys !== ""; anchors { right: parent.right; rightMargin: 13; verticalCenter: parent.verticalCenter } path: Icons.close; size: 13; color: Theme.soft; TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.keys = "" } }
                         HoverHandler { cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: catcher.forceActiveFocus() }

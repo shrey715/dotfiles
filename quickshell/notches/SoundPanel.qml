@@ -55,7 +55,7 @@ Column {
         Label { visible: !root.inputs.length; x: 10; text: "No input devices"; size: 13; color: Theme.soft }
     }
     Card {
-        Label { visible: !root.apps.length; x: 8; height: 24; verticalAlignment: Text.AlignVCenter; text: "No apps playing audio"; size: 13; color: Theme.soft }
+        visible: root.apps.length > 0
         Repeater {
             model: ScriptModel { values: root.apps }
             Column {

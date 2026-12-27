@@ -170,7 +170,7 @@ Column {
                 side: Switch { anchors.verticalCenter: parent.verticalCenter; on: Net.warp === "Connected"; busy: !!Net.busy.warp || Net.warp === "Connecting"; onToggled: Net.toggleWarp() }
                 onTapped: Net.toggleWarp()
             }
-            Entry { icon: Icons.plus; name: "Import VPN"; note: "OpenVPN or WireGuard"; onTapped: Net.importVpn() }
+            Entry { icon: Icons.plus; name: "Import VPN"; onTapped: Net.importVpn() }
         }
     }
 

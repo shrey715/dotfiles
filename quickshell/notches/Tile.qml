@@ -28,9 +28,10 @@ Rectangle {
     Column {
         x: 46
         width: parent.width - x - (root.opens ? 40 : 14)
-        anchors.verticalCenter: parent.verticalCenter
+        y: (parent.height - height) / 2
+        Behavior on y { enabled: note.ready; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
         Label { width: parent.width; text: root.name; size: 14; strong: true; color: root.face }
-        Swap { width: parent.width; words: root.note; size: 12; color: Qt.alpha(root.face, 0.78) }
+        Swap { id: note; width: parent.width; visible: words !== ""; words: root.note; size: 12; color: Qt.alpha(root.face, 0.78) }
     }
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
     TapHandler { id: press; enabled: root.available; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.tapped() }

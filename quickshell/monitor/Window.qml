@@ -44,7 +44,7 @@ FloatingWindow {
         radius: 24
         color: Theme.card
         Label { x: 18; y: 14; text: card.name; size: 13; color: Theme.soft }
-        Label { anchors { right: parent.right; rightMargin: 18 } y: 14; text: card.note; size: 12; color: Theme.soft }
+        Label { anchors { right: parent.right; rightMargin: 18 } y: 14; text: card.note; value: true; size: 12; color: Theme.soft }
         Dots { x: 18; y: 42; text: card.value; pitch: 4; dot: 3; unlit: 0 }
         Columns { x: 18; anchors { bottom: parent.bottom; bottomMargin: 16 } values: card.past; columns: 36; rows: 10; pitch: 5; dot: 3; unlit: 0.1 }
     }

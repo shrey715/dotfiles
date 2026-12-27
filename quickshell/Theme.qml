@@ -17,7 +17,11 @@ Singleton {
     readonly property color alert: Prefs.now.tint
     function mix(part: real): color { return Qt.rgba(ground.r + (ink.r - ground.r) * part, ground.g + (ink.g - ground.g) * part, ground.b + (ink.b - ground.b) * part, 1); }
 
-    readonly property string font: "JetBrainsMono Nerd Font"
+    // The first of each that is installed. Ndot's dots are a tenth of its size, so it is sharp at 20 and 30.
+    readonly property string font: pick(["Inter", "Inter Variable", "JetBrainsMono Nerd Font"])
+    readonly property string mono: "JetBrainsMono Nerd Font"       // values, keys and code
+    readonly property string dots: pick(["Ndot 57", "Doto"])       // titles
+    function pick(names: list<string>): string { const all = Qt.fontFamilies(); return names.find(n => all.includes(n)) ?? names[names.length - 1]; }
 
     readonly property int bar: Prefs.now.barHeight      // height of a closed notch
     readonly property int ear: 14      // the curve where a notch meets the edge

@@ -30,5 +30,5 @@ Column {
         Line { name: "Middle-click emulation"; Flip { setting: "padMiddle" } }
         Line { name: "Disable while typing"; Flip { setting: "padTyping" } }
     }
-    Column { width: parent.width; spacing: 8; Label { x: 4; text: "Per device"; size: 13; color: Theme.soft } Devices {} }
+    Column { width: parent.width; spacing: 8; Title { x: 4; text: "Per device"; color: Theme.soft } Devices {} }
 }

@@ -21,7 +21,7 @@ Column {
         width: root.width
         open: root.open === key
         onTapped: root.open = open ? "" : key
-        note: now === "move" ? "Switch workspace" : root.acts.find(a => a.k === now)?.t ?? "None"
+        note: now === "move" ? "Switch workspace" : !now ? "" : root.acts.find(a => a.k === now)?.t ?? ""
         Flow {
             width: parent.width
             spacing: 6
@@ -34,7 +34,7 @@ Column {
     Column {
         width: parent.width
         spacing: 6
-        Label { x: 4; height: 24; text: "Touchpad"; size: 13; color: Theme.soft }
+        Title { x: 4; height: 28; text: "Touchpad"; color: Theme.soft }
         Repeater {
             model: [["3 side", "Three-finger swipe, horizontal"], ["3 up", "Three-finger swipe up"], ["3 down", "Three-finger swipe down"], ["3 pinchin", "Three-finger pinch in"], ["3 pinchout", "Three-finger pinch out"], ["4 side", "Four-finger swipe, horizontal"], ["4 up", "Four-finger swipe up"], ["4 down", "Four-finger swipe down"], ["4 pinchin", "Four-finger pinch in"], ["4 pinchout", "Four-finger pinch out"]]
             Job {
@@ -51,7 +51,7 @@ Column {
     Column {
         width: parent.width
         spacing: 6
-        Label { x: 4; height: 24; text: "Mouse side buttons"; size: 13; color: Theme.soft }
+        Title { x: 4; height: 28; text: "Mouse side buttons"; color: Theme.soft }
         Repeater {
             model: [["275", "Back"], ["276", "Forward"], ["277", "Extra button"]]
             Job {

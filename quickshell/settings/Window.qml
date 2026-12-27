@@ -137,11 +137,12 @@ FloatingWindow {
         contentHeight: page.y + (page.item?.height ?? 0) + (reset.visible ? 64 : 26)
         clip: true
         boundsBehavior: Flickable.StopAtBounds
+        Title { x: 18; y: 22; width: page.width; text: root.parts[root.at].name; size: 30; opacity: page.opacity }
         Loader {
             id: page
             property real off: 0
             x: 14
-            y: 26 + off
+            y: 78 + off
             width: parent.width - 40
             active: root.visible
             sourceComponent: root.parts[root.at].view

@@ -32,7 +32,7 @@ Column {
     Item {
         width: parent.width
         height: 34
-        Swap { x: 6; anchors.verticalCenter: parent.verticalCenter; words: Notifs.list.length ? "Notifications" : "No notifications"; size: 14; strong: true; color: Theme.soft }
+        Title { x: 6; anchors.verticalCenter: parent.verticalCenter; text: "Notifications"; color: Theme.soft }
         Row {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 6

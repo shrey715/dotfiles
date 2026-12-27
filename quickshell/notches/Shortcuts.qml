@@ -82,7 +82,7 @@ Rectangle {
                         required property var modelData
                         x: 14
                         width: root.wide - 28
-                        Label { height: 26; text: group.modelData.name; size: 12; color: Theme.soft }
+                        Title { height: 32; text: group.modelData.name; color: Theme.soft }
                         Repeater {
                             model: group.modelData.rows
                             Item {
@@ -112,7 +112,7 @@ Rectangle {
                                                     height: 24
                                                     radius: 8
                                                     color: Theme.raised
-                                                    Label { id: name; anchors.centerIn: parent; text: cap.modelData; size: 12; strong: true }
+                                                    Label { id: name; anchors.centerIn: parent; text: cap.modelData; value: true; size: 12; strong: true }
                                                 }
                                             }
                                         }

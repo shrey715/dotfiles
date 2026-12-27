@@ -7,6 +7,7 @@ Rectangle {
     property alias text: edit.text
     property string hint
     property int lines: 1
+    property bool code: false
     property alias input: edit
     signal accepted
 
@@ -35,7 +36,7 @@ Rectangle {
             selectByMouse: true
             activeFocusOnTab: true
             textFormat: TextEdit.PlainText
-            font { family: Theme.font; pixelSize: 14 }
+            font { family: root.code ? Theme.mono : Theme.font; pixelSize: 14 }
             onCursorRectangleChanged: {
                 if (cursorRectangle.y < view.contentY) view.contentY = cursorRectangle.y;
                 else if (cursorRectangle.y + cursorRectangle.height > view.contentY + view.height) view.contentY = cursorRectangle.y + cursorRectangle.height - view.height;

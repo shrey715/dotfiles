@@ -11,7 +11,7 @@ Singleton {
     property var list: []
     readonly property var near: list.filter(d => d.here)
     readonly property var phone: near.find(d => d.type === "phone") ?? near[0] ?? null
-    readonly property string about: near.length > 1 ? near.length + " devices" : phone ? phone.battery >= 0 ? phone.battery + "%" + (phone.charging ? ", charging" : "") : "Connected" : list.length ? "Offline" : "None"
+    readonly property string about: near.length > 1 ? near.length + " devices" : phone ? phone.battery >= 0 ? phone.battery + "%" + (phone.charging ? ", charging" : "") : "Connected" : list.length ? "Offline" : ""
 
     function icon(device: var): string { return device?.type === "phone" ? Icons.phone : Icons.tablet; }
     function refresh(): void { if (look.running) look.again = true; else look.running = true; }

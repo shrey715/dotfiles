@@ -38,7 +38,7 @@ Item {
                 name: Net.cable ? "Wired" : "Wi-Fi"
                 icon: Net.cable ? Icons.cable : on ? Icons.wifi : Icons.wifiOff
                 on: Net.cable !== null || root.wifi !== null && Networking.wifiEnabled
-                note: Net.cable ? Net.cable.connection : !root.wifi ? "Not found" : !on ? "Off" : root.network || "Not connected"
+                note: Net.cable ? Net.cable.connection : !root.wifi ? "Not found" : !on ? "" : root.network || "Not connected"
                 opens: true
                 onTapped: if (Net.cable) { Ui.tab = 1; Ui.page = "network"; } else if (root.wifi) Networking.wifiEnabled = !Networking.wifiEnabled
                 onOpened: { Ui.tab = Net.cable ? 1 : 0; Ui.page = "network"; }
@@ -48,7 +48,7 @@ Item {
                 icon: Icons.bluetooth
                 available: root.adapter !== null
                 on: root.adapter?.enabled ?? false
-                note: !available ? "Not found" : !on ? "Off" : root.linked.length === 1 ? root.linked[0].name : root.linked.length ? root.linked.length + " devices" : "On"
+                note: !available ? "Not found" : !on ? "" : root.linked.length === 1 ? root.linked[0].name : root.linked.length ? root.linked.length + " devices" : ""
                 opens: true
                 onTapped: root.adapter.enabled = !root.adapter.enabled
                 onOpened: Ui.page = "bluetooth"
@@ -58,24 +58,23 @@ Item {
                 name: "VPN"
                 icon: Icons.shield
                 on: Net.vpnOn
-                note: one || Net.busy.warp ? "Connecting" : Net.vpnOn ? Net.vpnName : Net.asking ? "Password required" : "Off"
+                note: one || Net.busy.warp ? "Connecting" : Net.vpnOn ? Net.vpnName : Net.asking ? "Password required" : ""
                 opens: true
                 onTapped: Net.toggleVpn()
                 onOpened: { Ui.tab = 2; Ui.page = "network"; }
                 // A VPN that wants a password opens the place to type it.
                 Connections { target: Net; function onAskingChanged(): void { if (Net.asking && !Ui.page) { Ui.tab = 2; Ui.page = "network"; } } }
             }
-            Tile { name: "Night light"; icon: Icons.warm; on: Night.on; note: on ? "On" : "Off"; onTapped: Night.toggle(); Component.onCompleted: Night.refresh() }
+            Tile { name: "Night light"; icon: Icons.warm; on: Night.on; onTapped: Night.toggle(); Component.onCompleted: Night.refresh() }
             Tile {
                 name: "Do not disturb"
                 icon: on ? Icons.bellOff : Icons.bell
                 on: Notifs.quiet
-                note: on ? "On" : "Off"
                 onTapped: Notifs.quiet = !Notifs.quiet
             }
-            Tile { name: "Keep awake"; icon: Icons.eye; on: Awake.on; note: Awake.words || (on ? "On" : "Off"); opens: true; onTapped: Awake.toggle(); onOpened: Ui.page = "battery" }
+            Tile { name: "Keep awake"; icon: Icons.eye; on: Awake.on; note: Awake.words; opens: true; onTapped: Awake.toggle(); onOpened: Ui.page = "battery" }
             Tile { name: Phones.phone?.type === "tablet" ? "Tablet" : "Phone"; icon: Phones.icon(Phones.phone ?? { type: "phone" }); on: Phones.near.length > 0; note: Phones.about; opens: true; onTapped: Ui.page = "phone"; onOpened: Ui.page = "phone" }
-            Tile { name: "Game mode"; icon: Icons.pad; on: Game.on; note: on ? "On" : "Off"; onTapped: Game.toggle() }
+            Tile { name: "Game mode"; icon: Icons.pad; on: Game.on; onTapped: Game.toggle() }
             Tile {
                 readonly property int mode: PowerProfiles.profile
                 name: "Power mode"
@@ -147,7 +146,7 @@ Item {
         Row {
             spacing: 10
             Button { size: 32; icon: Icons.back; onTapped: Ui.page = "" }
-            Label { height: 32; verticalAlignment: Text.AlignVCenter; text: ({ bluetooth: "Bluetooth", sound: "Sound", battery: "Power", phone: "Phone", drives: "Drives", bright: "Brightness" })[sub.page] ?? "Network"; size: 16; strong: true }
+            Title { height: 32; verticalAlignment: Text.AlignVCenter; text: ({ bluetooth: "Bluetooth", sound: "Sound", battery: "Power", phone: "Phone", drives: "Drives", bright: "Brightness" })[sub.page] ?? "Network" }
         }
         // Going from one page to another keeps the panel open and slides the new one in.
         Item {

@@ -59,7 +59,6 @@ Column {
         Line { name: "First day of week"; Choice { setting: "weekStart"; values: [{ text: "Default", value: -1 }, { text: "Sunday", value: 0 }, { text: "Monday", value: 1 }] } }
     }
     Chooser { icon: Icons.globe; name: "Time zone"; chosen: root.now?.zone ?? ""; values: root.now?.zones ?? []; title: v => v.replace(/_/g, " "); onPicked: value => root.run("timedatectl", "set-timezone", value) }
-    Chooser { icon: Icons.letter; name: "Language"; chosen: root.now?.language ?? ""; values: root.now?.locales ?? []; title: v => root.title(v); onPicked: value => root.run("localectl", "set-locale", "LANG=" + value, "LC_TIME=" + root.now.formats) }
-    Chooser { icon: Icons.list; name: "Date format"; chosen: root.now?.formats ?? ""; values: root.now?.locales ?? []; title: v => root.title(v) + "  ·  " + new Date().toLocaleDateString(Qt.locale(v.split(".")[0]), Locale.ShortFormat); onPicked: value => root.run("localectl", "set-locale", "LANG=" + root.now.language, "LC_TIME=" + value) }
-    Label { x: 4; text: "Language and date format apply at next login"; size: 13; color: Theme.soft }
+    Chooser { icon: Icons.letter; name: "Language"; chosen: root.now?.language ?? ""; values: root.now?.locales ?? []; title: v => root.title(v); onPicked: value => { root.run("localectl", "set-locale", "LANG=" + value, "LC_TIME=" + root.now.formats); Ui.show({ kind: "words", icon: Icons.globe, text: "Applies at next login" }, 3000); } }
+    Chooser { icon: Icons.list; name: "Date format"; chosen: root.now?.formats ?? ""; values: root.now?.locales ?? []; title: v => root.title(v) + "  ·  " + new Date().toLocaleDateString(Qt.locale(v.split(".")[0]), Locale.ShortFormat); onPicked: value => { root.run("localectl", "set-locale", "LANG=" + root.now.language, "LC_TIME=" + value); Ui.show({ kind: "words", icon: Icons.globe, text: "Applies at next login" }, 3000); } }
 }

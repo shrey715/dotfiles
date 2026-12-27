@@ -28,13 +28,13 @@ Rectangle {
     Component {
         id: time
         Item {
-            Dots { anchors.horizontalCenter: parent.horizontalCenter; y: 28; text: Prefs.clock(root.now); pitch: 12; dot: 10; unlit: 0.09; colon: Qt.alpha(Theme.second, root.now.getSeconds() % 2 ? 0.35 : 1) }
-            // With the date in a tile of its own, there is room for a greeting.
+            Dots { anchors.horizontalCenter: parent.horizontalCenter; y: said.visible ? 28 : (parent.height - height) / 2; text: Prefs.clock(root.now); pitch: 12; dot: 10; unlit: 0.09; colon: Qt.alpha(Theme.second, root.now.getSeconds() % 2 ? 0.35 : 1) }
             Label {
+                id: said
+                visible: !Tiles.list.some(t => t.kind === "date")
                 x: 28
                 anchors { bottom: parent.bottom; bottomMargin: 20 }
-                readonly property int hour: root.now.getHours()
-                text: !Tiles.list.some(t => t.kind === "date") ? Qt.formatDateTime(root.now, "dddd, d MMMM") : hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"
+                text: Qt.formatDateTime(root.now, "dddd, d MMMM")
                 size: 16
             }
             Press { onClicked: { Ui.side = 1; Ui.toggle("hub", ""); } }
@@ -112,7 +112,7 @@ Rectangle {
             value: part
             Dots { visible: gauge.there; anchors.horizontalCenter: parent.horizontalCenter; y: 47; text: String(Math.round(gauge.part * 100)); pitch: 5; dot: 4; unlit: 0 }
             Icon { visible: !gauge.there; anchors.horizontalCenter: parent.horizontalCenter; y: 48; path: Icons.phone; size: 28; color: Theme.soft }
-            Label { anchors.horizontalCenter: parent.horizontalCenter; y: 93; width: Math.min(implicitWidth, 104); text: root.kind === "phone" ? gauge.there ? gauge.phone.name : "Not here" : Tiles.kinds[root.kind].name; size: 12; color: Theme.soft }
+            Label { anchors.horizontalCenter: parent.horizontalCenter; y: 93; width: Math.min(implicitWidth, 104); text: root.kind === "phone" ? gauge.there ? gauge.phone.name : "Offline" : Tiles.kinds[root.kind].name; size: 12; color: Theme.soft }
             Press { onClicked: if (root.kind === "phone") Ui.visit("phone", ""); else if (root.kind === "battery") Ui.visit("battery", ""); else Load.shown = true }
         }
     }

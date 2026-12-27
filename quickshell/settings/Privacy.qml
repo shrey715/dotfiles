@@ -82,7 +82,7 @@ Column {
     }
     Group {
         title: "Screen capture"
-        Line { name: "Ask before screen recording"; Label { anchors.verticalCenter: parent.verticalCenter; text: "Applies at next login"; size: 13; color: Theme.soft } Flip { setting: "askRecord" } }
+        Line { id: asking; property bool was; Component.onCompleted: was = Prefs.now.askRecord; name: "Ask before screen recording"; Label { visible: Prefs.now.askRecord !== asking.was; anchors.verticalCenter: parent.verticalCenter; text: "Applies at next login"; size: 13; color: Theme.soft } Flip { setting: "askRecord" } }
     }
     Group {
         visible: root.flats.length > 0

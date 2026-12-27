@@ -353,7 +353,7 @@ if hl.plugin.hyprbars then
         local doubles = { maximize = "maximize()", minimize = "minimize()", float = "float()" }
         hl.config({ plugin = { hyprbars = {
             bar_height = height, bar_color = ground, ["col.text"] = ink, bar_title_enabled = o.title ~= false,
-            bar_text_font = "JetBrainsMono Nerd Font", bar_text_size = o.size or 11, bar_text_weight = "semibold", bar_text_align = o.align or "center",
+            bar_text_font = "Inter,Inter Variable,JetBrainsMono Nerd Font", bar_text_size = o.size or 11, bar_text_weight = "semibold", bar_text_align = o.align or "center",
             bar_buttons_alignment = o.side or "right", bar_padding = 12, bar_button_padding = 8, bar_part_of_window = true, bar_precedence_over_border = true,
             inactive_button_color = plain, on_double_click = doubles[o.double or "maximize"] and "hyprctl eval 'require(\"windows\")." .. doubles[o.double or "maximize"] .. "'" or "",
         } } })

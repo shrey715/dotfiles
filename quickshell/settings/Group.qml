@@ -10,7 +10,7 @@ Column {
     property alias gap: inner.spacing
     width: parent?.width ?? 0
     spacing: 8
-    Label { visible: root.title !== ""; x: 4; text: root.title; size: 13; color: Theme.soft }
+    Title { visible: root.title !== ""; x: 4; text: root.title; color: Theme.soft }
     Rectangle {
         width: parent.width
         height: inner.height + 24

@@ -58,6 +58,7 @@ Column {
         id: own
         property string setting
         Field {
+            code: true
             id: field
             anchors.verticalCenter: parent.verticalCenter
             width: 130

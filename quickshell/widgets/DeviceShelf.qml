@@ -35,7 +35,7 @@ Rectangle {
     Text {
         anchors.centerIn: parent
         visible: !root.on || root.devices.length === 0
-        text: !root.adapter ? "No Bluetooth adapter" : !root.on ? "Bluetooth is off" : "No paired devices"
+        text: !root.adapter ? "No Bluetooth adapter" : !root.on ? "Off" : "No paired devices"
         color: Qt.alpha(root.ink, 0.8)
         font { family: Theme.font; pixelSize: 15; weight: Font.Medium }
         TapHandler { enabled: root.adapter !== null && !root.on; onTapped: root.adapter.enabled = true }
@@ -90,7 +90,7 @@ Rectangle {
                     visible: device.on && device.modelData.batteryAvailable
                     text: Math.round(device.modelData.battery * 100) + "%"
                     color: device.face
-                    font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold; features: { "tnum": 1 } }
+                    font { family: Theme.mono; pixelSize: 14; weight: Font.DemiBold }
                 }
                 Column {
                     x: 14
@@ -107,11 +107,6 @@ Rectangle {
                         color: device.face
                         lineHeight: 1.05
                         font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold }
-                    }
-                    Text {
-                        text: device.on ? "On" : "Off"
-                        color: Qt.alpha(device.face, 0.8)
-                        font { family: Theme.font; pixelSize: 13 }
                     }
                 }
                 HoverHandler { id: hover }

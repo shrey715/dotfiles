@@ -29,7 +29,7 @@ hl.config({
     group = {
         col = { border_active = theme.accent, border_inactive = theme.inactive, border_locked_active = theme.accent, border_locked_inactive = theme.inactive },
         groupbar = {
-            font_family = "JetBrainsMono Nerd Font", font_size = 12, font_weight_active = "semibold", font_weight_inactive = "semibold",
+            font_family = "Inter,Inter Variable,JetBrainsMono Nerd Font", font_size = 12, font_weight_active = "semibold", font_weight_inactive = "semibold",
             height = 28, indicator_height = 0, gradients = true, gradient_rounding = 10, gradient_round_only_edges = false,
             gaps_in = 5, gaps_out = 5, keep_upper_gap = true, middle_click_close = true,
             text_color = theme.background, text_color_inactive = theme.soft,

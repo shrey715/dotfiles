@@ -153,7 +153,6 @@ PanelWindow {
                                     onTapped: if (root.page === "bar") strip.add(kind); else if (root.page === "desktop") Tiles.add(kind, 0, 0); else Prefs.set("boardCards", [...Prefs.now.boardCards, kind])
                                 }
                             }
-                            Label { visible: !chips.spare.length; height: 40; leftPadding: 6; verticalAlignment: Text.AlignVCenter; text: "Everything is in use"; color: Theme.soft }
                         }
                     }
                     Rectangle {
