@@ -28,7 +28,7 @@ My Hyprland desktop: black, white and one red, with dot-matrix clocks, bars and 
 - **Encrypted folders** (gocryptfs), a firewall page (ufw), and a question before an app records the screen
 - **Notes** on the desktop, and a menu with a right click
 - **Game mode**, by itself for a game in full screen
-- **Neovim** in the same look: completion, errors, debugging, several cursors and Claude Code. `remote.nvim`, a plugin made here, works on another computer over SSH the way VS Code does
+- **Neovim** in the same look: completion, errors, debugging, several cursors and Claude Code. `remote.nvim`, a plugin made here, works on another computer over SSH the way VS Code does. With `npm install -g @github/copilot-language-server` and `:LspCopilotSignIn`, Copilot suggests code in gray and Tab takes it
 - **A theme for VS Code**: the same black window, and a clear color for each part of the code and pixel icons for files. `vscode/make install` adds it
 - **A theme for ZapFast** (WhatsApp) in the same colors. Choose Dots in its settings, under Appearance
 - **`updates`** in a terminal, for apt and Flatpak

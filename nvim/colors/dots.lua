@@ -50,7 +50,7 @@ local groups = {
     DiffAdd = { bg = mix(.16, ground, green) }, DiffChange = { bg = mix(.1, ground, sand) }, DiffDelete = { fg = mix(.35, ground, red), bg = mix(.14, ground, red) }, DiffText = { bg = mix(.28, ground, sand) },
     GitSignsAdd = { fg = green }, GitSignsChange = { fg = sand }, GitSignsDelete = { fg = red }, GitSignsCurrentLineBlame = { fg = mix(.35), italic = true },
     -- plugins
-    BlinkCmpLabelMatch = { fg = red, bold = true }, BlinkCmpKind = { fg = faint }, BlinkCmpGhostText = { fg = mix(.32) }, BlinkCmpLabelDetail = { fg = faint }, BlinkCmpMenuBorder = { link = "FloatBorder" }, BlinkCmpDocBorder = { link = "FloatBorder" },
+    BlinkCmpLabelMatch = { fg = red, bold = true }, BlinkCmpKind = { fg = faint }, BlinkCmpGhostText = { fg = mix(.32) }, ComplHint = { fg = mix(.42) }, ComplHintMore = { fg = mix(.25) }, BlinkCmpLabelDetail = { fg = faint }, BlinkCmpMenuBorder = { link = "FloatBorder" }, BlinkCmpDocBorder = { link = "FloatBorder" },
     WhichKey = { fg = ink, bold = true }, WhichKeyDesc = { fg = soft }, WhichKeyGroup = { fg = ink }, WhichKeySeparator = { fg = line }, WhichKeyTitle = { link = "FloatTitle" },
     SnacksDashboardHeader = { fg = ink }, SnacksDashboardKey = { fg = red, bold = true }, SnacksDashboardIcon = { fg = soft }, SnacksDashboardDesc = { fg = ink }, SnacksDashboardFooter = { fg = faint }, SnacksDashboardTitle = { fg = faint }, SnacksDashboardFile = { fg = ink }, SnacksDashboardDir = { fg = faint },
     SnacksPicker = { bg = ground }, SnacksPickerList = { bg = ground }, SnacksPickerInput = { bg = ground }, SnacksPickerPreview = { bg = ground }, SnacksPickerBorder = { link = "FloatBorder" }, SnacksPickerTotals = { fg = faint }, SnacksPickerToggle = { fg = faint },

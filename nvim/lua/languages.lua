@@ -8,6 +8,7 @@ local servers = {
     lua_ls = "lua-language-server", bashls = "bash-language-server",
     cssls = "vscode-css-language-server", html = "vscode-html-language-server", jsonls = "vscode-json-language-server",
     tailwindcss = "tailwindcss-language-server", taplo = "taplo", texlab = "texlab",
+    copilot = "copilot-language-server",         -- suggestions in gray, from GitHub: npm install -g @github/copilot-language-server
 }
 local tools = { "ty", "ruff", "tsgo", "lua-language-server", "bash-language-server", "css-lsp", "oxfmt", "shfmt", "debugpy", "tree-sitter-cli" }
 local grammars = { "bash", "cpp", "css", "diff", "git_rebase", "gitcommit", "html", "javascript", "json", "latex", "make", "python", "qmljs", "rust", "toml", "tsx", "typescript", "yaml", "c", "lua", "markdown", "markdown_inline", "query", "vim", "vimdoc" }
@@ -25,6 +26,18 @@ vim.lsp.config("lua_ls", { settings = { Lua = {
     runtime = { version = "LuaJIT" }, telemetry = { enable = false }, format = { enable = false },
     workspace = { checkThirdParty = false, library = vim.tbl_filter(vim.uv.fs_stat, { vim.env.VIMRUNTIME .. "/lua", "/usr/share/hypr/stubs" }) },
 } } })
+-- Copilot sends what is around the cursor to GitHub, so it never sees files that keep secrets.
+local secret = { "^%.env", "%.env$", "^%.netrc$", "^%.npmrc$", "^%.pgpass$", "^id_", "%.pem$", "%.key$", "%.kdbx$", "%.gpg$", "%.age$", "^%.?secrets?%.", "^%.?secrets?$", "^%.?credentials" }
+local function private(file)
+    local name = vim.fs.basename(file):lower()
+    if vim.iter(secret):any(function(p) return name:find(p) end) then return true end
+    return vim.iter({ "/.ssh/", "/.gnupg/", "/.aws/", "/.kube/", "/dev/shm/" }):any(function(p) return file:find(p, 1, true) end)
+end
+vim.lsp.config("copilot", { root_dir = function(buf, use)
+    local file = vim.api.nvim_buf_get_name(buf)
+    if file ~= "" and not private(vim.uv.fs_realpath(file) or file) and not private(file) and not vim.b[buf].bigfile then use(vim.fs.root(buf, ".git")) end
+end })
+vim.lsp.inline_completion.enable()
 local function start()
     for name, command in pairs(servers) do if vim.fn.executable(command) == 1 then vim.lsp.enable(name) end end
 end
@@ -39,11 +52,12 @@ vim.diagnostic.config({
 })
 
 require("blink.cmp").setup({
-    keymap = { preset = "enter", ["<Tab>"] = { "snippet_forward", "select_next", "fallback" }, ["<S-Tab>"] = { "snippet_backward", "select_prev", "fallback" } },
+    -- Tab takes the gray suggestion when there is one.
+    keymap = { preset = "enter", ["<Tab>"] = { function() return vim.lsp.inline_completion.get() end, "snippet_forward", "select_next", "fallback" }, ["<S-Tab>"] = { "snippet_backward", "select_prev", "fallback" } },
     completion = {
         list = { selection = { preselect = true, auto_insert = false } },
         documentation = { auto_show = true, auto_show_delay_ms = 250 },
-        ghost_text = { enabled = true },
+        ghost_text = { enabled = vim.fn.executable("copilot-language-server") == 0 },   -- only one of them can be gray
         menu = { draw = { columns = { { "kind_icon" }, { "label", "label_description", gap = 1 }, { "source_name" } }, treesitter = { "lsp" } } },
     },
     signature = { enabled = true },
