@@ -103,7 +103,7 @@ To undo, put the two copies back, run `sudo update-alternatives --remove default
 - `sddm/`: the login screen
 - `vscode/`: the VS Code theme. `vscode/make` has its colors and writes the rest
 - `zapfast/`: colors for ZapFast
-- `discord/`: the BetterDiscord theme (`discord/make` writes it) and the start script. Install the .deb from [discord.com](https://discord.com/download) before `./install.sh`, and put [betterdiscord.asar](https://github.com/BetterDiscord/BetterDiscord/releases/latest) into `~/.config/BetterDiscord/data/`
+- `discord/`: the BetterDiscord theme (`discord/make` writes it) and the start script. Install the .deb from [discord.com](https://discord.com/download) before `./install.sh`, and put [betterdiscord.asar](https://github.com/BetterDiscord/BetterDiscord/releases/latest) into `~/.config/BetterDiscord/data/`. The start script brings the theme along: from the second start on, it is in Discord's settings under Themes, as Dots
 - `boot/`: the boot menu and the startup and shutdown animation. `boot/make` draws them
 - `fonts/`: Inter for text and Doto for titles. With `Ndot 57` installed, titles use that instead
 - `kitty/`, `starship/`, `gtk/`, `cava/`, `fastfetch/`, `btop/`: the rest
