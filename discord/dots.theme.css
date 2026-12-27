@@ -8,9 +8,9 @@
 
 /* Written by discord/make */
 :root {
-    --font-primary: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", "JetBrains Mono", "gg mono", monospace !important;
-    --font-headline: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", "JetBrains Mono", "gg mono", monospace !important;
-    --font-code: "JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", "JetBrains Mono", "gg mono", monospace !important;
+    --font-primary: Inter, "Inter Variable", "gg sans", sans-serif !important;
+    --font-headline: Inter, "Inter Variable", "gg sans", sans-serif !important;
+    --font-code: "JetBrainsMono Nerd Font", "JetBrains Mono", "gg mono", monospace !important;
 }
 :root, .theme-dark, .theme-darker, .theme-midnight {
     --neutral-1-hsl: 60.0 8.3% 95.3% !important; --blurple-1-hsl: 60.0 8.3% 95.3% !important;
@@ -116,13 +116,13 @@
 }
 .theme-dark, .theme-darker, .theme-midnight {
     --background-gradient-app-frame: transparent !important;
-    --background-gradient-chat: rgb(0 0 0 / 0.78) !important;
-    --background-gradient-lowest: rgb(0 0 0 / 0.5) !important;
-    --background-gradient-lower: rgb(0 0 0 / 0.5) !important;
-    --background-gradient-low: rgb(0 0 0 / 0.5) !important;
-    --background-gradient-high: rgb(0 0 0 / 0.5) !important;
-    --background-gradient-higher: rgb(0 0 0 / 0.5) !important;
-    --background-gradient-highest: rgb(0 0 0 / 0.5) !important;
+    --background-gradient-chat: transparent !important;
+    --background-gradient-lowest: transparent !important;
+    --background-gradient-lower: transparent !important;
+    --background-gradient-low: transparent !important;
+    --background-gradient-high: transparent !important;
+    --background-gradient-higher: transparent !important;
+    --background-gradient-highest: transparent !important;
     --app-frame-background: transparent !important;
     --app-frame-border: rgb(244 244 242 / 0.11) !important;
     --background-base-lowest: #000000 !important;
@@ -160,7 +160,7 @@
     --icon-strong: #f4f4f2 !important;
     --icon-subtle: #9c9c9b !important;
     --icon-muted: #7a7a79 !important;
-    --text-link: #79b8ff !important;
+    --text-link: #f4f4f2 !important;
     --text-brand: #f4f4f2 !important;
     --icon-brand: #f4f4f2 !important;
     --text-code-title: #f4f4f2 !important;
@@ -193,14 +193,124 @@
     --scrollbar-thin-track: transparent !important;
     --scrollbar-auto-track: transparent !important;
 }
-/* The window itself is glass: Hyprland blurs what is behind it. These are the only parts that need a name of their own. */
-html, body, #app-mount, #app-mount > [class^="appAsidePanelWrapper"], #app-mount [class^="notAppAsidePanel"],
-#app-mount [class^="app_"], #app-mount [class^="layers_"], #app-mount [class^="layer_"], #app-mount [class^="bg_"],
-#app-mount [class^="container_"] > [class^="base_"], #app-mount [class^="page_"] { background: transparent !important; }
+:root {
+    --radius-xs: 8px; --radius-sm: 12px; --radius-md: 14px;
+    --line: radial-gradient(circle, rgb(244 244 242 / 0.34) 1px, transparent 1.3px) 0 50% / 6px 3px repeat-x;
+    --redline: radial-gradient(circle, #f2383c 1.4px, transparent 1.8px) 0 50% / 6px 4px repeat-x;
+    --raster: radial-gradient(circle, #000 1.25px, transparent 1.6px) 0 0 / 3px 3px;
+    --pane: rgb(0 0 0 / 0.55); --edge: 1px solid rgb(244 244 242 / 0.11);
+}
 
-/* The edge of the field you type in */
+/* ---- the window: a faint board of dots on glass, which Hyprland blurs */
+html, body, #app-mount, #app-mount > :is([class^="appAsidePanelWrapper_"], [class*=" appAsidePanelWrapper_"]), :is([class^="notAppAsidePanel_"], [class*=" notAppAsidePanel_"]), #app-mount :is([class^="app_"], [class*=" app_"]), #app-mount :is([class^="layers_"], [class*=" layers_"]), #app-mount :is([class^="layer_"], [class*=" layer_"]), #app-mount :is([class^="bg_"], [class*=" bg_"]),
+#app-mount :is([class^="page_"], [class*=" page_"]), :is([class^="chat_"], [class*=" chat_"]), :is([class^="chat_"], [class*=" chat_"]) > :is([class^="content_"], [class*=" content_"]), :is([class^="sidebar_"], [class*=" sidebar_"]), :is([class^="sidebar_"], [class*=" sidebar_"])::after, :is([class^="guilds_"], [class*=" guilds_"]), :is([class^="guilds_"], [class*=" guilds_"]) :is([class^="scroller_"], [class*=" scroller_"]), :is([class^="base_"], [class*=" base_"]) { background: transparent !important; }
+#app-mount::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle, rgb(244 244 242 / 0.07) 1px, transparent 1.4px) 0 0 / 14px 14px, rgb(0 0 0 / 0.28); }
+
+/* ---- panes. The gap around one is an edge you can't see, so every width stays as Discord counts it. */
+nav[aria-label="Servers sidebar"], :is([class^="sidebarList_"], [class*=" sidebarList_"]), :is([class^="chat_"], [class*=" chat_"]) > :is([class^="subtitleContainer_"], [class*=" subtitleContainer_"]), :is([class^="chat_"], [class*=" chat_"]) > section, :is([class^="chatContent_"], [class*=" chatContent_"]), :is([class^="chat_"], [class*=" chat_"]) > :is([class^="content_"], [class*=" content_"]) > :is([class^="container_"], [class*=" container_"]):has(:is([class^="membersWrap_"], [class*=" membersWrap_"])), :is([class^="page_"], [class*=" page_"]) > :is([class^="container_"], [class*=" container_"]):not(:has(> :is([class^="chat_"], [class*=" chat_"]))), :is([class^="page_"], [class*=" page_"]) > :is([class^="peopleColumn_"], [class*=" peopleColumn_"]), :is([class^="chat_"], [class*=" chat_"]) > :is([class^="content_"], [class*=" content_"]) > :is([class^="sidebar_"], [class*=" sidebar_"]) {
+    box-sizing: border-box; border: 4px solid transparent !important; border-radius: 24px !important; background: var(--pane) padding-box !important; box-shadow: inset 0 0 0 1px rgb(244 244 242 / 0.11) !important; overflow: hidden;
+}
+nav[aria-label="Servers sidebar"] { border-left-width: 6px !important; border-bottom-width: 8px !important; }
+:is([class^="sidebarList_"], [class*=" sidebarList_"]) { border-bottom-width: 8px !important; }
+:is([class^="chatContent_"], [class*=" chatContent_"]) { background: rgb(0 0 0 / 0.72) padding-box !important; border-bottom-width: 8px !important; }
+:is([class^="chat_"], [class*=" chat_"]) > :is([class^="content_"], [class*=" content_"]) > :is([class^="container_"], [class*=" container_"]):has(:is([class^="membersWrap_"], [class*=" membersWrap_"])), :is([class^="page_"], [class*=" page_"]) > :is([class^="container_"], [class*=" container_"]):not(:has(> :is([class^="chat_"], [class*=" chat_"]))) { border-bottom-width: 8px !important; border-right-width: 8px !important; }
+:is([class^="chat_"], [class*=" chat_"]) > :is([class^="content_"], [class*=" content_"]):not(:has(:is([class^="membersWrap_"], [class*=" membersWrap_"]))) > :is([class^="chatContent_"], [class*=" chatContent_"]), :is([class^="chat_"], [class*=" chat_"]) > :is([class^="subtitleContainer_"], [class*=" subtitleContainer_"]), :is([class^="chat_"], [class*=" chat_"]) > section { border-right-width: 8px !important; }
+:is([class^="chat_"], [class*=" chat_"]) > :is([class^="subtitleContainer_"], [class*=" subtitleContainer_"]), :is([class^="chat_"], [class*=" chat_"]) > section { flex: 0 0 auto; }
+:is([class^="panels_"], [class*=" panels_"]) { background: rgb(14 14 14 / .72) !important; border: 1px solid rgb(244 244 242 / 0.11) !important; border-radius: 18px !important; backdrop-filter: blur(20px); }
+:is([class^="page_"], [class*=" page_"]), :is([class^="title_"], [class*=" title_"]):is([class^="container_"], [class*=" container_"]), :is([class^="membersWrap_"], [class*=" membersWrap_"]), :is([class^="chat_"], [class*=" chat_"]) :is([class^="title_"], [class*=" title_"]):is([class^="container_"], [class*=" container_"]) { border: 0 !important; }
+:is([class^="title_"], [class*=" title_"]):is([class^="container_"], [class*=" container_"]), :is([class^="membersWrap_"], [class*=" membersWrap_"]), :is([class^="members_"], [class*=" members_"]), :is([class^="member_"], [class*=" member_"]), :is([class^="chat_"], [class*=" chat_"]) > :is([class^="subtitleContainer_"], [class*=" subtitleContainer_"]) > * { background: transparent !important; }
+:is([class^="standardSidebarView_"], [class*=" standardSidebarView_"]), :is([class^="standardSidebarView_"], [class*=" standardSidebarView_"]) > *, :is([class^="contentRegion_"], [class*=" contentRegion_"]), :is([class^="sidebarRegion_"], [class*=" sidebarRegion_"]) { background: rgb(0 0 0 / .5) !important; }
+
+/* ---- letters of dots, at a size where each dot is a whole number of pixels */
+:is([class^="guildDropdown_"], [class*=" guildDropdown_"]) :is([class^="name_"], [class*=" name_"]) { font: 20px/26px "Ndot 57", "Doto", var(--font-primary) !important; letter-spacing: 0 !important; color: #f4f4f2 !important; text-transform: uppercase; }
+:is([class^="chat_"], [class*=" chat_"]) :is([class^="title_"], [class*=" title_"]) h1, :is([class^="chat_"], [class*=" chat_"]) :is([class^="title_"], [class*=" title_"]) :is([class^="title_"], [class*=" title_"]) { font: 30px/34px "Ndot 57", "Doto", var(--font-primary) !important; letter-spacing: 0 !important; color: #f4f4f2 !important; text-transform: uppercase; }
+:is([class^="containerDefault_"], [class*=" containerDefault_"]) h3 :is([class^="name_"], [class*=" name_"]), :is([class^="mainContent_"], [class*=" mainContent_"]) :is([class^="name_"], [class*=" name_"]), :is([class^="membersGroup_"], [class*=" membersGroup_"]), :is([class^="privateChannelsHeaderContainer_"], [class*=" privateChannelsHeaderContainer_"]) > *, :is([class^="directMessagesHeader_"], [class*=" directMessagesHeader_"]) { font: 500 13px/20px var(--font-primary) !important; letter-spacing: 0 !important; color: #7a7a79 !important; text-transform: none; }
+:is([class^="panelTitleContainer_"], [class*=" panelTitleContainer_"]), :is([class^="panelTitleContainer_"], [class*=" panelTitleContainer_"]) * { font-weight: 700; color: #f4f4f2 !important; }
+:is([class^="numberBadge_"], [class*=" numberBadge_"]) { font: 700 11px/16px var(--font-code) !important; color: #f4f4f2 !important; letter-spacing: .5px; background: #f2383c !important; }
+:is([class^="bar_"], [class*=" bar_"]) > :is([class^="title_"], [class*=" title_"]), :is([class^="bar_"], [class*=" bar_"]) :is([class^="title_"], [class*=" title_"]) { font: 500 13px var(--font-primary) !important; color: #9c9c9b !important; }
+
+/* ---- pictures of dots. They get their colors back under the pointer. */
+:is([class^="guilds_"], [class*=" guilds_"]) img, :is([class^="avatarStack_"], [class*=" avatarStack_"]) img, :is([class^="contents_"], [class*=" contents_"]) > img:is([class^="avatar_"], [class*=" avatar_"]), :is([class^="panels_"], [class*=" panels_"]) img, :is([class^="repliedMessage_"], [class*=" repliedMessage_"]) img { filter: grayscale(1) contrast(1.25) brightness(1.15); mask: var(--raster); transition: filter .2s; border-radius: 50%; }
+:is([class^="guilds_"], [class*=" guilds_"]) :is([class^="listItem_"], [class*=" listItem_"]):hover img, :is([class^="selected_"], [class*=" selected_"]) img, :is([class^="member_"], [class*=" member_"]):hover img, :is([class^="message_"], [class*=" message_"]):hover > :is([class^="contents_"], [class*=" contents_"]) > img:is([class^="avatar_"], [class*=" avatar_"]), :is([class^="panels_"], [class*=" panels_"]) > *:hover img { filter: none; mask: none; }
+:is([class^="guilds_"], [class*=" guilds_"]) :is([class^="childWrapper_"], [class*=" childWrapper_"]), :is([class^="guilds_"], [class*=" guilds_"]) :is([class^="wrapper_"], [class*=" wrapper_"]) { border-radius: 50% !important; }
+:is([class^="guilds_"], [class*=" guilds_"]) :is([class^="childWrapper_"], [class*=" childWrapper_"]) { background: #262626 !important; color: #f4f4f2 !important; font: 20px "Ndot 57", "Doto", var(--font-primary) !important; }
+:is([class^="guilds_"], [class*=" guilds_"]) :is([class^="selected_"], [class*=" selected_"]) :is([class^="childWrapper_"], [class*=" childWrapper_"]) { background: #f4f4f2 !important; color: #000000 !important; }
+:is([class^="guilds_"], [class*=" guilds_"]) :is([class^="pill_"], [class*=" pill_"]) :is([class^="item_"], [class*=" item_"]) { width: 6px; margin-left: 0; border-radius: 0 !important; background: radial-gradient(circle, #f2383c 1.9px, transparent 2.3px) 0 0 / 6px 8px repeat-y !important; min-height: 8px; }
+:is([class^="guildSeparator_"], [class*=" guildSeparator_"]) { height: 3px !important; background: var(--line) !important; border-radius: 0 !important; }
+
+/* ---- channels */
+:is([class^="guildDropdown_"], [class*=" guildDropdown_"]), :is([class^="header_"], [class*=" header_"]) { box-shadow: none !important; }
+:is([class^="sidebarList_"], [class*=" sidebarList_"]) :is([class^="header_"], [class*=" header_"]), :is([class^="sidebarList_"], [class*=" sidebarList_"]) nav > :is([class^="container_"], [class*=" container_"]):first-child { border-bottom: 0 !important; position: relative; }
+:is([class^="sidebarList_"], [class*=" sidebarList_"]) nav > :is([class^="container_"], [class*=" container_"]):first-child::after { content: ""; position: absolute; inset: auto 14px 0 14px; height: 3px; background: var(--line); }
+:is([class^="link_"], [class*=" link_"]) { border-radius: 12px !important; transition: background .12s; }
+:is([class^="link_"], [class*=" link_"]) :is([class^="name_"], [class*=" name_"]), :is([class^="link_"], [class*=" link_"]) :is([class^="channelName_"], [class*=" channelName_"]) { font-size: 14px !important; }
+:is([class^="modeSelected_"], [class*=" modeSelected_"]) :is([class^="link_"], [class*=" link_"]), :is([class^="interactiveSelected_"], [class*=" interactiveSelected_"]), :is([class^="channel_"], [class*=" channel_"]) [aria-current="page"], :is([class^="selected_"], [class*=" selected_"]):is([class^="interactive_"], [class*=" interactive_"]) { background: #f4f4f2 !important; }
+:is([class^="modeSelected_"], [class*=" modeSelected_"]) :is([class^="link_"], [class*=" link_"]) :is([class^="name_"], [class*=" name_"]), :is([class^="modeSelected_"], [class*=" modeSelected_"]) :is([class^="link_"], [class*=" link_"]) svg, :is([class^="modeSelected_"], [class*=" modeSelected_"]) :is([class^="link_"], [class*=" link_"]) svg *, :is([class^="interactiveSelected_"], [class*=" interactiveSelected_"]) *, :is([class^="selected_"], [class*=" selected_"]):is([class^="interactive_"], [class*=" interactive_"]) * { color: #000000 !important; }
+:is([class^="modeUnreadImportant_"], [class*=" modeUnreadImportant_"]) :is([class^="name_"], [class*=" name_"]), :is([class^="modeUnread_"], [class*=" modeUnread_"]) :is([class^="name_"], [class*=" name_"]) { color: #f4f4f2 !important; font-weight: 700; }
+:is([class^="unread_"], [class*=" unread_"]) { width: 6px !important; height: 6px !important; margin-top: -3px !important; border-radius: 50% !important; background: #f2383c !important; left: 3px !important; box-shadow: 0 0 8px #f2383c; }
+
+/* ---- the top of a chat */
+:is([class^="chat_"], [class*=" chat_"]) :is([class^="title_"], [class*=" title_"]) :is([class^="divider_"], [class*=" divider_"]), :is([class^="toolbar_"], [class*=" toolbar_"]) :is([class^="divider_"], [class*=" divider_"]) { width: 3px !important; background: radial-gradient(circle, rgb(244 244 242 / 0.34) 1px, transparent 1.3px) 50% 0 / 3px 6px repeat-y !important; border: 0 !important; }
+:is([class^="toolbar_"], [class*=" toolbar_"]) :is([class^="iconWrapper_"], [class*=" iconWrapper_"]) { border-radius: 50%; padding: 6px; margin: 0 2px; background: rgb(244 244 242 / 0.07); }
+:is([class^="toolbar_"], [class*=" toolbar_"]) :is([class^="iconWrapper_"], [class*=" iconWrapper_"]):hover { background: rgb(244 244 242 / 0.14); }
+:is([class^="toolbar_"], [class*=" toolbar_"]) :is([class^="iconWrapper_"], [class*=" iconWrapper_"]):is([class^="selected_"], [class*=" selected_"]) { background: #f4f4f2; }
+:is([class^="toolbar_"], [class*=" toolbar_"]) :is([class^="iconWrapper_"], [class*=" iconWrapper_"]):is([class^="selected_"], [class*=" selected_"]) svg { color: #000000 !important; }
+
+/* ---- messages */
+:is([class^="message_"], [class*=" message_"]) { border-radius: 14px; }
+:is([class^="username_"], [class*=" username_"]) { color: #f4f4f2 !important; font-weight: 700; }
+:is([class^="timestamp_"], [class*=" timestamp_"]) { color: #7a7a79 !important; font: 11px var(--font-code) !important; }
+:is([class^="message_"], [class*=" message_"]):is([class^="mentioned_"], [class*=" mentioned_"]) { background: rgb(242 56 60 / 0.09) !important; }
+:is([class^="message_"], [class*=" message_"]):is([class^="mentioned_"], [class*=" mentioned_"])::before { width: 6px !important; border-radius: 0 !important; background: radial-gradient(circle, #f2383c 1.9px, transparent 2.3px) 0 4px / 6px 8px repeat-y !important; }
+:is([class^="messageContent_"], [class*=" messageContent_"]) a, :is([class^="markup_"], [class*=" markup_"]) a { color: #f4f4f2 !important; text-decoration: underline dotted #f2383c 2px !important; text-underline-offset: 4px; }
+:is([class^="mention_"], [class*=" mention_"]), [class~="mention"] { background: rgb(242 56 60 / 0.2) !important; color: #f39fa0 !important; border-radius: 7px !important; padding: 0 5px !important; }
+[role="separator"]:is([class^="divider_"], [class*=" divider_"]) { border: 0 !important; height: 3px !important; background: var(--line) !important; }
+[role="separator"]:is([class^="divider_"], [class*=" divider_"]):is([class^="isUnread_"], [class*=" isUnread_"]) { background: var(--redline) !important; }
+[role="separator"]:is([class^="divider_"], [class*=" divider_"]) > :is([class^="content_"], [class*=" content_"]) { font: 500 12px/20px var(--font-code) !important; color: #9c9c9b !important; background: #000000 !important; border-radius: 10px; padding: 3px 12px !important; }
+[role="separator"]:is([class^="divider_"], [class*=" divider_"]):is([class^="isUnread_"], [class*=" isUnread_"]) > :is([class^="content_"], [class*=" content_"]) { color: #f2383c !important; }
+:is([class^="unreadPill_"], [class*=" unreadPill_"]) { font: 700 11px/16px var(--font-code) !important; background: #f2383c !important; color: #f4f4f2 !important; border-radius: 8px !important; padding: 0 7px !important; }
+:is([class^="unreadPill_"], [class*=" unreadPill_"]) svg { display: none; }
+:is([class^="markup_"], [class*=" markup_"]) code { background: rgb(244 244 242 / 0.07) !important; border: 1px solid rgb(244 244 242 / 0.11) !important; border-radius: 8px !important; }
+:is([class^="markup_"], [class*=" markup_"]) pre { border: 0; }
+:is([class^="markup_"], [class*=" markup_"]) pre code { background: radial-gradient(circle, rgb(244 244 242 / 0.07) 1px, transparent 1.4px) 0 0 / 10px 10px, #000000 !important; border-radius: 14px !important; padding: 12px 14px !important; }
+:is([class^="embedFull_"], [class*=" embedFull_"]), :is([class^="embed_"], [class*=" embed_"]) { background: rgb(244 244 242 / 0.07) !important; border: var(--edge) !important; border-radius: 16px !important; position: relative; overflow: hidden; }
+:is([class^="embedFull_"], [class*=" embedFull_"])::before { content: ""; position: absolute; inset: 12px auto 12px 7px; width: 4px; background: radial-gradient(circle, #f2383c 1.4px, transparent 1.8px) 0 0 / 4px 7px repeat-y; }
+:is([class^="reaction_"], [class*=" reaction_"]) { background: rgb(244 244 242 / 0.07) !important; border: 1px solid transparent !important; border-radius: 12px !important; }
+:is([class^="reaction_"], [class*=" reaction_"]):is([class^="reactionMe_"], [class*=" reactionMe_"]) { background: rgb(242 56 60 / 0.14) !important; border: 1px dashed #f2383c !important; }
+:is([class^="reactionCount_"], [class*=" reactionCount_"]) { color: #f4f4f2 !important; }
+:is([class^="buttonsInner_"], [class*=" buttonsInner_"]), :is([class^="messageListItem_"], [class*=" messageListItem_"]) :is([class^="buttonContainer_"], [class*=" buttonContainer_"]) > * { border-radius: 14px !important; }
+:is([class^="imageWrapper_"], [class*=" imageWrapper_"]), :is([class^="mosaicItem_"], [class*=" mosaicItem_"]) { border-radius: 16px !important; }
+
+/* ---- writing */
+:is([class^="form_"], [class*=" form_"])::before, :is([class^="form_"], [class*=" form_"]) :is([class^="gradient_"], [class*=" gradient_"]) { display: none !important; }
+:is([class^="channelTextArea_"], [class*=" channelTextArea_"]) { background: transparent !important; }
+:is([class^="channelTextArea_"], [class*=" channelTextArea_"]) :is([class^="scrollableContainer_"], [class*=" scrollableContainer_"]), :is([class^="scrollableContainer_"], [class*=" scrollableContainer_"]):is([class^="themedBackground_"], [class*=" themedBackground_"]) { background: rgb(14 14 14 / .72) !important; border: var(--edge) !important; border-radius: 22px !important; backdrop-filter: blur(20px); }
+:is([class^="channelTextArea_"], [class*=" channelTextArea_"]):focus-within :is([class^="scrollableContainer_"], [class*=" scrollableContainer_"]) { border-color: #9c9c9b !important; }
+[role="textbox"], input, textarea { caret-color: #f2383c !important; }
+:is([class^="typingDots_"], [class*=" typingDots_"]) svg circle { fill: #f2383c !important; }
 input:focus, textarea:focus, :has(> input:focus) { border-color: #f4f4f2 !important; }
 
-/* Pills, as in the settings of the desktop */
-:root { --radius-xs: 8px; --radius-sm: 12px; --radius-md: 14px; }
+/* ---- people */
+:is([class^="member_"], [class*=" member_"]) :is([class^="memberInner_"], [class*=" memberInner_"]), :is([class^="member_"], [class*=" member_"]) :is([class^="layout_"], [class*=" layout_"]) { border-radius: 12px !important; }
+:is([class^="member_"], [class*=" member_"]) :is([class^="name_"], [class*=" name_"]), :is([class^="member_"], [class*=" member_"]) :is([class^="username_"], [class*=" username_"]), :is([class^="nameContainer_"], [class*=" nameContainer_"]) :is([class^="name_"], [class*=" name_"]) { color: #d7d7d5 !important; font-size: 14px; }
+/* Who is there: white is on, red wants quiet, a ring is away */
+svg:has(:is([class^="avatarStack_"], [class*=" avatarStack_"])) rect[fill^="#4"], svg:has(:is([class^="avatarStack_"], [class*=" avatarStack_"])) rect[fill^="#2"] { fill: #f4f4f2 !important; }
+svg:has(:is([class^="avatarStack_"], [class*=" avatarStack_"])) rect[fill^="#d"], svg:has(:is([class^="avatarStack_"], [class*=" avatarStack_"])) rect[fill^="#f2"] { fill: #f2383c !important; }
+svg:has(:is([class^="avatarStack_"], [class*=" avatarStack_"])) rect[fill^="#f"]:not([fill^="#f2"]), svg:has(:is([class^="avatarStack_"], [class*=" avatarStack_"])) rect[fill^="#c"] { fill: #9c9c9b !important; }
+
+/* ---- what opens over the rest */
+[role="menu"], :is([class^="menu_"], [class*=" menu_"]), [role="dialog"] > :is([class^="container_"], [class*=" container_"]), :is([class^="popout_"], [class*=" popout_"]), :is([class^="tooltip_"], [class*=" tooltip_"]), :is([class^="autocomplete_"], [class*=" autocomplete_"]), :is([class^="drawerSizingWrapper_"], [class*=" drawerSizingWrapper_"]), :is([class^="userPopoutOuter_"], [class*=" userPopoutOuter_"]), :is([class^="root_"], [class*=" root_"]):is([class^="rootWithShadow_"], [class*=" rootWithShadow_"]) { background: rgb(14 14 14 / .72) !important; backdrop-filter: blur(28px) saturate(1.2); border: var(--edge) !important; border-radius: 18px !important; }
+[role="menu"] [role^="menuitem"] { border-radius: 10px !important; }
+[role="menu"] :is([class^="focused_"], [class*=" focused_"]):not(:is([class^="colorDanger_"], [class*=" colorDanger_"])) { background: #f4f4f2 !important; }
+[role="menu"] :is([class^="focused_"], [class*=" focused_"]):not(:is([class^="colorDanger_"], [class*=" colorDanger_"])), [role="menu"] :is([class^="focused_"], [class*=" focused_"]):not(:is([class^="colorDanger_"], [class*=" colorDanger_"])) * { color: #000000 !important; }
+[role="menu"] :is([class^="separator_"], [class*=" separator_"]) { border: 0 !important; height: 3px !important; background: var(--line) !important; }
+:is([class^="backdrop_"], [class*=" backdrop_"]) { background: rgb(0 0 0 / .6) !important; backdrop-filter: blur(10px); }
+
+/* ---- scrollbars of dots, and the buttons of the window */
+::-webkit-scrollbar { width: 12px !important; height: 12px !important; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-track-piece { background: transparent !important; border: 0 !important; }
+::-webkit-scrollbar-thumb { background: radial-gradient(circle, #9c9c9b 1.6px, transparent 2px) 50% 0 / 6px 6px repeat-y !important; border: 0 !important; border-radius: 0 !important; }
+::-webkit-scrollbar-thumb:hover { background: radial-gradient(circle, #f2383c 1.6px, transparent 2px) 50% 0 / 6px 6px repeat-y !important; }
+::-webkit-scrollbar-corner { background: transparent !important; }
+:is([class^="winButtonClose_"], [class*=" winButtonClose_"]):hover { background: #f2383c !important; border-radius: 50%; }
 ::selection { background: #f4f4f2; color: #000000; }

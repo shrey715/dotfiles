@@ -4,3 +4,4 @@ hypr/commands.lua
 hypr/settings.lua
 hypr/shortcuts.lua
 hypr/hyprsunset.conf
+__pycache__/

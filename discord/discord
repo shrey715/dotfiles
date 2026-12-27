@@ -1,26 +1,15 @@
 #!/bin/bash
-# Starts Discord with BetterDiscord. Discord keeps its core inside the Flatpak and every update brings a new one, so the
-# hook is checked each time. It needs Discord installed for you alone (flatpak --user): only then may you write there.
-id=com.discordapp.Discord
-files=${FLATPAK_USER_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/flatpak}/app/$id/current/active/files
-app=$files/discord/modules/discord_desktop_core
-better=$HOME/.var/app/$id/config/BetterDiscord/data/betterdiscord.asar
-hook='// The window is a program of its own, and gets its settings from here
-if (process.env.HELPER) process.env.LD_PRELOAD = process.env.HELPER;
-require("'$better'");
-module.exports = require("./core.asar");'
-if [ -w "$app" ] && [ -s "$better" ] && [ "$hook" != "$(cat "$app/index.js")" ]; then
-    # A new file in its place: the old one is shared with Flatpak's own store, which must stay as it is.
-    echo "$hook" > "$app/index.js.new" && mv -f "$app/index.js.new" "$app/index.js"
+# Starts Discord, the .deb from discord.com, with BetterDiscord. Discord updates itself into a new folder in
+# ~/.config/discord each time, without the hook, so that is checked before every start.
+config=${XDG_CONFIG_HOME:-$HOME/.config} here=$(dirname "$(readlink -f "$0")")
+better=$config/BetterDiscord/data/betterdiscord.asar
+[ -d "$config/BetterDiscord/themes" ] && cp -u "$here/dots.theme.css" "$config/BetterDiscord/themes/"
+if [ -s "$better" ]; then
+    hook="require(\"$better\");
+module.exports = require(\"./core.asar\");"
+    while IFS= read -r core; do
+        index=${core%core.asar}index.js
+        [ "$hook" = "$(cat "$index" 2> /dev/null)" ] || echo "$hook" > "$index"
+    done < <(find "$config/discord" -name core.asar -path '*discord_desktop_core*' 2> /dev/null)
 fi
-# The theme comes along as a copy, since the Flatpak can't always see the dotfiles.
-themes=$HOME/.var/app/$id/config/BetterDiscord/themes here=$(dirname "$(readlink -f "$0")")
-[ -d "$themes" ] && cp -u "$here/dots.theme.css" "$themes/"
-# Ubuntu's kernels 7.3.0-23 to 26 crash Discord while it looks up servers, and BetterDiscord then switches itself off: see ipv4.c.
-# It lies in the app itself, as the part that crashes sees nothing of your home folder.
-help=()
-if [[ $(uname -r) == 7.3.0-2[3-6]-* ]]; then
-    [ "$files/lib/ipv4.so" -nt "$here/ipv4.c" ] || cc -O2 -shared -fPIC -o "$files/lib/ipv4.so" "$here/ipv4.c"
-    [ -s "$files/lib/ipv4.so" ] && help=(--env=LD_PRELOAD=/app/lib/ipv4.so --env=HELPER=/app/lib/ipv4.so)
-fi
-exec flatpak run --user "${help[@]}" --file-forwarding "$id" "$@"
+exec "${DISCORD:-/usr/bin/discord}" "$@"

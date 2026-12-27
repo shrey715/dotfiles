@@ -103,8 +103,9 @@ To undo, put the two copies back, run `sudo update-alternatives --remove default
 - `sddm/`: the login screen
 - `vscode/`: the VS Code theme. `vscode/make` has its colors and writes the rest
 - `zapfast/`: colors for ZapFast
-- `discord/`: the BetterDiscord theme (`discord/make` writes it) and the start script. Install Discord with `flatpak install --user flathub com.discordapp.Discord`, and put [betterdiscord.asar](https://github.com/BetterDiscord/BetterDiscord/releases/latest) into `~/.var/app/com.discordapp.Discord/config/BetterDiscord/data/`
+- `discord/`: the BetterDiscord theme (`discord/make` writes it) and the start script. Install the .deb from [discord.com](https://discord.com/download) before `./install.sh`, and put [betterdiscord.asar](https://github.com/BetterDiscord/BetterDiscord/releases/latest) into `~/.config/BetterDiscord/data/`
 - `boot/`: the boot menu and the startup and shutdown animation. `boot/make` draws them
+- `fonts/`: Inter for text and Doto for titles. With `Ndot 57` installed, titles use that instead
 - `kitty/`, `starship/`, `gtk/`, `cava/`, `fastfetch/`, `btop/`: the rest
 - `bin/`: `desk-ask` (Rust) finds apps, cursors and devices for the shell, `agenda` reads calendars, and `updates` updates the system from a terminal
 
@@ -114,12 +115,13 @@ After installing an app, run `~/.config/quickshell/icons/make` to redraw its ico
 
 - [Quickshell](https://quickshell.org) by outfoxxed, and [Hyprland](https://hypr.land)
 - [quick-ricer](https://github.com/shrey715/quick-ricer), where the files in `quickshell/widgets` come from. MIT
-- [Nothing](https://nothing.tech), whose dot-matrix look inspired this. None of its fonts or artwork are used
+- [Nothing](https://nothing.tech), whose dot-matrix look inspired this. None of its fonts or artwork are included
 - [ChillPill-Shell](https://github.com/LUCKYS1NGHH/ChillPill-Shell), for the idea of a notch that opens up and the layout of the lock screen. None of its code is used
 - [glyph-rice](https://github.com/Nebelung-cloud/glyph-rice), for the ideas of the tiles, the dashboard and the capture tools. None of its code is used
 - [PixelArtIcons](https://pixelarticons.com) by Gerrit Halfmann, the file icons in the VS Code theme. MIT
+- [Inter](https://rsms.me/inter) by Rasmus Andersson and [Doto](https://github.com/oliverlalan/Doto) by Óliver Lalan. SIL Open Font License
 - [cava](https://github.com/karlstav/cava), which listens to the music
 
 ## License
 
-[MIT](LICENSE). The icons in `vscode/icons` keep [their own](vscode/icons/LICENSE.txt), and so do the widgets in [`quickshell/widgets`](quickshell/widgets/LICENSE). Both are MIT, too.
+[MIT](LICENSE). The icons in `vscode/icons` keep [their own](vscode/icons/LICENSE.txt), and so do the widgets in [`quickshell/widgets`](quickshell/widgets/LICENSE). Both are MIT, too. The fonts in `fonts/` have their licenses next to them.

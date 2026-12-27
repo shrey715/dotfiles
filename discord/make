@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """Writes dots.theme.css, the BetterDiscord theme. Change the colors here.
 
+The look is a board of dots, like the rest of the desktop: titles, pictures, lines and scrollbars are made of them, and
+the parts of the window are panes of black glass. Red is only for what is new, or yours.
+
 Discord takes nearly every color from two scales, `neutral` and `blurple`, each from 1 (light) to 100 (dark), and gives
-them names for what they are used for. This sets the scales and some names, and no class names that change weekly.
+them names for what they are used for. Class names end in letters that change weekly, so `part` goes by what is before.
 """
 import colorsys
+import re
 from pathlib import Path
 
 GROUND, INK, RED = "#000000", "#f4f4f2", "#f2383c"
-LIST, CHAT = .5, .78        # how solid the glass is. 1 is black
+PANE, CHAT = .55, .72        # how solid the glass is. 1 is black
 rgb = lambda h: [int(h[i:i + 2], 16) for i in (1, 3, 5)]
 
 
@@ -44,8 +48,7 @@ def red(step):
 
 names = {
     # surfaces that lie on the window: glass
-    "background-gradient-app-frame": "transparent", "background-gradient-chat": clear(CHAT, GROUND),
-    **{f"background-gradient-{n}": clear(LIST, GROUND) for n in ("lowest", "lower", "low", "high", "higher", "highest")},
+    **{f"background-gradient-{n}": "transparent" for n in ("app-frame", "chat", "lowest", "lower", "low", "high", "higher", "highest")},
     "app-frame-background": "transparent", "app-frame-border": LINE,
     # surfaces of their own
     "background-base-lowest": GROUND, "background-base-lower": mix(.04), "background-base-low": CARD,
@@ -59,7 +62,7 @@ names = {
     "text-strong": INK, "text-default": TEXT, "text-subtle": SOFT, "text-muted": FAINT, "channels-default": SOFT,
     "interactive-text-default": SOFT, "interactive-text-hover": INK, "interactive-text-active": INK,
     "icon-strong": INK, "icon-subtle": SOFT, "icon-muted": FAINT,
-    "text-link": "#79b8ff", "text-brand": INK, "icon-brand": INK, "text-code-title": INK,
+    "text-link": INK, "text-brand": INK, "icon-brand": INK, "text-code-title": INK,
     # what is on, or the main button, is white with black on it
     "control-primary-background-default": INK, "control-primary-background-hover": mix(.85), "control-primary-background-active": mix(.75),
     "control-primary-text-default": GROUND, "control-primary-text-hover": GROUND, "control-primary-text-active": GROUND,
@@ -73,27 +76,151 @@ names = {
     "status-online": INK,
     "scrollbar-thin-thumb": RAISED, "scrollbar-auto-thumb": RAISED, "scrollbar-thin-track": "transparent", "scrollbar-auto-track": "transparent",
 }
-FONT = '"JetBrainsMono Nerd Font Propo", "JetBrainsMono Nerd Font", "JetBrains Mono", "gg mono", monospace'
+# Titles are dots, text is Inter, and code and times are JetBrains Mono. Ndot's dots are a tenth of its size: use 20 or 30.
+DOTS, TEXT_FONT, MONO = '"Ndot 57", "Doto"', 'Inter, "Inter Variable", "gg sans", sans-serif', '"JetBrainsMono Nerd Font", "JetBrains Mono", "gg mono", monospace'
 
 lines = ["/**", " * @name Dots", " * @author shrey715", " * @version 1.0.0", " * @description Black glass, white and one red, like the desktop",
          " * @source https://github.com/shrey715/dotfiles", " */", "", "/* Written by discord/make */", ":root {"]
-lines += [f"    --{n}: {FONT} !important;" for n in ("font-primary", "font-headline", "font-code")]
+lines += [f"    --{n}: {f} !important;" for n, f in (("font-primary", TEXT_FONT), ("font-headline", TEXT_FONT), ("font-code", MONO))]
 lines += ["}", ":root, .theme-dark, .theme-darker, .theme-midnight {"]
 for i in range(1, 101):
     lines.append(f"    --neutral-{i}-hsl: {hsl(scale(i))} !important; --blurple-{i}-hsl: {hsl(red(i))} !important;")
 lines += ["}", ".theme-dark, .theme-darker, .theme-midnight {"]
 lines += [f"    --{n}: {v} !important;" for n, v in names.items()] + ["}"]
-lines += ["""
-/* The window itself is glass: Hyprland blurs what is behind it. These are the only parts that need a name of their own. */
-html, body, #app-mount, #app-mount > [class^="appAsidePanelWrapper"], #app-mount [class^="notAppAsidePanel"],
-#app-mount [class^="app_"], #app-mount [class^="layers_"], #app-mount [class^="layer_"], #app-mount [class^="bg_"],
-#app-mount [class^="container_"] > [class^="base_"], #app-mount [class^="page_"] { background: transparent !important; }
+STYLE = r"""
+:root {
+    --radius-xs: 8px; --radius-sm: 12px; --radius-md: 14px;
+    --line: radial-gradient(circle, $line_dot 1px, transparent 1.3px) 0 50% / 6px 3px repeat-x;
+    --redline: radial-gradient(circle, $RED 1.4px, transparent 1.8px) 0 50% / 6px 4px repeat-x;
+    --raster: radial-gradient(circle, #000 1.25px, transparent 1.6px) 0 0 / 3px 3px;
+    --pane: $pane; --edge: 1px solid $LINE;
+}
 
-/* The edge of the field you type in */
-input:focus, textarea:focus, :has(> input:focus) { border-color: %s !important; }
+/* ---- the window: a faint board of dots on glass, which Hyprland blurs */
+html, body, #app-mount, #app-mount > <appAsidePanelWrapper>, <notAppAsidePanel>, #app-mount <app>, #app-mount <layers>, #app-mount <layer>, #app-mount <bg>,
+#app-mount <page>, <chat>, <chat> > <content>, <sidebar>, <sidebar>::after, <guilds>, <guilds> <scroller>, <base> { background: transparent !important; }
+#app-mount::before { content: ""; position: fixed; inset: 0; pointer-events: none; background: radial-gradient(circle, $board_dot 1px, transparent 1.4px) 0 0 / 14px 14px, $back; }
 
-/* Pills, as in the settings of the desktop */
-:root { --radius-xs: 8px; --radius-sm: 12px; --radius-md: 14px; }
-::selection { background: %s; color: %s; }
-""".strip("\n") % (INK, INK, GROUND)]
+/* ---- panes. The gap around one is an edge you can't see, so every width stays as Discord counts it. */
+nav[aria-label="Servers sidebar"], <sidebarList>, <chat> > <subtitleContainer>, <chat> > section, <chatContent>, <chat> > <content> > <container>:has(<membersWrap>), <page> > <container>:not(:has(> <chat>)), <page> > <peopleColumn>, <chat> > <content> > <sidebar> {
+    box-sizing: border-box; border: 4px solid transparent !important; border-radius: 24px !important; background: var(--pane) padding-box !important; box-shadow: inset 0 0 0 1px $LINE !important; overflow: hidden;
+}
+nav[aria-label="Servers sidebar"] { border-left-width: 6px !important; border-bottom-width: 8px !important; }
+<sidebarList> { border-bottom-width: 8px !important; }
+<chatContent> { background: $chat padding-box !important; border-bottom-width: 8px !important; }
+<chat> > <content> > <container>:has(<membersWrap>), <page> > <container>:not(:has(> <chat>)) { border-bottom-width: 8px !important; border-right-width: 8px !important; }
+<chat> > <content>:not(:has(<membersWrap>)) > <chatContent>, <chat> > <subtitleContainer>, <chat> > section { border-right-width: 8px !important; }
+<chat> > <subtitleContainer>, <chat> > section { flex: 0 0 auto; }
+<panels> { background: $glass !important; border: 1px solid $LINE !important; border-radius: 18px !important; backdrop-filter: blur(20px); }
+<page>, <title><container>, <membersWrap>, <chat> <title><container> { border: 0 !important; }
+<title><container>, <membersWrap>, <members>, <member>, <chat> > <subtitleContainer> > * { background: transparent !important; }
+<standardSidebarView>, <standardSidebarView> > *, <contentRegion>, <sidebarRegion> { background: rgb(0 0 0 / .5) !important; }
+
+/* ---- letters of dots, at a size where each dot is a whole number of pixels */
+<guildDropdown> <name> { font: 20px/26px $DOTS, var(--font-primary) !important; letter-spacing: 0 !important; color: $INK !important; text-transform: uppercase; }
+<chat> <title> h1, <chat> <title> <title> { font: 30px/34px $DOTS, var(--font-primary) !important; letter-spacing: 0 !important; color: $INK !important; text-transform: uppercase; }
+<containerDefault> h3 <name>, <mainContent> <name>, <membersGroup>, <privateChannelsHeaderContainer> > *, <directMessagesHeader> { font: 500 13px/20px var(--font-primary) !important; letter-spacing: 0 !important; color: $FAINT !important; text-transform: none; }
+<panelTitleContainer>, <panelTitleContainer> * { font-weight: 700; color: $INK !important; }
+<numberBadge> { font: 700 11px/16px var(--font-code) !important; color: $INK !important; letter-spacing: .5px; background: $RED !important; }
+<bar> > <title>, <bar> <title> { font: 500 13px var(--font-primary) !important; color: $SOFT !important; }
+
+/* ---- pictures of dots. They get their colors back under the pointer. */
+<guilds> img, <avatarStack> img, <contents> > img<avatar>, <panels> img, <repliedMessage> img { filter: grayscale(1) contrast(1.25) brightness(1.15); mask: var(--raster); transition: filter .2s; border-radius: 50%; }
+<guilds> <listItem>:hover img, <selected> img, <member>:hover img, <message>:hover > <contents> > img<avatar>, <panels> > *:hover img { filter: none; mask: none; }
+<guilds> <childWrapper>, <guilds> <wrapper> { border-radius: 50% !important; }
+<guilds> <childWrapper> { background: $RAISED !important; color: $INK !important; font: 20px $DOTS, var(--font-primary) !important; }
+<guilds> <selected> <childWrapper> { background: $INK !important; color: $GROUND !important; }
+<guilds> <pill> <item> { width: 6px; margin-left: 0; border-radius: 0 !important; background: radial-gradient(circle, $RED 1.9px, transparent 2.3px) 0 0 / 6px 8px repeat-y !important; min-height: 8px; }
+<guildSeparator> { height: 3px !important; background: var(--line) !important; border-radius: 0 !important; }
+
+/* ---- channels */
+<guildDropdown>, <header> { box-shadow: none !important; }
+<sidebarList> <header>, <sidebarList> nav > <container>:first-child { border-bottom: 0 !important; position: relative; }
+<sidebarList> nav > <container>:first-child::after { content: ""; position: absolute; inset: auto 14px 0 14px; height: 3px; background: var(--line); }
+<link> { border-radius: 12px !important; transition: background .12s; }
+<link> <name>, <link> <channelName> { font-size: 14px !important; }
+<modeSelected> <link>, <interactiveSelected>, <channel> [aria-current="page"], <selected><interactive> { background: $INK !important; }
+<modeSelected> <link> <name>, <modeSelected> <link> svg, <modeSelected> <link> svg *, <interactiveSelected> *, <selected><interactive> * { color: $GROUND !important; }
+<modeUnreadImportant> <name>, <modeUnread> <name> { color: $INK !important; font-weight: 700; }
+<unread> { width: 6px !important; height: 6px !important; margin-top: -3px !important; border-radius: 50% !important; background: $RED !important; left: 3px !important; box-shadow: 0 0 8px $RED; }
+
+/* ---- the top of a chat */
+<chat> <title> <divider>, <toolbar> <divider> { width: 3px !important; background: radial-gradient(circle, $line_dot 1px, transparent 1.3px) 50% 0 / 3px 6px repeat-y !important; border: 0 !important; }
+<toolbar> <iconWrapper> { border-radius: 50%; padding: 6px; margin: 0 2px; background: $clear7; }
+<toolbar> <iconWrapper>:hover { background: $clear14; }
+<toolbar> <iconWrapper><selected> { background: $INK; }
+<toolbar> <iconWrapper><selected> svg { color: $GROUND !important; }
+
+/* ---- messages */
+<message> { border-radius: 14px; }
+<username> { color: $INK !important; font-weight: 700; }
+<timestamp> { color: $FAINT !important; font: 11px var(--font-code) !important; }
+<message><mentioned> { background: $red9 !important; }
+<message><mentioned>::before { width: 6px !important; border-radius: 0 !important; background: radial-gradient(circle, $RED 1.9px, transparent 2.3px) 0 4px / 6px 8px repeat-y !important; }
+<messageContent> a, <markup> a { color: $INK !important; text-decoration: underline dotted $RED 2px !important; text-underline-offset: 4px; }
+<mention>, [class~="mention"] { background: $red20 !important; color: $pink !important; border-radius: 7px !important; padding: 0 5px !important; }
+[role="separator"]<divider> { border: 0 !important; height: 3px !important; background: var(--line) !important; }
+[role="separator"]<divider><isUnread> { background: var(--redline) !important; }
+[role="separator"]<divider> > <content> { font: 500 12px/20px var(--font-code) !important; color: $SOFT !important; background: $GROUND !important; border-radius: 10px; padding: 3px 12px !important; }
+[role="separator"]<divider><isUnread> > <content> { color: $RED !important; }
+<unreadPill> { font: 700 11px/16px var(--font-code) !important; background: $RED !important; color: $INK !important; border-radius: 8px !important; padding: 0 7px !important; }
+<unreadPill> svg { display: none; }
+<markup> code { background: $clear7 !important; border: 1px solid $LINE !important; border-radius: 8px !important; }
+<markup> pre { border: 0; }
+<markup> pre code { background: radial-gradient(circle, $board_dot 1px, transparent 1.4px) 0 0 / 10px 10px, $GROUND !important; border-radius: 14px !important; padding: 12px 14px !important; }
+<embedFull>, <embed> { background: $clear7 !important; border: var(--edge) !important; border-radius: 16px !important; position: relative; overflow: hidden; }
+<embedFull>::before { content: ""; position: absolute; inset: 12px auto 12px 7px; width: 4px; background: radial-gradient(circle, $RED 1.4px, transparent 1.8px) 0 0 / 4px 7px repeat-y; }
+<reaction> { background: $clear7 !important; border: 1px solid transparent !important; border-radius: 12px !important; }
+<reaction><reactionMe> { background: $red14 !important; border: 1px dashed $RED !important; }
+<reactionCount> { color: $INK !important; }
+<buttonsInner>, <messageListItem> <buttonContainer> > * { border-radius: 14px !important; }
+<imageWrapper>, <mosaicItem> { border-radius: 16px !important; }
+
+/* ---- writing */
+<form>::before, <form> <gradient> { display: none !important; }
+<channelTextArea> { background: transparent !important; }
+<channelTextArea> <scrollableContainer>, <scrollableContainer><themedBackground> { background: $glass !important; border: var(--edge) !important; border-radius: 22px !important; backdrop-filter: blur(20px); }
+<channelTextArea>:focus-within <scrollableContainer> { border-color: $SOFT !important; }
+[role="textbox"], input, textarea { caret-color: $RED !important; }
+<typingDots> svg circle { fill: $RED !important; }
+input:focus, textarea:focus, :has(> input:focus) { border-color: $INK !important; }
+
+/* ---- people */
+<member> <memberInner>, <member> <layout> { border-radius: 12px !important; }
+<member> <name>, <member> <username>, <nameContainer> <name> { color: $TEXT !important; font-size: 14px; }
+/* Who is there: white is on, red wants quiet, a ring is away */
+svg:has(<avatarStack>) rect[fill^="#4"], svg:has(<avatarStack>) rect[fill^="#2"] { fill: $INK !important; }
+svg:has(<avatarStack>) rect[fill^="#d"], svg:has(<avatarStack>) rect[fill^="#f2"] { fill: $RED !important; }
+svg:has(<avatarStack>) rect[fill^="#f"]:not([fill^="#f2"]), svg:has(<avatarStack>) rect[fill^="#c"] { fill: $SOFT !important; }
+
+/* ---- what opens over the rest */
+[role="menu"], <menu>, [role="dialog"] > <container>, <popout>, <tooltip>, <autocomplete>, <drawerSizingWrapper>, <userPopoutOuter>, <root><rootWithShadow> { background: $glass !important; backdrop-filter: blur(28px) saturate(1.2); border: var(--edge) !important; border-radius: 18px !important; }
+[role="menu"] [role^="menuitem"] { border-radius: 10px !important; }
+[role="menu"] <focused>:not(<colorDanger>) { background: $INK !important; }
+[role="menu"] <focused>:not(<colorDanger>), [role="menu"] <focused>:not(<colorDanger>) * { color: $GROUND !important; }
+[role="menu"] <separator> { border: 0 !important; height: 3px !important; background: var(--line) !important; }
+<backdrop> { background: rgb(0 0 0 / .6) !important; backdrop-filter: blur(10px); }
+
+/* ---- scrollbars of dots, and the buttons of the window */
+::-webkit-scrollbar { width: 12px !important; height: 12px !important; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-track-piece { background: transparent !important; border: 0 !important; }
+::-webkit-scrollbar-thumb { background: radial-gradient(circle, $SOFT 1.6px, transparent 2px) 50% 0 / 6px 6px repeat-y !important; border: 0 !important; border-radius: 0 !important; }
+::-webkit-scrollbar-thumb:hover { background: radial-gradient(circle, $RED 1.6px, transparent 2px) 50% 0 / 6px 6px repeat-y !important; }
+::-webkit-scrollbar-corner { background: transparent !important; }
+<winButtonClose>:hover { background: $RED !important; border-radius: 50%; }
+::selection { background: $INK; color: $GROUND; }
+"""
+
+
+def part(match):
+    """<name> stands for the class name_1a2b3c, whatever comes after the name"""
+    return f':is([class^="{match[1]}_"], [class*=" {match[1]}_"])'
+
+
+words = dict(DOTS=DOTS, GROUND=GROUND, INK=INK, RED=RED, FAINT=FAINT, SOFT=SOFT, TEXT=TEXT,
+             RAISED=RAISED, LINE=LINE, line_dot=clear(.34), board_dot=clear(.07), back=clear(.28, GROUND), pane=clear(PANE, GROUND), chat=clear(CHAT, GROUND), glass=f"rgb(14 14 14 / .72)",
+             card_glass=clear(.07), clear7=clear(.07), clear14=clear(.14), red9=clear(.09, RED), red14=clear(.14, RED), red20=clear(.2, RED), pink=mix(.45, RED, INK))
+style = re.sub(r"<([a-zA-Z]+)>", part, STYLE)
+style = re.sub(r"\$(\w+)", lambda m: words[m[1]], style)
+lines += [style.strip("\n")]
 Path(__file__).with_name("dots.theme.css").write_text("\n".join(lines) + "\n")
