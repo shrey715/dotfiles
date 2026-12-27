@@ -28,7 +28,10 @@ FloatingWindow {
     readonly property var parts: Prefs.parts.map(p => ({ name: p.name, group: p.group, words: p.words, keys: p.keys, icon: looks[p.name][0], view: looks[p.name][1] }))
     readonly property var found: {
         const words = search.text.trim().toLowerCase();
-        return words ? parts.filter(p => (p.name + " " + p.group + " " + p.words).toLowerCase().includes(words)) : parts;
+        if (!words) return parts;
+        // From the start of a word, so "top" isn't all of the desktop. Only when there is nothing, from anywhere.
+        const all = p => (" " + p.name + " " + p.group + " " + p.words).toLowerCase(), good = parts.filter(p => all(p).includes(" " + words));
+        return good.length ? good : parts.filter(p => all(p).includes(words));
     }
     Component { id: monitors; Monitors {} }
     Component { id: bright; Panel { BrightPanel {} } }
@@ -78,7 +81,9 @@ FloatingWindow {
         width: 232
         height: parent.height
         Field { id: search; x: 16; y: 20; width: parent.width - 30; hint: "Search"; onAccepted: if (root.found[0]) Prefs.part = root.found[0].name }
-        ListView {
+        // Every page has its row, and a search only hides some. Rows that come and go while the list scrolls end up on
+        // top of each other in a ListView.
+        Flickable {
             id: nav
             x: 16
             y: 72
@@ -86,28 +91,39 @@ FloatingWindow {
             height: parent.height - y - 12
             clip: true
             boundsBehavior: Flickable.StopAtBounds
-            model: ScriptModel { values: root.found; objectProp: "name" }
-            currentIndex: root.found.findIndex(p => p.name === Prefs.part)
-            onCurrentIndexChanged: if (currentIndex >= 0) positionViewAtIndex(currentIndex, ListView.Contain)
-            delegate: Item {
-                id: tab
-                required property var modelData
-                required property int index
-                readonly property bool on: ListView.isCurrentItem
-                readonly property bool first: index === 0 || root.found[index - 1]?.group !== modelData.group
-                width: nav.width
-                height: first ? 72 : 41
-                Label { visible: tab.first; x: 6; y: 10; text: tab.modelData.group; size: 12; color: Theme.soft }
-                Item {
-                    y: parent.height - 41
-                    width: parent.width
-                    height: 40
-                    Rectangle { anchors.fill: parent; radius: 14; color: tab.on ? Theme.ink : Theme.raised; opacity: tab.on || hover.hovered ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.fast } } Behavior on color { ColorAnimation { duration: 160 } } }
-                    Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; path: tab.modelData.icon; size: 17; color: name.color }
-                    Label { id: name; x: 42; anchors.verticalCenter: parent.verticalCenter; text: tab.modelData.name; strong: true; color: tab.on ? Theme.ground : Theme.ink; Behavior on color { ColorAnimation { duration: 160 } } }
-                    Rectangle { visible: Prefs.changed(tab.modelData.keys); anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } width: 6; height: 6; radius: 3; color: Theme.second }
-                    HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-                    TapHandler { onTapped: Prefs.part = tab.modelData.name }
+            contentHeight: rows.height
+            onContentHeightChanged: returnToBounds()
+            function reveal(item: Item): void { if (item?.visible) contentY = Math.max(0, Math.min(contentHeight - height, Math.max(item.y + item.height - height, Math.min(item.y, contentY)))); }
+            Column {
+                id: rows
+                width: parent.width
+                Repeater {
+                    model: root.parts
+                    Item {
+                        id: tab
+                        required property var modelData
+                        required property int index
+                        readonly property int place: root.found.findIndex(p => p.name === modelData.name)   // -1 while it isn't found
+                        readonly property bool on: modelData.name === Prefs.part
+                        readonly property bool first: place === 0 || root.found[place - 1]?.group !== modelData.group
+                        visible: place >= 0
+                        onOnChanged: if (on) Qt.callLater(nav.reveal, tab)
+                        Component.onCompleted: if (on) Qt.callLater(nav.reveal, tab)
+                        width: nav.width
+                        height: first ? 72 : 41
+                        Label { visible: tab.first; x: 6; y: 10; text: tab.modelData.group; size: 12; color: Theme.soft }
+                        Item {
+                            y: parent.height - 41
+                            width: parent.width
+                            height: 40
+                            Rectangle { anchors.fill: parent; radius: 14; color: tab.on ? Theme.ink : Theme.raised; opacity: tab.on || hover.hovered ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.fast } } Behavior on color { ColorAnimation { duration: 160 } } }
+                            Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; path: tab.modelData.icon; size: 17; color: name.color }
+                            Label { id: name; x: 42; anchors.verticalCenter: parent.verticalCenter; text: tab.modelData.name; strong: true; color: tab.on ? Theme.ground : Theme.ink; Behavior on color { ColorAnimation { duration: 160 } } }
+                            Rectangle { visible: Prefs.changed(tab.modelData.keys); anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } width: 6; height: 6; radius: 3; color: Theme.second }
+                            HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+                            TapHandler { onTapped: Prefs.part = tab.modelData.name }
+                        }
+                    }
                 }
             }
         }
