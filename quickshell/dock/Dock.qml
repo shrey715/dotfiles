@@ -31,7 +31,7 @@ PanelWindow {
         const found = [];
         if (!Prefs.now.dockOthers) return found;
         for (const w of windows) {
-            const entry = Apps.entry(w.appId);
+            const entry = Apps.owner(w);
             if (entry && !entry.noDisplay && !pinned.includes(entry) && !found.includes(entry)) found.push(entry);
         }
         return found;
@@ -50,7 +50,7 @@ PanelWindow {
     property string card: ""         // menu or look
     property var about: null         // the app it belongs to
     property real spot: 0            // the middle of its icon, from the middle of the dock: the window grows for a card, and that stays
-    readonly property var aboutWindows: about ? windows.filter(w => Apps.entry(w.appId) === about) : []
+    readonly property var aboutWindows: about ? windows.filter(w => Apps.owner(w) === about) : []
     function openCard(kind: string, entry: var, x: real): void { about = entry; spot = x; card = kind; }
     property int over: 0             // icons under the pointer
     function closeCard(): void { card = ""; }
@@ -166,7 +166,7 @@ PanelWindow {
                     required property var modelData
                     required property int index
                     readonly property var entry: modelData === "line" ? null : modelData
-                    readonly property var mine: entry ? root.windows.filter(w => Apps.entry(w.appId) === entry) : []
+                    readonly property var mine: entry ? root.windows.filter(w => Apps.owner(w) === entry) : []
                     readonly property bool active: mine.some(w => w.activated)
 
                     anchors.bottom: parent.bottom

@@ -64,6 +64,7 @@ hl.window_rule({ name = "maximized", match = { tag = "max" }, rounding = 0, bord
 
 -- Thunar's small windows.
 hl.window_rule({ name = "float-files-dialogs", match = { class = "^(thunar|Thunar)$", title = "^(File Operation Progress|Rename.*|Confirm.*)$" }, float = true, center = true })
+hl.window_rule({ name = "discord-setup", match = { title = "^Discord Setup$" }, float = true, center = true, size = { 360, 420 } })
 
 -- Dragging out of an Xwayland app opens an invisible window that would take the focus.
 hl.window_rule({
