@@ -1,0 +1,14 @@
+#!/bin/sh
+# Starts ZapFast with its Messages look in the colors of this desktop (see `make`). The copy is made again after an
+# update. If that doesn't work, ZapFast starts as it is.
+here=$(dirname "$(readlink -f "$0")") real=/usr/bin/zapfast
+own=${XDG_DATA_HOME:-$HOME/.local/share}/zapfast-dots/zapfast
+now="$(stat -c '%s %Y' "$real") $(stat -c %Y "$here/make")"
+if [ "$now" != "$(cat "$own.from" 2> /dev/null)" ]; then
+    mkdir -p "$(dirname "$own")"
+    rm -f "$own"
+    "$here/make" "$real" "$own"
+    echo "$now" > "$own.from"
+fi
+[ -x "$own" ] && exec "$own" "$@"
+exec "$real" "$@"

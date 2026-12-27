@@ -1,0 +1,107 @@
+#!/usr/bin/python3 -I
+"""Makes a copy of ZapFast whose Messages look has the colors of this desktop.
+
+A theme file can't have the round bubbles, the fade and the buttons that float over a chat: ZapFast keeps those for
+its own Messages theme. Its colors are numbers in the program, so a copy gets other ones. The installed program
+isn't touched. Whatever isn't exactly where it should be stops this, and then ZapFast starts as it is.
+ZapFast is by Carmine Paolino, MIT.
+
+  make FROM TO
+"""
+import os
+import re
+import sys
+
+GROUND, INK = (0, 0, 0), (0xF4, 0xF4, 0xF2)
+
+
+def mix(part):
+    return "".join(f"{round(a + (b - a) * part):02x}" for a, b in zip(GROUND, INK))
+
+
+ink, ground = mix(1), mix(0)
+MINE_TOP, MINE_BOTTOM = "cc2f33", "9d2427"     # your messages, from the top of the window to the bottom
+
+# Four colors each, in the order in which the program keeps them. The last pair of digits is how solid it is.
+BLOCKS = [
+    # window, panel, surface, surface under the pointer
+    ("1e1e1eff 262627ff 323234ff 3a3a3cff", f"{ground}ff {ground}ff {mix(.125)}ff {mix(.17)}ff"),
+    # surface that is chosen, lines, text, second text
+    ("464649ff 38383aff f5f5f7ff aeaeb2ff", f"{mix(.22)}ff {mix(.155)}ff {ink}ff {mix(.68)}ff"),
+    # hints, accent, accent under the pointer, text on the accent
+    ("a4a4a9ff 0091ffff 409cffff ffffffff", f"{mix(.6)}ff {ink}ff {mix(.85)}ff {ground}ff"),
+    # danger, warning, menus, shadow
+    ("ff453aff ffd60aff 2c2c2eff 00000096", f"f2383cff ffd173ff {mix(.078)}ff 00000096"),
+    # chat, their messages, yours, links
+    ("1e1e1eff 3b3b3dff 409cffff 64d2ffff", f"{ground}ff {mix(.19)}ff {MINE_TOP}ff {ink}ff"),
+]
+TICKS = ("64d2ffff", ink + "ff")               # of messages that were read
+BOTTOM = ("0091ffff", "0088ffff", MINE_BOTTOM + "ff")
+
+
+def stop(why):
+    sys.exit(f"zapfast/make: {why}. This version of ZapFast is put together differently.")
+
+
+def places(data, what, start=0, end=None):
+    return [m.start() for m in re.compile(re.escape(what)).finditer(data, start, len(data) if end is None else end)]
+
+
+def segments(data):
+    """(where in the file, where in memory, how long, is it code), from the ELF header"""
+    u = lambda at, size: int.from_bytes(data[at:at + size], "little")
+    if data[:5] != b"\x7fELF\x02":
+        stop("not a program for 64 bits")
+    first, size, count = u(32, 8), u(54, 2), u(56, 2)
+    heads = [first + i * size for i in range(count)]
+    return [(u(h + 8, 8), u(h + 16, 8), u(h + 32, 8), bool(u(h + 4, 4) & 1)) for h in heads if u(h, 4) == 1]
+
+
+def main(source, target):
+    data = bytearray(open(source, "rb").read())
+    whole = bytes(data)
+    parts = segments(whole)
+    code = next((p for p in parts if p[3]), None) or stop("no code")
+    memory = lambda at: next(m + at - f for f, m, n, _ in parts if f <= at < f + n)
+    changes, users = [], None
+    for old, new in BLOCKS:
+        old, new = bytes.fromhex(old), bytes.fromhex(new)
+        found = places(whole, old)
+        if len(found) != 1:
+            stop(f"{len(found)} places for {old.hex()}")
+        changes.append((found[0], new))
+        # Who reads it: instructions keep the distance to it. All five have to be read side by side, and only there.
+        goal, here = memory(found[0]), set()
+        for m in re.compile(rb"(?s)\x0f\x28[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]|\x0f\x6f[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]").finditer(whole, code[0], code[0] + code[2]):
+            at = m.end()
+            if memory(at) + 4 + int.from_bytes(whole[at:at + 4], "little", signed=True) == goal:
+                here.add(at)
+        if len(here) != 2:
+            stop(f"{len(here)} readers of {old.hex()}")
+        users = [[a] for a in sorted(here)] if users is None else [u + [a] for u, a in zip(users, sorted(here))]
+    for group in users:
+        if max(group) - min(group) > 160:
+            stop("the colors aren't read together")
+        tick = places(whole, bytes.fromhex(TICKS[0]), min(group), max(group) + 64)
+        if len(tick) != 1:
+            stop(f"{len(tick)} places for the ticks")
+        changes.append((tick[0], bytes.fromhex(TICKS[1])))
+    dark, light = bytes.fromhex(BOTTOM[0]), bytes.fromhex(BOTTOM[1])
+    ends = [a for a in places(whole, dark, code[0], code[0] + code[2]) if places(whole, light, a - 24, a + 28)]
+    if len(ends) != 1:
+        stop(f"{len(ends)} places for the end of the fade")
+    changes.append((ends[0], bytes.fromhex(BOTTOM[2])))
+    for at, new in changes:
+        data[at:at + len(new)] = new
+    if len(data) != len(whole):
+        stop("the size changed")
+    os.makedirs(os.path.dirname(target), exist_ok=True)
+    with open(target + ".new", "wb") as out:
+        out.write(data)
+    os.chmod(target + ".new", 0o755)
+    os.replace(target + ".new", target)
+
+
+if len(sys.argv) != 3:
+    sys.exit(__doc__)
+main(*sys.argv[1:])

@@ -25,7 +25,13 @@ link thunar/uca.xml "$c/Thunar/uca.xml"
 link thunar/helpers.rc "$c/xfce4/helpers.rc"
 link thunar/xdg-terminals.list "$c/xdg-terminals.list"
 link thunar/kitty.desktop "${XDG_DATA_HOME:-$HOME/.local/share}/xfce4/helpers/kitty.desktop"
-[ -d "$c/zapfast" ] && link zapfast/Dots.json "$c/zapfast/themes/Dots.json"
+if [ -x /usr/bin/zapfast ]; then
+    link zapfast/Dots.json "$c/zapfast/themes/Dots.json"
+    link zapfast/zapfast "$HOME/.local/bin/zapfast"
+    apps=${XDG_DATA_HOME:-$HOME/.local/share}/applications
+    mkdir -p "$apps"
+    sed "s#^Exec=zapfast#Exec=$HOME/.local/bin/zapfast#" /usr/share/applications/zapfast.desktop > "$apps/zapfast.desktop"
+fi
 link bin/updates "$HOME/.local/bin/updates"
 link bin/agenda "$HOME/.local/bin/agenda"
 link cava/config "$c/cava/config"
