@@ -115,8 +115,5 @@ Snacks.toggle({ name = "function at the top", get = function() return require("t
 map("n", "<leader>ub", "<Cmd>Gitsigns toggle_current_line_blame<CR>", "Toggle who wrote each line")
 map("n", "<leader>uu", function() vim.cmd.packadd("nvim.undotree"); require("undotree").open() end, "Undo tree")
 
--- The list of keys, and other computers
-vim.api.nvim_create_user_command("Keys", function()
-    Snacks.win({ file = vim.fn.stdpath("config") .. "/keys.md", width = math.min(90, vim.o.columns - 4), height = 0.86, border = "rounded", title = " Keys ", wo = { wrap = false, conceallevel = 2, concealcursor = "nvc", cursorline = false, number = false, relativenumber = false, signcolumn = "no" }, bo = { modifiable = false } })
-end, { desc = "All keys" })
+-- Other computers
 map("n", "<leader>r", "<Cmd>Remote<CR>", vim.env.NVIM_REMOTE and "Back to this computer" or "Work on another computer")

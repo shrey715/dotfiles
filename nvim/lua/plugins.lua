@@ -70,7 +70,7 @@ require("snacks").setup({
                 { icon = "󰦛 ", key = "s", desc = "Last session here", action = function() require("sessions").back() end },
                 { icon = "󰚩 ", key = "a", desc = "Claude Code", action = ":ClaudeCode" },
                 { icon = "󰣀 ", key = "r", desc = vim.env.NVIM_REMOTE and "Back to this computer" or "Work on another computer", action = ":Remote" },
-                { icon = "󰋖 ", key = "?", desc = "Keys", action = ":Keys" },
+                { icon = "󰋖 ", key = "?", desc = "Keys", action = ":help index" },
                 { icon = "󰩈 ", key = "q", desc = "Quit", action = ":qa" },
             },
         },
