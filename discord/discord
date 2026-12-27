@@ -1,15 +1,26 @@
 #!/bin/bash
 # Starts Discord, the .deb from discord.com, with BetterDiscord. Discord updates itself into a new folder in
 # ~/.config/discord each time, without the hook, so that is checked before every start.
-config=${XDG_CONFIG_HOME:-$HOME/.config} here=$(dirname "$(readlink -f "$0")")
+config=${XDG_CONFIG_HOME:-$HOME/.config} here=$(dirname "$(readlink -f "$0")") me=$$
 better=$config/BetterDiscord/data/betterdiscord.asar
-[ -d "$config/BetterDiscord/themes" ] && cp -u "$here/dots.theme.css" "$config/BetterDiscord/themes/"
-if [ -s "$better" ]; then
-    hook="require(\"$better\");
+hook="require(\"$better\");
 module.exports = require(\"./core.asar\");"
-    while IFS= read -r core; do
+
+hooked() {
+    local core index
+    for core in "$config"/discord/app-*/modules/discord_desktop_core-*/discord_desktop_core/core.asar; do
+        [ -e "$core" ] || continue
         index=${core%core.asar}index.js
         [ "$hook" = "$(cat "$index" 2> /dev/null)" ] || echo "$hook" > "$index"
-    done < <(find "$config/discord" -name core.asar -path '*discord_desktop_core*' 2> /dev/null)
+    done
+}
+
+[ -d "$config/BetterDiscord/themes" ] && cp -u "$here/dots.theme.css" "$config/BetterDiscord/themes/"
+if [ -s "$better" ]; then
+    hooked
+    # The first start and some updates unpack a new Discord and go straight on into it. The launcher keeps its process
+    # until then, so the hook is put in as soon as the files are there.
+    while [ -e /proc/$me ] && [[ $(readlink /proc/$me/exe) != */app-*/Discord ]]; do hooked; sleep .1; done > /dev/null 2>&1 &
 fi
-exec "${DISCORD:-/usr/bin/discord}" "$@"
+# Discord also brings Phoenix, a new program without Electron. BetterDiscord only works in the usual one.
+exec "${DISCORD:-/usr/bin/discord}" --distribution=app "$@"
