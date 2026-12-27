@@ -103,19 +103,21 @@ html, body, #app-mount, #app-mount > <appAsidePanelWrapper>, <notAppAsidePanel>,
 
 /* ---- panes, 8 px from each other and from the window. The gap is an edge you can't see, so every width stays as
    Discord counts it. */
-nav[aria-label="Servers sidebar"], <sidebarList>, <chat> > <subtitleContainer>, <chat> > section, <chatContent>, <chat> > <content> > <container>:has(<membersWrap>), <page> > <container>:not(:has(> <chat>)), <page> > <peopleColumn>, <chat> > <content> > <sidebar> {
+<sidebarList>, <chat> > <subtitleContainer>, <chat> > section, <chatContent>, <chat> > <content> > <container>:has(<membersWrap>), <page> > <container>:not(:has(> <chat>)), <page> > <peopleColumn>, <chat> > <content> > <sidebar> {
     box-sizing: border-box; border: 4px solid transparent !important; border-radius: 24px !important; background: var(--pane) padding-box !important; box-shadow: inset 0 0 0 1px $LINE !important; overflow: hidden;
 }
-nav[aria-label="Servers sidebar"] { border-left-width: 8px !important; }
+/* The column of servers keeps its own layout, 72 wide with the icons in the middle. The pane is cut out around them: 8 px of
+   gap, 8 of pane, 40 of icon, 8 of pane. The next pane then starts without a gap of its own. */
+nav[aria-label="Servers sidebar"] { position: relative; background: var(--pane) !important; clip-path: inset(4px 8px 8px 8px round 20px); }
+nav[aria-label="Servers sidebar"]::after { content: ""; position: absolute; inset: 4px 8px 8px 8px; border: 1px solid $LINE; border-radius: 20px; pointer-events: none; z-index: 20; }
+<sidebarList> { border-left-width: 0 !important; }
 /* Both lists end above the panel with your name, where Discord lets them run on behind it. */
-nav[aria-label="Servers sidebar"], <sidebarList> { margin-bottom: calc(var(--custom-app-panels-height, 57px) + 8px) !important; border-bottom-width: 8px !important; mask: none !important; }
+nav[aria-label="Servers sidebar"], <sidebarList> { margin-bottom: calc(var(--custom-app-panels-height, 57px) + 8px) !important; mask: none !important; }
+<sidebarList> { border-bottom-width: 8px !important; }
 <sidebarList> > nav { padding-bottom: 0 !important; }
 <sidebarList> > nav > <scroller> { margin-bottom: 0 !important; padding-bottom: 8px !important; }
 <sidebarList> <unreadBottom>, <sidebarList> <bottom> { bottom: 8px !important; }
-/* The servers are laid out for the full width. In a pane that is 60 wide, icons of 40 leave 10 on each side. */
-nav[aria-label="Servers sidebar"] { --custom-guild-list-padding: 10px; }
-nav[aria-label="Servers sidebar"] <listItem>, nav[aria-label="Servers sidebar"] <unreadMentionsIndicatorTop>, nav[aria-label="Servers sidebar"] <unreadMentionsIndicatorBottom> { width: 100% !important; }
-nav[aria-label="Servers sidebar"] <scroller> { padding: 8px 0 !important; }
+nav[aria-label="Servers sidebar"] <scroller> { padding: 12px 0 16px !important; }
 nav[aria-label="Servers sidebar"] <scroller>::-webkit-scrollbar { display: none; }
 <chatContent> { background: $chat padding-box !important; border-bottom-width: 8px !important; }
 <chat> > <content> > <container>:has(<membersWrap>), <page> > <container>:not(:has(> <chat>)) { border-bottom-width: 8px !important; border-right-width: 8px !important; }
@@ -142,12 +144,13 @@ nav[aria-label="Servers sidebar"] <scroller>::-webkit-scrollbar { display: none;
 <guilds> <listItem>:hover img, <selected> img, <member>:hover img, <message>:hover > <contents> > img<avatar>, <panels> > *:hover img { filter: none; mask: none; }
 <guilds> <childWrapper>, <guilds> <wrapper> { border-radius: 50% !important; }
 img<avatarDecoration>, <avatarDecoration> img { filter: grayscale(1) contrast(1.25); }
-<guilds> <childWrapper> { background: $RAISED !important; color: $INK !important; font: 700 12px var(--font-code) !important; }
+<guilds> <childWrapper> { background: $RAISED !important; color: $INK !important; font: 700 11px var(--font-code) !important; letter-spacing: -.5px; overflow: hidden; }
 <guilds> <selected> <childWrapper> { background: $INK !important; color: $GROUND !important; }
-<guilds> <listItem> span<item> { width: 6px; margin-left: 2px !important; border-radius: 0 !important; background: radial-gradient(circle, $RED 1.9px, transparent 2.3px) 0 0 / 6px 8px repeat-y !important; min-height: 8px; }
-<guilds> <listItem> <wrapper>:has(> span<item>) { width: 12px !important; }
+<guilds> <listItem> span<item> { width: 6px; margin-left: 9px !important; border-radius: 0 !important; background: radial-gradient(circle, $RED 1.9px, transparent 2.3px) 0 0 / 6px 8px repeat-y !important; min-height: 8px; }
+<guilds> <listItem> <wrapper>:has(> span<item>) { width: 16px !important; }
+<folderPreviewGuildIcon> { filter: grayscale(1) contrast(1.25); }
 <folderIcon> { color: var(--custom-folder-color, $SOFT) !important; }
-<unreadMentionsIndicatorTop>, <unreadMentionsIndicatorBottom> { padding: 8px !important; }
+<unreadMentionsIndicatorTop>, <unreadMentionsIndicatorBottom> { padding: 12px 12px 16px !important; }
 nav[aria-label="Servers sidebar"] <unreadMentionsBar> { background: $RED !important; color: $INK !important; font: 700 11px/18px var(--font-code) !important; border: 0 !important; border-radius: 9px !important; padding: 0 !important; min-height: 0 !important; text-align: center; }
 <guildSeparator> { height: 3px !important; background: var(--line) !important; border-radius: 0 !important; }
 
