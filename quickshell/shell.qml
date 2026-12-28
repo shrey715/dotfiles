@@ -35,8 +35,13 @@ ShellRoot {
             Switcher { screen: one.modelData; monitor: one.modelData.name }
             Overview { screen: one.modelData; monitor: one.modelData.name }
             Leave { screen: one.modelData; monitor: one.modelData.name }
-            Backdrop { screen: one.modelData }
-            Gallery { screen: one.modelData; monitor: one.modelData.name }
+            LazyLoader { active: Services.Dropper.backdrop; Backdrop { screen: one.modelData } }
+            LazyLoader {
+                id: gallery
+                readonly property bool wanted: Ui.open === "walls" && Ui.screen === one.modelData.name
+                onWantedChanged: if (wanted) active = true
+                Gallery { screen: one.modelData; monitor: one.modelData.name; onGone: Qt.callLater(() => { if (!gallery.wanted) gallery.active = false; }) }
+            }
             Finder { screen: one.modelData; monitor: one.modelData.name }
             // Made when it is opened, and gone again once it has faded out
             LazyLoader {
@@ -49,9 +54,16 @@ ShellRoot {
         }
     }
 
-    Commands.Window {}
-    Settings.Window {}
-    Monitor.Window {}
+    // These are made when they are opened, and stay for a minute after that.
+    component Kept: LazyLoader {
+        id: kept
+        property bool wanted: false
+        property Timer later: Timer { interval: 60000; onTriggered: kept.active = false }
+        onWantedChanged: if (wanted) { later.stop(); active = true; } else later.restart()
+    }
+    Kept { wanted: Services.Commands.shown; Commands.Window {} }
+    Kept { wanted: Services.Prefs.shown; Settings.Window {} }
+    Kept { wanted: Services.Load.shown; Monitor.Window {} }
     IpcHandler { target: "monitor"; function toggle(): void { Ui.close(); Services.Load.shown = !Services.Load.shown; } }
     IpcHandler {
         target: "commands"

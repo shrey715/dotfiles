@@ -4,6 +4,7 @@ for _, program in ipairs({
     "/usr/(bin|local/bin)/quickshell",                             -- the overview, Alt + Tab and the dock
     "/usr/(bin|local/bin)/grim",                                   -- screenshots
     "/usr/(bin|local/bin)/wf-recorder",                            -- videos, which only you start
+    "/usr/(bin|local/bin)/hyprpicker",                             -- the color picker
     "/usr/(bin|local/bin)/hyprlock",
     "/usr/(lib|libexec|lib64)/xdg-desktop-portal-hyprland",        -- video calls. It asks you which screen itself.
 }) do

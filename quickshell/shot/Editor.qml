@@ -240,6 +240,7 @@ PanelWindow {
                     TapHandler { onTapped: root.paint = dye.modelData }
                 }
             }
+            Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.drop; tone: root.paint; onTapped: Dropper.pick(c => root.paint = c) }
             Line {}
             Repeater {
                 model: [3, 6, 11]

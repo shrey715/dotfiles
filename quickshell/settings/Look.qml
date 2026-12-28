@@ -89,10 +89,19 @@ Column {
         }
         Row {
             spacing: 6
+            Pick { text: "Gallery"; icon: Icons.picture; onTapped: { Prefs.shown = false; Ui.toggle("walls", ""); } }
             Pick { visible: Prefs.now.wallMode === "slides"; text: "Next"; icon: Icons.next; onTapped: { Walls.next(); } }
             Pick { text: "Add"; icon: Icons.plus; onTapped: Walls.add(f => { if (f) root.hang(f); }) }
             Pick { text: "Set as login background"; icon: Icons.lock; onTapped: Launch.app(["kitty", "--title", "Login screen", "sh", "-c", '"$(readlink -f ~/.config/quickshell)/../sddm/install.sh"; read -r _'], "kitty", "") }
         }
+    }
+
+    Group {
+        title: "Desktop widgets"
+        Line { name: "Tiles"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Arrange"; icon: Icons.sliders; onTapped: { Prefs.shown = false; Ui.arrange("desktop", ""); } } }
+        Line { name: "Corner"; Choice { setting: "deskSpot"; values: [{ text: "Top left", value: "leftup" }, { text: "Top right", value: "rightup" }, { text: "Bottom left", value: "leftdown" }, { text: "Bottom right", value: "rightdown" }] } }
+        Level { name: "Size"; setting: "deskSize"; low: 0.6; high: 1.3; step: 0.05 }
+        Level { name: "Opacity"; setting: "deskGlass"; low: 0; high: 1; step: 0.05 }
     }
 
     Group {

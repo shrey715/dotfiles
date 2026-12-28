@@ -15,15 +15,18 @@ PanelWindow {
     id: root
     required property string monitor
     readonly property bool on: Ui.open === "walls" && Ui.screen === monitor
-    property bool alive: false
+    property bool alive: true
+    signal gone()
+    onAliveChanged: if (!alive) gone()
+    property bool ready: false        // so that it fades in
+    Component.onCompleted: { ready = true; Walls.refresh(); at = Math.max(0, walls.indexOf(Prefs.wallpaper)); keys.forceActiveFocus(); }
     property int tab: 0
     property int at: 0
     readonly property var walls: Walls.files
     property bool sure: false         // of deleting
     onAtChanged: sure = false
     readonly property var list: tab ? Prefs.looks.map(l => ({ file: l.wallpaper ?? "", name: l.name, look: l })) : walls.map(f => ({ file: f, name: f.split("/").pop().replace(/\.\w+$/, "").replace(/[-_]+/g, " "), look: null }))
-    onOnChanged: if (on) { alive = true; tab = 0; at = Math.max(0, walls.indexOf(Prefs.wallpaper)); Walls.refresh(); keys.forceActiveFocus(); }
-    onTabChanged: at = tab ? Math.max(0, Prefs.looks.findIndex(l => l.wallpaper === Prefs.wallpaper)) : Math.max(0, walls.indexOf(Prefs.wallpaper))
+        onTabChanged: at = tab ? Math.max(0, Prefs.looks.findIndex(l => l.wallpaper === Prefs.wallpaper)) : Math.max(0, walls.indexOf(Prefs.wallpaper))
     function step(by: int): void { at = Math.max(0, Math.min(list.length - 1, at + by)); }
     function take(): void {
         const it = list[at];
@@ -56,7 +59,7 @@ PanelWindow {
 
     Item {
         anchors.fill: parent
-        opacity: root.on ? 1 : 0
+        opacity: root.on && root.ready ? 1 : 0
         Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.InOutQuad; onRunningChanged: if (!running && !root.on) root.alive = false } }
         Rectangle { anchors.fill: parent; color: Theme.ground; opacity: 0.72 }
         MouseArea { anchors.fill: parent; onClicked: Ui.close(); property real run: 0; onWheel: wheel => { run += wheel.angleDelta.y || -wheel.angleDelta.x; if (Math.abs(run) >= 60) { root.step(run > 0 ? -1 : 1); run = 0; } } }

@@ -15,10 +15,12 @@ My Hyprland setup on Ubuntu. Black, white, one red, and dots everywhere.
 
 - A top bar split into three notches and a dock, both of which can hide
 - A launcher for apps, files, maths, units, web searches and your own commands
-- Tiling or floating windows, set per workspace
+- Tiling or floating windows, set per workspace. Snapped windows resize together
+- A wallpaper gallery with presets, and wallpapers that change through dots
 - Desktop widgets, bar and dashboard that you rearrange by dragging
 - A settings app, so you rarely have to open a config file
-- Notifications, calendar, timers, clipboard history, an emoji picker
+- Notifications, calendar, timers, clipboard history, an emoji picker, a color picker
+- Lyrics, screen time, and a do not disturb that ends by itself
 - Screenshots and screen recording, with an editor
 - Your phone through KDE Connect
 - Lock screen, login screen, boot menu and shutdown screen that all match
@@ -32,8 +34,11 @@ Neovim, VS Code, Discord, Spotify, ZapFast (WhatsApp), kitty, Thunar and btop ha
 | --- | --- |
 | Super | Launcher |
 | Super + Q | Terminal |
-| Super + Tab | All workspaces (or swipe up with three fingers) |
-| Swipe down with three fingers | Windows on this workspace |
+| Super + Tab | All workspaces (or swipe up with three fingers). Type to find a window |
+| Super + W | Windows on this workspace (or swipe down) |
+| Super + Shift + W | Wallpapers and presets |
+| Super + Shift + C | Color picker |
+| Super + arrows | Snap a floating window |
 | Super + T | Switch the workspace between tiling and floating |
 | Super + Y | Stack windows as tabs |
 | Super + G | Dashboard |
@@ -62,7 +67,7 @@ Your old configs are kept, with `.before-dotfiles` added to their names.
 <details>
 <summary>Packages</summary>
 
-hyprland, quickshell, hyprpaper, hypridle, hyprlock, hyprsunset, kitty, thunar, starship, cava, grim, slurp, wl-clipboard, playerctl, jq, imagemagick, libnotify, cliphist, qalc, wf-recorder, kdeconnect, zenity, xdg-user-dirs, gocryptfs, qrencode, sound-theme-freedesktop, rustc, python3-dateutil, fd-find, uv, [Bibata](https://github.com/ful1e5/Bibata_Cursor) cursors (`bibata-cursor-theme`) and the JetBrainsMono Nerd Font.
+hyprland, quickshell, hyprpaper, hypridle, hyprlock, hyprsunset, hyprpicker, kitty, thunar, starship, cava, grim, slurp, wl-clipboard, playerctl, jq, imagemagick, libnotify, cliphist, qalc, wf-recorder, kdeconnect, zenity, xdg-user-dirs, gocryptfs, qrencode, sound-theme-freedesktop, rustc, python3-dateutil, fd-find, uv, [Bibata](https://github.com/ful1e5/Bibata_Cursor) cursors (`bibata-cursor-theme`) and the JetBrainsMono Nerd Font.
 
 Optional: `hyprland-plugin-hyprbars` for title bars, `hyprshutdown` so apps get asked before a logout or restart, `ddcutil` for the brightness of external monitors.
 

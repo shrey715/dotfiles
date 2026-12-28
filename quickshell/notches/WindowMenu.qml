@@ -41,8 +41,8 @@ Column {
     Menu {
         onRan: root.done()
         rows: [
-            root.info.floating && { icon: Icons.above, text: "Keep above", key: "Super Home", on: root.info.pinned ?? false, run: () => root.lua("above") },
-            root.info.floating && { icon: Icons.below, text: "Keep below", key: "Super End", on: (root.info.tags ?? []).includes("below"), run: () => root.lua("below") },
+            root.info.floating && { icon: Icons.above, text: "Keep above", key: "Super P", on: root.info.pinned ?? false, run: () => root.lua("above") },
+            root.info.floating && { icon: Icons.below, text: "Keep below", on: (root.info.tags ?? []).includes("below"), run: () => root.lua("below") },
             root.info.floating && "line",
             root.info.floating && { icon: Icons.window, text: "Toggle title bar", run: () => root.lua("bar") },
             { icon: Icons.cog, text: "Window rules", run: () => { const c = root.info.class; if (!Prefs.now.rules.some(r => r.app === c)) Prefs.rule(c, Apps.entry(c)?.name || c, { keep: true }); Prefs.ruleOf = c; Prefs.visit("Window rules"); } },

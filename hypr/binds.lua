@@ -1,4 +1,6 @@
--- `hyprctl binds` lists every key with its description.
+-- `hyprctl binds` lists every key with its description. How they are given out: Super and a letter opens or changes
+-- something, and with Shift the same letter does what belongs to it (W windows and wallpapers, T this workspace and this
+-- window, S to the scratchpad and into it). Arrows and numbers go somewhere, and take the window along with Shift.
 local mod     = "SUPER"
 local scripts = os.getenv("HOME") .. "/.config/hypr/scripts/"
 local run     = hl.dsp.exec_cmd
@@ -29,24 +31,18 @@ bind(mod .. " + " .. mod .. "_L", function() if alone and super_alone ~= false t
 
 -- Apps
 bind(mod .. " + Q", run("kitty"), "Terminal")
-bind("CTRL + ALT + T", run("kitty"), "New terminal")
 bind(mod .. " + E", run("thunar"), "Files")
 bind(mod .. " + B", run("gtk-launch google-chrome"), "Browser")
-bind(mod .. " + R", run("qs ipc call notch toggle launcher"), "App launcher")
-bind("ALT + F2", run("qs ipc call notch toggle launcher"), "Command launcher")
 bind(mod .. " + Space", run("qs ipc call notch toggle launcher"), "Search")
 
 -- Notches
-bind(mod .. " + Tab", run("qs ipc call notch toggle overview"), "Workspace overview")
-bind(mod .. " + W", run("qs ipc call notch toggle overview"), "Overview")
+bind(mod .. " + Tab", run("qs ipc call notch survey all"), "All workspaces")
+bind(mod .. " + W", run("qs ipc call notch survey windows"), "Windows of this workspace")
 bind(mod .. " + SHIFT + W", run("qs ipc call notch toggle walls"), "Wallpapers and presets")
 bind(mod .. " + SHIFT + C", run("qs ipc call color pick"), "Color picker")
 bind(mod .. " + N", run("qs ipc call notch toggle hub"), "Notification center")
 bind(mod .. " + A", run("qs ipc call notch toggle control"), "Control panel")
 bind(mod .. " + G", run("qs ipc call notch toggle board"), "Dashboard")
-bind(mod .. " + Prior", windows.maximize, "Toggle maximize")
-bind(mod .. " + Next", function() windows.minimize() end, "Minimize")
-bind(mod .. " + SHIFT + Next", windows.restore, "Restore size")
 bind(mod .. " + V", run("qs ipc call notch toggle clips"), "Clipboard")
 bind(mod .. " + period", run("qs ipc call notch toggle symbols"), "Emoji and symbols")
 bind(mod .. " + X", run("qs ipc call commands toggle"), "Commands")
@@ -61,8 +57,7 @@ bind("switch:off:Lid Switch", run("qs ipc call power lid open"), nil, { locked =
 bind("XF86PowerOff", run("qs ipc call power button"), nil, { locked = true })
 bind(mod .. " + SHIFT + B", run("qs ipc call notch hide"), "Auto-hide top bar")
 bind(mod .. " + L", run("systemctl --user start lockscreen.service"), "Lock")
-bind(mod .. " + SHIFT + M", run("qs ipc call session leave || " .. scripts .. "leave logout"), "Log out")
-bind("CTRL + ALT + Delete", run("qs ipc call session menu"), "Power menu")
+bind("CTRL + ALT + Delete", run("qs ipc call session menu || " .. scripts .. "leave logout"), "Power menu")
 bind("CTRL + SHIFT + Escape", run("qs ipc call monitor toggle || kitty --title \"System monitor\" btop"), "System monitor")
 
 -- Windows
@@ -74,9 +69,8 @@ bind(mod .. " + F", windows.fullscreen, "Fullscreen")
 bind(mod .. " + SHIFT + F", windows.maximize, "Maximize")
 bind(mod .. " + T", require("free"), "Toggle floating workspace")
 bind(mod .. " + SHIFT + T", windows.float, "Toggle floating")
-bind(mod .. " + Home", windows.above, "Keep above on all workspaces")
-bind(mod .. " + End", windows.below, "Keep below")
-bind(mod .. " + P", hl.dsp.window.pseudo(), "Toggle pseudo-tiling")
+bind(mod .. " + H", function() windows.minimize() end, "Minimize")
+bind(mod .. " + P", windows.above, "Pin on top")
 bind(mod .. " + J", hl.dsp.layout("togglesplit"), "Toggle split direction")
 -- quickshell/services/Recent.qml keeps the order and shows the windows while Alt is held.
 bind("ALT + Tab", hl.dsp.global("desktop:next"), "Switch window")

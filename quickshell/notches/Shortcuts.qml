@@ -18,16 +18,16 @@ Rectangle {
     // The first one that fits. What fits nowhere is about windows.
     readonly property var kinds: [
         { name: "Custom", test: /^Run / },
-        { name: "Screen", test: /^(Screenshot|Zoom|Reset zoom)/ },
-        { name: "Session", test: /^(Lock|Log out.*|System monitor|Power menu|Keyboard shortcuts|Settings|Commands)$/ },
+        { name: "Screen", test: /^(Screenshot|Record|Zoom|Reset zoom|Color picker)/ },
+        { name: "Session", test: /^(Lock|System monitor|Power menu|Force quit)$/ },
         { name: "Workspaces", test: /workspace|desktop|cratchpad|^Move to/i },
-        { name: "Open", test: /^(Terminal|Files|Browser|App launcher|Notification|Control panel|Clipboard)/ },
+        { name: "Open", test: /^(Launcher|Search|Terminal|Files|Browser|Hidden|Notification|Control panel|Clipboard|Dashboard|Emoji|Commands|Settings|Wallpapers|Keyboard shortcuts|Auto-hide)/ },
         { name: "Windows", test: /./ }
     ]
     readonly property var order: ["Open", "Session", "Windows", "Workspaces", "Screen", "Custom"]
     // Two ways to the same thing share a row.
-    readonly property var same: ({ "Close window (alternative)": "Close window", "Search": "App launcher", "Launcher": "App launcher", "Overview": "Workspace overview", "Toggle maximize": "Maximize", "New terminal": "Terminal", "Move to next workspace": "Move to next", "Move to previous workspace": "Move to previous", "Command launcher": "App launcher" })
-    readonly property var names: ({ "mouse:272": "drag", "mouse:273": "right drag", mouse_down: "wheel ↓", mouse_up: "wheel ↑", slash: "/", equal: "=", minus: "−", left: "←", right: "→", up: "↑", down: "↓", Prior: "Page Up", Next: "Page Down", Escape: "Esc" })
+    readonly property var same: ({ "Close window (alternative)": "Close window", "Search": "Launcher", "Move to next workspace": "Move to next", "Move to previous workspace": "Move to previous" })
+    readonly property var names: ({ "mouse:272": "drag", "mouse:273": "right drag", mouse_down: "wheel ↓", mouse_up: "wheel ↑", slash: "/", period: ".", equal: "=", minus: "−", left: "←", right: "→", up: "↑", down: "↓", Prior: "Page Up", Next: "Page Down", Escape: "Esc" })
 
     function sort(all: var): void {
         const rows = {};
@@ -90,7 +90,7 @@ Rectangle {
                                 required property var modelData
                                 width: group.width
                                 height: ways.height
-                                Label { y: 6; width: parent.width - ways.width - 14; text: line.modelData.what; size: 13 }
+                                Label { y: 6; width: parent.width - ways.width - 14; text: line.modelData.what.replace(/^Hidden /, ""); size: 13 }
                                 Column {
                                     id: ways
                                     anchors.right: parent.right
