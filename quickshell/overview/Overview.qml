@@ -77,8 +77,13 @@ PanelWindow {
 
     function dispatch(what: string): void { Quickshell.execDetached(["hyprctl", "dispatch", what]); }
     function address(window: var): string { return "address:0x" + window.address.replace(/^0x/, ""); }
-    function goTo(window: var): void { Ui.close(); dispatch(`hl.dsp.focus({ window = "${address(window)}" })`); }
-    function goIn(name: string): void { Ui.close(); spaces.find(w => w.name === name)?.activate(); }
+    // This window holds the keyboard. When it lets go, Hyprland returns to the window from before, and to its workspace.
+    // So the way to the chosen one starts a moment later.
+    property string way: ""
+    Timer { id: free; interval: 50; onTriggered: { root.dispatch(root.way); root.way = ""; } }
+    function leave(to: string): void { way = to; Ui.close(); free.restart(); }
+    function goTo(window: var): void { leave(`hl.dsp.focus({ window = "${address(window)}" })`); }
+    function goIn(name: string): void { leave(`hl.dsp.focus({ workspace = ${Prefs.q(name)} })`); }
 
     Item {
         id: all
