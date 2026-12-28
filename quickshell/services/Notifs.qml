@@ -9,7 +9,28 @@ import qs
 
 Singleton {
     id: root
-    property bool quiet: false
+    // Do not disturb: when you ask for it, with or without an end, and every day from one time to another. Turning it off
+    // during those hours lasts until they are over.
+    readonly property bool quiet: asked || planned
+    property bool asked: false
+    property real until: 0           // 0 has no end
+    property real skipped: 0
+    readonly property bool planned: Prefs.now.quietPlan && span(clock.date).on && clock.date.getTime() >= skipped
+    readonly property string said: asked ? until ? "Until " + Prefs.clock(new Date(until)) : "" : planned ? "Until " + Prefs.clock(span(clock.date).end) : ""
+    SystemClock { id: clock; precision: SystemClock.Minutes; onDateChanged: root.watch() }
+    function next(time: string, from: var): var { const [h, m] = time.split(":").map(Number), d = new Date(from); d.setHours(h, m, 0, 0); if (d <= from) d.setDate(d.getDate() + 1); return d; }
+    function span(now: var): var { const end = next(Prefs.now.quietTo, now), start = next(Prefs.now.quietFrom, now); return { on: end < start, end }; }
+    function hush(on: bool, end: real): void {
+        if (!on && planned) skipped = span(new Date()).end.getTime();
+        asked = on;
+        until = on ? end : 0;
+        kept.setText(JSON.stringify({ asked, until, skipped }));
+    }
+    // For so many minutes, or with -1 until the morning
+    function pause(minutes: int): void { hush(true, minutes < 0 ? next(Prefs.now.quietMorning, new Date()).getTime() : minutes ? Date.now() + minutes * 60000 : 0); }
+    function watch(): void { if (asked && until && Date.now() >= until) hush(false, 0); }
+    function lasting(m: int): string { return m < 60 ? m + " min" : m % 60 ? Math.floor(m / 60) + " h " + m % 60 : m / 60 + " h"; }
+    FileView { id: kept; path: Quickshell.statePath("quiet.json"); printErrors: false; blockLoading: true; onLoaded: { try { const k = JSON.parse(text()); root.asked = k.asked === true; root.until = k.until || 0; root.skipped = k.skipped || 0; root.watch(); } catch (e) {} } }
     property var replying: null     // the one an answer is typed for
     property var seen: []           // the apps that ever sent one
     FileView { id: known; path: Quickshell.statePath("notifiers.json"); printErrors: false; blockLoading: true; onLoaded: { try { root.seen = JSON.parse(text()); } catch (e) {} } }
@@ -40,7 +61,7 @@ Singleton {
             if (n.appName && !root.seen.includes(n.appName)) { root.seen = [...root.seen, n.appName].sort((a, b) => a.localeCompare(b)); known.setText(JSON.stringify(root.seen)); }
             if (Prefs.now.noticeMuted.includes(n.appName) && !urgent) { n.dismiss(); return; }
             const full = Prefs.now.noticeFull && (Hyprland.focusedWorkspace?.hasFullscreen ?? false);
-            if (!root.quiet && !full || urgent) {
+            if (!root.quiet && !full || urgent || Prefs.now.noticeAlways.includes(n.appName)) {
                 Audio.play(urgent ? "dialog-warning" : "message-new-instant", "soundNotice");
                 Ui.show({ kind: "notification", it: n }, urgent ? 12000 : Prefs.now.noticeTime * 1000);
             }

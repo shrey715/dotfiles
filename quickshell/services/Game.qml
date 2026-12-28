@@ -26,10 +26,10 @@ Singleton {
     Timer { id: wait; interval: 1500; onTriggered: if (root.playing && !root.on) { root.alone = true; root.go(); } else if (!root.playing && root.on && root.alone) root.stop() }
 
     function go(): void {
-        before = { profile: PowerProfiles.profile, quiet: Notifs.quiet };
+        before = { profile: PowerProfiles.profile, quiet: Notifs.asked, until: Notifs.until };
         on = true;
         if (PowerProfiles.hasPerformanceProfile) PowerProfiles.profile = PowerProfile.Performance;
-        Notifs.quiet = true;
+        Notifs.hush(true, 0);
         kept.setText(JSON.stringify(before));
         plain();
         Ui.show({ kind: "words", icon: Icons.pad, text: "Game mode on" }, 1800);
@@ -41,7 +41,7 @@ Singleton {
         Ui.show({ kind: "words", icon: Icons.pad, text: "Game mode off" }, 1800);
     }
     function back(): void {
-        if (before) { PowerProfiles.profile = before.profile; Notifs.quiet = before.quiet; }
+        if (before) { PowerProfiles.profile = before.profile; Notifs.hush(before.quiet, before.until || 0); }
         before = null;
         kept.setText("");
         Quickshell.execDetached(["hyprctl", "reload"]);

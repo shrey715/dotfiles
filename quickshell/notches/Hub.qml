@@ -36,8 +36,34 @@ Column {
         Row {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 6
+            Label { anchors.verticalCenter: parent.verticalCenter; visible: text !== ""; text: Notifs.said; size: 13; color: Theme.soft }
             Button { size: 34; icon: Icons.close; opacity: Notifs.list.length ? 1 : 0; visible: opacity > 0; onTapped: Notifs.clear(); Behavior on opacity { NumberAnimation { duration: 180 } } }
-            Button { size: 34; icon: Notifs.quiet ? Icons.bellOff : Icons.bell; on: Notifs.quiet; onTapped: Notifs.quiet = !Notifs.quiet }
+            Button { size: 34; icon: Notifs.quiet ? Icons.bellOff : Icons.bell; on: Notifs.quiet; onTapped: Notifs.hush(!Notifs.quiet, 0) }
+        }
+    }
+
+    // How long it stays quiet
+    Item {
+        id: spans
+        property string chosen: ""
+        readonly property bool open: Notifs.asked
+        width: parent.width
+        height: open ? 32 : 0
+        visible: height > 0
+        clip: true
+        onOpenChanged: chosen = ""
+        Behavior on height { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+        Row {
+            spacing: 6
+            Repeater {
+                model: [...Prefs.now.quietTimes, -1, 0]
+                Pick {
+                    required property int modelData
+                    text: modelData < 0 ? "Until " + Prefs.clock(Notifs.next(Prefs.now.quietMorning, new Date())) : modelData ? Notifs.lasting(modelData) : "No limit"
+                    on: spans.chosen ? spans.chosen === String(modelData) : !modelData && !Notifs.until
+                    onTapped: { spans.chosen = String(modelData); Notifs.pause(modelData); }
+                }
+            }
         }
     }
 

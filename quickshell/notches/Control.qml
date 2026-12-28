@@ -70,7 +70,7 @@ Item {
                 name: "Do not disturb"
                 icon: on ? Icons.bellOff : Icons.bell
                 on: Notifs.quiet
-                onTapped: Notifs.quiet = !Notifs.quiet
+                onTapped: Notifs.hush(!Notifs.quiet, 0)
             }
             Tile { name: "Keep awake"; icon: Icons.eye; on: Awake.on; note: Awake.words; opens: true; onTapped: Awake.toggle(); onOpened: Ui.page = "battery" }
             Tile { name: Phones.phone?.type === "tablet" ? "Tablet" : "Phone"; icon: Phones.icon(Phones.phone ?? { type: "phone" }); on: Phones.near.length > 0; note: Phones.about; opens: true; onTapped: Ui.page = "phone"; onOpened: Ui.page = "phone" }

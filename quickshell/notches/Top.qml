@@ -110,7 +110,7 @@ PanelWindow {
             shown: middle.now === "clockMenu"
             sourceComponent: Menu {
                 rows: [
-                    { icon: Notifs.quiet ? Icons.bellOff : Icons.bell, text: "Do not disturb", on: Notifs.quiet, run: () => Notifs.quiet = !Notifs.quiet },
+                    { icon: Notifs.quiet ? Icons.bellOff : Icons.bell, text: "Do not disturb", on: Notifs.quiet, run: () => Notifs.hush(!Notifs.quiet, 0) },
                     Notifs.list.length > 0 && { icon: Icons.close, text: "Clear notifications", run: () => Notifs.clear() },
                     "line",
                     { icon: Icons.clip, text: "Clipboard", key: "Super V", run: () => Qt.callLater(Ui.toggle, "clips", root.monitor) },

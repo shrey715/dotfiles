@@ -7,13 +7,13 @@ import qs
 import qs.parts
 import qs.services
 
-// What you copied before. Enter or a click copies it again, Delete forgets it.
+// What you copied before. Enter or a click copies it again, Delete forgets it, and Ctrl + P keeps it at the top.
 Item {
     id: root
     signal closed
     readonly property var found: {
         const words = input.text.trim().toLowerCase();
-        return Clips.list.filter(c => !words || c.text.toLowerCase().includes(words));
+        return Clips.all.filter(c => !words || c.text.toLowerCase().includes(words));
     }
     property bool sure: false
     function take(clip: var): void { if (!clip) return; closed(); Clips.take(clip); Ui.show({ kind: "words", icon: Icons.clip, text: "Copied" }, 1200); }
@@ -43,6 +43,7 @@ Item {
         Keys.onReturnPressed: root.take(root.found[view.currentIndex])
         Keys.onEnterPressed: root.take(root.found[view.currentIndex])
         Keys.onDeletePressed: event => { if (cursorPosition < text.length) event.accepted = false; else if (root.found[view.currentIndex]) Clips.drop(root.found[view.currentIndex]); }
+        Keys.onPressed: event => { if (event.key === Qt.Key_P && event.modifiers & Qt.ControlModifier && root.found[view.currentIndex]) { Clips.pin(root.found[view.currentIndex]); event.accepted = true; } }
         Keys.onEscapePressed: text ? clear() : root.closed()
         Label { anchors.verticalCenter: parent.verticalCenter; visible: !input.text; text: "Clipboard"; size: 19; color: Qt.alpha(Theme.ink, 0.55) }
     }
@@ -78,7 +79,7 @@ Item {
             required property var modelData
             required property int index
             readonly property bool current: ListView.isCurrentItem
-            readonly property string file: Clips.folder + "/" + modelData.id
+            readonly property string file: (modelData.pin ? Clips.pinned : Clips.folder) + "/" + modelData.id
             width: view.width
             height: modelData.picture ? 96 : Math.min(3, words.lineCount) * 19 + 24
 
@@ -88,10 +89,11 @@ Item {
                 onExited: shot.source = "file://" + clip.file
             }
             Rectangle { visible: clip.modelData.picture; x: 10; y: 8; width: 142; height: 80; radius: 12; color: Theme.card; clip: true; Image { id: shot; anchors { fill: parent; margins: 4 } sourceSize: Qt.size(284, 160); fillMode: Image.PreserveAspectFit; asynchronous: true } }
-            Label { id: words; visible: !clip.modelData.picture; x: 14; y: 12; width: parent.width - 60; text: clip.modelData.text; wrapMode: Text.Wrap; maximumLineCount: 3; lineHeight: 19; lineHeightMode: Text.FixedHeight }
+            Label { id: words; visible: !clip.modelData.picture; x: 14; y: 12; width: parent.width - 98; text: clip.modelData.text; wrapMode: Text.Wrap; maximumLineCount: 3; lineHeight: 19; lineHeightMode: Text.FixedHeight }
             Label { visible: clip.modelData.picture; x: 168; anchors.verticalCenter: parent.verticalCenter; text: clip.modelData.note; size: 12; color: Theme.soft }
             HoverHandler { id: over; cursorShape: Qt.PointingHandCursor; onPointChanged: if (hovered) view.currentIndex = clip.index }
             TapHandler { onTapped: root.take(clip.modelData) }
+            Button { anchors { right: parent.right; rightMargin: 42; verticalCenter: parent.verticalCenter } size: 28; icon: Icons.pin; on: clip.modelData.pin ?? false; opacity: clip.current || on ? 1 : 0; onTapped: Clips.pin(clip.modelData) }
             Button { anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } size: 28; icon: Icons.close; opacity: clip.current ? 1 : 0; onTapped: Clips.drop(clip.modelData) }
         }
     }

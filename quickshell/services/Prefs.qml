@@ -34,7 +34,7 @@ Singleton {
         { name: "Night light", group: "Appearance", words: "warm evening blue", keys: ["nightOn", "nightMode", "nightFrom", "nightTo", "nightWarmth", "nightDay", "nightFade"] },
         { name: "Workspaces", group: "Desktop", words: "desktops number name wrap", keys: ["spaceCount", "spaceNames", "spaceAround", "spaceFixed", "spaceSay", "hiddenApps"] },
         { name: "Window rules", group: "Desktop", words: "window rule always workspace floating opacity", keys: ["rules"] },
-        { name: "Notifications", group: "Desktop", words: "quiet mute do not disturb", keys: ["noticeTime", "noticeFull", "noticeMuted"] },
+        { name: "Notifications", group: "Desktop", words: "quiet mute do not disturb", keys: ["noticeTime", "noticeFull", "noticeMuted", "noticeAlways", "quietTimes", "quietMorning", "quietPlan", "quietFrom", "quietTo"] },
         { name: "Hot corners", group: "Desktop", words: "edge overview", keys: ["corners"] },
         { name: "Shortcuts", group: "Desktop", words: "keys binds" },
         { name: "Dock", group: "Desktop", words: "taskbar pin icons size hide auto floating tiled", keys: ["dockSize", "dockHide", "dockHideFree", "dockStay", "dockGrow", "dockOthers", "dockPreviews", "dockClick", "dockMiddle", "dockHere"] },
@@ -65,7 +65,8 @@ Singleton {
             { kind: "music", x: 0, y: 1 }, { kind: "processor", x: 2, y: 1 }, { kind: "memory", x: 3, y: 1 },
             { kind: "sound", x: 0, y: 2 }, { kind: "battery", x: 2, y: 2 }, { kind: "picture", x: 3, y: 2 }
         ], deskPicture: "", boardCards: ["today", "weather", "system", "network", "music"],
-        noticeTime: 5.5, noticeFull: false, noticeMuted: [],
+        noticeTime: 5.5, noticeFull: false, noticeMuted: [], noticeAlways: [],
+        quietTimes: [30, 60, 180], quietMorning: "08:00", quietPlan: false, quietFrom: "22:00", quietTo: "07:00",
         corners: {},
         barHeight: 36, barGlass: 1, barTitle: true, barMusic: true, barDate: "ddd d", barSeconds: false, barAway: "never", barAwayFree: "never", barStay: 0.6,
         barOrder: ["tray", "awake", "drives", "phone", "bluetooth", "vpn", "network", "layout", "brightness", "sound", "timer", "battery", "power"], barHide: [], barSides: null,
@@ -111,7 +112,7 @@ Singleton {
         const whole = ({ ground: "Background", ink: "Text color", tint: "Accent color", place: "Location", idleOff: "Idle screen off", acOff: "Plugged in, screen off", colors: "Display profiles", monitors: "Displays", dockHere: "Dock, current workspace only", barAway: "Top bar, auto-hide", barAwayFree: "Top bar, auto-hide when floating", barStay: "Top bar, auto-hide delay", dockStay: "Dock, auto-hide delay", dockHide: "Dock, auto-hide", dockHideFree: "Dock, auto-hide when floating", gapIn: "Inner gaps", gapOut: "Outer gaps", keepClips: "Clipboard history",
             fade: "Inactive opacity", follow: "Focus", layout: "Tiling layout", rules: "Window rules", remind: "Calendar reminder", clocks: "World clocks", pace: "Animation speed", askRecord: "Ask before screen recording", spaceSay: "Show workspace name", gameAuto: "Automatic game mode", vaultIdle: "Encrypted folders, auto-lock", powerSplit: "Separate settings when plugged in", devices: "Per-device settings", powerKey: "Power button", lid: "Lid close", onBattery: "Power mode on battery", onPower: "Power mode when plugged in", lowWarn: "Low battery warning", lowAt: "Critical level", lowDo: "At critical level", leaveAsk: "Confirm logout", restoreApps: "Restore previous session", filter: "Color filter", clock24: "24-hour clock", weekStart: "First day of week", talkKey: "Push to talk", alarms: "Alarms", snap: "Magnetic edges", edges: "Resize by border", edgeSnap: "Snap to screen edges" })[name];
         if (whole) return whole;
-        const start = { pad: "Touchpad", tb: "Title bar", bar: "Top bar", ac: "Plugged in", idle: "Idle", wall: "Wallpaper", anim: "Animation", dock: "Dock", night: "Night light", space: "Workspace", sound: "Sound", notice: "Notification" }, m = /^([a-z]+)([A-Z].*)$/.exec(name);
+        const start = { pad: "Touchpad", tb: "Title bar", bar: "Top bar", ac: "Plugged in", idle: "Idle", wall: "Wallpaper", anim: "Animation", dock: "Dock", night: "Night light", space: "Workspace", sound: "Sound", notice: "Notification", quiet: "Do not disturb," }, m = /^([a-z]+)([A-Z].*)$/.exec(name);
         return m && start[m[1]] ? start[m[1]] + m[2].replace(/([A-Z0-9]+)/g, " $1").toLowerCase() : name.replace(/([A-Z0-9]+)/g, " $1").toLowerCase().replace(/^./, c => c.toUpperCase());
     }
     // After loading a backup: everything is written and applied again.
