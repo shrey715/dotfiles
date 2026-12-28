@@ -10,7 +10,7 @@ import qs
 Singleton {
     id: root
     property var all: []
-    readonly property bool dark: { const [f, t, n] = [Prefs.hours.from, Prefs.hours.to, Qt.formatTime(clock.date, "HH:mm")]; return f > t ? n >= f || n < t : n >= f && n < t; }
+    readonly property bool dark: { const [f, t, n] = [Night.hours.from, Night.hours.to, Qt.formatTime(clock.date, "HH:mm")]; return f > t ? n >= f || n < t : n >= f && n < t; }
     SystemClock { id: clock; precision: SystemClock.Minutes }
     function start(): void { refresh(); }
 
@@ -50,12 +50,12 @@ EOF
     function drop(file: string): void {
         const rest = files.filter(f => f !== file);
         if (!file || !rest.length) return;
-        if (file === Prefs.wallpaper) Prefs.hang(rest[Math.min(rest.length - 1, files.indexOf(file))]);
+        if (file === Paper.now) Paper.hang(rest[Math.min(rest.length - 1, files.indexOf(file))]);
         files = rest;
         Quickshell.execDetached(["gio", "trash", "--", file]);
     }
 
-    // ---- how light it is behind the widgets, for what is written on the wallpaper itself
+    // ---- how light it is behind the large clock, which is written on the wallpaper itself
 
     property real light: 0
     readonly property color ink: {
@@ -64,21 +64,24 @@ EOF
     }
     Process {
         id: shade
-        command: ["convert", Prefs.wallpaper + "[0]", "-resize", "160x90^", "-gravity", (Tiles.high ? "North" : "South") + (Tiles.right ? "East" : "West"), "-crop", "45%x30%+0+0", "+repage", "-colorspace", "gray", "-format", "%[fx:mean]", "info:"]
+        readonly property var spot: Tiles.list.find(t => t.kind === "hero") ?? { x: 0, y: 0, w: 4, h: 1 }
+        function part(n: int, of: int, length: int): int { return Math.round(n / of * length); }
+        command: ["convert", Paper.now + "[0]", "-resize", "160x90^", "-gravity", "center", "-extent", "160x90", "+gravity",
+            "-crop", `${part(spot.w, Tiles.columns, 160)}x${part(spot.h, Tiles.rows, 90)}+${part(spot.x, Tiles.columns, 160)}+${part(spot.y, Tiles.rows, 90)}`, "+repage", "-colorspace", "gray", "-format", "%[fx:mean]", "info:"]
         stdout: StdioCollector { onStreamFinished: root.light = Number(text) || 0 }
     }
     Timer { id: settle; interval: 120; onTriggered: if (shade.running) restart(); else shade.running = true }
-    readonly property string about: Prefs.wallpaper + Prefs.now.deskSpot
-    onAboutChanged: if (Prefs.wallpaper) settle.restart()
+    readonly property string about: Paper.now + JSON.stringify(shade.spot)
+    onAboutChanged: if (Paper.now) settle.restart()
 
     // ---- the most colorful ones in the wallpaper, made light enough to read on black
 
     property var colors: []
     property bool follow: false
-    function sample(): void { if (Prefs.wallpaper && !hues.running) hues.running = true; }
+    function sample(): void { if (Paper.now && !hues.running) hues.running = true; }
     Process {
         id: hues
-        command: ["sh", "-c", `convert "$1[0]" -resize 120x120 -modulate 100,140 +dither -colors 24 -unique-colors txt:- | grep -oE '#[0-9A-Fa-f]{6}'`, "find", Prefs.wallpaper]
+        command: ["sh", "-c", `convert "$1[0]" -resize 120x120 -modulate 100,140 +dither -colors 24 -unique-colors txt:- | grep -oE '#[0-9A-Fa-f]{6}'`, "find", Paper.now]
         stdout: StdioCollector {
             onStreamFinished: {
                 const all = text.trim().split("\n").filter(Boolean).map(h => Qt.color(h)).filter(c => c.hsvSaturation > 0.35 && c.hsvValue > 0.2);
@@ -91,7 +94,7 @@ EOF
             }
         }
     }
-    Connections { target: Prefs; function onHung(): void { root.colors = []; if (Prefs.now.tintFollows) root.follow = true; root.sample(); } }
+    Connections { target: Paper; function onHung(): void { root.colors = []; if (Prefs.now.tintFollows) root.follow = true; root.sample(); } }
     Process {
         id: look
         command: [Prefs.ask, "wallpapers"]
@@ -102,7 +105,7 @@ EOF
                 const list = said.all.filter(f => f !== said.now);
                 if (!list.length) return;
                 const at = said.all.indexOf(said.now);
-                Prefs.hang(Prefs.now.wallMix ? list[Math.floor(Math.random() * list.length)] : said.all[(at + 1) % said.all.length]);
+                Paper.hang(Prefs.now.wallMix ? list[Math.floor(Math.random() * list.length)] : said.all[(at + 1) % said.all.length]);
             }
         }
     }
@@ -112,10 +115,11 @@ EOF
     readonly property string shown: Prefs.now.wallMode === "day" && dark && Prefs.now.wallNight ? Prefs.now.wallNight : ""
     readonly property bool special: shown !== "" || Object.keys(Prefs.now.wallScreens).length > 0
     onShownChanged: soon.restart()
-    Connections { target: Prefs; function onNowChanged(): void { if (root.mine !== JSON.stringify(Prefs.now.wallScreens)) soon.restart(); } function onWallpaperChanged(): void { if (root.special) soon.restart(); } }
+    Connections { target: Prefs; function onNowChanged(): void { if (root.mine !== JSON.stringify(Prefs.now.wallScreens)) soon.restart(); } }
+    Connections { target: Paper; function onNowChanged(): void { if (root.special) soon.restart(); } }
     Connections { target: Quickshell; function onScreensChanged(): void { if (root.special) soon.restart(); } }
     property string mine: JSON.stringify(Prefs.standard.wallScreens)
-    Timer { id: soon; interval: 700; onTriggered: { root.mine = JSON.stringify(Prefs.now.wallScreens); if (Prefs.wallpaper) Prefs.paper(root.shown || Prefs.wallpaper); } }
+    Timer { id: soon; interval: 700; onTriggered: { root.mine = JSON.stringify(Prefs.now.wallScreens); if (Paper.now) Paper.spread(root.shown || Paper.now); } }
 
     readonly property string space: Hyprland.focusedWorkspace?.name ?? ""
     onSpaceChanged: if (Prefs.now.spaceSay && Ui.settled && space && !space.startsWith("special")) Ui.show({ kind: "words", icon: Icons.grid, text: Prefs.now.spaceNames[space] || "Workspace " + space }, 900)

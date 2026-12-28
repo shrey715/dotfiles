@@ -34,7 +34,7 @@ Column {
     function store(next: var): void {
         mine = next;
         saved.setText(JSON.stringify(next, null, 2) + "\n");
-        out.setText("-- Written by the Settings window: what, and the keys you gave it.\nreturn {\n" + Object.keys(next).map(k => `    [${Prefs.q(k)}] = ${Prefs.q(next[k])},`).join("\n") + "\n}\n");
+        out.setText("-- Written by the Settings window: what, and the keys you gave it.\nreturn {\n" + Object.keys(next).map(k => `    [${Compositor.q(k)}] = ${Compositor.q(next[k])},`).join("\n") + "\n}\n");
         again.restart();
     }
     Timer { id: again; interval: 250; onTriggered: { Quickshell.execDetached(["hyprctl", "reload"]); late.restart(); } }

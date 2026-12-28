@@ -13,7 +13,7 @@ PanelWindow {
     Image {
         id: picture
         anchors.fill: parent
-        source: Prefs.wallpaper ? "file://" + Prefs.wallpaper : ""
+        source: Paper.now ? "file://" + Paper.now : ""
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         opacity: status === Image.Ready ? 1 : 0

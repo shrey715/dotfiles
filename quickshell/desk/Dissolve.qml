@@ -9,10 +9,10 @@ PanelWindow {
     id: root
     required property string monitor
     property string file: ""
-    function hang(): void { Prefs.show(monitor, file); after.restart(); }
+    function hang(): void { Paper.show(monitor, file); after.restart(); }
 
     Connections {
-        target: Prefs
+        target: Paper
         function onTurned(monitor: string, file: string): void {
             if (monitor !== root.monitor) return;
             after.stop();
@@ -46,7 +46,7 @@ PanelWindow {
             readonly property real cell: 18
             fragmentShader: Qt.resolvedUrl("../parts/dissolve.frag.qsb")
         }
-        onStatusChanged: if (status === Image.Ready) go.restart(); else if (status === Image.Error) { Prefs.show(root.monitor, root.file); root.file = ""; }
+        onStatusChanged: if (status === Image.Ready) go.restart(); else if (status === Image.Error) { Paper.show(root.monitor, root.file); root.file = ""; }
     }
     QtObject { id: shade; property real progress: 0 }
     NumberAnimation { id: go; target: shade; property: "progress"; from: 0; to: 1; duration: 1300; easing.type: Easing.InOutSine; onFinished: root.hang() }

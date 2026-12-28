@@ -24,7 +24,7 @@ PanelWindow {
         sourceComponent: Image {
             id: picture
             // The old print fades from the paper before the new one is made.
-            readonly property string next: Prefs.wallpaper ? "file://" + Prefs.wallpaper : ""
+            readonly property string next: Paper.now ? "file://" + Paper.now : ""
             property real press: 0
             onNextChanged: change.restart()
             Component.onCompleted: source = next

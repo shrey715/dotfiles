@@ -98,7 +98,7 @@ PanelWindow {
     Timer { id: free; interval: 50; onTriggered: { root.way?.(); root.way = null; } }
     function leave(to: var): void { way = to; Ui.close(); free.restart(); }
     function goTo(window: var): void { leave(window.workspace?.name === "special:minimized" ? () => Tasks.back(window) : () => dispatch(`hl.dsp.focus({ window = "${address(window)}" })`)); }
-    function goIn(name: string): void { leave(() => dispatch(`hl.dsp.focus({ workspace = ${Prefs.q(name)} })`)); }
+    function goIn(name: string): void { leave(() => dispatch(`hl.dsp.focus({ workspace = ${Compositor.q(name)} })`)); }
 
     Item {
         id: all
@@ -177,7 +177,7 @@ PanelWindow {
                         anchors.fill: parent
                         radius: Theme.r(22)
                         color: Theme.card; border { width: Theme.hair; color: Theme.line }
-                        Image { anchors.fill: parent; source: Prefs.wallpaper ? "file://" + Prefs.wallpaper : ""; sourceSize: Qt.size(960, 540); fillMode: Image.PreserveAspectCrop; opacity: 0.4; asynchronous: true }
+                        Image { anchors.fill: parent; source: Paper.now ? "file://" + Paper.now : ""; sourceSize: Qt.size(960, 540); fillMode: Image.PreserveAspectCrop; opacity: 0.4; asynchronous: true }
                     }
                     Dots { anchors.centerIn: parent; visible: !cell.modelData.toplevels.values.length; text: cell.modelData.name; pitch: 10; dot: 7; unlit: 0.12 }
 
@@ -214,7 +214,7 @@ PanelWindow {
                                     level.carrying = active;
                                     if (active) return;
                                     if (level.over && level.over !== cell.modelData.name) {
-                                        root.dispatch(`hl.dsp.window.move({ workspace = ${Prefs.q(level.over)}, follow = false, window = "${root.address(win.modelData)}" })`);
+                                        root.dispatch(`hl.dsp.window.move({ workspace = ${Compositor.q(level.over)}, follow = false, window = "${root.address(win.modelData)}" })`);
                                         again.restart();
                                     }
                                     level.over = "";

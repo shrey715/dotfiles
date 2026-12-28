@@ -77,7 +77,7 @@ ShellRoot {
         target: "settings"
         function toggle(): void { Ui.close(); Services.Prefs.shown = !Services.Prefs.shown; }
         function open(part: string): void { Ui.close(); Services.Prefs.visit(part); }
-        function wallpaper(file: string): void { Services.Prefs.hang(file); }
+        function wallpaper(file: string): void { Services.Paper.hang(file); }
         function flavor(name: string): void { const f = Services.Flavors.list.find(f => f.name === name); if (f) Services.Flavors.use(f); }
         function set(name: string, value: string): void { if (name in Services.Prefs.standard) Services.Prefs.set(name, typeof Services.Prefs.standard[name] === "string" ? value : JSON.parse(value)); }
     }
@@ -98,7 +98,7 @@ ShellRoot {
         function lid(state: string): void { Services.Buttons.lid(state === "closed"); }
         function button(): void { Services.Buttons.button(); }
     }
-    Component.onCompleted: { Services.Buttons.start(); Services.Usage.start(); Services.Walls.start(); Services.Session.start(); Services.Permit.start(); Services.Game.start(); Services.Clocks.start(); Services.Agenda.start(); Services.Tooth.start(); Services.Record.look(); }
+    Component.onCompleted: { Services.Buttons.start(); Services.Usage.start(); Services.Walls.start(); Services.Idle.start(); Services.Session.start(); Services.Permit.start(); Services.Game.start(); Services.Clocks.start(); Services.Agenda.start(); Services.Tooth.start(); Services.Record.look(); }
     IpcHandler {
         target: "shot"
         function start(): void { Ui.close(); Services.Shot.start(); }

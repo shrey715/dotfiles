@@ -5,25 +5,20 @@ import qs
 import qs.parts
 import qs.services
 
-// The tiles on the wallpaper, in the corner you chose. While you arrange them they can be dragged, a cross takes one away,
-// and the button at the bottom gives it another size.
+// The tiles on the wallpaper, in a grid between the bar and the dock. While you arrange them they can be dragged, a cross
+// takes one away, and the button at the bottom gives it another size.
 Item {
     id: root
     property bool arranging: false
     property bool live: true
     readonly property int cell: Tiles.cell
     readonly property int gap: Tiles.gap
-    readonly property int step: cell + gap
-    implicitWidth: Tiles.columns * step - gap
-    implicitHeight: Tiles.rows * step - gap
-    x: Tiles.right ? parent.width - width - 56 : 56
-    y: Tiles.high ? 72 : parent.height - height - 72
-    width: implicitWidth
-    height: implicitHeight
-    transformOrigin: Tiles.right ? Tiles.high ? Item.TopRight : Item.BottomRight : Tiles.high ? Item.TopLeft : Item.BottomLeft
-    scale: Tiles.fit(parent.width, parent.height, implicitWidth, implicitHeight)
-    Behavior on x { enabled: root.arranging; NumberAnimation { duration: 340; easing.type: Easing.OutCubic } }
-    Behavior on y { enabled: root.arranging; NumberAnimation { duration: 340; easing.type: Easing.OutCubic } }
+    readonly property int step: Tiles.step
+    width: Tiles.columns * step - gap
+    height: Tiles.rows * step - gap
+    anchors { centerIn: parent; verticalCenterOffset: 6 }
+    scale: Math.min((parent.width - 112) / width, (parent.height - 144) / height, Prefs.now.deskSize * 1.12)
+
     // The cell under a point, for a tile that is held in its middle
     function under(x: real, y: real, kind: string): point { const [w, h] = Tiles.size(kind); return Qt.point(Math.round((x - (w * step - gap) / 2) / step), Math.round((y - (h * step - gap) / 2) / step)); }
 

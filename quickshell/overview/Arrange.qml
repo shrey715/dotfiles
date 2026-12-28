@@ -42,7 +42,7 @@ PanelWindow {
         const kind = held;
         held = "";
         if (page === "bar") strip.put(kind);
-        if (page === "desktop") { const to = grid.aim, near = to.x > -2 && to.y > -2 && to.x < Tiles.columns + 1 && to.y < Tiles.rows + 1; grid.held = ""; if (near) Tiles.add(kind, to.x, to.y); }
+        if (page === "desktop") { const to = grid.aim, inside = to.x >= 0 && to.y >= 0 && to.x < Tiles.columns && to.y < Tiles.rows; grid.held = ""; if (inside) Tiles.add(kind, to.x, to.y); }
     }
 
     Item {
@@ -101,9 +101,6 @@ PanelWindow {
             id: tray
             below: true
             anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter }
-            // On the desktop the tiles need the room when they are at the bottom.
-            anchors.horizontalCenterOffset: root.page === "desktop" && !Tiles.high ? (Tiles.right ? -1 : 1) * Math.min(Math.max(0, (56 + grid.implicitWidth * grid.scale + 60 + width / 2) - parent.width / 2), (parent.width - width) / 2 - 30) : 0
-            Behavior on anchors.horizontalCenterOffset { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
             bodyWidth: inside.width + 32
             // Out of the way while a tile is carried, and when you fold it
             property bool folded: false
@@ -125,45 +122,20 @@ PanelWindow {
                         anchors { right: parent.right; rightMargin: 4 }
                         spacing: 6
                         Button { size: 36; icon: tray.folded ? Icons.up : Icons.down; onTapped: tray.folded = !tray.folded }
-                        Pick { height: 36; text: "Reset"; onTapped: { const names = ({ bar: ["barSides", "barTitle", "barMusic", "barOrder", "barHide"], desktop: ["deskTiles", "deskColumns", "deskRows", "deskSpot", "deskSize", "deskGlass"], dashboard: ["boardCards"] })[root.page]; for (const n of names) Prefs.set(n, Prefs.standard[n]); } }
+                        Pick { height: 36; text: "Reset"; onTapped: { const names = ({ bar: ["barSides", "barTitle", "barMusic", "barOrder", "barHide"], desktop: ["deskTiles", "deskSize", "deskGlass"], dashboard: ["boardCards"] })[root.page]; for (const n of names) Prefs.set(n, Prefs.standard[n]); } }
                         Pick { height: 36; text: "Done"; on: true; onTapped: Ui.close() }
                     }
                 }
-                // Where the tiles are, how many fit, and how they look
                 Rectangle {
                     visible: root.page === "desktop"
                     width: parent.width
-                    height: 212
+                    height: 108
                     radius: Theme.r(26)
                     color: Theme.card; border { width: Theme.hair; color: Theme.line }
-                    Rectangle {
-                        x: 18; y: 18
-                        width: 188
-                        height: 176
-                        radius: Theme.r(16)
-                        color: Theme.ground
-                        Repeater {
-                            model: ["leftup", "rightup", "leftdown", "rightdown"]
-                            Rectangle {
-                                id: spot
-                                required property string modelData
-                                readonly property bool on: Prefs.now.deskSpot === modelData
-                                x: modelData.startsWith("right") ? 98 : 10
-                                y: modelData.endsWith("up") ? 10 : 92
-                                width: 80; height: 74; radius: Theme.r(10)
-                                color: on ? Theme.accent : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
-                                Behavior on color { ColorAnimation { duration: Theme.fast } }
-                                HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
-                                TapHandler { onTapped: Prefs.set("deskSpot", spot.modelData) }
-                            }
-                        }
-                    }
                     Column {
-                        x: 218; y: 14; width: parent.width - x - 8
-                        Count { name: "Columns"; value: Tiles.columns; low: 2; high: Tiles.most(root.width / Prefs.now.deskSize, 112 / Prefs.now.deskSize); onChanged: value => Tiles.grow(value, Tiles.rows) }
-                        Count { name: "Rows"; value: Tiles.rows; high: Tiles.most(root.height / Prefs.now.deskSize, 130 / Prefs.now.deskSize); onChanged: value => Tiles.grow(Tiles.columns, value) }
-                        Level { wide: 190; name: "Size"; setting: "deskSize"; low: 0.6; high: 1.3; step: 0.05 }
-                        Level { wide: 190; name: "Opacity"; setting: "deskGlass"; low: 0; high: 1; step: 0.05 }
+                        x: 10; y: 8; width: parent.width - 20
+                        Level { wide: 340; name: "Size"; setting: "deskSize"; low: 0.6; high: 1.3; step: 0.05 }
+                        Level { wide: 340; name: "Opacity"; setting: "deskGlass"; low: 0; high: 1; step: 0.05 }
                     }
                 }
                 Board { id: cards; visible: root.page === "dashboard" && root.on; quiet: true }

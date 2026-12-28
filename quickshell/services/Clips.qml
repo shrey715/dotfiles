@@ -47,4 +47,6 @@ Singleton {
             }).filter(c => c.text)
         }
     }
+    // The clipboard services look for this file before they start (systemd/clipboard@.service).
+    function listen(): void { Quickshell.execDetached(["sh", "-c", 'if [ "$1" = no ]; then touch "$2"; else rm -f "$2"; fi; systemctl --user "$3" clipboard@text.service clipboard@image.service', "clips", Prefs.now.keepClips === true ? "yes" : "no", Prefs.home + "/.config/desktop/no-clipboard", Prefs.now.keepClips === true ? "start" : "stop"]); }
 }

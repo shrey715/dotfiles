@@ -19,23 +19,23 @@ PanelWindow {
     signal gone()
     onAliveChanged: if (!alive) gone()
     property bool ready: false        // so that it fades in
-    Component.onCompleted: { ready = true; Walls.refresh(); at = Math.max(0, walls.indexOf(Prefs.wallpaper)); keys.forceActiveFocus(); }
+    Component.onCompleted: { ready = true; Walls.refresh(); at = Math.max(0, walls.indexOf(Paper.now)); keys.forceActiveFocus(); }
     property int tab: Ui.shelf
     Component.onDestruction: Ui.shelf = 0
     property int at: 0
     readonly property var walls: Walls.files
     property bool sure: false         // of deleting
     onAtChanged: sure = false
-    readonly property var list: tab ? [...Flavors.list.map(f => ({ file: Flavors.file(f), name: f.name, look: { values: Flavors.values(f) }, flavor: f })), ...Prefs.looks.map(l => ({ file: l.wallpaper ?? "", name: l.name, look: l, own: true }))] : walls.map(f => ({ file: f, name: f.split("/").pop().replace(/\.\w+$/, "").replace(/[-_]+/g, " "), look: null }))
-        onTabChanged: at = tab ? Math.max(0, list.findIndex(l => l.flavor ? l.name === Flavors.now : !Flavors.now && Flavors.same(Object.assign({}, Prefs.standard, l.look.values), Prefs.now))) : Math.max(0, walls.indexOf(Prefs.wallpaper))
+    readonly property var list: tab ? [...Flavors.list.map(f => ({ file: Flavors.picture(f), name: f.name, look: { values: Flavors.values(f) }, flavor: f })), ...Flavors.mine.map(l => ({ file: l.wallpaper ?? "", name: l.name, look: l, own: true }))] : walls.map(f => ({ file: f, name: f.split("/").pop().replace(/\.\w+$/, "").replace(/[-_]+/g, " "), look: null }))
+        onTabChanged: at = tab ? Math.max(0, list.findIndex(l => l.flavor ? l.name === Flavors.now : !Flavors.now && Flavors.same(Object.assign({}, Prefs.standard, l.look.values), Prefs.now))) : Math.max(0, walls.indexOf(Paper.now))
     function step(by: int): void { at = Math.max(0, Math.min(list.length - 1, at + by)); }
     function take(): void {
         const it = list[at];
         if (!it) return;
         Ui.close();
-        if (it.flavor) Flavors.use(it.flavor); else if (it.look) Prefs.useLook(it.look); else if (it.file !== Prefs.wallpaper) Prefs.hang(it.file);
+        if (it.flavor) Flavors.use(it.flavor); else if (it.look) Flavors.wear(it.look); else if (it.file !== Paper.now) Paper.hang(it.file);
     }
-    onWallsChanged: if (!tab && at >= walls.length) at = Math.max(0, walls.length - 1); else if (!tab && !had) at = Math.max(0, walls.indexOf(Prefs.wallpaper))
+    onWallsChanged: if (!tab && at >= walls.length) at = Math.max(0, walls.length - 1); else if (!tab && !had) at = Math.max(0, walls.indexOf(Paper.now))
     readonly property bool had: walls.length > 0 && alive && at > 0
     // The window to choose files would be behind this one.
     function add(): void { Ui.close(); Walls.add(f => { Ui.toggle("walls", root.monitor); if (f) fresh = f; }); }
@@ -46,7 +46,7 @@ PanelWindow {
         if (!it || (tab ? !it.own : walls.length < 2)) return;
         if (!sure) { sure = true; return; }
         sure = false;
-        if (it.look) Prefs.dropLook(it.name); else Walls.drop(it.file);
+        if (it.look) Flavors.drop(it.name); else Walls.drop(it.file);
         at = Math.max(0, Math.min(at, list.length - 1));
     }
 
@@ -118,7 +118,7 @@ PanelWindow {
                             anchors.centerIn: parent
                             width: strip.wide
                             height: strip.tall
-                            source: card.near ? "file://" + (card.modelData.file || Prefs.wallpaper) : ""
+                            source: card.near ? "file://" + (card.modelData.file || Paper.now) : ""
                             sourceSize: Qt.size(960, 0)
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
@@ -150,7 +150,7 @@ PanelWindow {
                     height: 32
                     hint: "Save this look as"
                     input.Keys.onEscapePressed: { text = ""; keys.forceActiveFocus(); }
-                    onAccepted: { const n = text.trim(); if (!n || n === "Dots") return; Prefs.saveLook(n); text = ""; keys.forceActiveFocus(); root.at = Math.max(0, root.list.findIndex(l => l.name === n)); }
+                    onAccepted: { const n = text.trim(); if (!n || n === "Dots") return; Flavors.save(n); text = ""; keys.forceActiveFocus(); root.at = Math.max(0, root.list.findIndex(l => l.name === n)); }
                 }
                 Pick { visible: root.tab ? root.list[root.at]?.own ?? false : root.list.length > 1; text: root.sure ? "Delete?" : "Delete"; icon: Icons.close; bad: true; on: root.sure; onTapped: root.drop() }
             }

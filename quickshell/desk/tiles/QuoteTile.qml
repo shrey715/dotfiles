@@ -47,5 +47,5 @@ Item {
     Item { id: fade; opacity: 1 }
     Connections { target: Quotes; function onAtChanged(): void { appear.restart(); } }
     NumberAnimation { id: appear; target: fade; property: "opacity"; from: 0; to: 1; duration: 420; easing.type: Easing.OutCubic }
-    Press { onClicked: if (Quotes.keyed) Quotes.next(true); else Prefs.visit("Personalization") }
+    Press { onClicked: if (Quotes.keyed) Quotes.next(true); else Prefs.visit("Widgets") }
 }

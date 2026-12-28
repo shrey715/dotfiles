@@ -21,6 +21,6 @@ Singleton {
     // On a certain workspace. Hyprland starts it then, because only it can say where the window goes.
     function on(entry: var, space: int): void {
         const words = (entry.runInTerminal ? ["kitty", ...entry.command] : [...entry.command]).map(w => "'" + w.replace(/'/g, "'\\''") + "'").join(" ");
-        Quickshell.execDetached(["hyprctl", "dispatch", `hl.dsp.exec_cmd(${Prefs.q("systemd-run --user --scope --collect --quiet --slice=app.slice -- " + words)}, { workspace = "${Prefs.n(space)} silent" })`]);
+        Quickshell.execDetached(["hyprctl", "dispatch", `hl.dsp.exec_cmd(${Compositor.q("systemd-run --user --scope --collect --quiet --slice=app.slice -- " + words)}, { workspace = "${Compositor.n(space)} silent" })`]);
     }
 }

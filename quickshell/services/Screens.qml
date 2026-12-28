@@ -65,7 +65,7 @@ Singleton {
 
     // ---- trying and keeping
 
-    function put(all: var): void { Quickshell.execDetached(["hyprctl", "eval", all.map(s => s.on ? Prefs.screen(s) : `hl.monitor({ output = ${Prefs.q(s.name)}, disabled = true })`).join("\n")]); soon.restart(); }
+    function put(all: var): void { Quickshell.execDetached(["hyprctl", "eval", all.map(s => s.on ? Prefs.screen(s) : `hl.monitor({ output = ${Compositor.q(s.name)}, disabled = true })`).join("\n")]); soon.restart(); }
     function attempt(): void { before = list; put(draft); left = 15; count.restart(); }
     function keep(): void { count.stop(); left = 0; Prefs.set("colors", draft.reduce((all, s) => Object.assign(all, { [s.description || s.name]: { cm: s.cm, icc: s.icc, deep: s.deep, vrr: s.vrr } }), {})); Prefs.set("monitors", draft.map(s => Prefs.pick(["name", "description", "on", "mode", "x", "y", "scale", "turn", "mirror", "cm", "icc", "deep", "vrr"], s))); soon.restart(); }
     function revert(): void { count.stop(); left = 0; draft = before; put(before); }

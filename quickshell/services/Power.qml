@@ -33,8 +33,7 @@ Singleton {
         return !left ? "On battery" : left > 86400 ? "More than 24 h left" : "Lasts until " + until;
     }
 
-    onPluggedChanged: { Prefs.plugged = plugged; if (Ui.settled) Audio.play(plugged ? "power-plug" : "power-unplug", "soundPlug"); announce(); }
-    Component.onCompleted: Prefs.plugged = plugged
+    onPluggedChanged: { if (Ui.settled) Audio.play(plugged ? "power-plug" : "power-unplug", "soundPlug"); announce(); }
     function say(text: string, more: var, time: int): void { if (Ui.settled && present) Ui.show(Object.assign({ kind: "gauge", icon: plugged ? Icons.bolt : Icons.leaf, text, value: percent / 100 }, more), time); }
     function announce(): void { say((plugged ? "Charging, " : "On battery, ") + percent + "%", {}, 2200); }
     // Charging stops early when a limit is set, so then that is full.

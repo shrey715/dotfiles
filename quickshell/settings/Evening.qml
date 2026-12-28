@@ -20,7 +20,7 @@ Column {
             Line { name: "Schedule"; Choice { setting: "nightMode"; values: [{ text: "Sunset to sunrise", value: "sun" }, { text: "Custom", value: "times" }, { text: "Always", value: "always" }] } }
             Line { visible: Prefs.now.nightMode === "times"; name: "Start"; Hour { setting: "nightFrom" } }
             Line { visible: Prefs.now.nightMode === "times"; name: "End"; Hour { setting: "nightTo" } }
-            Line { visible: root.sun && Prefs.now.place !== null; name: Prefs.now.place?.name ?? ""; Label { anchors.verticalCenter: parent.verticalCenter; text: Prefs.hours.from + " to " + Prefs.hours.to; color: Theme.soft } }
+            Line { visible: root.sun && Prefs.now.place !== null; name: Prefs.now.place?.name ?? ""; Label { anchors.verticalCenter: parent.verticalCenter; text: Night.hours.from + " to " + Night.hours.to; color: Theme.soft } }
             Line { visible: root.sun && Prefs.now.place === null; name: "Location not set"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Set location"; onTapped: Prefs.visit("Weather") } }
             Line { visible: Prefs.now.nightMode !== "always"; name: "Transition"; Choice { setting: "nightFade"; values: [{ text: "None", value: 0 }, { text: "30 min", value: 30 }, { text: "1 hour", value: 60 }] } }
         }
