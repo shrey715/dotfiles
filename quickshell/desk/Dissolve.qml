@@ -4,7 +4,8 @@ import Quickshell.Wayland
 import qs
 import qs.services
 
-// A new wallpaper comes through growing dots. This window lies on the old one, and is gone once hyprpaper shows the new.
+// A new wallpaper comes through growing dots, or at once. This window lies on the old one, and is gone when hyprpaper
+// shows the new.
 PanelWindow {
     id: root
     required property string monitor
@@ -49,6 +50,11 @@ PanelWindow {
         onStatusChanged: if (status === Image.Ready) go.restart(); else if (status === Image.Error) { Paper.show(root.monitor, root.file); root.file = ""; }
     }
     QtObject { id: shade; property real progress: 0 }
-    NumberAnimation { id: go; target: shade; property: "progress"; from: 0; to: 1; duration: 1300; easing.type: Easing.InOutSine; onFinished: root.hang() }
+    SequentialAnimation {
+        id: go
+        NumberAnimation { target: shade; property: "progress"; from: 0; to: 1; duration: Paper.dots ? 1300 : 0; easing.type: Easing.InOutSine }
+        PauseAnimation { duration: 150 }     // until all of it is really on the screen
+        onFinished: root.hang()
+    }
     Timer { id: after; interval: 1200; onTriggered: root.file = "" }
 }
