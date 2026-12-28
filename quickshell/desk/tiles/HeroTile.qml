@@ -9,10 +9,10 @@ import qs.services
 Item {
     required property Item tile
     readonly property color face: Walls.ink
-    Dots { id: huge; y: 12; text: Prefs.clock(tile.now); pitch: tile.width < 400 ? 13 : 20; dot: pitch * 0.84; unlit: 0; color: parent.face; colon: Theme.second }
+    Dots { id: huge; y: 12; text: Prefs.clock(tile.now); pitch: tile.broad ? 20 : 13; dot: pitch * 0.84; unlit: 0; color: parent.face; colon: Theme.second }
     Column {
         anchors { left: huge.right; leftMargin: 28; right: parent.right; bottom: huge.bottom }
-        visible: tile.width > 400
+        visible: tile.broad
         spacing: 4
         Label { width: parent.width; text: Me.greet(tile.now); size: 15; color: huge.color; wrapMode: Text.WordWrap }
         Label { text: Qt.formatDate(tile.now, "dddd"); size: 15; color: Qt.alpha(huge.color, 0.75) }

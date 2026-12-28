@@ -25,6 +25,7 @@ Singleton {
     }
     function step(by: int): void {
         if (!on) {
+            if (Ui.held) return;
             const all = Hyprland.toplevels.values.filter(w => w.wayland && (!w.workspace?.name.startsWith("special") || w.workspace.name === "special:minimized"));
             const age = w => { const i = order.indexOf(w.address); return i < 0 ? 1000 + (w.lastIpcObject?.focusHistoryID ?? 0) : i; };
             windows = all.sort((a, b) => age(a) - age(b));

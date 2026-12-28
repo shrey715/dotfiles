@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import qs.services
 
 // What is open, and the short messages the middle notch shows by itself.
 Singleton {
@@ -28,6 +29,8 @@ Singleton {
         else if (toast?.kind === "notification") notice = toast;
     }
 
+    // Something that has to be ended first. Hot corners and Alt + Tab wait until then, and hypr/still.lua does the rest.
+    readonly property bool held: open === "arrange" || Shot.on || Shot.editing !== "" || Dropper.backdrop
     readonly property string here: Hyprland.focusedMonitor?.name ?? ""
 
     function toggle(name: string, on: string): void {

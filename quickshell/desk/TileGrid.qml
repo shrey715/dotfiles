@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs
 import qs.parts
 import qs.services
@@ -40,60 +41,105 @@ Item {
         border { width: 1.5; color: Theme.second }
     }
     Repeater {
-        model: Tiles.list
+        // By their kind, so that one stays the same while its place and size change
+        model: ScriptModel { values: Tiles.list; objectProp: "kind" }
         Item {
             id: place
             required property var modelData
             readonly property string kind: modelData.kind
-            x: modelData.x * root.step
-            y: modelData.y * root.step
-            width: modelData.w * root.step - root.gap
-            height: modelData.h * root.step - root.gap
-            z: drag.active ? 1 : 0
+            readonly property var spot: Tiles.list.find(t => t.kind === kind) ?? modelData
+            x: spot.x * root.step
+            y: spot.y * root.step
+            width: spot.w * root.step - root.gap
+            height: spot.h * root.step - root.gap
+            z: drag.active || land.running ? 1 : 0
+            component Glide: NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
+            Behavior on x { enabled: root.arranging && !tile.dropping; Glide {} }
+            Behavior on y { enabled: root.arranging && !tile.dropping; Glide {} }
+            Behavior on width { enabled: root.arranging; Glide {} }
+            Behavior on height { enabled: root.arranging; Glide {} }
+
             Tile {
                 id: tile
                 width: parent.width
                 height: parent.height
                 kind: place.kind
+                across: place.spot.w
+                down: place.spot.h
+                moving: root.arranging
                 live: root.live
                 quiet: root.arranging
-                x: drag.active ? drag.activeTranslation.x : 0
-                y: drag.active ? drag.activeTranslation.y : 0
+                // How far it is from its place: while it is dragged, and on the way there after that
+                property real offX: 0
+                property real offY: 0
+                property bool dropping: false
+                x: offX
+                y: offY
+                ParallelAnimation {
+                    id: land
+                    NumberAnimation { target: tile; property: "offX"; to: 0; duration: 260; easing.type: Easing.OutCubic }
+                    NumberAnimation { target: tile; property: "offY"; to: 0; duration: 260; easing.type: Easing.OutCubic }
+                }
                 scale: drag.active ? 1.03 : 1
                 Behavior on scale { NumberAnimation { duration: 140 } }
+                // One that is new comes in, and one that is taken away goes out.
+                Component.onCompleted: if (root.arranging && root.settled) enter.start()
+                ParallelAnimation { id: enter; NumberAnimation { target: tile; property: "opacity"; from: 0; to: 1; duration: 220 } NumberAnimation { target: tile; property: "scale"; from: 0.9; to: 1; duration: 260; easing.type: Easing.OutCubic } }
+                SequentialAnimation {
+                    id: leave
+                    ParallelAnimation { NumberAnimation { target: tile; property: "opacity"; to: 0; duration: 150 } NumberAnimation { target: tile; property: "scale"; to: 0.92; duration: 150; easing.type: Easing.InCubic } }
+                    ScriptAction { script: Tiles.drop(place.kind) }
+                }
                 DragHandler {
                     id: drag
                     enabled: root.arranging
                     target: null
                     cursorShape: Qt.ClosedHandCursor
-                    onActiveTranslationChanged: if (active) root.aim = root.under(place.x + place.width / 2 + activeTranslation.x, place.y + place.height / 2 + activeTranslation.y, place.kind)
+                    onActiveTranslationChanged: {
+                        if (!active) return;
+                        tile.offX = activeTranslation.x;
+                        tile.offY = activeTranslation.y;
+                        root.aim = root.under(place.x + place.width / 2 + tile.offX, place.y + place.height / 2 + tile.offY, place.kind);
+                    }
                     onActiveChanged: {
-                        if (active) { root.held = place.kind; return; }
-                        const at = root.aim;
+                        if (active) { land.stop(); root.held = place.kind; return; }
+                        const at = root.aim, x = place.x + tile.offX, y = place.y + tile.offY;
                         root.held = "";
+                        tile.dropping = true;
                         Tiles.move(place.kind, at.x, at.y);
+                        // It is in its new place now, but still seen where you let it go.
+                        tile.offX = x - place.x;
+                        tile.offY = y - place.y;
+                        tile.dropping = false;
+                        land.restart();
                     }
                 }
                 HoverHandler { enabled: root.arranging; cursorShape: Qt.OpenHandCursor }
-                Rectangle {
-                    visible: root.arranging && !drag.active
-                    x: tile.disc ? 10 : -8; y: tile.disc ? 10 : -8
+                component Knob: Rectangle {
+                    property alias icon: sign.path
+                    property alias size: sign.size
+                    signal tapped
                     width: 28; height: 28; radius: 14
-                    color: Theme.second
-                    Icon { anchors.centerIn: parent; path: Icons.close; size: 11; color: Theme.ground }
+                    opacity: root.arranging && !drag.active ? 1 : 0
+                    visible: opacity > 0
+                    Behavior on opacity { NumberAnimation { duration: 120 } }
+                    Behavior on x { enabled: root.arranging; Glide {} }
+                    Behavior on y { enabled: root.arranging; Glide {} }
+                    Icon { id: sign; anchors.centerIn: parent; color: Theme.ground }
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
-                    TapHandler { onTapped: Tiles.drop(place.kind) }
+                    TapHandler { onTapped: parent.tapped() }
                 }
-                Rectangle {
-                    visible: root.arranging && !drag.active && Tiles.kinds[place.kind].sizes.length > 1
-                    x: parent.width - (tile.disc ? 38 : 20); y: parent.height - (tile.disc ? 38 : 20)
-                    width: 28; height: 28; radius: 14
-                    color: Theme.ink
-                    Icon { anchors.centerIn: parent; path: Icons.corner; size: 14; color: Theme.ground }
-                    HoverHandler { cursorShape: Qt.PointingHandCursor }
-                    TapHandler { onTapped: Tiles.resize(place.kind) }
+                Knob { x: tile.disc ? 10 : -8; y: tile.disc ? 10 : -8; color: Theme.second; icon: Icons.close; size: 11; onTapped: leave.start() }
+                // This one stays at the corner while that moves.
+                Item {
+                    visible: Tiles.kinds[place.kind].sizes.length > 1
+                    anchors { right: parent.right; bottom: parent.bottom }
+                    Knob { x: tile.disc ? -38 : -20; y: tile.disc ? -38 : -20; color: Theme.ink; icon: Icons.corner; size: 14; onTapped: Tiles.resize(place.kind) }
                 }
             }
         }
     }
+    // The ones that are there when it opens don't come in one by one.
+    property bool settled: false
+    Component.onCompleted: Qt.callLater(() => settled = true)
 }

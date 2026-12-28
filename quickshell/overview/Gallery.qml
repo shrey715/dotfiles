@@ -8,9 +8,9 @@ import qs
 import qs.parts
 import qs.services
 
-// Wallpapers and presets, side by side. The chosen one is wide, the others are slices. Arrow keys or the wheel go along,
-// Tab changes between the two, and Enter or a click takes it. Your own pictures can be added, and Delete puts one into the
-// trash.
+// Wallpapers and presets, side by side. The chosen one is wide, the others are slices. Left, Right or the wheel go along,
+// Up, Down or Tab change between the two, and Enter or a click takes it. Your own pictures can be added, and Delete puts one
+// into the trash. A preset you changed can be saved, as itself (Ctrl + S) or as a new one, renamed (F2) and deleted.
 PanelWindow {
     id: root
     required property string monitor
@@ -19,35 +19,48 @@ PanelWindow {
     signal gone()
     onAliveChanged: if (!alive) gone()
     property bool ready: false        // so that it fades in
-    Component.onCompleted: { ready = true; Walls.refresh(); at = Math.max(0, walls.indexOf(Paper.now)); keys.forceActiveFocus(); }
+    Component.onCompleted: { Walls.refresh(); home(); ready = true; keys.forceActiveFocus(); }
     property int tab: Ui.shelf
     Component.onDestruction: Ui.shelf = 0
     property int at: 0
-    readonly property var walls: Walls.files
     property bool sure: false         // of deleting
-    onAtChanged: sure = false
-    readonly property var list: tab ? [...Flavors.list.map(f => ({ file: Flavors.picture(f), name: f.name, look: { values: Flavors.values(f) }, flavor: f })), ...Flavors.mine.map(l => ({ file: l.wallpaper ?? "", name: l.name, look: l, own: true }))] : walls.map(f => ({ file: f, name: f.split("/").pop().replace(/\.\w+$/, "").replace(/[-_]+/g, " "), look: null }))
-        onTabChanged: at = tab ? Math.max(0, list.findIndex(l => l.flavor ? l.name === Flavors.now : !Flavors.now && Flavors.same(Object.assign({}, Prefs.standard, l.look.values), Prefs.now))) : Math.max(0, walls.indexOf(Paper.now))
-    function step(by: int): void { at = Math.max(0, Math.min(list.length - 1, at + by)); }
+    property string naming: ""        // new or rename, while a name is typed
+    onAtChanged: { sure = false; naming = ""; }
+    readonly property var walls: Walls.files
+    readonly property var list: tab ? Flavors.list.map(p => { const look = Flavors.look(p); return { name: p.name, file: Flavors.picture(look), look: Flavors.full(look.values), preset: p }; })
+        : walls.map(f => ({ name: f.split("/").pop().replace(/\.\w+$/, "").replace(/[-_]+/g, " "), file: f, look: null, preset: null }))
+    readonly property var chosen: list[at] ?? null
+    readonly property bool inUse: chosen?.preset ? chosen.name === Flavors.active : false
+
+    // To the one that is there now
+    function home(): void { at = Math.max(0, tab ? Flavors.list.findIndex(p => p.name === Flavors.active) : walls.indexOf(Paper.now)); }
+    onTabChanged: if (ready) { naming = ""; sure = false; home(); }
+    property bool moved: false        // until then it also follows the list, which takes a moment to be read
+    onWallsChanged: if (ready && !tab && !moved) home()
+    onListChanged: if (ready && at >= list.length) at = Math.max(0, list.length - 1)
+    function step(by: int): void { moved = true; at = Math.max(0, Math.min(list.length - 1, at + by)); }
+    function go(name: string): void { at = Math.max(0, list.findIndex(l => l.name === name)); }
     function take(): void {
-        const it = list[at];
-        if (!it) return;
+        if (!chosen) return;
+        const it = chosen;
         Ui.close();
-        if (it.flavor) Flavors.use(it.flavor); else if (it.look) Flavors.wear(it.look); else if (it.file !== Paper.now) Paper.hang(it.file);
+        if (it.preset) { if (!inUse) Flavors.use(it.preset); } else if (it.file !== Paper.now) Paper.hang(it.file);
     }
-    onWallsChanged: if (!tab && at >= walls.length) at = Math.max(0, walls.length - 1); else if (!tab && !had) at = Math.max(0, walls.indexOf(Paper.now))
-    readonly property bool had: walls.length > 0 && alive && at > 0
     // The window to choose files would be behind this one.
     function add(): void { Ui.close(); Walls.add(f => { Ui.toggle("walls", root.monitor); if (f) fresh = f; }); }
     property string fresh: ""
     Connections { target: Walls; function onFilesChanged(): void { if (root.fresh && root.walls.includes(root.fresh)) { root.at = root.walls.indexOf(root.fresh); root.fresh = ""; } } }
     function drop(): void {
-        const it = list[at];
-        if (!it || (tab ? !it.own : walls.length < 2)) return;
+        if (!chosen || list.length < 2) return;
         if (!sure) { sure = true; return; }
         sure = false;
-        if (it.look) Flavors.drop(it.name); else Walls.drop(it.file);
-        at = Math.max(0, Math.min(at, list.length - 1));
+        if (chosen.preset) Flavors.drop(chosen.preset); else Walls.drop(chosen.file);
+    }
+    function name(what: string): void { naming = what; field.text = what === "rename" ? chosen.name : ""; field.input.forceActiveFocus(); field.input.selectAll(); }
+    function named(text: string): void {
+        if (text.trim()) go(naming === "rename" ? Flavors.rename(chosen.preset, text) : Flavors.saveAs(text));
+        naming = "";
+        keys.forceActiveFocus();
     }
 
     visible: alive
@@ -68,11 +81,15 @@ PanelWindow {
             id: keys
             focus: true
             Keys.onPressed: event => {
-                if (event.key === Qt.Key_Left || event.key === Qt.Key_Up) root.step(-1);
-                else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down) root.step(1);
+                const ctrl = event.modifiers & Qt.ControlModifier;
+                if (event.key === Qt.Key_Left) root.step(-1);
+                else if (event.key === Qt.Key_Right) root.step(1);
+                else if ([Qt.Key_Up, Qt.Key_Down, Qt.Key_Tab, Qt.Key_Backtab].includes(event.key)) root.tab = 1 - root.tab;
+                else if (ctrl && event.key === Qt.Key_S) { if (root.inUse && Flavors.edited) Flavors.save(); }
+                else if (ctrl && event.key === Qt.Key_N) { if (root.tab) root.name("new"); }
+                else if (event.key === Qt.Key_F2) { if (root.tab) root.name("rename"); }
                 else if (event.key === Qt.Key_Home) root.at = 0;
                 else if (event.key === Qt.Key_End) root.at = root.list.length - 1;
-                else if (event.key === Qt.Key_Tab || event.key === Qt.Key_Backtab) root.tab = 1 - root.tab;
                 else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter || event.key === Qt.Key_Space) root.take();
                 else if (event.key === Qt.Key_Delete) root.drop();
                 else if (event.key === Qt.Key_Escape) Ui.close();
@@ -127,32 +144,49 @@ PanelWindow {
                         }
                         Rectangle { anchors.fill: parent; color: "black"; opacity: card.chosen ? 0 : over.hovered ? 0.2 : 0.45; Behavior on opacity { NumberAnimation { duration: 200 } } }
                         // What a preset makes of a tile
-                        Loader { active: card.near && card.modelData.look !== null; anchors { left: parent.left; bottom: parent.bottom; margins: card.chosen ? 26 : 14 } Behavior on anchors.margins { NumberAnimation { duration: 340; easing.type: Easing.OutCubic } } sourceComponent: FlavorCard { look: card.modelData.look.values; wide: card.chosen } }
+                        Loader { active: card.near && card.modelData.look !== null; anchors { left: parent.left; bottom: parent.bottom; margins: card.chosen ? 26 : 14 } Behavior on anchors.margins { NumberAnimation { duration: 340; easing.type: Easing.OutCubic } } sourceComponent: FlavorCard { look: card.modelData.look; wide: card.chosen } }
                     }
                     Rectangle { anchors { fill: parent; margins: -5 } radius: Theme.r(31); color: "transparent"; border { width: 2; color: Theme.ink } opacity: card.chosen ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 200 } } }
                     HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
-                    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: if (card.chosen) root.take(); else root.at = card.index }
+                    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: if (card.chosen) root.take(); else root.step(card.off) }
                 }
             }
         }
         Column {
             anchors { horizontalCenter: parent.horizontalCenter; top: strip.bottom; topMargin: 30 }
             spacing: 14
-            Title { anchors.horizontalCenter: parent.horizontalCenter; text: root.list[root.at]?.name ?? "" }
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
-                spacing: 8
-                Pick { visible: !root.tab; text: "Add"; icon: Icons.plus; onTapped: root.add() }
-                Field {
-                    id: name
-                    visible: root.tab === 1
-                    width: 230
-                    height: 32
-                    hint: "Save this look as"
-                    input.Keys.onEscapePressed: { text = ""; keys.forceActiveFocus(); }
-                    onAccepted: { const n = text.trim(); if (!n || n === "Dots") return; Flavors.save(n); text = ""; keys.forceActiveFocus(); root.at = Math.max(0, root.list.findIndex(l => l.name === n)); }
+                spacing: 12
+                Title { id: title; text: root.chosen?.name ?? "" }
+                Label { visible: text !== ""; anchors.verticalCenter: title.verticalCenter; size: 13; color: Theme.soft; text: !root.chosen?.preset ? "" : root.inUse ? Flavors.edited ? "In use, edited" : "In use" : root.chosen.name in Flavors.drafts ? "Edited" : "" }
+            }
+            Item {
+                anchors.horizontalCenter: parent.horizontalCenter
+                width: Math.max(acts.width, field.width)
+                height: 34
+                Row {
+                    id: acts
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    visible: !root.naming
+                    spacing: 8
+                    Pick { visible: !root.tab; text: "Add"; icon: Icons.plus; onTapped: root.add() }
+                    Pick { visible: root.inUse && Flavors.edited; text: "Save changes"; on: true; onTapped: Flavors.save() }
+                    Pick { visible: root.inUse && Flavors.edited; text: "Undo changes"; icon: Icons.undo; onTapped: Flavors.undo() }
+                    Pick { visible: root.tab === 1 && (root.inUse || !Flavors.active); text: "Save as new"; icon: Icons.plus; onTapped: root.name("new") }
+                    Pick { visible: root.tab === 1; text: "Rename"; icon: Icons.pen; onTapped: root.name("rename") }
+                    Pick { visible: root.list.length > 1; text: root.sure ? "Delete?" : "Delete"; icon: Icons.close; bad: true; on: root.sure; onTapped: root.drop() }
                 }
-                Pick { visible: root.tab ? root.list[root.at]?.own ?? false : root.list.length > 1; text: root.sure ? "Delete?" : "Delete"; icon: Icons.close; bad: true; on: root.sure; onTapped: root.drop() }
+                Field {
+                    id: field
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    visible: root.naming !== ""
+                    width: 260
+                    height: 34
+                    hint: root.naming === "rename" ? "New name" : "Name of the new preset"
+                    input.Keys.onEscapePressed: root.named("")
+                    onAccepted: root.named(text)
+                }
             }
         }
     }

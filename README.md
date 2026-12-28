@@ -16,7 +16,7 @@ My Hyprland setup on Ubuntu. Black, white, one red, and dots everywhere.
 - A top bar split into three notches and a dock, both of which can hide
 - A launcher for apps, files, maths, units, web searches and your own commands
 - Tiling or floating windows, set per workspace. Snapped windows resize together
-- Eight presets that change what the whole interface is made of, and a wallpaper gallery
+- Presets that change what the whole interface is made of, and a wallpaper gallery
 - Desktop widgets anywhere on the screen, and a bar and dashboard that you rearrange by dragging
 - A settings app, so you rarely have to open a config file
 - Notifications, calendar, timers, clipboard history, an emoji picker, a color picker
@@ -67,7 +67,7 @@ Your old configs are kept, with `.before-dotfiles` added to their names.
 <details>
 <summary>Presets</summary>
 
-Super + Shift + W, then Tab: Dots, Survey, Bloom, Paper, Halftone, Blueprint, Amber and Mist. They are in `quickshell/services/Flavors.qml`, a few lines each. A preset looks for its wallpaper by name in the folder your current one is in, and keeps yours if it isn't there.
+Super + Shift + W, then Tab: Dots, Survey, Paper, Halftone, Amber and Mist. Change anything about one, such as its widgets, and you can save that, or save it as a new one. Yours are kept in `~/.config/desktop/looks.json`. A preset looks for its wallpaper by name in the folder your current one is in, and keeps yours if it isn't there.
 
 The quote widget needs a free key from [API Ninjas](https://api-ninjas.com). Paste it in Settings, under Widgets.
 

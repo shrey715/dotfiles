@@ -24,24 +24,21 @@ Rectangle {
     radius: height / 2
     color: ground
 
-    // The mark stretches to the next one, and then lets go of the last.
+    // The mark slides to the one you are on, always as wide as that is.
     Rectangle {
         id: mark
         readonly property Item it: list.count > root.current && root.current >= 0 ? list.itemAt(root.current) : null
-        property real first: 4 + (it?.x ?? 0)
-        property real last: first + (it?.width ?? root.cell)
-        property bool ahead: true
-        property int was: 0
-        Connections { target: root; function onCurrentChanged(): void { mark.ahead = root.current > mark.was; mark.was = root.current; } }
-        visible: it !== null
-        x: first
+        property Item last: null       // on the way from one to the other there can be none
+        onItChanged: if (it) last = it
+        visible: last !== null
+        x: 4 + (last?.x ?? 0)
         anchors.verticalCenter: parent.verticalCenter
-        width: Math.max(26, last - first)
+        width: Math.max(26, last?.width ?? root.cell)
         height: 26
         radius: Theme.r(13)
         color: root.accent
-        Behavior on first { NumberAnimation { duration: mark.ahead ? 300 : 140; easing.type: Easing.OutCubic } }
-        Behavior on last { NumberAnimation { duration: mark.ahead ? 140 : 300; easing.type: Easing.OutCubic } }
+        Behavior on x { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+        Behavior on width { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
     }
 
     Row {

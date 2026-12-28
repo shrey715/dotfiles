@@ -6,6 +6,7 @@ local scripts = os.getenv("HOME") .. "/.config/hypr/scripts/"
 local run     = hl.dsp.exec_cmd
 
 local windows = require("windows")
+local still = require("still")
 local known, changed = pcall(require, "shortcuts") -- keys you changed in the Settings window, by their description
 if not known or type(changed) ~= "table" then changed = {} end
 
@@ -15,6 +16,10 @@ local function bind(keys, action, description, options)
     if description and changed[description] then keys = changed[description] end
     hl.bind(keys, action, options)
 end
+
+-- What changes a window, and what goes to a workspace. While something else fills the screen, they hold back (still.lua).
+local function act(keys, action, description, options) bind(keys, still.guard(action), description, options) end
+local function go(keys, action, description) bind(keys, still.guard(action, "go"), description) end
 
 -- Super by itself opens the launcher: a short press, with nothing in between. Another key ends it without any help
 -- (Hyprland then leaves out the release), but the mouse has to say so.
@@ -48,7 +53,7 @@ bind(mod .. " + period", run("qs ipc call notch toggle symbols"), "Emoji and sym
 bind(mod .. " + X", run("qs ipc call commands toggle"), "Commands")
 bind(mod .. " + I", run("qs ipc call settings toggle"), "Settings")
 bind(mod .. " + slash", run("qs ipc call notch toggle keys"), "Keyboard shortcuts")
-bind(mod .. " + D", hl.dsp.focus({ workspace = "emptym" }), "Empty workspace")
+go(mod .. " + D", hl.dsp.focus({ workspace = "emptym" }), "Empty workspace")
 
 -- Session
 -- Settings decides what these do. Until you change it there, systemd handles them.
@@ -61,17 +66,17 @@ bind("CTRL + ALT + Delete", run("qs ipc call session menu || " .. scripts .. "le
 bind("CTRL + SHIFT + Escape", run("qs ipc call monitor toggle || kitty --title \"System monitor\" btop"), "System monitor")
 
 -- Windows
-bind("ALT + F4", hl.dsp.window.close(), "Close window")
+bind("ALT + F4", still.close, "Close window")
 bind("ALT + F3", function() windows.menu() end, "Window menu")
-bind(mod .. " + C", hl.dsp.window.close(), "Close window (alternative)")
-bind(mod .. " + CTRL + Escape", hl.dsp.window.kill(), "Force quit")
-bind(mod .. " + F", windows.fullscreen, "Fullscreen")
-bind(mod .. " + SHIFT + F", windows.maximize, "Maximize")
-bind(mod .. " + T", require("free"), "Toggle floating workspace")
-bind(mod .. " + SHIFT + T", windows.float, "Toggle floating")
-bind(mod .. " + H", function() windows.minimize() end, "Minimize")
-bind(mod .. " + P", windows.above, "Pin on top")
-bind(mod .. " + J", hl.dsp.layout("togglesplit"), "Toggle split direction")
+bind(mod .. " + C", still.close, "Close window (alternative)")
+act(mod .. " + CTRL + Escape", hl.dsp.window.kill(), "Force quit")
+act(mod .. " + F", windows.fullscreen, "Fullscreen")
+act(mod .. " + SHIFT + F", windows.maximize, "Maximize")
+act(mod .. " + T", require("free"), "Toggle floating workspace")
+act(mod .. " + SHIFT + T", windows.float, "Toggle floating")
+act(mod .. " + H", function() windows.minimize() end, "Minimize")
+act(mod .. " + P", windows.above, "Pin on top")
+act(mod .. " + J", hl.dsp.layout("togglesplit"), "Toggle split direction")
 -- quickshell/services/Recent.qml keeps the order and shows the windows while Alt is held.
 bind("ALT + Tab", hl.dsp.global("desktop:next"), "Switch window")
 bind("ALT + SHIFT + Tab", hl.dsp.global("desktop:previous"), "Switch window, reverse")
@@ -83,28 +88,28 @@ bind(mod .. " + mouse:273", hl.dsp.window.resize(), "Resize window", { mouse = t
 
 for _, direction in ipairs({ "left", "right", "up", "down" }) do
     -- A free window goes to that half, and with a second arrow to a quarter.
-    bind(mod .. " + " .. direction, windows.arrow(direction), "Focus " .. direction)
-    bind(mod .. " + SHIFT + " .. direction, hl.dsp.window.move({ direction = direction }), "Move window " .. direction)
+    act(mod .. " + " .. direction, windows.arrow(direction), "Focus " .. direction)
+    act(mod .. " + SHIFT + " .. direction, hl.dsp.window.move({ direction = direction }), "Move window " .. direction)
 end
 
 -- Workspaces
 for i = 1, 10 do
     local key = i % 10
-    bind(mod .. " + " .. key, hl.dsp.focus({ workspace = i }), "Workspace " .. i)
-    bind(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), "Move to workspace " .. i)
+    go(mod .. " + " .. key, hl.dsp.focus({ workspace = i }), "Workspace " .. i)
+    act(mod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }), "Move to workspace " .. i)
 end
-bind(mod .. " + CTRL + right", function() next_space(1) end, "Next workspace")
-bind(mod .. " + CTRL + left", function() next_space(-1) end, "Previous workspace")
-bind(mod .. " + CTRL + SHIFT + right", function() next_space(1, true) end, "Move to next workspace")
-bind(mod .. " + CTRL + SHIFT + left", function() next_space(-1, true) end, "Move to previous workspace")
-bind(mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), "Next active workspace")
-bind(mod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }), "Previous active workspace")
+go(mod .. " + CTRL + right", function() next_space(1) end, "Next workspace")
+go(mod .. " + CTRL + left", function() next_space(-1) end, "Previous workspace")
+act(mod .. " + CTRL + SHIFT + right", function() next_space(1, true) end, "Move to next workspace")
+act(mod .. " + CTRL + SHIFT + left", function() next_space(-1, true) end, "Move to previous workspace")
+go(mod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }), "Next active workspace")
+go(mod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }), "Previous active workspace")
 -- Tabs: several windows in one place. New windows open as a tab while you are in one.
-bind(mod .. " + Y", hl.dsp.group.toggle(), "Tabs on or off")
-bind(mod .. " + ALT + right", hl.dsp.group.next(), "Next tab", { repeating = true })
-bind(mod .. " + ALT + left", hl.dsp.group.prev(), "Previous tab", { repeating = true })
+act(mod .. " + Y", hl.dsp.group.toggle(), "Tabs on or off")
+act(mod .. " + ALT + right", hl.dsp.group.next(), "Next tab", { repeating = true })
+act(mod .. " + ALT + left", hl.dsp.group.prev(), "Previous tab", { repeating = true })
 for _, direction in ipairs({ "left", "right", "up", "down" }) do
-    bind(mod .. " + ALT + SHIFT + " .. direction, function()
+    act(mod .. " + ALT + SHIFT + " .. direction, function()
         local window = hl.get_active_window()
         if not window then return end
         -- Out of the tabs it is in, or into those beside it
@@ -119,7 +124,7 @@ function hidden_apps(list)
     for i, app in ipairs(list) do
         local space = "hidden-" .. app.id:gsub("[^%w]", "-")
         hl.workspace_rule({ workspace = "special:" .. space, gaps_out = { top = 74, bottom = 96, left = 200, right = 200 } })
-        bind(mod .. " + " .. (keys[i] or ("ALT + " .. i)), function()
+        act(mod .. " + " .. (keys[i] or ("ALT + " .. i)), function()
             local empty = true
             for _, w in ipairs(hl.get_windows() or {}) do if w.workspace and w.workspace.name == "special:" .. space then empty = false end end
             -- First the workspace, then the app: it opens where you are.
@@ -128,8 +133,8 @@ function hidden_apps(list)
         end, "Hidden " .. (app.name or app.id))
     end
 end
-bind(mod .. " + S", hl.dsp.workspace.toggle_special("magic"), "Scratchpad")
-bind(mod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), "Move to scratchpad")
+go(mod .. " + S", hl.dsp.workspace.toggle_special("magic"), "Scratchpad")
+act(mod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }), "Move to scratchpad")
 
 -- Screenshots: saved in Pictures/Screenshots and copied
 -- The first one freezes the screen. If the shell isn't running, the simple one takes over.

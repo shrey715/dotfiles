@@ -21,7 +21,11 @@ PanelWindow {
     signal gone()
     visible: on || board.opacity > 0
     onVisibleChanged: if (!visible) gone()
-    Component.onCompleted: ready = true
+    // What was changed belongs to the preset in use, if you want.
+    property string before: ""
+    function layout(): string { return JSON.stringify(["deskTiles", "deskSize", "deskGlass", "barGlass"].map(k => Prefs.now[k])); }
+    Component.onCompleted: { before = layout(); ready = true; }
+    onOnChanged: if (!on && ready && before !== layout() && Flavors.edited) Qt.callLater(() => Ui.show({ kind: "words", icon: Icons.grid, text: Flavors.active + " edited", choice: "Save", run: () => Flavors.save() }, 7000))
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"

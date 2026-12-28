@@ -33,7 +33,7 @@ Scope {
             WlrLayershell.namespace: "corner"
             // It has to stay there for a moment, and leave before it counts again.
             HoverHandler { id: hover; onHoveredChanged: if (hovered) wait.start(); else wait.stop() }
-            Timer { id: wait; interval: 140; onTriggered: root.acts[Prefs.now.corners[corner.modelData]]?.() }
+            Timer { id: wait; interval: 140; onTriggered: if (!Ui.held) root.acts[Prefs.now.corners[corner.modelData]]?.() }
         }
     }
 }
