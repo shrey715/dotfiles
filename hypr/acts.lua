@@ -2,7 +2,8 @@
 local windows = require("windows")
 local function ask(what) return function() hl.exec_cmd("qs ipc call " .. what) end end
 return {
-    overview   = ask("notch toggle overview"),
+    overview   = ask("notch survey all"),
+    windows    = ask("notch survey windows"),
     launcher   = ask("notch toggle launcher"),
     hub        = ask("notch toggle hub"),
     control    = ask("notch toggle control"),

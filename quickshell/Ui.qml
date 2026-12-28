@@ -38,6 +38,11 @@ Singleton {
         open = name;
         toast = null;
     }
+    // The overview of all workspaces, or with "windows" of the one you are on. Asking for the other one goes there.
+    function survey(what: string, on: string): void {
+        if (open !== "overview" || screen !== (on || here) || page === what) toggle("overview", on);
+        if (open === "overview") page = what;
+    }
     function leave(first: int, on: string): void { way = first; toggle("leave", on); }
     // Straight to a page of the control panel. The page is known before the panel is made, so only that is seen.
     function visit(name: string, on: string): void {

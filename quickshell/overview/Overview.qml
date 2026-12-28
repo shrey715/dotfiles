@@ -10,7 +10,8 @@ import qs.parts
 import qs.services
 
 // Two levels. First every workspace, with live pictures of its windows. A click goes into one and spreads
-// its windows out. A click on a window goes to it. Escape goes one level back up.
+// its windows out. A click on a window goes to it. Escape goes one level back up. The second level also opens by itself
+// for the workspace you are on: then its windows fly from where they are, and Escape closes it.
 PanelWindow {
     id: root
     required property string monitor
@@ -21,7 +22,15 @@ PanelWindow {
 
     readonly property var spaces: Hyprland.workspaces.values.filter(w => !w.name.startsWith("special") && w.monitor?.name === monitor)
     readonly property var space: spaces.find(w => w.name === inside) ?? null
-    readonly property var windows: space ? space.toplevels.values.filter(w => w.lastIpcObject?.size) : []
+    readonly property var windows: ordered(space)
+    // The way they lie on the screen, row by row, so that none has to cross another when they spread out
+    function ordered(space: var): var {
+        const all = (space?.toplevels.values ?? []).filter(w => w.lastIpcObject?.size), across = Math.max(1, Math.ceil(Math.sqrt(all.length)));
+        const middle = (w, i) => w.lastIpcObject.at[i] + w.lastIpcObject.size[i] / 2, rows = [];
+        all.sort((a, b) => middle(a, 1) - middle(b, 1) || middle(a, 0) - middle(b, 0));
+        while (all.length) rows.push(...all.splice(0, across).sort((a, b) => middle(a, 0) - middle(b, 0)));
+        return rows;
+    }
 
     visible: alive
     anchors { top: true; bottom: true; left: true; right: true }
@@ -32,14 +41,37 @@ PanelWindow {
     WlrLayershell.keyboardFocus: on ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     onOnChanged: {
-        if (!on) return;
+        if (!on) { if (direct) fly.go(0); return; }
         Hyprland.refreshToplevels();
+        // Ui.page is only known after this, when Ui.survey opened it.
+        Qt.callLater(start);
+    }
+    // One opened straight away, without coming from all workspaces
+    property bool direct: false
+    function start(): void {
+        if (!on) return;
+        const here = spaces.find(w => w.active);
+        direct = Ui.page === "windows" && here !== undefined && here.toplevels.values.length > 0;
         inside = "";
         shownInside = "";
-        at = Math.max(0, spaces.findIndex(w => w.focused));
+        at = Math.max(0, spaces.findIndex(w => w.active));
+        if (direct) { inside = here.name; at = Math.max(0, windows.findIndex(w => w.activated)); }
+        fly.stop();
+        spread.part = direct ? 0 : 1;
         alive = true;
+        if (direct) fly.go(1);
         keys.forceActiveFocus();
     }
+    Connections {
+        target: Ui
+        function onPageChanged(): void {
+            if (!root.on || !root.alive) return;
+            const here = root.spaces.find(w => w.active);
+            root.direct = false;
+            root.inside = Ui.page === "windows" && here?.toplevels.values.length ? here.name : "";
+        }
+    }
+    function up(): void { if (direct || !inside) Ui.close(); else inside = ""; }
     property string shownInside: ""        // keeps the last one while it fades
     onInsideChanged: { if (inside) { shownInside = inside; at = 0; } else at = Math.max(0, spaces.findIndex(w => w.name === shownInside)); }
 
@@ -55,7 +87,7 @@ PanelWindow {
         Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad; onRunningChanged: if (!running && !root.on) root.alive = false } }
 
         Rectangle { anchors.fill: parent; color: Theme.ground; opacity: 0.86 }
-        MouseArea { anchors.fill: parent; onClicked: root.inside ? root.inside = "" : Ui.close(); onWheel: wheel => { if (wheel.angleDelta.y > 0 && root.inside) root.inside = ""; } }
+        MouseArea { anchors.fill: parent; onClicked: root.up(); onWheel: wheel => { if (wheel.angleDelta.y > 0 && root.inside) root.up(); } }
 
         Item {
             id: keys
@@ -65,8 +97,8 @@ PanelWindow {
                 const step = ({ [Qt.Key_Left]: -1, [Qt.Key_Right]: 1, [Qt.Key_Up]: -across, [Qt.Key_Down]: across })[event.key];
                 if (step !== undefined) root.at = Math.max(0, Math.min(count - 1, root.at + step));
                 else if (event.key === Qt.Key_Tab && count) root.at = (root.at + 1) % count;
-                else if (event.key === Qt.Key_Escape) root.inside ? root.inside = "" : Ui.close();
-                else if (event.key === Qt.Key_Backspace && root.inside) root.inside = "";
+                else if (event.key === Qt.Key_Escape) root.up();
+                else if (event.key === Qt.Key_Backspace && root.inside) root.up();
                 else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                     if (root.inside) { if (root.windows[root.at]) root.goTo(root.windows[root.at]); }
                     else if (root.spaces[root.at]?.toplevels.values.length) root.inside = root.spaces[root.at].name;
@@ -94,8 +126,8 @@ PanelWindow {
             opacity: root.inside ? 0 : 1
             visible: opacity > 0
             scale: root.inside ? 1.25 : root.on ? 1 : 1.06
-            Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
-            Behavior on scale { NumberAnimation { duration: 340; easing.type: Easing.OutCubic } }
+            Behavior on opacity { enabled: !root.direct; NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
+            Behavior on scale { enabled: !root.direct; NumberAnimation { duration: 340; easing.type: Easing.OutCubic } }
 
             Repeater {
                 id: cells
@@ -190,7 +222,7 @@ PanelWindow {
 
         Item {
             id: spread
-            readonly property var windows: root.spaces.find(w => w.name === root.shownInside)?.toplevels.values.filter(w => w.lastIpcObject?.size) ?? []
+            readonly property var windows: root.ordered(root.spaces.find(w => w.name === root.shownInside))
             readonly property int across: Math.max(1, Math.ceil(Math.sqrt(windows.length)))
             readonly property int down: Math.max(1, Math.ceil(windows.length / across))
             anchors { fill: parent; margins: 80; topMargin: 110; bottomMargin: 90 }
@@ -198,12 +230,16 @@ PanelWindow {
             opacity: root.inside ? 1 : 0
             visible: opacity > 0
             scale: root.inside ? 1 : 0.86
-            Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
-            Behavior on scale { NumberAnimation { duration: 340; easing.type: Easing.OutCubic } }
+            Behavior on opacity { enabled: !root.direct; NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
+            Behavior on scale { enabled: !root.direct; NumberAnimation { duration: 340; easing.type: Easing.OutCubic } }
+            // From 0, where the windows are on the workspace, to 1, spread out
+            property real part: 1
+            NumberAnimation { id: fly; target: spread; property: "part"; duration: 300; easing.type: Easing.OutCubic; function go(to: real): void { stop(); from = spread.part; fly.to = to; start(); } }
 
             Row {
                 anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.top; bottomMargin: 26 }
                 spacing: 14
+                opacity: spread.part
                 Dots { anchors.verticalCenter: parent.verticalCenter; text: root.shownInside; pitch: 5; dot: 4; unlit: 0 }
                 Label { anchors.verticalCenter: parent.verticalCenter; text: spread.windows.length + (spread.windows.length === 1 ? " window" : " windows"); size: 15; color: Theme.soft }
             }
@@ -222,12 +258,15 @@ PanelWindow {
                     readonly property real roomY: spread.height / spread.down - 66
                     readonly property real k: Math.min(roomX / size[0], roomY / size[1], 1)
                     readonly property bool chosen: root.at === index
-                    width: size[0] * k
-                    height: size[1] * k
-                    x: (spread.width - inLine * (roomX + 36)) / 2 + (index % spread.across + 0.5) * (roomX + 36) - width / 2
-                    y: (line + 0.5) * spread.height / spread.down - height / 2 - 12
-                    Behavior on x { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
-                    Behavior on y { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+                    readonly property var rest: modelData.lastIpcObject?.at ?? [0, 0]
+                    function between(from: real, to: real): real { return from + (to - from) * spread.part; }
+                    width: between(size[0], size[0] * k)
+                    height: between(size[1], size[1] * k)
+                    x: between(rest[0] - root.screen.x - spread.x, (spread.width - inLine * (roomX + 36)) / 2 + (index % spread.across + 0.5) * (roomX + 36) - size[0] * k / 2)
+                    y: between(rest[1] - root.screen.y - spread.y, (line + 0.5) * spread.height / spread.down - size[1] * k / 2 - 12)
+                    z: spread.part < 1 && chosen ? 1 : 0
+                    Behavior on x { enabled: spread.part === 1; NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+                    Behavior on y { enabled: spread.part === 1; NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
 
                     Rectangle { anchors { fill: parent; margins: -4 } radius: 18; color: "transparent"; border { width: 2; color: slot.chosen ? Theme.ink : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } } }
                     Picture { anchors.fill: parent; window: slot.modelData; corner: 14; live: true; bright: true }
@@ -235,6 +274,7 @@ PanelWindow {
                     Row {
                         anchors { top: parent.bottom; topMargin: 12; horizontalCenter: parent.horizontalCenter }
                         spacing: 9
+                        opacity: spread.part
                         IconImage { implicitSize: 22; source: Apps.icon(slot.modelData.lastIpcObject?.class ?? "") }
                         Label { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, slot.roomX - 40); text: slot.modelData.title; size: 13; color: slot.chosen ? Theme.ink : Theme.soft }
                     }

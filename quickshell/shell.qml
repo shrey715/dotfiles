@@ -90,6 +90,7 @@ ShellRoot {
     IpcHandler {
         target: "notch"
         function toggle(name: string): void { Ui.toggle(name, ""); }
+        function survey(what: string): void { Ui.survey(what === "windows" ? "windows" : "", ""); }
         function close(): void { Ui.close(); }
         function hide(): void { Services.Hide.flip(); }
         function arrange(what: string): void { Ui.arrange(what, ""); }

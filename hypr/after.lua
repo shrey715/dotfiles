@@ -6,7 +6,7 @@ animate(animation_options or {})
 hidden_apps(hidden_options or { { id = "spotify", name = "Spotify" } })
 
 -- Gestures: what each does, by fingers and direction. `move` follows the fingers from one workspace to the next.
-local swipes = { ["3 side"] = "move", ["3 up"] = "overview" }
+local swipes = { ["3 side"] = "move", ["3 up"] = "overview", ["3 down"] = "windows" }
 for key, act in pairs(gesture_options or {}) do swipes[key] = act end
 for key, act in pairs(swipes) do
     local fingers, way = key:match("^(%d) (%w+)$")

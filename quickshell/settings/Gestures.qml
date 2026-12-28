@@ -9,8 +9,8 @@ Column {
     id: root
     spacing: 22
     property string open: ""
-    readonly property var acts: [{ k: "", t: "None" }, { k: "overview", t: "Overview" }, { k: "launcher", t: "Launcher" }, { k: "hub", t: "Notifications" }, { k: "control", t: "Control panel" }, { k: "clips", t: "Clipboard" }, { k: "next", t: "Next workspace" }, { k: "previous", t: "Previous workspace" }, { k: "desktop", t: "Empty workspace" }, { k: "free", t: "Toggle floating" }, { k: "maximize", t: "Maximize" }, { k: "minimize", t: "Minimize" }, { k: "fullscreen", t: "Fullscreen" }, { k: "close", t: "Close window" }, { k: "screenshot", t: "Screenshot" }, { k: "play", t: "Play or pause" }, { k: "song", t: "Next track" }, { k: "mute", t: "Mute" }, { k: "lock", t: "Lock" }, { k: "settings", t: "Settings" }]
-    readonly property var usual: ({ "3 side": "move", "3 up": "overview" })
+    readonly property var acts: [{ k: "", t: "None" }, { k: "overview", t: "All workspaces" }, { k: "windows", t: "Current workspace" }, { k: "launcher", t: "Launcher" }, { k: "hub", t: "Notifications" }, { k: "control", t: "Control panel" }, { k: "clips", t: "Clipboard" }, { k: "next", t: "Next workspace" }, { k: "previous", t: "Previous workspace" }, { k: "desktop", t: "Empty workspace" }, { k: "free", t: "Toggle floating" }, { k: "maximize", t: "Maximize" }, { k: "minimize", t: "Minimize" }, { k: "fullscreen", t: "Fullscreen" }, { k: "close", t: "Close window" }, { k: "screenshot", t: "Screenshot" }, { k: "play", t: "Play or pause" }, { k: "song", t: "Next track" }, { k: "mute", t: "Mute" }, { k: "lock", t: "Lock" }, { k: "settings", t: "Settings" }]
+    readonly property var usual: ({ "3 side": "move", "3 up": "overview", "3 down": "windows" })
 
     component Job: Entry {
         id: job
