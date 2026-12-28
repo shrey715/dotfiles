@@ -1,0 +1,13 @@
+#!/bin/bash
+# Starts Spotify with the theme Dots, through Spicetify. Every new version of Spotify comes without it, so it is put back
+# first. That needs /usr/share/spotify to be writable: sudo chmod a+wr /usr/share/spotify -R
+spice=$(command -v spicetify || echo ~/.spicetify/spicetify) apps=/usr/share/spotify/Apps
+if [ -x "$spice" ] && [ -w "$apps" ] && ! pgrep -x spotify > /dev/null; then
+    now=$(dpkg-query -W -f '${Version}' spotify-client 2> /dev/null); now=${now#*:}
+    if ! grep -qx "version *= *$now" "$("$spice" -c)" || ! [ -s "$apps/xpui/user.css" ]; then
+        # What an older version left beside the new one would be taken for a changed Spotify.
+        rm -rf "$apps/xpui" "$apps/login"
+        "$spice" -n clear && "$spice" -n backup apply
+    fi > "${XDG_RUNTIME_DIR:-/tmp}/spicetify.log" 2>&1
+fi
+exec /usr/bin/spotify "$@"

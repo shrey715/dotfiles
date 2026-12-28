@@ -38,6 +38,15 @@ if [ -e /usr/share/discord/discord.desktop ]; then
     mkdir -p "$apps"
     sed "s#/usr/bin/discord#$HOME/.local/bin/discord#" /usr/share/discord/discord.desktop > "$apps/discord.desktop"
 fi
+spice=$(command -v spicetify || echo "$HOME/.spicetify/spicetify")
+if [ -e /usr/share/spotify/spotify.desktop ] && [ -x "$spice" ]; then
+    link spicetify/Dots "$c/spicetify/Themes/Dots"
+    link spicetify/spotify "$HOME/.local/bin/spotify"
+    apps=${XDG_DATA_HOME:-$HOME/.local/share}/applications
+    mkdir -p "$apps"
+    sed "s#^Exec=spotify#Exec=$HOME/.local/bin/spotify#" /usr/share/spotify/spotify.desktop > "$apps/spotify.desktop"
+    "$spice" config current_theme Dots color_scheme Dots inject_css 1 replace_colors 1 > /dev/null
+fi
 for font in Inter Doto; do link fonts/$font.ttf "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/$font.ttf"; done
 link bin/updates "$HOME/.local/bin/updates"
 link bin/agenda "$HOME/.local/bin/agenda"

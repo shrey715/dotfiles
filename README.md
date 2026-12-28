@@ -32,6 +32,7 @@ My Hyprland desktop: black, white and one red, with dot-matrix clocks, bars and 
 - **A theme for VS Code**: the same black window, and a clear color for each part of the code and pixel icons for files. `vscode/make install` adds it
 - **ZapFast** (WhatsApp) in the same colors. Choose Messages in its settings under Appearance: `zapfast/make` gives a copy of the program other colors for it, and the installed one stays as it is. `Dots` in the list of themes is the same without the round bubbles and floating buttons
 - **Discord** as black glass, with a theme for BetterDiscord and a start script that keeps BetterDiscord in place when Discord updates
+- **Spotify** in black, white and red, with covers made of dots that get their colors back under the pointer. A start script puts the [Spicetify](https://spicetify.app) theme back after an update
 - **`updates`** in a terminal, for apt and Flatpak
 - **A top bar and a dock that hide**, each in its own way on tiled and on floating workspaces. The edge of the screen brings them back
 - **Floating or tiled**, for each workspace. Floating windows have title bars with buttons to close, maximize, minimize and keep above. Super + arrows puts them in halves and quarters, Super + Home keeps one above the others and Super + End below
@@ -105,6 +106,7 @@ To undo, put the two copies back, run `sudo update-alternatives --remove default
 - `vscode/`: the VS Code theme. `vscode/make` has its colors and writes the rest
 - `zapfast/`: colors for ZapFast
 - `discord/`: the BetterDiscord theme (`discord/make` writes it) and the start script. Install the .deb from [discord.com](https://discord.com/download) before `./install.sh`, and put [betterdiscord.asar](https://github.com/BetterDiscord/BetterDiscord/releases/latest) into `~/.config/BetterDiscord/data/`. The start script brings the theme along: from the second start on, it is in Discord's settings under Themes, as Dots
+- `spicetify/`: the Spotify theme and its start script. Install Spotify and Spicetify, and run `sudo chmod a+wr /usr/share/spotify -R` before `./install.sh`
 - `boot/`: the boot menu and the startup and shutdown animation. `boot/make` draws them
 - `fonts/`: Inter for text and Doto for titles. With `Ndot 57` installed, titles use that instead
 - `kitty/`, `starship/`, `gtk/`, `cava/`, `fastfetch/`, `btop/`: the rest

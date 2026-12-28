@@ -1,0 +1,53 @@
+/* Spotify in the look of the desktop: dark panes on a faint board of dots, titles and pictures made of dots, and red only
+   for where the song is and for what goes wrong. Spotify keeps its layout: only colors, letters, corners and pictures
+   are changed. color.ini has the colors. */
+:root {
+    --red: #f2383c; --text-font: "Inter", "Inter Variable", sans-serif; --mono: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
+    --title: "Ndot 57", "Doto", var(--text-font);       /* sharp at 20, 30, 40 and so on */
+    --board: radial-gradient(circle, rgb(244 244 242 / .08) 1px, transparent 1.4px) 0 0 / 14px 14px;
+    --row: radial-gradient(circle, #000 1.8px, transparent 2.2px) 0 50% / 6px 100% repeat-x;
+    --raster: radial-gradient(circle, #000 1.25px, transparent 1.6px) 0 0 / 3px 3px;
+    --raster-big: radial-gradient(circle, #000 1.7px, transparent 2.1px) 0 0 / 4px 4px;
+}
+:root, body, .encore-layout-themes, .encore-dark-theme, .encore-text {
+    --encore-body-font-stack: var(--text-font) !important; --encore-title-font-stack: var(--text-font) !important; --encore-variable-font-stack: var(--text-font) !important;
+}
+.encore-dark-theme, .encore-dark-theme .encore-base-set {
+    --background-elevated-press: #262626 !important; --decorative-subdued: #262626 !important; --essential-subdued: #686867 !important;
+    --text-negative: var(--red) !important; --essential-negative: var(--red) !important; --text-announcement: var(--spice-text) !important; --essential-announcement: var(--spice-text) !important;
+}
+
+/* ---- panes on a board of dots */
+.Root__top-container { background: var(--board), var(--spice-sidebar) !important; }
+.Root__nav-bar, .Root__main-view, .Root__right-sidebar, .Root__right-sidebar > *, .main-yourLibraryX-entryPoints, .main-topBar-background { border-radius: 20px !important; }
+.Root__nav-bar, .Root__globalNav { background: transparent !important; }
+.main-topBar-background { border-radius: 20px 20px 0 0 !important; background-color: var(--spice-main) !important; }
+/* No colors from the covers behind the headings */
+.main-entityHeader-backgroundColor, .main-entityHeader-overlay, .main-actionBarBackground-background, .playlist-playlist-actionBarBackground-background, .main-home-homeHeader { background: none !important; }
+.main-card-card { border-radius: 18px !important; }
+.main-trackList-trackListRow, .main-yourLibraryX-listItem > * { border-radius: 12px !important; }
+.view-homeShortcutsGrid-shortcut { border-radius: 14px !important; background-color: var(--spice-card) !important; }
+.main-contextMenu-menu, [data-encore-id="dialog"], [data-encore-id="popover"] { border-radius: 16px !important; border: 1px solid rgb(244 244 242 / .11) !important; }
+.main-contextMenu-menuItemButton { border-radius: 10px !important; }
+
+/* ---- titles in dots, times in the font for values. On a layer of their own (will-change), small dots get no colored edge. */
+.main-entityHeader-title h1, .main-entityHeader-title span, h1.main-entityHeader-title { font: 40px/44px var(--title) !important; letter-spacing: 0 !important; text-transform: uppercase; will-change: opacity; }
+.main-shelf-title, .main-shelf-titleWrapper :is(h2, a), .main-home-homeHeader h1, .main-yourLibraryX-header h1 { font: 20px/26px var(--title) !important; letter-spacing: 0 !important; text-transform: uppercase; will-change: opacity; }
+.playback-bar__progress-time-elapsed, .main-playbackBarRemainingTime-container, .main-trackList-number, .main-trackList-rowSectionIndex, .main-trackList-rowSectionEnd > div { font-family: var(--mono) !important; }
+
+/* ---- pictures of dots. They get their colors back under the pointer. */
+.main-yourLibraryX-listItem img, .main-trackList-rowImage, .view-homeShortcutsGrid-shortcut img, .main-nowPlayingWidget-coverArt img, .main-nowPlayingView-queueItem img { filter: grayscale(1) contrast(1.2) brightness(1.15); mask: var(--raster); transition: filter .2s; }
+.main-card-card img, .main-entityHeader-image, .main-nowPlayingView-coverArt img { filter: grayscale(1) contrast(1.15) brightness(1.15); mask: var(--raster-big); transition: filter .2s; }
+.main-yourLibraryX-listItem:hover img, .main-trackList-trackListRow:hover .main-trackList-rowImage, .view-homeShortcutsGrid-shortcut:hover img, .main-nowPlayingWidget-coverArt:hover img, .main-card-card:hover img, .main-entityHeader-image:hover, .main-nowPlayingView-coverArt:hover img, .main-nowPlayingView-queueItem:hover img { filter: none; mask: none; }
+
+/* ---- what plays: rows of dots, and the red one is where the song is */
+.x-progressBar-background, .x-progressBar-middleground, .x-progressBar-foregroundWrapper { mask: var(--row); border-radius: 0 !important; }
+.x-progressBar-foreground { background-color: var(--spice-text) !important; border-radius: 0 !important; }
+.x-progressBar-handle { display: flex !important; width: 8px !important; height: 8px !important; margin-left: -4px !important; background-color: var(--red) !important; box-shadow: none !important; }
+.main-trackList-trackListRow[aria-selected="true"] { background-color: var(--spice-card) !important; }
+
+/* ---- the rest */
+.x-filterBox-filterInput, .main-globalNav-searchInputContainer, .main-topBar-searchBar { border-radius: 16px !important; }
+::-webkit-scrollbar { width: 8px !important; }
+::-webkit-scrollbar-thumb, .os-scrollbar-handle { background: radial-gradient(circle, rgb(244 244 242 / .55) 1.6px, transparent 2px) 50% 0 / 6px 6px repeat-y !important; border-radius: 0 !important; }
+::selection { background: var(--spice-text); color: #000; }
