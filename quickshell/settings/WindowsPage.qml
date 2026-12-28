@@ -20,8 +20,14 @@ Column {
         title: "Behavior"
         Line { name: "Tiling layout"; Choice { setting: "layout"; values: [{ text: "Dwindle", value: "dwindle" }, { text: "Master", value: "master" }, { text: "Scrolling", value: "scrolling" }, { text: "Monocle", value: "monocle" }] } }
         Line { name: "Focus"; Choice { setting: "follow"; values: [{ text: "Follows pointer", value: 1 }, { text: "On click", value: 2 }] } }
-        Line { name: "Snap to screen edges"; Flip { setting: "edgeSnap" } }
         Line { name: "Magnetic edges"; Flip { setting: "snap" } }
         Line { name: "Resize by border"; Flip { setting: "edges" } }
+    }
+    Group {
+        title: "Snapping"
+        Line { name: "Snap to screen edges"; Flip { setting: "edgeSnap" } }
+        Line { name: "Show layouts while dragging"; Flip { setting: "snapStrip" } }
+        Line { name: "Offer windows for the free side"; Flip { setting: "snapAssist" } }
+        Line { name: "Resize neighbors together"; Flip { setting: "snapLink" } }
     }
 }

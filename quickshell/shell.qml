@@ -25,6 +25,7 @@ ShellRoot {
             Dock { screen: one.modelData }
             Desk { screen: one.modelData; monitor: one.modelData.name }
             Edge { screen: one.modelData; monitor: one.modelData.name }
+            Assist { screen: one.modelData; monitor: one.modelData.name }
             WindowPopup { screen: one.modelData; monitor: one.modelData.name }
             Corners { screen: one.modelData }
             Found { screen: one.modelData }

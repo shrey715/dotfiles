@@ -5,17 +5,22 @@ local M = {}
 -- By address: the place a window was put in (spot, and where that began), and its own place before that.
 -- It is written down, because a reload of the settings starts this file again.
 local kept = {}
+-- Neighbours share the line between them. Where you dragged one, by workspace and name; the others are where they belong.
+local lines = {}
 local notes = (os.getenv("XDG_RUNTIME_DIR") or "/tmp") .. "/windows-" .. (os.getenv("HYPRLAND_INSTANCE_SIGNATURE") or "")
 local function note()
     local out = io.open(notes, "w")
     if not out then return end
     for address, k in pairs(kept) do out:write(string.format("%s %s %d %d %d %d %d %d\n", address, k.spot or "-", k.at or 0, k.wide or 0, k.x, k.y, k.w, k.h)) end
+    for id, of in pairs(lines) do for name, v in pairs(of) do out:write(string.format("line %d %s %.5f\n", id, name, v)) end end
     out:close()
 end
 local last = io.open(notes)
 if last then
     for line in last:lines() do
         local address, spot, at, wide, x, y, w, h = line:match("^(%S+) (%S+) (%S+) (%S+) (%S+) (%S+) (%S+) (%S+)$")
+        local id, name, v = line:match("^line (%-?%d+) (%a+) ([%d.]+)$")
+        if id then id = tonumber(id); lines[id] = lines[id] or {}; lines[id][name] = tonumber(v) end
         if address then kept[address] = { spot = spot ~= "-" and spot or nil, at = tonumber(at), wide = tonumber(wide), x = tonumber(x), y = tonumber(y), w = tonumber(w), h = tonumber(h) } end
     end
     last:close()
@@ -52,29 +57,52 @@ local function place(window, x, y, w, h)
     hl.dispatch(hl.dsp.window.move({ x = math.floor(x), y = math.floor(y + bar), window = by(window) }))
 end
 
-local halves = {
-    left = { 0, 0, .5, 1 }, right = { .5, 0, .5, 1 }, up = { 0, 0, 1, .5 }, down = { 0, .5, 1, .5 }, all = { 0, 0, 1, 1 },
-    leftup = { 0, 0, .5, .5 }, rightup = { .5, 0, .5, .5 }, leftdown = { 0, .5, .5, .5 }, rightdown = { .5, .5, .5, .5 },
+-- From where to where each place goes: left, top, right, bottom. A name is a line that windows side by side share.
+local rest = { x = .5, a = 1 / 3, b = 2 / 3, y = .5, yl = .5, yr = .5 }
+local spots = {
+    all = { 0, 0, 1, 1 }, left = { 0, 0, "x", 1 }, right = { "x", 0, 1, 1 }, up = { 0, 0, 1, "y" }, down = { 0, "y", 1, 1 },
+    leftup = { 0, 0, "x", "yl" }, leftdown = { 0, "yl", "x", 1 }, rightup = { "x", 0, 1, "yr" }, rightdown = { "x", "yr", 1, 1 },
+    first = { 0, 0, "a", 1 }, centre = { "a", 0, "b", 1 }, last = { "b", 0, 1, 1 }, wideleft = { 0, 0, "b", 1 }, wideright = { "a", 0, 1, 1 },
 }
--- From where it is, and the arrow, to where it goes. Not in here: the arrow's own half.
+-- What fills the rest of the screen next to each. The first one with room is offered.
+local others = {
+    left = { "right", "rightup", "rightdown" }, right = { "left", "leftup", "leftdown" }, up = { "down" }, down = { "up" },
+    leftup = { "leftdown", "right", "rightup", "rightdown" }, leftdown = { "leftup", "right", "rightup", "rightdown" },
+    rightup = { "rightdown", "left", "leftup", "leftdown" }, rightdown = { "rightup", "left", "leftup", "leftdown" },
+    wideleft = { "last" }, wideright = { "first" }, first = { "wideright", "centre", "last" }, last = { "wideleft", "centre", "first" }, centre = { "first", "last" },
+}
 local steps = {
-    left  = { up = "leftup", down = "leftdown", rightup = "leftup", rightdown = "leftdown" },
-    right = { up = "rightup", down = "rightdown", leftup = "rightup", leftdown = "rightdown" },
+    left  = { up = "leftup", down = "leftdown", rightup = "leftup", rightdown = "leftdown", left = "wideleft", wideleft = "first" }, -- again: two thirds, one third, half
+    right = { up = "rightup", down = "rightdown", leftup = "rightup", leftdown = "rightdown", right = "wideright", wideright = "last" },
     up    = { left = "leftup", right = "rightup", leftdown = "left", rightdown = "right", up = "all" },
     down  = { left = "leftdown", right = "rightdown", leftup = "left", rightup = "right", all = "back", down = "back" },
 }
 -- Where a place is on a monitor. Maximized is all of it, and the others keep the gaps of tiled windows.
-function M.spot(spot, monitor)
-    local a, s = area(monitor), halves[spot]
-    if spot == "all" then return a.x, a.y, a.w, a.h end
-    local gap = tonumber((hl.get_config("general.gaps_out") or {}).top) or 10
-    local half = gap / 2 -- between two windows side by side
-    a = { x = a.x + gap, y = a.y + gap, w = a.w - 2 * gap, h = a.h - 2 * gap }
-    local px, py, pw, ph = a.x + a.w * s[1], a.y + a.h * s[2], a.w * s[3], a.h * s[4]
-    if s[1] > 0 then px, pw = px + half, pw - half elseif s[3] < 1 then pw = pw - half end
-    if s[2] > 0 then py, ph = py + half, ph - half elseif s[4] < 1 then ph = ph - half end
-    return px, py, pw, ph
+-- `id` is the workspace, whose lines may have been moved.
+local function inner(monitor)
+    local a, gap = area(monitor), tonumber((hl.get_config("general.gaps_out") or {}).top) or 10
+    return { x = a.x + gap, y = a.y + gap, w = a.w - 2 * gap, h = a.h - 2 * gap }, gap / 2 -- and half of what is between two windows
 end
+local function at(line, id) return type(line) == "number" and line or lines[id] and lines[id][line] or rest[line] end
+function M.spot(spot, monitor, id)
+    if spot == "all" then local a = area(monitor); return a.x, a.y, a.w, a.h end
+    local a, half = inner(monitor)
+    local s, m = spots[spot], monitor or hl.get_active_monitor()
+    id = id or m and m.active_workspace and m.active_workspace.id
+    local l, t, r, b = at(s[1], id), at(s[2], id), at(s[3], id), at(s[4], id)
+    local x, y = a.x + a.w * l + (l > 0 and half or 0), a.y + a.h * t + (t > 0 and half or 0)
+    return x, y, a.x + a.w * r - (r < 1 and half or 0) - x, a.y + a.h * b - (b < 1 and half or 0) - y
+end
+-- The windows in a place on a workspace, without one of them
+local function placed(id, but)
+    local all = {}
+    for _, w in ipairs(hl.get_windows() or {}) do
+        local k = kept[w.address]
+        if w.address ~= but and k and k.spot and k.spot ~= "all" and w.floating and w.workspace and w.workspace.id == id then all[#all + 1] = { window = w, k = k } end
+    end
+    return all
+end
+local function uses(spot, line) for _, l in ipairs(spots[spot]) do if l == line then return true end end return false end
 
 -- Hyprland maximizes one window on each workspace, and lets go of the one before. So here a window gets the whole
 -- place, and `client` tells the app that it is maximized: it draws the right button, and can ask to go back.
@@ -104,7 +132,17 @@ local function put(window, spot, monitor)
             k = { x = x, y = y - above(window), w = w, h = h + above(window) }
             kept[id] = k
         end
-        local x, y, w, h = M.spot(spot, monitor or window.monitor)
+        local m = monitor or window.monitor
+        local id = monitor and monitor.active_workspace and monitor.active_workspace.id or window.workspace and window.workspace.id
+        -- A line that nobody else leans on goes back to where it belongs.
+        for _, line in ipairs(spots[spot]) do
+            if rest[line] and lines[id] and lines[id][line] then
+                local used = false
+                for _, o in ipairs(placed(id, window.address)) do used = used or uses(o.k.spot, line) end
+                if not used then lines[id][line] = nil end
+            end
+        end
+        local x, y, w, h = M.spot(spot, m, id)
         say(window, spot == "all")
         place(window, x, y, w, h)
         k.spot, k.at, k.wide = spot, math.floor(x), math.floor(w)
@@ -124,6 +162,112 @@ local function where(window)
         return nil
     end
     return k.spot
+end
+
+-- While you resize a window that is in a place, its neighbours follow the edge they share. When it is `done`, all of
+-- them get the exact gaps back. Pulling an edge of the screen instead takes the window out of its place.
+local least = .12
+local pulled = {} -- the lines that move. Magnetic edges shift the others by up to 12.
+local stiff = {} -- windows that move without an animation meanwhile
+local function calm(window, on)
+    if stiff[window.address] == on then return end
+    stiff[window.address] = on
+    hl.dispatch(hl.dsp.window.set_prop({ prop = "no_anim", value = on and "1" or "unset", window = by(window) }))
+end
+local function lay(window, k, id)
+    local x, y, w, h = M.spot(k.spot, window.monitor, id)
+    place(window, x, y, w, h)
+    k.at, k.wide = math.floor(x), math.floor(w)
+end
+function M.stretch(address, done)
+    local window = hl.get_window("address:" .. address)
+    local k = window and kept[address]
+    if not k or not k.spot or k.spot == "all" or link_snapped == false or not window.workspace or window.fullscreen > 0 then return end
+    local id, a, half = window.workspace.id, inner(window.monitor)
+    local s, x, y = spots[k.spot], xy(window.at)
+    local w, h = xy(window.size)
+    y, h = y - above(window), h + above(window)
+    local ex, ey, ew, eh = M.spot(k.spot, window.monitor, id)
+    local is, want = { x, y, x + w, y + h }, { ex, ey, ex + ew, ey + eh }
+    local moved, off = {}, false
+    for i, line in ipairs(s) do
+        if math.abs(is[i] - want[i]) > 2 then
+            if type(line) == "number" then off = off or math.abs(is[i] - want[i]) > 16
+            elseif pulled[line] or math.abs(is[i] - want[i]) > 13 then
+                pulled[line] = true
+                local v = i % 2 == 1 and (is[i] - a.x + (i < 3 and -half or half)) / a.w or (is[i] - a.y + (i < 3 and -half or half)) / a.h
+                local low, high = least, 1 - least
+                if line == "a" then high = at("b", id) - least elseif line == "b" then low = at("a", id) + least end
+                lines[id] = lines[id] or {}
+                lines[id][line] = math.max(low, math.min(high, v))
+                moved[#moved + 1] = line
+            end
+        end
+    end
+    local all = placed(id, address)
+    local function follow()
+        for _, o in ipairs(all) do
+            for _, line in ipairs(moved) do if uses(o.k.spot, line) then if not done then calm(o.window, true) end; lay(o.window, o.k, id); break end end
+        end
+    end
+    if off then if done then k.spot = nil end else follow() end
+    if not done then return end
+    pulled = {}
+    -- One that can't get that small keeps its size, and the line gives way.
+    for _, o in ipairs(off and {} or all) do
+        local now, _, _, room = hl.get_window(by(o.window)), M.spot(o.k.spot, o.window.monitor, id)
+        local more = now and xy(now.size) - math.floor(room) or 0
+        local l = spots[o.k.spot]
+        if more > 3 then
+            local line, way = type(l[1]) == "string" and l[1] or l[3], type(l[1]) == "string" and -1 or 1
+            if lines[id] and lines[id][line] then lines[id][line] = lines[id][line] + way * more / a.w; moved = { line }; follow() end
+        end
+    end
+    if not off then lay(window, k, id) end
+    for _, o in ipairs(all) do if stiff[o.window.address] then calm(o.window, nil) end end
+    note()
+end
+
+-- After a window went into a place: which windows could fill the room next to it. quickshell/desk/Assist.qml asks.
+local offered
+local function offer(window, spot, layout, monitor)
+    offered = nil
+    if snap_assist == false or spot == "all" or spot == "back" then return end
+    local m = monitor or window.monitor
+    local space = m and m.active_workspace
+    if not space then return end
+    local taken, free, went = placed(space.id, nil), {}, {}
+    for _, o in ipairs(taken) do went[o.window.address] = true end
+    if not went[window.address] then taken[#taken + 1] = { k = { spot = spot } } end
+    for _, w in ipairs(hl.get_windows() or {}) do
+        if w.workspace and w.workspace.id == space.id and w.address ~= window.address and w.floating and not w.pinned and not went[w.address] and w.fullscreen == 0 and not w.hidden then free[#free + 1] = w end
+    end
+    if #free == 0 then return end
+    local function room(to)
+        local s = spots[to]
+        for _, o in ipairs(taken) do
+            local t = spots[o.k.spot]
+            if at(s[1], space.id) < at(t[3], space.id) - .01 and at(s[3], space.id) > at(t[1], space.id) + .01 and at(s[2], space.id) < at(t[4], space.id) - .01 and at(s[4], space.id) > at(t[2], space.id) + .01 then return false end
+        end
+        return true
+    end
+    for _, to in ipairs(layout or others[spot] or {}) do
+        if to ~= spot and room(to) then
+            table.sort(free, function(p, q) return p.focus_history_id < q.focus_history_id end)
+            local names = {}
+            for i, w in ipairs(free) do names[i] = w.address end
+            local x, y, w, h = M.spot(to, m, space.id)
+            offered = { spot = to, layout = layout, monitor = m.name }
+            return hl.dispatch(hl.dsp.event(string.format("assist %.0f %.0f %.0f %.0f %s", x, y, w, h, table.concat(names, ","))))
+        end
+    end
+end
+function M.fill(address)
+    local window, to = hl.get_window("address:" .. address), offered
+    if not window or not to then return end
+    put(window, to.spot)
+    hl.dispatch(hl.dsp.focus({ window = by(window) }))
+    offer(window, to.spot, to.layout)
 end
 
 -- Fullscreen, and back to what the window was before: maximized, kept above, or neither.
@@ -210,10 +354,14 @@ function M.pull(address)
     note()
 end
 -- After dragging: into the place at the edge, or free.
-function M.dropped(address, spot)
+function M.dropped(address, spot, layout)
     local window = hl.get_window("address:" .. address)
     if not window then return end
-    if spot then return put(window, spot, hl.get_monitor_at_cursor()) end
+    if spot then
+        local m = hl.get_monitor_at_cursor()
+        put(window, spot, m)
+        return offer(window, spot, layout, m)
+    end
     local k = kept[address]
     if not k or not k.spot then return end
     local at, x, y = hl.get_cursor_pos(), xy(window.at)
@@ -225,7 +373,9 @@ function M.arrow(direction)
     return function()
         local window = hl.get_active_window()
         if not window or not window.floating then return hl.dispatch(hl.dsp.focus({ direction = direction })) end
-        put(window, steps[direction][where(window) or ""] or direction)
+        local to = steps[direction][where(window) or ""] or direction
+        put(window, to)
+        offer(window, to)
     end
 end
 function M.maximize()
