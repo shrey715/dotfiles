@@ -157,7 +157,9 @@ PanelWindow {
                 spacing: 12
                 leftPadding: 20
                 rightPadding: Ui.words?.choice ? 9 : 22
-                Icon { anchors.verticalCenter: parent.verticalCenter; path: Ui.words?.icon ?? ""; color: Ui.words?.tone ?? (Ui.words?.alert ? Theme.alert : Theme.accent) }
+                Icon { visible: !swatch.visible; anchors.verticalCenter: parent.verticalCenter; path: Ui.words?.icon ?? ""; color: Ui.words?.alert ? Theme.alert : Theme.accent }
+                // A color that was picked
+                Rectangle { id: swatch; visible: !!Ui.words?.tone; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10; color: Ui.words?.tone ?? "transparent"; border { width: 1; color: Theme.soft } }
                 Label { height: 48; verticalAlignment: Text.AlignVCenter; text: Ui.words?.text ?? ""; strong: true }
                 Pick { visible: !!Ui.words?.choice; anchors.verticalCenter: parent.verticalCenter; text: Ui.words?.choice ?? ""; on: true; onTapped: { const run = Ui.words.run; Ui.toast = null; run(); } }
             }

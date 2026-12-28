@@ -23,7 +23,7 @@ Singleton {
     Timer { id: soon; interval: root.backdrop ? 420 : 280; onTriggered: take.running = true }     // whatever was open is gone by then
     Process {
         id: take
-        command: ["sh", "-c", "command -v hyprpicker >/dev/null || exit 9; exec hyprpicker -n -l -f hex"]
+        command: ["sh", "-c", "command -v hyprpicker >/dev/null || exit 9; exec hyprpicker -b -l -f hex"]
         stdout: StdioCollector { id: said }
         onExited: code => {
             root.backdrop = false;
