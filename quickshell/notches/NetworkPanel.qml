@@ -21,7 +21,7 @@ Column {
         width: parent.width
         height: 96
         radius: Theme.round
-        color: Theme.card
+        color: Theme.card; border { width: Theme.hair; color: Theme.line }
         Icon { x: 18; y: 17; size: 20; path: Net.cable ? Icons.cable : Net.main ? Icons.wifi : Icons.wifiOff }
         Column {
             x: 50
@@ -213,7 +213,7 @@ Column {
                 width: parent.width
                 height: facts.height + 24
                 radius: Theme.round
-                color: Theme.card
+                color: Theme.card; border { width: Theme.hair; color: Theme.line }
                 Column {
                     id: facts
                     x: 18

@@ -40,9 +40,9 @@ Column {
                     readonly property bool on: root.walls.now === modelData
                     width: (grid.width - 20) / 3
                     height: width * 9 / 16
-                    Rectangle { anchors.fill: parent; radius: 16; color: Theme.raised }
+                    Rectangle { anchors.fill: parent; radius: Theme.r(16); color: Theme.raised }
                     Image { id: shot; anchors { fill: parent; margins: wall.on ? 5 : 0 } source: "file://" + wall.modelData; sourceSize: Qt.size(480, 270); fillMode: Image.PreserveAspectCrop; asynchronous: true; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 220 } } Behavior on anchors.margins { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } } }
-                    Rectangle { anchors.fill: parent; radius: wall.on ? 10 : 6; color: "transparent"; border { width: wall.on ? 2 : 0; color: Theme.second } }
+                    Rectangle { anchors.fill: parent; radius: Theme.r(wall.on ? 10 : 6); color: "transparent"; border { width: wall.on ? 2 : 0; color: Theme.second } }
                     scale: press.pressed ? 0.97 : 1
                     Behavior on scale { NumberAnimation { duration: 90 } }
                     opacity: wall.on || over.hovered ? 1 : 0.75
@@ -120,7 +120,7 @@ Column {
                     readonly property bool on: Prefs.now.cursor === modelData.id
                     width: (arrows.width - 24) / 4
                     height: 104
-                    radius: on ? 26 : 16
+                    radius: Theme.r(on ? 26 : 16)
                     color: on ? "#4a4a48" : hover.hovered ? "#3a3a38" : Theme.raised
                     border { width: on ? 2 : 0; color: Theme.second }
                     Behavior on color { ColorAnimation { duration: Theme.fast } }

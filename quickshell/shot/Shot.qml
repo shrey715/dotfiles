@@ -172,7 +172,7 @@ PanelWindow {
         y: below + height + 120 < root.height ? below : over > 12 ? over : Math.min(root.height - height - 124, root.area.y + root.area.height - height - 18)
         width: tools.width + 20
         height: 56
-        radius: 28
+        radius: Theme.r(28)
         color: Theme.ground
         border { width: 1; color: Theme.raised }
         MouseArea { anchors.fill: parent }
@@ -190,7 +190,7 @@ PanelWindow {
                     required property var modelData
                     width: name.implicitWidth + (modelData.red ? 46 : 30)
                     height: 36
-                    radius: 18
+                    radius: Theme.r(18)
                     color: modelData.red ? Theme.second : modelData.main ? Theme.ink : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
                     Rectangle { visible: !!tool.modelData.red; x: 15; anchors.verticalCenter: parent.verticalCenter; width: 10; height: 10; radius: 5; color: Theme.ground }

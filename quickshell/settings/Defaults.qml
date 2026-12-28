@@ -37,8 +37,8 @@ Column {
                         readonly property bool on: modelData.id === row.modelData.now
                         width: name.implicitWidth + 58
                         height: 38
-                        radius: on ? 19 : 12
-                        color: on ? Theme.ink : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
+                        radius: Theme.r(on ? 19 : 12)
+                        color: on ? Theme.accent : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
                         Behavior on color { ColorAnimation { duration: Theme.fast } }
                         Image { x: 11; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; source: Apps.picture(app.modelData.icon); sourceSize: Qt.size(44, 44) }
                         Label { id: name; x: 42; anchors.verticalCenter: parent.verticalCenter; text: app.modelData.name; size: 13; strong: true; color: app.on ? Theme.ground : Theme.ink }

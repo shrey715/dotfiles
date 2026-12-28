@@ -20,19 +20,20 @@ PanelWindow {
     onAliveChanged: if (!alive) gone()
     property bool ready: false        // so that it fades in
     Component.onCompleted: { ready = true; Walls.refresh(); at = Math.max(0, walls.indexOf(Prefs.wallpaper)); keys.forceActiveFocus(); }
-    property int tab: 0
+    property int tab: Ui.shelf
+    Component.onDestruction: Ui.shelf = 0
     property int at: 0
     readonly property var walls: Walls.files
     property bool sure: false         // of deleting
     onAtChanged: sure = false
-    readonly property var list: tab ? Prefs.looks.map(l => ({ file: l.wallpaper ?? "", name: l.name, look: l })) : walls.map(f => ({ file: f, name: f.split("/").pop().replace(/\.\w+$/, "").replace(/[-_]+/g, " "), look: null }))
-        onTabChanged: at = tab ? Math.max(0, Prefs.looks.findIndex(l => l.wallpaper === Prefs.wallpaper)) : Math.max(0, walls.indexOf(Prefs.wallpaper))
+    readonly property var list: tab ? [...Flavors.list.map(f => ({ file: Flavors.file(f), name: f.name, look: { values: Flavors.values(f) }, flavor: f })), ...Prefs.looks.map(l => ({ file: l.wallpaper ?? "", name: l.name, look: l, own: true }))] : walls.map(f => ({ file: f, name: f.split("/").pop().replace(/\.\w+$/, "").replace(/[-_]+/g, " "), look: null }))
+        onTabChanged: at = tab ? Math.max(0, list.findIndex(l => l.flavor ? l.name === Flavors.now : !Flavors.now && Flavors.same(Object.assign({}, Prefs.standard, l.look.values), Prefs.now))) : Math.max(0, walls.indexOf(Prefs.wallpaper))
     function step(by: int): void { at = Math.max(0, Math.min(list.length - 1, at + by)); }
     function take(): void {
         const it = list[at];
         if (!it) return;
         Ui.close();
-        if (it.look) Prefs.useLook(it.look); else if (it.file !== Prefs.wallpaper) Prefs.hang(it.file);
+        if (it.flavor) Flavors.use(it.flavor); else if (it.look) Prefs.useLook(it.look); else if (it.file !== Prefs.wallpaper) Prefs.hang(it.file);
     }
     onWallsChanged: if (!tab && at >= walls.length) at = Math.max(0, walls.length - 1); else if (!tab && !had) at = Math.max(0, walls.indexOf(Prefs.wallpaper))
     readonly property bool had: walls.length > 0 && alive && at > 0
@@ -42,7 +43,7 @@ PanelWindow {
     Connections { target: Walls; function onFilesChanged(): void { if (root.fresh && root.walls.includes(root.fresh)) { root.at = root.walls.indexOf(root.fresh); root.fresh = ""; } } }
     function drop(): void {
         const it = list[at];
-        if (!it || !tab && walls.length < 2) return;
+        if (!it || (tab ? !it.own : walls.length < 2)) return;
         if (!sure) { sure = true; return; }
         sure = false;
         if (it.look) Prefs.dropLook(it.name); else Walls.drop(it.file);
@@ -101,7 +102,6 @@ PanelWindow {
                     readonly property int off: index - root.at
                     readonly property bool chosen: off === 0
                     readonly property bool near: Math.abs(off) < 11
-                    readonly property color ground: modelData.look?.values.ground ?? "#000000"
                     width: chosen ? strip.wide : strip.thin
                     height: strip.tall
                     x: strip.width / 2 + (chosen ? -strip.wide / 2 : off < 0 ? -strip.wide / 2 + off * (strip.thin + 14) : strip.wide / 2 + 14 + (off - 1) * (strip.thin + 14))
@@ -111,14 +111,14 @@ PanelWindow {
 
                     ClippingRectangle {
                         anchors.fill: parent
-                        radius: 26
-                        color: Theme.card
+                        radius: Theme.r(26)
+                        color: Theme.card; border { width: Theme.hair; color: Theme.line }
                         // As wide as it gets, so that it doesn't shrink and grow while it opens
                         Image {
                             anchors.centerIn: parent
                             width: strip.wide
                             height: strip.tall
-                            source: card.near && card.modelData.file ? "file://" + card.modelData.file : ""
+                            source: card.near ? "file://" + (card.modelData.file || Prefs.wallpaper) : ""
                             sourceSize: Qt.size(960, 0)
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
@@ -126,22 +126,10 @@ PanelWindow {
                             Behavior on opacity { NumberAnimation { duration: 220 } }
                         }
                         Rectangle { anchors.fill: parent; color: "black"; opacity: card.chosen ? 0 : over.hovered ? 0.2 : 0.45; Behavior on opacity { NumberAnimation { duration: 200 } } }
-                        // The colors of a preset
-                        Rectangle {
-                            visible: card.modelData.look !== null
-                            anchors { left: parent.left; bottom: parent.bottom; margins: 14 }
-                            width: 78
-                            height: 34
-                            radius: 17
-                            color: card.ground
-                            Row {
-                                anchors.centerIn: parent
-                                spacing: 7
-                                Repeater { model: ["ground", "ink", "tint"]; Rectangle { required property string modelData; width: 14; height: 14; radius: 7; color: card.modelData.look?.values[modelData] ?? Prefs.now[modelData]; border { width: modelData === "ground" ? 1 : 0; color: Theme.soft } } }
-                            }
-                        }
+                        // What a preset makes of a tile
+                        Loader { active: card.near && card.modelData.look !== null; anchors { left: parent.left; bottom: parent.bottom; margins: card.chosen ? 26 : 14 } Behavior on anchors.margins { NumberAnimation { duration: 340; easing.type: Easing.OutCubic } } sourceComponent: FlavorCard { look: card.modelData.look.values; wide: card.chosen } }
                     }
-                    Rectangle { anchors { fill: parent; margins: -5 } radius: 31; color: "transparent"; border { width: 2; color: Theme.ink } opacity: card.chosen ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 200 } } }
+                    Rectangle { anchors { fill: parent; margins: -5 } radius: Theme.r(31); color: "transparent"; border { width: 2; color: Theme.ink } opacity: card.chosen ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 200 } } }
                     HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                     TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: if (card.chosen) root.take(); else root.at = card.index }
                 }
@@ -164,7 +152,7 @@ PanelWindow {
                     input.Keys.onEscapePressed: { text = ""; keys.forceActiveFocus(); }
                     onAccepted: { const n = text.trim(); if (!n || n === "Dots") return; Prefs.saveLook(n); text = ""; keys.forceActiveFocus(); root.at = Math.max(0, root.list.findIndex(l => l.name === n)); }
                 }
-                Pick { visible: root.list.length > (root.tab ? 0 : 1); text: root.sure ? "Delete?" : "Delete"; icon: Icons.close; bad: true; on: root.sure; onTapped: root.drop() }
+                Pick { visible: root.tab ? root.list[root.at]?.own ?? false : root.list.length > 1; text: root.sure ? "Delete?" : "Delete"; icon: Icons.close; bad: true; on: root.sure; onTapped: root.drop() }
             }
         }
     }

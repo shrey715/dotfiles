@@ -85,3 +85,10 @@ color8 {code(mix(0.45))}
 color15 {code(face)}
 """)
 subprocess.run(["pkill", "-USR1", "-x", "kitty"])  # open terminals read their colors again
+
+# Apps and websites that have a light and a dark side follow. Your own choice of the two stays while the ground is dark.
+light = sum(ground) > sum(face)
+key = ["org.gnome.desktop.interface", "color-scheme"]
+now = subprocess.run(["gsettings", "get", *key], capture_output=True, text=True).stdout.strip().strip("'")
+if light and now != "prefer-light" or not light and now == "prefer-light":
+    subprocess.run(["gsettings", "set", *key, "prefer-light" if light else "prefer-dark"])

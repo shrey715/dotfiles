@@ -7,13 +7,15 @@ ShaderEffect {
     property url picture
     property real cells: 26
     property bool round: true
+    property real sharp: 0
     property bool spinning: false
     readonly property bool moving: /\.(gif|webp)$/i.test(String(picture))
     readonly property real wide: width
     readonly property real circle: round ? 1 : 0
     property real spin: 0
-    property color color: Theme.ink
-    readonly property color off: Qt.alpha(Theme.ink, 0.1)
+    // On a light ground the dark parts are the ink.
+    property color color: Theme.light ? Qt.alpha(Theme.ink, 0.1) : Theme.ink
+    property color off: Theme.light ? Theme.ink : Qt.alpha(Theme.ink, 0.1)
     // The dots are few, so a dozen steps a second look the same as sixty and cost a fifth.
     Timer { interval: 80; repeat: true; running: root.spinning && root.visible; onTriggered: root.spin = (root.spin + 0.0057) % 1 }
     property var source: seen

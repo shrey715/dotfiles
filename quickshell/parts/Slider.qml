@@ -16,7 +16,7 @@ Rectangle {
     readonly property int room: width - start - Math.max(52, end.implicitWidth + 28)
 
     implicitHeight: 40
-    radius: 14
+    radius: Theme.r(14)
     color: ground
 
     Icon { id: icon; x: 13; anchors.verticalCenter: parent.verticalCenter; color: root.dim ? Theme.soft : Theme.ink }

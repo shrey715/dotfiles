@@ -112,7 +112,7 @@ Rectangle {
                     anchors.centerIn: parent
                     width: 32
                     height: 32
-                    radius: 11
+                    radius: Theme.r(11)
                     visible: cell.inside && (cell.today || hover.hovered || cell.picked)
                     border { width: cell.picked && !cell.today ? 1.5 : 0; color: root.ink }
                     color: cell.today ? Theme.second : Qt.alpha(root.ink, hover.hovered ? 0.12 : 0)

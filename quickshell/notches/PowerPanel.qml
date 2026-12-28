@@ -19,7 +19,7 @@ Column {
         width: parent.width
         height: Power.health ? 166 : 116
         radius: Theme.round
-        color: Theme.card
+        color: Theme.card; border { width: Theme.hair; color: Theme.line }
         Dots { x: 18; y: 18; text: Power.percent + "%"; pitch: 6; dot: 5; unlit: 0; color: Power.low ? Theme.alert : Theme.ink }
         Column {
             anchors { right: parent.right; rightMargin: 18 }
@@ -78,7 +78,7 @@ Column {
         width: parent.width
         height: 64
         radius: Theme.round
-        color: Theme.card
+        color: Theme.card; border { width: Theme.hair; color: Theme.line }
         Slider { x: 12; y: 12; width: parent.width - 24; icon: Icons.sun; value: Brightness.value; onMoved: value => Brightness.set(value) }
     }
 }

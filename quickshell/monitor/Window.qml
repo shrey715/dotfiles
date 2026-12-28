@@ -41,8 +41,8 @@ FloatingWindow {
         property var past: []
         width: 219
         height: 158
-        radius: 24
-        color: Theme.card
+        radius: Theme.r(24)
+        color: Theme.card; border { width: Theme.hair; color: Theme.line }
         Label { x: 18; y: 14; text: card.name; size: 13; color: Theme.soft }
         Label { anchors { right: parent.right; rightMargin: 18 } y: 14; text: card.note; value: true; size: 12; color: Theme.soft }
         Dots { x: 18; y: 42; text: card.value; pitch: 4; dot: 3; unlit: 0 }
@@ -93,7 +93,7 @@ FloatingWindow {
             readonly property bool ours: (it?.mine ?? false) && !it?.needed
             width: list.width
             height: 46 + (open ? parts.height + 10 : 0)
-            radius: 16
+            radius: Theme.r(16)
             clip: true
             color: open ? Theme.card : hover.hovered ? Theme.card : "transparent"
             Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }

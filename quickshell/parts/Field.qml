@@ -12,7 +12,7 @@ Rectangle {
     signal accepted
 
     height: lines > 1 ? lines * 20 + 22 : 40
-    radius: 13
+    radius: Theme.r(13)
     color: Theme.raised
     border { width: 1.5; color: edit.activeFocus ? Theme.ink : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
 

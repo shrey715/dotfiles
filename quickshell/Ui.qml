@@ -38,6 +38,11 @@ Singleton {
         open = name;
         toast = null;
     }
+    // Something new lies in the layer of the widgets, and they have to come to the front of it again.
+    signal under()
+    // The wallpapers, or with 1 the presets
+    property int shelf: 0
+    function browse(what: int): void { shelf = what; open = ""; toggle("walls", ""); }
     // The overview of all workspaces, or with "windows" of the one you are on. Asking for the other one goes there.
     function survey(what: string, on: string): void {
         if (open !== "overview" || screen !== (on || here) || page === what) toggle("overview", on);

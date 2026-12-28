@@ -15,14 +15,14 @@ Column {
         Rectangle {
             width: parent.width
             height: 250
-            radius: 16
+            radius: Theme.r(16)
             color: "#0a0a0a"
             Rectangle {
                 id: screen
                 anchors.centerIn: parent
                 width: 340
                 height: 191
-                radius: 16
+                radius: Theme.r(16)
                 color: Theme.raised
                 Repeater {
                     model: ["topLeft", "topRight", "bottomLeft", "bottomRight"]

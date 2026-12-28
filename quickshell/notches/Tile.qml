@@ -16,7 +16,7 @@ Rectangle {
 
     width: (Theme.panel - Theme.gap) / 2
     height: 60
-    radius: on ? 30 : 18
+    radius: Theme.r(on ? 30 : 18)
     color: on ? Theme.accent : hover.hovered ? Theme.raised : Theme.card
     opacity: available ? 1 : 0.45
     scale: press.pressed ? 0.97 : 1

@@ -23,7 +23,7 @@ Column {
         width: root.width
         height: 88
         radius: Theme.round
-        color: Theme.card
+        color: Theme.card; border { width: Theme.hair; color: Theme.line }
         Label { x: 18; y: 12; text: bar.name; size: 13; strong: true }
         Slider { id: slide; x: 12; y: 36; width: parent.width - 24; icon: Icons.sun; onMoved: value => bar.moved(value) }
     }
@@ -37,7 +37,7 @@ Column {
         width: root.width
         height: 92
         radius: Theme.round
-        color: Theme.card
+        color: Theme.card; border { width: Theme.hair; color: Theme.line }
         Label { x: 18; y: 12; text: "Keyboard"; size: 13; strong: true }
         Tabs { x: 12; y: 40; width: parent.width - 24; color: Theme.raised; names: ["Off", "Low", "Medium", "High"].slice(0, Brightness.keysMost + 1); current: Math.max(0, Brightness.keys); onPicked: index => Brightness.light(index) }
     }

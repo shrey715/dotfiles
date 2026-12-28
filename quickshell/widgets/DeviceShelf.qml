@@ -62,7 +62,7 @@ Rectangle {
 
                 width: 110
                 height: 124
-                radius: 18
+                radius: Theme.r(18)
                 color: on ? root.accent : Qt.alpha(root.ink, hover.hovered ? 0.14 : 0.08)
                 scale: press.pressed ? 0.96 : 1
 

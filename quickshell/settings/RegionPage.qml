@@ -43,8 +43,8 @@ Column {
                     readonly property bool on: modelData === chooser.chosen
                     width: ListView.view.width
                     height: 36
-                    radius: 12
-                    color: on ? Theme.ink : over.hovered ? Theme.raised : "transparent"
+                    radius: Theme.r(12)
+                    color: on ? Theme.accent : over.hovered ? Theme.raised : "transparent"
                     Label { x: 12; anchors.verticalCenter: parent.verticalCenter; text: chooser.title(value.modelData); color: value.on ? Theme.ground : Theme.ink }
                     HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: { root.open = ""; chooser.picked(value.modelData); } }

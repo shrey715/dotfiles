@@ -33,14 +33,14 @@ Item {
 
     Repeater {
         model: root.arranging ? Tiles.columns * Tiles.rows : 0
-        Rectangle { required property int index; x: index % Tiles.columns * root.step; y: Math.floor(index / Tiles.columns) * root.step; width: root.cell; height: root.cell; radius: 34; color: Qt.alpha(Theme.ground, 0.4); border { width: 1; color: Qt.alpha(Theme.ink, 0.22) } }
+        Rectangle { required property int index; x: index % Tiles.columns * root.step; y: Math.floor(index / Tiles.columns) * root.step; width: root.cell; height: root.cell; radius: Theme.r(34); color: Qt.alpha(Theme.ground, 0.4); border { width: 1; color: Qt.alpha(Theme.ink, 0.22) } }
     }
     // Where it would land
     Rectangle {
         visible: root.fits
         x: root.aim.x * root.step - 4; y: root.aim.y * root.step - 4
         width: Tiles.size(root.held)[0] * root.step - root.gap + 8; height: Tiles.size(root.held)[1] * root.step - root.gap + 8
-        radius: 38
+        radius: Theme.r(38)
         color: Qt.alpha(Theme.second, 0.14)
         border { width: 1.5; color: Theme.second }
     }

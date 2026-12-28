@@ -14,8 +14,8 @@ Column {
     Rectangle {
         width: parent.width
         height: inner.height + 24
-        radius: 22
-        color: Theme.card
+        radius: Theme.r(22)
+        color: Theme.card; border { width: Theme.hair; color: Theme.line }
         Column { id: inner; x: 12; y: 12; width: parent.width - 24; spacing: 4 }
     }
 }

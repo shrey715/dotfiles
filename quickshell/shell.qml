@@ -24,6 +24,7 @@ ShellRoot {
             Top { screen: one.modelData }
             Dock { screen: one.modelData }
             Desk { screen: one.modelData; monitor: one.modelData.name }
+            LazyLoader { active: Services.Prefs.now.marks !== "none"; Marks { screen: one.modelData } }
             Dissolve { screen: one.modelData; monitor: one.modelData.name }
             Edge { screen: one.modelData; monitor: one.modelData.name }
             Assist { screen: one.modelData; monitor: one.modelData.name }
@@ -77,6 +78,7 @@ ShellRoot {
         function toggle(): void { Ui.close(); Services.Prefs.shown = !Services.Prefs.shown; }
         function open(part: string): void { Ui.close(); Services.Prefs.visit(part); }
         function wallpaper(file: string): void { Services.Prefs.hang(file); }
+        function flavor(name: string): void { const f = Services.Flavors.list.find(f => f.name === name); if (f) Services.Flavors.use(f); }
         function set(name: string, value: string): void { if (name in Services.Prefs.standard) Services.Prefs.set(name, typeof Services.Prefs.standard[name] === "string" ? value : JSON.parse(value)); }
     }
     IpcHandler { target: "color"; function pick(): void { Ui.close(); Services.Dropper.copy(); } }
@@ -107,6 +109,7 @@ ShellRoot {
     IpcHandler {
         target: "notch"
         function toggle(name: string): void { Ui.toggle(name, ""); }
+        function browse(what: string): void { Ui.browse(what === "presets" ? 1 : 0); }
         function survey(what: string): void { Ui.survey(what === "windows" ? "windows" : "", ""); }
         function close(): void { Ui.close(); }
         function hide(): void { Services.Hide.flip(); }

@@ -75,7 +75,7 @@ Column {
             readonly property bool locked: modelData.security !== WifiSecurityType.Open
             width: list.width
             height: 46 + (typing ? 48 : wide ? extra.height + 12 : 0)
-            radius: 16
+            radius: Theme.r(16)
             clip: true
             color: modelData.connected ? Theme.raised : hover.hovered || typing || wide ? Theme.card : "transparent"
             Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
@@ -97,7 +97,7 @@ Column {
                     anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter }
                     width: 34
                     height: 34
-                    Rectangle { anchors.fill: parent; radius: 17; color: over.hovered ? Qt.alpha(Theme.ink, 0.12) : "transparent" }
+                    Rectangle { anchors.fill: parent; radius: Theme.r(17); color: over.hovered ? Qt.alpha(Theme.ink, 0.12) : "transparent" }
                     Icon { anchors.centerIn: parent; path: row.mine ? Icons.dots : row.locked ? Icons.lock : ""; line: row.mine ? 2.6 : 1.6; size: row.mine ? 18 : 15; color: Theme.soft }
                     HoverHandler { id: over; enabled: row.mine !== null; cursorShape: Qt.PointingHandCursor }
                     TapHandler { enabled: row.mine !== null; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.widen(row.modelData) }
@@ -141,7 +141,7 @@ Column {
                         y: 6
                         width: 260
                         height: 260
-                        radius: 16
+                        radius: Theme.r(16)
                         color: "white"
                         Column {
                             anchors.centerIn: parent

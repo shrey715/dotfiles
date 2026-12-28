@@ -11,8 +11,8 @@ Rectangle {
     property int current: 0
     signal picked(index: int)
     height: 40
-    radius: 20
-    color: Theme.card
+    radius: Math.max(Theme.r(20), Theme.r(16) + 4)
+    color: Theme.card; border { width: Theme.hair; color: Theme.line }
     readonly property real wide: (width - 8) / Math.max(1, names.length)
 
     Rectangle {
@@ -24,8 +24,8 @@ Rectangle {
         y: 4
         width: b - a
         height: 32
-        radius: 16
-        color: Theme.ink
+        radius: Theme.r(16)
+        color: Theme.accent
         Behavior on a { NumberAnimation { duration: thumb.ahead ? 300 : 160; easing.type: Easing.OutCubic } }
         Behavior on b { NumberAnimation { duration: thumb.ahead ? 160 : 300; easing.type: Easing.OutCubic } }
     }

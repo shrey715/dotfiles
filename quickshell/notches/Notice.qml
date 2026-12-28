@@ -58,7 +58,7 @@ Item {
         y: 12
         width: 42
         height: 42
-        radius: 13
+        radius: Theme.r(13)
         color: root.copy?.urgent ? Theme.alert : Theme.raised
         Icon { anchors.centerIn: parent; visible: !root.copy?.picture; path: Icons.bell; color: root.copy?.urgent ? Theme.ground : Theme.accent }
         Image { anchors { fill: parent; margins: root.copy?.own ? 0 : 7 } source: root.copy?.picture ?? ""; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(84, 84) }
@@ -87,7 +87,7 @@ Item {
                     required property string modelData
                     width: Math.min(130, name.implicitWidth + 24)
                     height: 30
-                    radius: 10
+                    radius: Theme.r(10)
                     color: over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
                     scale: press.pressed ? 0.95 : 1
                     Behavior on color { ColorAnimation { duration: Theme.fast } }

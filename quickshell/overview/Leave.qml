@@ -72,7 +72,7 @@ PanelWindow {
                     width: row.wide
                     height: width
                     radius: on ? width / 2 : 34
-                    color: on ? Theme.ink : Theme.card
+                    color: on ? Theme.accent : Theme.card
                     scale: press.pressed ? 0.95 : 1
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
                     Behavior on radius { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }

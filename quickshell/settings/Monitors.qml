@@ -25,7 +25,7 @@ Column {
             id: table
             width: parent.width
             height: 250
-            radius: 16
+            radius: Theme.r(16)
             color: "#0a0a0a"
             readonly property var live: Screens.draft.filter(s => s.on && !s.mirror)
             readonly property real x1: Math.max(1, ...live.map(s => s.x + Screens.wide(s)))
@@ -45,8 +45,8 @@ Column {
                     width: s ? Screens.wide(s) * table.k - 4 : 0
                     height: s ? Screens.tall(s) * table.k - 4 : 0
                     z: drag.active ? 2 : 1
-                    radius: 14
-                    color: on ? Theme.ink : Theme.raised
+                    radius: Theme.r(14)
+                    color: on ? Theme.accent : Theme.raised
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
                     Behavior on x { enabled: !drag.active; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
                     Behavior on y { enabled: !drag.active; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }

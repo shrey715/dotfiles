@@ -15,7 +15,7 @@ Column {
     Rectangle {
         width: parent.width
         height: Prefs.now.tbHeight + 70
-        radius: 18
+        radius: Theme.r(18)
         color: Theme.ground
         border { width: 2; color: Theme.ink }
         Row {
@@ -29,7 +29,7 @@ Column {
             }
         }
         Label { visible: Prefs.now.tbTitle; x: Prefs.now.tbAlign === "center" ? (parent.width - width) / 2 : root.lefty ? 24 + Prefs.now.tbButtons.length * 30 : 14; height: Prefs.now.tbHeight; verticalAlignment: Text.AlignVCenter; text: "Preview"; size: Math.round(Prefs.now.tbSize * 1.25); strong: true }
-        Rectangle { x: 2; y: Prefs.now.tbHeight; width: parent.width - 4; height: 1; color: Theme.card }
+        Rectangle { x: 2; y: Prefs.now.tbHeight; width: parent.width - 4; height: 1; color: Theme.card; border { width: Theme.hair; color: Theme.line } }
     }
     Group {
         Level { name: "Height"; setting: "tbHeight"; low: 24; high: 52; step: 2 }

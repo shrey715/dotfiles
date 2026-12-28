@@ -12,7 +12,7 @@ Singleton {
     property var all: []
     readonly property bool dark: { const [f, t, n] = [Prefs.hours.from, Prefs.hours.to, Qt.formatTime(clock.date, "HH:mm")]; return f > t ? n >= f || n < t : n >= f && n < t; }
     SystemClock { id: clock; precision: SystemClock.Minutes }
-    function start(): void {}
+    function start(): void { refresh(); }
 
     function next(): void { look.running = true; }
 
@@ -54,6 +54,22 @@ EOF
         files = rest;
         Quickshell.execDetached(["gio", "trash", "--", file]);
     }
+
+    // ---- how light it is behind the widgets, for what is written on the wallpaper itself
+
+    property real light: 0
+    readonly property color ink: {
+        const far = c => Math.abs(c.r * 0.3 + c.g * 0.59 + c.b * 0.11 - light);
+        return Prefs.now.marks === "print" || far(Theme.ink) >= far(Theme.ground) ? Theme.ink : Theme.ground;
+    }
+    Process {
+        id: shade
+        command: ["convert", Prefs.wallpaper + "[0]", "-resize", "160x90^", "-gravity", (Tiles.high ? "North" : "South") + (Tiles.right ? "East" : "West"), "-crop", "45%x30%+0+0", "+repage", "-colorspace", "gray", "-format", "%[fx:mean]", "info:"]
+        stdout: StdioCollector { onStreamFinished: root.light = Number(text) || 0 }
+    }
+    Timer { id: settle; interval: 120; onTriggered: if (shade.running) restart(); else shade.running = true }
+    readonly property string about: Prefs.wallpaper + Prefs.now.deskSpot
+    onAboutChanged: if (Prefs.wallpaper) settle.restart()
 
     // ---- the most colorful ones in the wallpaper, made light enough to read on black
 

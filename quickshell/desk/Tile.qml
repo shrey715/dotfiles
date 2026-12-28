@@ -16,15 +16,18 @@ Rectangle {
     readonly property bool tall: height > 200
     readonly property bool disc: ["processor", "memory", "battery", "picture", "phone"].includes(kind) && small
     readonly property date now: clock.date
-    radius: disc ? height / 2 : 34
-    color: Qt.alpha(Theme.ground, quiet ? 0.9 : Prefs.now.deskGlass)
-    border { width: 1; color: Qt.alpha(Theme.ink, 0.07) }
+    radius: disc && Prefs.now.round >= 0.5 ? height / 2 : Theme.r(34)
+    // Where the accent fills things, the small date is one of them.
+    readonly property bool filled: Prefs.now.fillOn && kind === "date" && small
+    color: filled ? Theme.second : Qt.alpha(Theme.ground, quiet ? 0.9 : bare ? 0 : Prefs.now.deskGlass)
+    border { width: bare ? 0 : Theme.hair || 1; color: Theme.hair ? Theme.line : Qt.alpha(Theme.ink, 0.07) }
+    readonly property bool bare: kind === "hero" && !quiet     // nothing behind it
     SystemClock { id: clock; enabled: root.live; precision: root.kind === "clock" ? SystemClock.Seconds : SystemClock.Minutes }
 
     Loader {
         anchors.fill: parent
         enabled: !root.quiet
-        sourceComponent: ({ clock: time, weather: sky, date: day, agenda: events, music: song, processor: ring, memory: ring, battery: ring, phone: ring, storage: disks, sound: bars, picture: dots, lyrics: words, system: machine, usage: spent })[root.kind] ?? null
+        sourceComponent: ({ clock: time, weather: sky, date: day, agenda: events, music: song, processor: ring, memory: ring, battery: ring, phone: ring, storage: disks, sound: bars, picture: dots, lyrics: words, system: machine, usage: spent, hero: big })[root.kind] ?? null
     }
     component Press: MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor }
 
@@ -62,6 +65,24 @@ Rectangle {
             Press { onClicked: { Ui.side = 1; Ui.toggle("hub", ""); } }
         }
     }
+    // The time on the wallpaper itself, and the day beside it
+    Component {
+        id: big
+        Item {
+            readonly property int hour: root.now.getHours()
+            QtObject { id: face; readonly property color color: Walls.ink }
+            Dots { id: huge; y: 12; text: Prefs.clock(root.now); pitch: root.small || root.width < 400 ? 13 : 20; dot: pitch * 0.84; unlit: 0; color: face.color; colon: Qt.alpha(Theme.second, root.now.getSeconds() % 2 ? 0.4 : 1) }
+            Column {
+                anchors { left: huge.right; leftMargin: 28; bottom: huge.bottom }
+                visible: root.width > 400
+                spacing: 4
+                Label { text: parent.parent.hour < 5 ? "Good night" : parent.parent.hour < 12 ? "Good morning" : parent.parent.hour < 18 ? "Good afternoon" : "Good evening"; size: 15; color: face.color }
+                Label { text: Qt.formatDate(root.now, "dddd"); size: 15; color: Qt.alpha(face.color, 0.75) }
+                Label { text: Qt.formatDate(root.now, "d MMMM"); size: 15; color: Qt.alpha(face.color, 0.75) }
+            }
+            Press { onClicked: { Ui.side = 1; Ui.toggle("hub", ""); } }
+        }
+    }
     Component {
         id: sky
         Item {
@@ -78,7 +99,7 @@ Rectangle {
                 visible: air.known
                 width: root.small ? parent.width : 150
                 height: 168
-                Icon { x: 24; y: 24; path: Weather.now?.icon ?? Icons.partly; size: 28 }
+                DotIcon { x: 22; y: 15; path: Weather.now?.icon ?? Icons.partly }
                 Row {
                     x: 24
                     y: 68
@@ -101,7 +122,7 @@ Rectangle {
                         width: 44
                         height: 120
                         Label { anchors.horizontalCenter: parent.horizontalCenter; y: 4; text: modelData.hour.slice(0, 2); size: 12; color: Theme.soft }
-                        Icon { anchors.horizontalCenter: parent.horizontalCenter; y: 44; path: modelData.icon; size: 20 }
+                        DotIcon { anchors.horizontalCenter: parent.horizontalCenter; y: 36; path: modelData.icon; cells: 13 }
                         Label { anchors.horizontalCenter: parent.horizontalCenter; y: 102; text: modelData.warm + "°"; size: 13; strong: true }
                     }
                 }
@@ -149,15 +170,15 @@ Rectangle {
             readonly property int at: (root.now.getDay() - first + 7) % 7
             readonly property int before: (new Date(root.now.getFullYear(), root.now.getMonth(), 1).getDay() - first + 7) % 7
             readonly property int days: new Date(root.now.getFullYear(), root.now.getMonth() + 1, 0).getDate()
-            Label { x: 24; y: 22; text: Qt.formatDate(root.now, root.small ? "dddd" : "MMMM"); size: 14; color: Theme.soft }
-            Dots { visible: root.small; x: 24; y: 54; text: Qt.formatDate(root.now, "dd"); pitch: 8; dot: 7; unlit: 0.07 }
+            Label { x: 24; y: 22; text: Qt.formatDate(root.now, root.small ? "dddd" : "MMMM"); size: 14; color: root.filled ? Theme.ground : Theme.soft }
+            Dots { visible: root.small; x: 24; y: 54; text: Qt.formatDate(root.now, "dd"); pitch: 8; dot: 7; unlit: 0.07; color: root.filled ? Theme.ground : Theme.ink }
             // The week, with today in red
             Row {
                 visible: root.small
                 x: 24
                 anchors { bottom: parent.bottom; bottomMargin: 26 }
                 spacing: (parent.width - 48 - 7 * 7) / 6
-                Repeater { model: 7; Rectangle { required property int index; width: 7; height: 7; radius: 3.5; color: index === today.at ? Theme.second : index < today.at ? Theme.ink : Qt.alpha(Theme.ink, 0.18) } }
+                Repeater { model: 7; Rectangle { required property int index; width: 7; height: 7; radius: 3.5; readonly property color face: root.filled ? Theme.ground : Theme.ink; color: index === today.at ? root.filled ? Theme.ink : Theme.second : index < today.at ? face : Qt.alpha(face, 0.22) } }
             }
             // The month
             Dots { visible: !root.small; anchors { right: parent.right; rightMargin: 24 } y: 22; text: Qt.formatDate(root.now, "dd"); pitch: 4; dot: 3; unlit: 0 }

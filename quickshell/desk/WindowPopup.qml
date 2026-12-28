@@ -33,7 +33,7 @@ PanelWindow {
         y: Math.max(44, Math.min(parent.height - height - 8, root.spotY))
         width: 292
         height: (menu.item?.height ?? 0) + 20
-        radius: 24
+        radius: Theme.r(24)
         color: Theme.ground
         border { width: 1; color: Theme.raised }
         opacity: root.on ? 1 : 0

@@ -13,7 +13,13 @@ Singleton {
     readonly property color card: mix(0.078)           // panels inside them
     readonly property color raised: mix(0.155)         // buttons and tracks
     readonly property color soft: mix(0.64)            // second line of text
-    readonly property color accent: ink                // whatever is on
+    readonly property color accent: Prefs.now.fillOn ? second : ink    // whatever is on
+    // What gives a preset its character, besides the colors (services/Flavors.qml)
+    readonly property bool light: ground.hslLightness > ink.hslLightness
+    readonly property bool thin: Prefs.now.digits === "thin"           // numbers in thin letters, not in dots
+    readonly property real hair: Prefs.now.hair                        // the outline of cards, tiles and notches
+    readonly property color line: Prefs.now.lineTone ? Qt.alpha(Prefs.now.lineTone, 0.75) : mix(0.24)
+    function r(n: real): real { return Math.round(n * Prefs.now.round); }
     readonly property color alert: Prefs.now.tint
     function mix(part: real): color { return Qt.rgba(ground.r + (ink.r - ground.r) * part, ground.g + (ink.g - ground.g) * part, ground.b + (ink.b - ground.b) * part, 1); }
 
@@ -29,7 +35,7 @@ Singleton {
     readonly property int pad: 14
     readonly property int gap: 10
     readonly property int panel: 372   // width of what is inside an open notch
-    readonly property int round: 20
+    readonly property int round: r(20)
 
     readonly property int fast: 140
     readonly property int slow: 380

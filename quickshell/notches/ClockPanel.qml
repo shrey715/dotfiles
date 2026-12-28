@@ -22,7 +22,7 @@ Column {
         width: root.width
         height: inner.height + 24
         radius: Theme.round
-        color: Theme.card
+        color: Theme.card; border { width: Theme.hair; color: Theme.line }
         Column { id: inner; x: 12; y: 12; width: parent.width - 24; spacing: 8 }
     }
 

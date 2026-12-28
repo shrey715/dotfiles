@@ -92,7 +92,7 @@ PanelWindow {
             anchors { bottom: body.top; bottomMargin: root.grown - root.size + 14; horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: aside }
             width: broad + 20
             height: tall + 20
-            radius: 24
+            radius: Theme.r(24)
             color: Theme.ground
             border { width: 1; color: Theme.raised }
             opacity: root.card ? 1 : 0
@@ -243,7 +243,7 @@ PanelWindow {
                         anchors { bottom: parent.top; bottomMargin: root.grown - root.size + 16; horizontalCenter: parent.horizontalCenter }
                         width: name.implicitWidth + 22
                         height: 28
-                        radius: 10
+                        radius: Theme.r(10)
                         color: Theme.ground
                         Behavior on opacity { NumberAnimation { duration: 120 } }
                         Label { id: name; anchors.centerIn: parent; text: app.entry?.name ?? ""; size: 13 }

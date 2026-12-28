@@ -8,6 +8,8 @@ Row {
     id: root
     property string text
     property int pitch: 6
+    property bool dotted: false        // even where numbers are thin
+    readonly property bool thin: Theme.thin && !dotted
     property real dot: 4
     property real unlit: 0.12          // how much of the dots that are off can be seen
     property color color: Theme.ink
@@ -20,9 +22,18 @@ Row {
     })
     spacing: pitch
 
+    Text {
+        visible: root.thin
+        height: root.pitch * 7
+        verticalAlignment: Text.AlignVCenter
+        text: root.text
+        color: root.color
+        textFormat: Text.PlainText
+        font { family: Theme.font; pixelSize: Math.round(root.pitch * 8.6); weight: Font.Light; features: { "tnum": 1 } }
+    }
     // A letter is one piece, drawn by letter.frag.
     Repeater {
-        model: root.text.length
+        model: root.thin ? 0 : root.text.length
         ShaderEffect {
             required property int index
             readonly property string letter: root.text.charAt(index).toUpperCase()

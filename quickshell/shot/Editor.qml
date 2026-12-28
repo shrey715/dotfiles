@@ -201,8 +201,8 @@ PanelWindow {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 30 }
         width: row.width + 24
         height: 60
-        radius: 30
-        color: Theme.card
+        radius: Theme.r(30)
+        color: Theme.card; border { width: Theme.hair; color: Theme.line }
         component Line: Item { width: 9; height: 60; Rectangle { anchors.centerIn: parent; width: 1; height: 24; color: Theme.raised } }
         Row {
             id: row
@@ -216,14 +216,14 @@ PanelWindow {
                     required property var modelData
                     readonly property bool on: root.tool === modelData[0]
                     anchors.verticalCenter: parent?.verticalCenter
-                    width: 40; height: 40; radius: on ? 20 : 13
-                    color: on ? Theme.ink : over.hovered ? Theme.raised : "transparent"
+                    width: 40; height: 40; radius: Theme.r(on ? 20 : 13)
+                    color: on ? Theme.accent : over.hovered ? Theme.raised : "transparent"
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
                     Behavior on radius { NumberAnimation { duration: 180 } }
                     Icon { anchors.centerIn: parent; path: one.modelData[1]; size: 19; color: one.on ? Theme.ground : Theme.ink }
                     HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: { root.write(); root.tool = one.modelData[0]; } }
-                    Rectangle { visible: over.hovered; anchors { bottom: parent.top; bottomMargin: 18; horizontalCenter: parent.horizontalCenter } width: name.implicitWidth + 22; height: 28; radius: 10; color: Theme.card; Label { id: name; anchors.centerIn: parent; text: one.modelData[2]; size: 13 } }
+                    Rectangle { visible: over.hovered; anchors { bottom: parent.top; bottomMargin: 18; horizontalCenter: parent.horizontalCenter } width: name.implicitWidth + 22; height: 28; radius: Theme.r(10); color: Theme.card; border { width: Theme.hair; color: Theme.line } Label { id: name; anchors.centerIn: parent; text: one.modelData[2]; size: 13 } }
                 }
             }
             Line {}

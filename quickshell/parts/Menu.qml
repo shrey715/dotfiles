@@ -26,7 +26,7 @@ Column {
             Rectangle {
                 visible: !row.line
                 anchors.fill: parent
-                radius: 13
+                radius: Theme.r(13)
                 color: hover.hovered ? row.bad ? Theme.alert : Theme.raised : "transparent"
                 scale: press.pressed ? 0.97 : 1
                 Behavior on color { ColorAnimation { duration: Theme.fast } }

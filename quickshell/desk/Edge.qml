@@ -43,7 +43,7 @@ PanelWindow {
     WlrLayershell.namespace: "edge"
     Rectangle {
         id: ghost
-        radius: 14
+        radius: Theme.r(14)
         color: Qt.alpha(Theme.ink, 0.13)
         border { width: 2; color: Theme.second }
         opacity: root.on ? 1 : 0
@@ -59,7 +59,7 @@ PanelWindow {
         y: root.strip[1] - (root.at?.y ?? 0) - (root.parting ? 0 : 14)
         width: root.strip[2]
         height: root.strip[3]
-        radius: 24
+        radius: Theme.r(24)
         color: Theme.ground
         border { width: 1; color: Theme.raised }
         opacity: root.parting ? 1 : 0
@@ -76,7 +76,7 @@ PanelWindow {
                 width: modelData[2] - 4
                 height: modelData[3] - 4
                 radius: 8
-                color: on ? Theme.ink : Theme.raised
+                color: on ? Theme.accent : Theme.raised
                 Behavior on color { ColorAnimation { duration: Theme.fast } }
             }
         }

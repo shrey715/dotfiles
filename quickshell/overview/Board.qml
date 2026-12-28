@@ -31,8 +31,8 @@ Row {
             required property int index
             width: inside.item?.wide ?? 200
             height: root.tall
-            radius: 26
-            color: Theme.card
+            radius: Theme.r(26)
+            color: Theme.card; border { width: Theme.hair; color: Theme.line }
             z: drag.active ? 1 : 0
             transform: Translate { x: drag.active ? drag.activeTranslation.x : 0 }
             opacity: drag.active ? 0.92 : 1

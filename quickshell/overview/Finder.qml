@@ -33,7 +33,7 @@ PanelWindow {
             width: find.item?.width ?? 600
             clip: true
             height: find.item?.height ?? 0
-            radius: 30
+            radius: Theme.r(30)
             color: Theme.ground
             border { width: 1; color: Theme.raised }
             scale: root.on ? 1 : 0.97

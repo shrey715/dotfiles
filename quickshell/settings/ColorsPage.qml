@@ -7,7 +7,7 @@ import qs
 import qs.parts
 import qs.services
 
-// Three colors, and whole looks to go back to.
+// Three colors, and what the interface is made of.
 Column {
     id: root
     spacing: 22
@@ -29,13 +29,13 @@ Column {
                 readonly property bool on: Prefs.now[swatches.setting].toLowerCase() === modelData.toLowerCase()
                 width: 44
                 height: 44
-                radius: on ? 22 : 14
+                radius: Theme.r(on ? 22 : 14)
                 color: modelData
                 border { width: 1; color: Theme.raised }
                 scale: press.pressed ? 0.92 : 1
                 Behavior on radius { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
                 Behavior on scale { NumberAnimation { duration: 90 } }
-                Rectangle { anchors { fill: parent; margins: -5 } radius: 27; color: "transparent"; border { width: 2; color: Theme.ink } visible: one.on }
+                Rectangle { anchors { fill: parent; margins: -5 } radius: Theme.r(27); color: "transparent"; border { width: 2; color: Theme.ink } visible: one.on }
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
                 TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Prefs.set(swatches.setting, one.modelData.toLowerCase()) }
             }
@@ -83,35 +83,16 @@ Column {
     }
 
     Group {
-        title: "Themes"
-        gap: 8
-        Repeater {
-            model: ScriptModel { values: [{ name: "Dots", values: Prefs.pick(Prefs.lookKeys, Prefs.standard), fixed: true }, ...Prefs.looks]; objectProp: "name" }
-            Rectangle {
-                id: look
-                required property var modelData
-                width: parent.width
-                height: 58
-                radius: 16
-                color: over.hovered ? Theme.raised : "transparent"
-                Behavior on color { ColorAnimation { duration: Theme.fast } }
-                Row {
-                    x: 12
-                    anchors.verticalCenter: parent.verticalCenter
-                    spacing: -8
-                    Repeater { model: ["ground", "ink", "tint"]; Rectangle { required property string modelData; width: 26; height: 26; radius: 13; color: look.modelData.values[modelData] ?? Prefs.standard[modelData]; border { width: 1; color: Theme.soft } } }
-                }
-                Label { x: 92; anchors.verticalCenter: parent.verticalCenter; text: look.modelData.name; strong: true }
-                HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
-                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Prefs.useLook(look.modelData) }
-                Button { visible: !look.modelData.fixed; anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } size: 30; icon: Icons.close; onTapped: Prefs.dropLook(look.modelData.name) }
-            }
-        }
-        Row {
-            width: parent.width
-            spacing: 8
-            Field { id: name; width: parent.width - save.width - 8; hint: "Theme name"; onAccepted: save.tapped() }
-            Pick { id: save; anchors.verticalCenter: parent.verticalCenter; text: "Save theme"; on: name.text.trim() !== ""; onTapped: if (name.text.trim() && name.text.trim() !== "Dots") { Prefs.saveLook(name.text.trim()); name.text = ""; } }
-        }
+        title: "Style"
+        Level { name: "Roundness"; setting: "round"; low: 0; high: 1.4; step: 0.05 }
+        Level { name: "Outline"; setting: "hair"; low: 0; high: 2; step: 0.25 }
+        Own { visible: Prefs.now.hair > 0; name: "Outline color"; setting: "lineTone" }
+        Line { name: "Fill with accent"; Flip { setting: "fillOn" } }
+        Line { name: "Numbers"; Choice { setting: "digits"; values: [{ text: "Dots", value: "dots" }, { text: "Thin", value: "thin" }] } }
+        Line { name: "Wallpaper overlay"; Choice { setting: "marks"; values: [{ text: "None", value: "none" }, { text: "Marks", value: "survey" }, { text: "Grid", value: "grid" }, { text: "Halftone", value: "print" }] } }
+    }
+    Group {
+        title: "Presets"
+        Line { name: Flavors.now || "Custom"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Browse"; icon: Icons.picture; onTapped: { Prefs.shown = false; Ui.browse(1); } } }
     }
 }

@@ -11,8 +11,8 @@ Rectangle {
     signal tapped
     width: words.implicitWidth + (icon ? 48 : 26)
     height: 32
-    radius: on ? 16 : 11
-    color: on ? Theme.ink : hover.hovered ? bad ? Theme.alert : Qt.lighter(Theme.raised, 1.35) : Theme.raised
+    radius: Theme.r(on ? 16 : 11)
+    color: on ? Theme.accent : hover.hovered ? bad ? Theme.alert : Qt.lighter(Theme.raised, 1.35) : Theme.raised
     scale: press.pressed ? 0.95 : 1
     readonly property color face: on || bad && hover.hovered ? Theme.ground : Theme.ink
     Behavior on color { ColorAnimation { duration: Theme.fast } }

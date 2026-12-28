@@ -51,7 +51,7 @@ Column {
             Rectangle {
                 visible: !row.modelData.isSeparator
                 anchors.fill: parent
-                radius: 13
+                radius: Theme.r(13)
                 opacity: row.modelData.enabled ? 1 : 0.4
                 color: hover.hovered && row.modelData.enabled ? Theme.raised : "transparent"
                 scale: press.pressed ? 0.97 : 1

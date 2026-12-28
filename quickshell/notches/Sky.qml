@@ -11,7 +11,7 @@ Rectangle {
     width: Theme.panel
     height: 196
     radius: Theme.round
-    color: Theme.card
+    color: Theme.card; border { width: Theme.hair; color: Theme.line }
     Component.onCompleted: if (Date.now() - Weather.asked > 600000) Weather.refresh()
 
     Dots { id: warm; x: 18; y: 18; text: (Weather.now?.warm ?? "") + ""; pitch: 6; dot: 5; unlit: 0 }

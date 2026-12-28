@@ -14,7 +14,7 @@ Rectangle {
     width: Theme.panel
     height: rows.height + 24
     radius: Theme.round
-    color: Theme.card
+    color: Theme.card; border { width: Theme.hair; color: Theme.line }
     Column {
         id: rows
         x: 12

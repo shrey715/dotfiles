@@ -13,7 +13,7 @@ Rectangle {
     width: columns.length * wide + 36
     height: inner.height + 40
     radius: Theme.round
-    color: Theme.card
+    color: Theme.card; border { width: Theme.hair; color: Theme.line }
 
     // The first one that fits. What fits nowhere is about windows.
     readonly property var kinds: [

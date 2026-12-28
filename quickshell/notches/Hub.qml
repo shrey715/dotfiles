@@ -21,7 +21,7 @@ Column {
         visible: height > 0
         opacity: Media.player ? 1 : 0
         radius: Theme.round
-        color: Theme.card
+        color: Theme.card; border { width: Theme.hair; color: Theme.line }
         clip: true
         Behavior on height { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
         Behavior on opacity { NumberAnimation { duration: 200 } }
@@ -88,7 +88,7 @@ Column {
             width: list.width
             height: one.implicitHeight
             radius: Theme.round
-            color: Theme.card
+            color: Theme.card; border { width: Theme.hair; color: Theme.line }
             Notice { id: one; anchors.fill: parent; it: parent.modelData; brief: true }
         }
     }

@@ -18,7 +18,9 @@ PanelWindow {
     anchors { left: true; right: true; top: true; bottom: true }
     exclusionMode: ExclusionMode.Ignore
     // Gone while windows cover it, and its pixels with it
-    visible: seen || board.opacity > 0
+    visible: (seen || board.opacity > 0) && !lifting.running
+    Timer { id: lifting; interval: 40 }
+    Connections { target: Ui; function onUnder(): void { lifting.restart(); } }
     color: "transparent"
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.OnDemand
     WlrLayershell.layer: WlrLayer.Bottom

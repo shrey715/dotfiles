@@ -89,7 +89,7 @@ Item {
             width: parent.width
             height: sliders.height + 24
             radius: Theme.round
-            color: Theme.card
+            color: Theme.card; border { width: Theme.hair; color: Theme.line }
             Column {
                 id: sliders
                 x: 12
@@ -115,7 +115,7 @@ Item {
             width: parent.width
             height: 60
             radius: Theme.round
-            color: Theme.card
+            color: Theme.card; border { width: Theme.hair; color: Theme.line }
             visible: Power.present
             Column {
                 x: 18

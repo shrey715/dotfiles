@@ -67,8 +67,8 @@ Item {
         id: cell
         property string what
         property bool on: false
-        radius: 13
-        color: on ? Theme.ink : over.hovered ? Theme.raised : "transparent"
+        radius: Theme.r(13)
+        color: on ? Theme.accent : over.hovered ? Theme.raised : "transparent"
         Text {
             anchors.centerIn: parent
             text: cell.what
@@ -108,7 +108,7 @@ Item {
             HoverHandler { onHoveredChanged: if (hovered) named.over = one.modelData; else if (named.over === one.modelData) named.over = null }
         }
     }
-    Rectangle { x: 18; anchors { bottom: parent.bottom; bottomMargin: 48 } width: parent.width - 36; height: 1; color: Theme.card }
+    Rectangle { x: 18; anchors { bottom: parent.bottom; bottomMargin: 48 } width: parent.width - 36; height: 1; color: Theme.card; border { width: Theme.hair; color: Theme.line } }
     Label {
         id: named
         property var over: null

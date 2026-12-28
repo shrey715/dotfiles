@@ -81,7 +81,7 @@ PanelWindow {
             signal tapped
             width: words.implicitWidth + 52
             height: 40
-            radius: 14
+            radius: Theme.r(14)
             opacity: root.held === kind ? 0.35 : 1
             color: over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
             Behavior on color { ColorAnimation { duration: Theme.fast } }
@@ -129,13 +129,13 @@ PanelWindow {
                     visible: root.page === "desktop"
                     width: parent.width
                     height: 142
-                    radius: 26
-                    color: Theme.card
+                    radius: Theme.r(26)
+                    color: Theme.card; border { width: Theme.hair; color: Theme.line }
                     Rectangle {
                         x: 18; y: 18
                         width: 188
                         height: 106
-                        radius: 16
+                        radius: Theme.r(16)
                         color: Theme.ground
                         Repeater {
                             model: ["leftup", "rightup", "leftdown", "rightdown"]
@@ -145,8 +145,8 @@ PanelWindow {
                                 readonly property bool on: Prefs.now.deskSpot === modelData
                                 x: modelData.startsWith("right") ? 100 : 10
                                 y: modelData.endsWith("up") ? 10 : 56
-                                width: 78; height: 40; radius: 10
-                                color: on ? Theme.ink : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
+                                width: 78; height: 40; radius: Theme.r(10)
+                                color: on ? Theme.accent : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
                                 Behavior on color { ColorAnimation { duration: Theme.fast } }
                                 HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                                 TapHandler { onTapped: Prefs.set("deskSpot", spot.modelData) }
@@ -167,7 +167,7 @@ PanelWindow {
                         height: Math.max(root.page === "bar" ? 188 : 0, chips.height + 36)
                         visible: root.page !== "dashboard" || spare.length > 0
                         readonly property var spare: chips.spare
-                        radius: 26
+                        radius: Theme.r(26)
                         color: root.held && root.page === "bar" && !strip.gap ? Theme.raised : Theme.card
                         Behavior on color { ColorAnimation { duration: Theme.fast } }
                         Flow {
@@ -188,8 +188,8 @@ PanelWindow {
                     }
                     Rectangle {
                         visible: root.page === "bar"
-                        width: 456; height: 142; radius: 26
-                        color: Theme.card
+                        width: 456; height: 142; radius: Theme.r(26)
+                        color: Theme.card; border { width: Theme.hair; color: Theme.line }
                         Column {
                             x: 8; y: 6; width: parent.width - 16
                             Level { wide: 300; name: "Height"; setting: "barHeight"; low: 28; high: 48; step: 2 }
@@ -207,7 +207,7 @@ PanelWindow {
             y: root.at.y - height / 2
             sourceComponent: root.page === "bar" ? piece : tile
             Component { id: piece; ArrangePiece { kind: root.held; lifted: true } }
-            Component { id: tile; Rectangle { width: name.implicitWidth + 56; height: 44; radius: 22; color: Theme.ink; Icon { x: 16; anchors.verticalCenter: parent.verticalCenter; path: Tiles.kinds[root.held]?.icon ?? ""; size: 17; color: Theme.ground } Label { id: name; x: 41; anchors.verticalCenter: parent.verticalCenter; text: Tiles.kinds[root.held]?.name ?? ""; strong: true; color: Theme.ground } } }
+            Component { id: tile; Rectangle { width: name.implicitWidth + 56; height: 44; radius: Theme.r(22); color: Theme.ink; Icon { x: 16; anchors.verticalCenter: parent.verticalCenter; path: Tiles.kinds[root.held]?.icon ?? ""; size: 17; color: Theme.ground } Label { id: name; x: 41; anchors.verticalCenter: parent.verticalCenter; text: Tiles.kinds[root.held]?.name ?? ""; strong: true; color: Theme.ground } } }
         }
     }
 }

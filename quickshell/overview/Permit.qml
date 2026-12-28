@@ -46,8 +46,8 @@ PanelWindow {
             anchors.centerIn: parent
             width: 420
             height: inside.height + 48
-            radius: 30
-            color: Theme.card
+            radius: Theme.r(30)
+            color: Theme.card; border { width: Theme.hair; color: Theme.line }
             transform: Translate { id: shift }
             SequentialAnimation {
                 id: nudge

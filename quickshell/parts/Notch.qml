@@ -45,9 +45,11 @@ Item {
         transform: Scale { yScale: root.below ? -1 : 1; origin.y: root.height / 2 }
 
         ShapePath {
-            strokeWidth: -1
+            strokeWidth: Theme.hair > 0 ? Theme.hair : -1
+            strokeColor: Theme.line
             fillColor: Qt.alpha(Theme.ground, root.glass)
-            startX: -root.earNow; startY: 0
+            startX: -root.earNow; startY: Theme.hair > 0 ? -2 : 0
+            PathLine { x: -root.earNow; y: 0 }
             PathArc { relativeX: root.earNow; relativeY: root.earNow; radiusX: root.earNow; radiusY: root.earNow }
             PathLine { x: 0; y: root.height - root.cornerNow }
             PathArc { relativeX: root.cornerNow; relativeY: root.cornerNow; radiusX: root.cornerNow; radiusY: root.cornerNow; direction: PathArc.Counterclockwise }
@@ -55,11 +57,12 @@ Item {
             PathArc { relativeX: root.cornerNow; relativeY: -root.cornerNow; radiusX: root.cornerNow; radiusY: root.cornerNow; direction: PathArc.Counterclockwise }
             PathLine { x: root.width; y: root.earNow }
             PathArc { relativeX: root.earNow; relativeY: -root.earNow; radiusX: root.earNow; radiusY: root.earNow }
-            PathLine { x: -root.earNow; y: 0 }
+            PathLine { x: root.width + root.earNow; y: Theme.hair > 0 ? -2 : 0 }
+            PathLine { x: -root.earNow; y: Theme.hair > 0 ? -2 : 0 }
         }
     }
-    readonly property real cornerNow: Math.min(corner, height / 2)
-    readonly property real earNow: Math.min(ear, height / 2)
+    readonly property real cornerNow: Math.min(Theme.r(corner), height / 2)
+    readonly property real earNow: Math.min(Theme.r(ear), height / 2)
 
     Item { id: inside; anchors.fill: parent; clip: true }
 }

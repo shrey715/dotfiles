@@ -38,7 +38,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: Math.max(26, last - first)
         height: 26
-        radius: 13
+        radius: Theme.r(13)
         color: root.accent
         Behavior on first { NumberAnimation { duration: mark.ahead ? 300 : 140; easing.type: Easing.OutCubic } }
         Behavior on last { NumberAnimation { duration: mark.ahead ? 140 : 300; easing.type: Easing.OutCubic } }

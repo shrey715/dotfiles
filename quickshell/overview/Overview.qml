@@ -169,14 +169,14 @@ PanelWindow {
 
                     Rectangle {
                         anchors { fill: parent; margins: -4 }
-                        radius: 26
+                        radius: Theme.r(26)
                         color: "transparent"
                         border { width: 2; color: level.over === cell.modelData.name ? Theme.second : cell.chosen || hover.hovered ? Theme.ink : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
                     }
                     ClippingRectangle {
                         anchors.fill: parent
-                        radius: 22
-                        color: Theme.card
+                        radius: Theme.r(22)
+                        color: Theme.card; border { width: Theme.hair; color: Theme.line }
                         Image { anchors.fill: parent; source: Prefs.wallpaper ? "file://" + Prefs.wallpaper : ""; sourceSize: Qt.size(960, 540); fillMode: Image.PreserveAspectCrop; opacity: 0.4; asynchronous: true }
                     }
                     Dots { anchors.centerIn: parent; visible: !cell.modelData.toplevels.values.length; text: cell.modelData.name; pitch: 10; dot: 7; unlit: 0.12 }
@@ -233,7 +233,7 @@ PanelWindow {
                         visible: cell.modelData.toplevels.values.length > 0
                         width: number.width + 22
                         height: 34
-                        radius: 17
+                        radius: Theme.r(17)
                         color: cell.modelData.focused ? Theme.ink : Theme.ground
                         z: 20
                         Dots { id: number; anchors.centerIn: parent; text: cell.modelData.name; pitch: 3; dot: 2; unlit: 0; color: cell.modelData.focused ? Theme.ground : Theme.ink }
@@ -249,7 +249,7 @@ PanelWindow {
             anchors { horizontalCenter: parent.horizontalCenter; top: level.bottom; topMargin: 26 }
             width: level.carrying ? Math.min(level.width, 640) : 150
             height: 52
-            radius: 26
+            radius: Theme.r(26)
             opacity: level.opacity
             visible: opacity > 0
             enabled: level.enabled
@@ -316,7 +316,7 @@ PanelWindow {
                     Behavior on x { enabled: spread.part === 1; NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
                     Behavior on y { enabled: spread.part === 1; NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
 
-                    Rectangle { anchors { fill: parent; margins: -4 } radius: 18; color: "transparent"; border { width: 2; color: slot.chosen ? Theme.ink : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } } }
+                    Rectangle { anchors { fill: parent; margins: -4 } radius: Theme.r(18); color: "transparent"; border { width: 2; color: slot.chosen ? Theme.ink : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } } }
                     Picture { anchors.fill: parent; window: slot.modelData; corner: 14; live: true; bright: true }
 
                     Row {

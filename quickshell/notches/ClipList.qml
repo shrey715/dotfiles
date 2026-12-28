@@ -70,7 +70,7 @@ Item {
         keyNavigationWraps: true
         highlightMoveDuration: 130
         highlightResizeDuration: 130
-        highlight: Rectangle { radius: 17; color: Theme.raised }
+        highlight: Rectangle { radius: Theme.r(17); color: Theme.raised }
         remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 120 } }
         displaced: Transition { NumberAnimation { property: "y"; duration: 180; easing.type: Easing.OutCubic } }
 
@@ -88,7 +88,7 @@ Item {
                 command: ["sh", "-c", 'mkdir -p "$(dirname "$2")"; [ -s "$2" ] || cliphist decode "$1" > "$2"', "show", clip.modelData.id, clip.file]
                 onExited: shot.source = "file://" + clip.file
             }
-            Rectangle { visible: clip.modelData.picture; x: 10; y: 8; width: 142; height: 80; radius: 12; color: Theme.card; clip: true; Image { id: shot; anchors { fill: parent; margins: 4 } sourceSize: Qt.size(284, 160); fillMode: Image.PreserveAspectFit; asynchronous: true } }
+            Rectangle { visible: clip.modelData.picture; x: 10; y: 8; width: 142; height: 80; radius: Theme.r(12); color: Theme.card; border { width: Theme.hair; color: Theme.line } clip: true; Image { id: shot; anchors { fill: parent; margins: 4 } sourceSize: Qt.size(284, 160); fillMode: Image.PreserveAspectFit; asynchronous: true } }
             Label { id: words; visible: !clip.modelData.picture; x: 14; y: 12; width: parent.width - 98; text: clip.modelData.text; wrapMode: Text.Wrap; maximumLineCount: 3; lineHeight: 19; lineHeightMode: Text.FixedHeight }
             Label { visible: clip.modelData.picture; x: 168; anchors.verticalCenter: parent.verticalCenter; text: clip.modelData.note; size: 12; color: Theme.soft }
             HoverHandler { id: over; cursorShape: Qt.PointingHandCursor; onPointChanged: if (hovered) view.currentIndex = clip.index }

@@ -55,7 +55,7 @@ PanelWindow {
         y: root.room[1]
         width: root.room[2]
         height: root.room[3]
-        radius: 14
+        radius: Theme.r(14)
         color: Qt.alpha(Theme.ground, 0.9)
         border { width: 1; color: Theme.raised }
         opacity: root.on ? 1 : 0
@@ -82,12 +82,12 @@ PanelWindow {
                     readonly property var size: modelData.lastIpcObject?.size ?? [16, 10]
                     width: grid.wide
                     height: grid.wide / 1.6 + 38
-                    Rectangle { anchors { fill: shot; margins: -4 } radius: 16; color: "transparent"; border { width: 2; color: hover.hovered ? Theme.ink : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } } }
+                    Rectangle { anchors { fill: shot; margins: -4 } radius: Theme.r(16); color: "transparent"; border { width: 2; color: hover.hovered ? Theme.ink : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } } }
                     ClippingRectangle {
                         id: shot
                         width: parent.width
                         height: parent.width / 1.6
-                        radius: 12
+                        radius: Theme.r(12)
                         color: Theme.raised
                         ScreencopyView {
                             id: view

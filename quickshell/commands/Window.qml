@@ -82,7 +82,7 @@ FloatingWindow {
                 readonly property bool picked: modelData.name === root.old
                 width: view.width
                 height: 54
-                radius: 15
+                radius: Theme.r(15)
                 color: picked ? Theme.ink : hover.hovered ? Theme.raised : "transparent"
                 readonly property color face: picked ? Theme.ground : Theme.ink
                 Behavior on color { ColorAnimation { duration: Theme.fast } }
@@ -111,8 +111,8 @@ FloatingWindow {
         y: 16
         width: parent.width - x - 16
         height: parent.height - 32
-        radius: 28
-        color: Theme.card
+        radius: Theme.r(28)
+        color: Theme.card; border { width: Theme.hair; color: Theme.line }
         focus: true
 
         component Head: Label { size: 12; color: Theme.soft; leftPadding: 4 }
@@ -144,7 +144,7 @@ FloatingWindow {
                     Rectangle {
                         width: 230
                         height: 40
-                        radius: 13
+                        radius: Theme.r(13)
                         color: Theme.raised
                         border { width: 1.5; color: catcher.activeFocus ? Theme.second : "transparent" }
                         Label { x: 14; anchors.verticalCenter: parent.verticalCenter; value: root.keys !== "" && !catcher.activeFocus; text: catcher.activeFocus ? "Press shortcut" : root.keys || "None"; color: root.keys && !catcher.activeFocus ? Theme.ink : Theme.soft }
@@ -180,8 +180,8 @@ FloatingWindow {
                         readonly property bool on: root.quiet === modelData.quiet
                         width: label.implicitWidth + 32
                         height: 38
-                        radius: on ? 19 : 13
-                        color: on ? Theme.ink : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
+                        radius: Theme.r(on ? 19 : 13)
+                        color: on ? Theme.accent : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
                         Behavior on color { ColorAnimation { duration: Theme.fast } }
                         Behavior on radius { NumberAnimation { duration: 200 } }
                         Label { id: label; anchors.centerIn: parent; text: way.modelData.text; size: 13; strong: true; color: way.on ? Theme.ground : Theme.ink }
@@ -202,7 +202,7 @@ FloatingWindow {
             signal tapped
             width: said.implicitWidth + 36
             height: 40
-            radius: 20
+            radius: Theme.r(20)
             color: bad ? Theme.alert : main ? Theme.ink : on.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
             Behavior on color { ColorAnimation { duration: Theme.fast } }
             Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }

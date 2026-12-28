@@ -177,7 +177,7 @@ Item {
     }
 
     Icon { x: 26; y: 23; path: Icons.search; size: 20; color: Theme.soft }
-    Rectangle { x: 12; y: 65; width: parent.width - 24; height: 1; color: Theme.card; visible: root.browsing || list.count > 0 }
+    Rectangle { x: 12; y: 65; width: parent.width - 24; height: 1; color: Theme.card; border { width: Theme.hair; color: Theme.line } visible: root.browsing || list.count > 0 }
 
     function launch(entry: var): void { if (entry) open({ key: "app:" + entry.id, title: entry.name, entry }); }
     Loader {
@@ -203,7 +203,7 @@ Item {
         model: ScriptModel { values: root.results; objectProp: "key" }
         keyNavigationWraps: true
         highlightMoveDuration: 130
-        highlight: Rectangle { radius: 18; color: Theme.raised }
+        highlight: Rectangle { radius: Theme.r(18); color: Theme.raised }
         add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 140 } }
         remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 80 } }
         move: Transition { NumberAnimation { property: "y"; duration: 180; easing.type: Easing.OutCubic } }
@@ -222,7 +222,7 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 width: 36
                 height: 36
-                radius: 12
+                radius: Theme.r(12)
                 color: item.modelData.picture ? "transparent" : item.current ? Theme.ink : Theme.raised
                 Image { anchors.fill: parent; visible: !!item.modelData.picture; source: item.modelData.picture ?? ""; sourceSize: Qt.size(68, 68); asynchronous: true }
                 Icon { anchors.centerIn: parent; visible: !!item.modelData.glyph; path: item.modelData.glyph ?? ""; size: 17; color: item.current ? Theme.ground : Theme.ink }

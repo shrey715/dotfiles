@@ -25,7 +25,7 @@ Singleton {
         { name: "Bluetooth", group: "Connections", words: "headphones pair" },
         { name: "Phone", group: "Connections", words: "kde connect tablet" },
         { name: "Personalization", group: "Appearance", words: "wallpaper background cursor pointer look theme slideshow", keys: ["deskTiles", "deskSpot", "deskSize", "deskGlass", "deskPicture", "boardCards", "wallFade", "wallMode", "wallEvery", "wallMix", "wallNight", "wallScreens", "cursor", "cursorSize", "cursorHide", "cursorShake"] },
-        { name: "Colors", group: "Appearance", words: "accent theme look black red background text save", keys: ["ground", "ink", "tint", "tintFollows"] },
+        { name: "Colors", group: "Appearance", words: "accent theme look black red background text save", keys: ["ground", "ink", "tint", "tintFollows", "round", "hair", "lineTone", "fillOn", "digits", "marks"] },
         { name: "Fonts", group: "Appearance", words: "font text size scale" },
         { name: "Animations", group: "Appearance", words: "animation movement speed slide fade", keys: ["pace", "animOpen", "animClose", "animSpaces", "animWindowPace", "animSpacePace"] },
         { name: "Top bar", group: "Desktop", words: "clock tray status height order hide auto floating tiled dots lights glow", keys: ["barHeight", "barGlass", "barTitle", "barMusic", "barDate", "barSeconds", "barAway", "barAwayFree", "barStay", "barSides", "glowCall", "glowCharge", "glowTimer", "glowNotice"] },
@@ -56,6 +56,7 @@ Singleton {
     function visit(name: string): void { if (name) part = name; shown = true; }
     readonly property var standard: ({
         ground: "#000000", ink: "#f4f4f2", tint: "#f2383c",
+        round: 1, hair: 0, lineTone: "", fillOn: false, digits: "dots", marks: "none",
         cursor: "Bibata-Modern-Ice", cursorSize: 24, cursorHide: 5, cursorShake: true,
         mouseSpeed: 0, mouseSteady: false, mouseNatural: false, mouseScroll: 1, mouseLeft: false, middlePaste: true,
         padNatural: true, padTap: true, padTyping: true, padScroll: 1, padDrag: true, padLock: false, padFingers: true, padMiddle: false,
@@ -227,6 +228,7 @@ Singleton {
         spaceCount: v => rooms(), spaceAround: v => rooms(), spaceFixed: v => rooms(),
         barHeight: v => `bar_height = ${n(v)}`,
         filter: v => ["gray", "invert", "protan", "deutan", "tritan"].includes(v) ? `hl.config({ ["decoration.screen_shader"] = os.getenv("HOME") .. "/.config/hypr/shaders/${v}.frag" })` : "",
+        lineTone: v => borders(),
         tint: v => borders(),
         ink: v => borders(),
         ground: v => borders(),
@@ -267,7 +269,7 @@ Singleton {
     }
     // The same line whichever of them changed. `lua` writes it once.
     function hex(v: string): string { return /^#[0-9a-f]{6}$/i.test(v) ? `"rgb(${v.slice(1)})"` : '"rgb(000000)"'; }
-    function borders(): string { return `hl.config({ ["general.col.active_border"] = ${hex(now.ink)}, ["misc.background_color"] = ${hex(now.ground)} })\n` + bars(); }
+    function borders(): string { return `hl.config({ ["general.col.active_border"] = ${hex(now.lineTone || now.ink)}, ["misc.background_color"] = ${hex(now.ground)} })\n` + bars(); }
     function bars(): string {
         const g = Qt.color(now.ground), i = Qt.color(now.ink), mid = (a, b) => Math.round((a + (b - a) * 0.155) * 255).toString(16).padStart(2, "0");
         return `bar_options = { ground = ${hex(now.ground)}, ink = ${hex(now.ink)}, tint = ${hex(now.tint)}, raised = "rgb(${mid(g.r, i.r)}${mid(g.g, i.g)}${mid(g.b, i.b)})", height = ${n(now.tbHeight)}, title = ${b(now.tbTitle)}, align = ${q(now.tbAlign)}, size = ${n(now.tbSize)}, side = ${q(now.tbSide)}, double = ${q(now.tbDouble)}, buttons = { ${(Array.isArray(now.tbButtons) ? now.tbButtons : []).map(k => q(k)).join(", ")} } }`;

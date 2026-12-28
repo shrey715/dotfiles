@@ -49,7 +49,7 @@ Item {
         readonly property bool on: root.at === place
         width: root.cell
         height: root.tall
-        Rectangle { anchors { fill: parent; margins: 3 } radius: 20; color: app.on ? Theme.raised : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
+        Rectangle { anchors { fill: parent; margins: 3 } radius: Theme.r(20); color: app.on ? Theme.raised : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
         Image { id: picture; anchors.horizontalCenter: parent.horizontalCenter; y: 13; width: 50; height: 50; source: Apps.picture(app.entry?.icon ?? ""); sourceSize: Qt.size(100, 100); asynchronous: true }
         Label { anchors.horizontalCenter: parent.horizontalCenter; y: 71; width: Math.min(implicitWidth, parent.width - 14); text: app.entry?.name ?? ""; size: 12; color: app.on ? Theme.ink : Theme.soft }
         HoverHandler { cursorShape: Qt.PointingHandCursor; onPointChanged: if (hovered && root.moved(point.scenePosition)) root.at = app.place }
@@ -67,7 +67,7 @@ Item {
             Label { visible: root.last.length > 0; leftPadding: 12; topPadding: 12; bottomPadding: 2; text: "Recent"; size: 12; color: Theme.soft }
             Row { Repeater { model: root.last; App { required property var modelData; required property int index; entry: modelData; place: index } } }
             Item { width: 1; height: 8 }
-            Rectangle { visible: root.last.length > 0; x: 8; width: root.columns * root.cell - 16; height: 1; color: Theme.card }
+            Rectangle { visible: root.last.length > 0; x: 8; width: root.columns * root.cell - 16; height: 1; color: Theme.card; border { width: Theme.hair; color: Theme.line } }
             Item { width: 1; height: 8 }
             // Only what can be seen is made.
             Item {

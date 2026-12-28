@@ -42,7 +42,7 @@ Item {
             y: Math.max(Theme.bar, Math.min(root.height - height, modelData.y))
             width: Math.max(160, modelData.w)
             height: Math.max(90, modelData.h)
-            radius: 22
+            radius: Theme.r(22)
             color: ground
             Behavior on color { ColorAnimation { duration: 160 } }
             HoverHandler { id: over }
@@ -100,7 +100,7 @@ Item {
         visible: false
         width: list.width + 16
         height: list.height + 16
-        radius: 22
+        radius: Theme.r(22)
         color: Theme.ground
         border { width: 1; color: Theme.raised }
         Menu {

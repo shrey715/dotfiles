@@ -117,7 +117,7 @@ FloatingWindow {
                             y: parent.height - 41
                             width: parent.width
                             height: 40
-                            Rectangle { anchors.fill: parent; radius: 14; color: tab.on ? Theme.ink : Theme.raised; opacity: tab.on || hover.hovered ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.fast } } Behavior on color { ColorAnimation { duration: 160 } } }
+                            Rectangle { anchors.fill: parent; radius: Theme.r(14); color: tab.on ? Theme.accent : Theme.raised; opacity: tab.on || hover.hovered ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.fast } } Behavior on color { ColorAnimation { duration: 160 } } }
                             Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; path: tab.modelData.icon; size: 17; color: name.color }
                             Label { id: name; x: 42; anchors.verticalCenter: parent.verticalCenter; text: tab.modelData.name; strong: true; color: tab.on ? Theme.ground : Theme.ink; Behavior on color { ColorAnimation { duration: 160 } } }
                             Rectangle { visible: Prefs.changed(tab.modelData.keys); anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } width: 6; height: 6; radius: 3; color: Theme.second }

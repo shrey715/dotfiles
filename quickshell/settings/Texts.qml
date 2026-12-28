@@ -67,8 +67,8 @@ Column {
                         readonly property bool on: root.family(kind.modelData.key) === modelData
                         width: ListView.view.width
                         height: 38
-                        radius: 12
-                        color: on ? Theme.ink : over.hovered ? Theme.raised : "transparent"
+                        radius: Theme.r(12)
+                        color: on ? Theme.accent : over.hovered ? Theme.raised : "transparent"
                         Text { x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 24; elide: Text.ElideRight; text: font.modelData; color: font.on ? Theme.ground : Theme.ink; font { family: font.modelData; pixelSize: 15 } }
                         HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: root.put(kind.modelData.key, font.modelData + " " + root.size(kind.modelData.key)) }

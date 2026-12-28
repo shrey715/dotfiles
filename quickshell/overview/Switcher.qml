@@ -33,8 +33,8 @@ PanelWindow {
         anchors.centerIn: parent
         width: grid.width + 32
         height: Math.min(parent.height - 80, grid.height + 32)
-        radius: 34
-        color: Theme.card
+        radius: Theme.r(34)
+        color: Theme.card; border { width: Theme.hair; color: Theme.line }
         opacity: root.on ? 1 : 0
         scale: root.on ? 1 : 0.97
         clip: true
@@ -56,7 +56,7 @@ PanelWindow {
             y: grid.y + (it?.y ?? 0)
             width: it?.width ?? 0
             height: it?.height ?? 0
-            radius: 22
+            radius: Theme.r(22)
             color: Theme.raised
             border { width: 2; color: Theme.ink }
             Behavior on x { enabled: root.on; NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
@@ -78,7 +78,7 @@ PanelWindow {
                     readonly property bool chosen: index === Recent.at
                     width: 256
                     height: 196
-                    Rectangle { anchors { fill: frame; margins: -1 } radius: 13; color: "transparent"; border { width: 1; color: "#3a3a38" } }
+                    Rectangle { anchors { fill: frame; margins: -1 } radius: Theme.r(13); color: "transparent"; border { width: 1; color: "#3a3a38" } }
                     ClippingRectangle {
                         id: frame
                         readonly property real shape: view.sourceSize.width > 0 ? view.sourceSize.width / view.sourceSize.height : 16 / 9
@@ -86,7 +86,7 @@ PanelWindow {
                         y: 12 + (138 - height) / 2
                         width: Math.min(232, 138 * shape)
                         height: width / shape
-                        radius: 12
+                        radius: Theme.r(12)
                         color: view.hasContent ? "transparent" : Theme.card
                         ScreencopyView { id: view; anchors.fill: parent; captureSource: root.visible ? slot.modelData?.wayland ?? null : null; paintCursor: false }
                         IconImage { anchors.centerIn: parent; visible: !view.hasContent; implicitSize: 48; source: Apps.icon(slot.modelData?.lastIpcObject?.class ?? "") }
