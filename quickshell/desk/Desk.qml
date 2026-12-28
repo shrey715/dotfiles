@@ -35,12 +35,7 @@ PanelWindow {
             anchors.fill: parent
             monitor: root.monitor
             seen: root.seen
-            // Smaller where the screen has less room
             TileGrid {
-                x: 56
-                anchors { bottom: parent.bottom; bottomMargin: 72 }
-                transformOrigin: Item.BottomLeft
-                scale: Math.min(1, (parent.height - 130) / implicitHeight, (parent.width - 112) / implicitWidth)
                 live: root.seen
                 visible: Ui.open !== "arrange" || Ui.page !== "desktop" || Ui.screen !== root.monitor
             }

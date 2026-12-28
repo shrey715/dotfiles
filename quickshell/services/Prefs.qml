@@ -24,7 +24,7 @@ Singleton {
         { name: "Network", group: "Connections", words: "wifi vpn wired hotspot airplane" },
         { name: "Bluetooth", group: "Connections", words: "headphones pair" },
         { name: "Phone", group: "Connections", words: "kde connect tablet" },
-        { name: "Personalization", group: "Appearance", words: "wallpaper background cursor pointer look theme slideshow", keys: ["deskTiles", "deskPicture", "boardCards", "wallFade", "wallMode", "wallEvery", "wallMix", "wallNight", "wallScreens", "cursor", "cursorSize", "cursorHide", "cursorShake"] },
+        { name: "Personalization", group: "Appearance", words: "wallpaper background cursor pointer look theme slideshow", keys: ["deskTiles", "deskSpot", "deskSize", "deskGlass", "deskPicture", "boardCards", "wallFade", "wallMode", "wallEvery", "wallMix", "wallNight", "wallScreens", "cursor", "cursorSize", "cursorHide", "cursorShake"] },
         { name: "Colors", group: "Appearance", words: "accent theme look black red background text save", keys: ["ground", "ink", "tint", "tintFollows"] },
         { name: "Windows", group: "Appearance", words: "gaps border corners blur shadow focus tiling opacity", keys: ["gapIn", "gapOut", "border", "corner", "blur", "shadow", "dim", "fade", "layout", "follow", "snap", "edges", "edgeSnap", "snapStrip", "snapAssist", "snapLink"] },
         { name: "Title bars", group: "Appearance", words: "buttons close minimize maximize titlebar keep above below", keys: ["tbHeight", "tbTitle", "tbAlign", "tbSize", "tbSide", "tbDouble", "tbButtons"] },
@@ -62,10 +62,10 @@ Singleton {
         layouts: [{ layout: "us", variant: "", name: "English (US)" }], layoutKeys: "grp:alt_shift_toggle", capsKey: "", superAlone: true, keyDelay: 600, keyRate: 25, numlock: false,
         gapIn: 4, gapOut: 10, border: 2, corner: 10, blur: true, shadow: true, dim: false, fade: 1, pace: 1, layout: "dwindle", follow: 1, snap: true, edges: true,
         deskTiles: [
-            { kind: "clock", x: 0, y: 0 }, { kind: "weather", x: 2, y: 0 }, { kind: "date", x: 3, y: 0 },
-            { kind: "music", x: 0, y: 1 }, { kind: "processor", x: 2, y: 1 }, { kind: "memory", x: 3, y: 1 },
-            { kind: "sound", x: 0, y: 2 }, { kind: "battery", x: 2, y: 2 }, { kind: "picture", x: 3, y: 2 }
-        ], deskPicture: "", boardCards: ["today", "weather", "system", "network", "music"],
+            { kind: "clock", x: 0, y: 0 }, { kind: "weather", x: 2, y: 0 },
+            { kind: "music", x: 0, y: 1 }, { kind: "date", x: 2, y: 1 }, { kind: "picture", x: 3, y: 1 },
+            { kind: "system", x: 0, y: 2 }, { kind: "sound", x: 2, y: 2 }
+        ], deskSpot: "leftdown", deskSize: 1, deskGlass: 0.72, deskPicture: "", boardCards: ["today", "weather", "system", "network", "music"],
         noticeTime: 5.5, noticeFull: false, noticeMuted: [], noticeAlways: [],
         quietTimes: [30, 60, 180], quietMorning: "08:00", quietPlan: false, quietFrom: "22:00", quietTo: "07:00",
         corners: {},
@@ -114,7 +114,7 @@ Singleton {
         const whole = ({ ground: "Background", ink: "Text color", tint: "Accent color", place: "Location", idleOff: "Idle screen off", acOff: "Plugged in, screen off", colors: "Display profiles", monitors: "Displays", dockHere: "Dock, current workspace only", barAway: "Top bar, auto-hide", barAwayFree: "Top bar, auto-hide when floating", barStay: "Top bar, auto-hide delay", dockStay: "Dock, auto-hide delay", dockHide: "Dock, auto-hide", dockHideFree: "Dock, auto-hide when floating", gapIn: "Inner gaps", gapOut: "Outer gaps", keepClips: "Clipboard history",
             fade: "Inactive opacity", follow: "Focus", layout: "Tiling layout", rules: "Window rules", remind: "Calendar reminder", clocks: "World clocks", pace: "Animation speed", askRecord: "Ask before screen recording", spaceSay: "Show workspace name", gameAuto: "Automatic game mode", vaultIdle: "Encrypted folders, auto-lock", powerSplit: "Separate settings when plugged in", devices: "Per-device settings", powerKey: "Power button", lid: "Lid close", onBattery: "Power mode on battery", onPower: "Power mode when plugged in", lowWarn: "Low battery warning", lowAt: "Critical level", lowDo: "At critical level", leaveAsk: "Confirm logout", restoreApps: "Restore previous session", filter: "Color filter", clock24: "24-hour clock", weekStart: "First day of week", talkKey: "Push to talk", alarms: "Alarms", snap: "Magnetic edges", edges: "Resize by border", edgeSnap: "Snap to screen edges" })[name];
         if (whole) return whole;
-        const start = { pad: "Touchpad", tb: "Title bar", bar: "Top bar", ac: "Plugged in", idle: "Idle", wall: "Wallpaper", anim: "Animation", dock: "Dock", night: "Night light", space: "Workspace", sound: "Sound", notice: "Notification", quiet: "Do not disturb," }, m = /^([a-z]+)([A-Z].*)$/.exec(name);
+        const start = { pad: "Touchpad", tb: "Title bar", bar: "Top bar", ac: "Plugged in", idle: "Idle", wall: "Wallpaper", desk: "Desktop widgets,", anim: "Animation", dock: "Dock", night: "Night light", space: "Workspace", sound: "Sound", notice: "Notification", quiet: "Do not disturb," }, m = /^([a-z]+)([A-Z].*)$/.exec(name);
         return m && start[m[1]] ? start[m[1]] + m[2].replace(/([A-Z0-9]+)/g, " $1").toLowerCase() : name.replace(/([A-Z0-9]+)/g, " $1").toLowerCase().replace(/^./, c => c.toUpperCase());
     }
     // After loading a backup: everything is written and applied again.

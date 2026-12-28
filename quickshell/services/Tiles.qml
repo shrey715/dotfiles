@@ -5,43 +5,68 @@ import Quickshell
 import Quickshell.Io
 import qs
 
-// The tiles there are for the desktop, and where they are: a grid of four by three. Some are two cells wide.
+// The tiles there are for the desktop, and where they are: a grid of four by three. Each has the sizes it can have, in
+// cells, and the first is the usual one.
 Singleton {
     id: root
     readonly property int columns: 4
     readonly property int rows: 3
     readonly property var kinds: ({
-        clock: { name: "Clock", icon: Icons.hourglass, w: 2 }, date: { name: "Date", icon: Icons.grid, w: 1 }, weather: { name: "Weather", icon: Icons.partly, w: 1 }, agenda: { name: "Events", icon: Icons.list, w: 2 },
-        music: { name: "Music", icon: Icons.note, w: 2 }, lyrics: { name: "Lyrics", icon: Icons.even, w: 2 }, sound: { name: "Visualizer", icon: Icons.sound, w: 2 }, picture: { name: "Picture", icon: Icons.picture, w: 1 }, storage: { name: "Storage", icon: Icons.disk, w: 2 },
-        processor: { name: "Processor", icon: Icons.pulse, w: 1 }, memory: { name: "Memory", icon: Icons.box, w: 1 }, battery: { name: "Battery", icon: Icons.bolt, w: 1 }, phone: { name: "Phone", icon: Icons.phone, w: 1 }
+        clock: { name: "Clock", icon: Icons.hourglass, sizes: [[2, 1], [1, 1]] }, date: { name: "Date", icon: Icons.grid, sizes: [[1, 1], [2, 2]] },
+        weather: { name: "Weather", icon: Icons.partly, sizes: [[2, 1], [1, 1], [2, 2]] }, agenda: { name: "Events", icon: Icons.list, sizes: [[2, 1], [2, 2]] },
+        music: { name: "Music", icon: Icons.note, sizes: [[2, 1], [2, 2], [1, 1]] }, lyrics: { name: "Lyrics", icon: Icons.even, sizes: [[2, 1]] }, sound: { name: "Visualizer", icon: Icons.sound, sizes: [[2, 1], [1, 1], [4, 1]] },
+        picture: { name: "Picture", icon: Icons.picture, sizes: [[1, 1], [2, 2]] }, system: { name: "System", icon: Icons.pulse, sizes: [[2, 1]] }, storage: { name: "Storage", icon: Icons.disk, sizes: [[2, 1]] },
+        usage: { name: "Screen time", icon: Icons.eye, sizes: [[2, 1], [1, 1]] },
+        processor: { name: "Processor", icon: Icons.pulse, sizes: [[1, 1]] }, memory: { name: "Memory", icon: Icons.box, sizes: [[1, 1]] }, battery: { name: "Battery", icon: Icons.bolt, sizes: [[1, 1]] }, phone: { name: "Phone", icon: Icons.phone, sizes: [[1, 1]] }
     })
-    readonly property var list: Prefs.now.deskTiles.filter(t => kinds[t.kind])
+    // With their size as `w` and `h`. Without one they have the usual.
+    readonly property var list: (Array.isArray(Prefs.now.deskTiles) ? Prefs.now.deskTiles : []).filter(t => kinds[t.kind]).map(t => { const s = kinds[t.kind].sizes.find(s => s[0] === t.w && s[1] === t.h) ?? kinds[t.kind].sizes[0]; return { kind: t.kind, x: t.x, y: t.y, w: s[0], h: s[1] }; })
     readonly property var spare: Object.keys(kinds).filter(k => !list.some(t => t.kind === k))
-    function wide(kind: string): int { return kinds[kind]?.w ?? 1; }
+    function size(kind: string): var { const t = list.find(t => t.kind === kind); return t ? [t.w, t.h] : kinds[kind]?.sizes[0] ?? [1, 1]; }
 
-    // Would it lie in the grid, and on nothing but `but`?
-    function free(kind: string, x: int, y: int, but: string): bool {
-        if (x < 0 || y < 0 || x + wide(kind) > columns || y >= rows) return false;
-        return !list.some(t => t.kind !== kind && t.kind !== but && t.y === y && x < t.x + wide(t.kind) && t.x < x + wide(kind));
+    // Would it lie in the grid, and on nothing but itself?
+    function room(kind: string, x: int, y: int, w: int, h: int): bool {
+        if (x < 0 || y < 0 || x + w > columns || y + h > rows) return false;
+        return !list.some(t => t.kind !== kind && t.y < y + h && y < t.y + t.h && x < t.x + t.w && t.x < x + w);
     }
-    // To another place. If one of the same size is there, they change places.
+    function free(kind: string, x: int, y: int): bool { const [w, h] = size(kind); return room(kind, x, y, w, h); }
+    // One of the same size that it could change places with
+    function twin(kind: string, x: int, y: int): var { const [w, h] = size(kind); return list.find(t => t.kind !== kind && t.x === x && t.y === y && t.w === w && t.h === h) ?? null; }
     function move(kind: string, x: int, y: int): void {
         const mine = list.find(t => t.kind === kind);
-        if (free(kind, x, y, "")) return store([...list.filter(t => t !== mine), { kind, x, y }]);
-        const there = list.find(t => t !== mine && t.y === y && t.x === x && wide(t.kind) === wide(kind));
-        if (mine && there) store(list.map(t => t === mine ? { kind, x, y } : t === there ? { kind: t.kind, x: mine.x, y: mine.y } : t));
+        if (!mine) return;
+        if (free(kind, x, y)) return store(list.map(t => t === mine ? Object.assign({}, t, { x, y }) : t));
+        const there = twin(kind, x, y);
+        if (there) store(list.map(t => t === mine ? Object.assign({}, t, { x, y }) : t === there ? Object.assign({}, t, { x: mine.x, y: mine.y }) : t));
     }
-    // Near the place it was dropped, or in the first one with room
+    // The next of its sizes that fits, here or a cell further left or up
+    function resize(kind: string): void {
+        const mine = list.find(t => t.kind === kind), all = kinds[kind].sizes, at = all.findIndex(s => s[0] === mine.w && s[1] === mine.h);
+        for (let i = 1; i < all.length; i++) {
+            const [w, h] = all[(at + i) % all.length];
+            for (const y of [mine.y, mine.y - 1]) for (const x of [mine.x, mine.x - 1, mine.x - 2, mine.x - 3])
+                if (room(kind, x, y, w, h)) return store(list.map(t => t === mine ? { kind, x, y, w, h } : t));
+        }
+    }
+    // Near the place it was dropped, or in the first one with room. A smaller size if that is what fits.
     function add(kind: string, x: int, y: int): bool {
-        const all = [];
-        for (let j = 0; j < rows; j++) for (let i = 0; i < columns; i++) if (free(kind, i, j, "")) all.push({ kind, x: i, y: j });
-        if (!all.length) return false;
-        all.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
-        store([...list, all[0]]);
-        return true;
+        for (const [w, h] of kinds[kind].sizes) {
+            const all = [];
+            for (let j = 0; j < rows; j++) for (let i = 0; i < columns; i++) if (room(kind, i, j, w, h)) all.push({ kind, x: i, y: j, w, h });
+            if (!all.length) continue;
+            all.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
+            store([...list, all[0]]);
+            return true;
+        }
+        return false;
     }
     function drop(kind: string): void { store(list.filter(t => t.kind !== kind)); }
     function store(next: var): void { Prefs.set("deskTiles", next); }
+
+    // Which corner of the screen the grid is in, and how large it is there
+    readonly property bool high: Prefs.now.deskSpot.endsWith("up")
+    readonly property bool right: Prefs.now.deskSpot.startsWith("right")
+    function fit(width: real, height: real, wide: real, tall: real): real { return Math.min(Prefs.now.deskSize, (height - 130) / tall, (width - 112) / wide); }
 
     readonly property url picture: Prefs.now.deskPicture ? "file://" + Prefs.now.deskPicture : Quickshell.shellPath("desk/cat.png")
     function choose(): void { ask.running = true; }

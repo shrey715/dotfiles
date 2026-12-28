@@ -36,7 +36,7 @@ PanelWindow {
         held = kind;
         at = Qt.point(x, y);
         if (page === "bar") strip.aim(x, y);
-        if (page === "desktop") { const p = grid.mapFromItem(null, x, y); grid.held = kind; grid.aim = grid.under(p.x, p.y, Tiles.wide(kind)); }
+        if (page === "desktop") { const p = grid.mapFromItem(null, x, y); grid.held = kind; grid.aim = grid.under(p.x, p.y, kind); }
     }
     function put(): void {
         const kind = held;
@@ -59,10 +59,6 @@ PanelWindow {
         TileGrid {
             id: grid
             visible: root.page === "desktop"
-            x: 56
-            anchors { bottom: parent.bottom; bottomMargin: 72 }
-            transformOrigin: Item.BottomLeft
-            scale: Math.min(1, (parent.height - 130) / implicitHeight, (parent.width - 112) / implicitWidth)
             arranging: true
             live: visible
         }
@@ -104,8 +100,8 @@ PanelWindow {
         Notch {
             below: true
             anchors { bottom: parent.bottom; horizontalCenter: parent.horizontalCenter }
-            // On the desktop the tiles need the left side.
-            anchors.horizontalCenterOffset: root.page === "desktop" ? Math.min(Math.max(0, (56 + grid.implicitWidth * grid.scale + 60 + width / 2) - parent.width / 2), (parent.width - width) / 2 - 30) : 0
+            // On the desktop the tiles need the room when they are at the bottom.
+            anchors.horizontalCenterOffset: root.page === "desktop" && !Tiles.high ? (Tiles.right ? -1 : 1) * Math.min(Math.max(0, (56 + grid.implicitWidth * grid.scale + 60 + width / 2) - parent.width / 2), (parent.width - width) / 2 - 30) : 0
             Behavior on anchors.horizontalCenterOffset { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
             bodyWidth: inside.width + 32
             bodyHeight: inside.height + 30
@@ -124,8 +120,43 @@ PanelWindow {
                     Row {
                         anchors { right: parent.right; rightMargin: 4 }
                         spacing: 6
-                        Pick { height: 36; text: "Reset"; onTapped: { const names = ({ bar: ["barSides", "barTitle", "barMusic", "barOrder", "barHide"], desktop: ["deskTiles"], dashboard: ["boardCards"] })[root.page]; for (const n of names) Prefs.set(n, Prefs.standard[n]); } }
+                        Pick { height: 36; text: "Reset"; onTapped: { const names = ({ bar: ["barSides", "barTitle", "barMusic", "barOrder", "barHide"], desktop: ["deskTiles", "deskSpot", "deskSize", "deskGlass"], dashboard: ["boardCards"] })[root.page]; for (const n of names) Prefs.set(n, Prefs.standard[n]); } }
                         Pick { height: 36; text: "Done"; on: true; onTapped: Ui.close() }
+                    }
+                }
+                // Where the tiles are, and how they look
+                Rectangle {
+                    visible: root.page === "desktop"
+                    width: parent.width
+                    height: 142
+                    radius: 26
+                    color: Theme.card
+                    Rectangle {
+                        x: 18; y: 18
+                        width: 188
+                        height: 106
+                        radius: 16
+                        color: Theme.ground
+                        Repeater {
+                            model: ["leftup", "rightup", "leftdown", "rightdown"]
+                            Rectangle {
+                                id: spot
+                                required property string modelData
+                                readonly property bool on: Prefs.now.deskSpot === modelData
+                                x: modelData.startsWith("right") ? 100 : 10
+                                y: modelData.endsWith("up") ? 10 : 56
+                                width: 78; height: 40; radius: 10
+                                color: on ? Theme.ink : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
+                                Behavior on color { ColorAnimation { duration: Theme.fast } }
+                                HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+                                TapHandler { onTapped: Prefs.set("deskSpot", spot.modelData) }
+                            }
+                        }
+                    }
+                    Column {
+                        x: 218; y: 25; width: parent.width - x - 8
+                        Level { wide: 190; name: "Size"; setting: "deskSize"; low: 0.6; high: 1.3; step: 0.05 }
+                        Level { wide: 190; name: "Opacity"; setting: "deskGlass"; low: 0; high: 1; step: 0.05 }
                     }
                 }
                 Board { id: cards; visible: root.page === "dashboard" && root.on; quiet: true }
