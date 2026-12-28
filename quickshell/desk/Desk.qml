@@ -29,9 +29,9 @@ PanelWindow {
     Item {
         id: board
         anchors.fill: parent
-        opacity: root.seen ? 1 : 0
+        opacity: root.seen && !Flavors.turning ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: 260 } }
+        Behavior on opacity { NumberAnimation { duration: Flavors.turning ? 170 : 260 } }
 
         Sticky {
             anchors.fill: parent

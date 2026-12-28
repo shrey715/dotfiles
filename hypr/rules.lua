@@ -93,5 +93,6 @@ hl.window_rule({
 -- The windows of the dock and the notches grow for a card or a panel. What is in them moves by itself, and Hyprland
 -- gliding to the new size would squeeze it for a moment.
 hl.layer_rule({ name = "still", match = { namespace = "^(dock|notches)$" }, no_anim = true })
--- The tiles on the desktop are frosted glass, and only they: where the window is empty nothing is blurred.
-hl.layer_rule({ name = "glass", match = { namespace = "^desk$" }, blur = true, ignore_alpha = 0.3 })
+-- The tiles on the desktop are frosted glass, and only they: where the window is empty nothing is blurred. With `xray`
+-- they show the wallpaper that Hyprland has blurred once, so a tile that moves costs nothing extra.
+hl.layer_rule({ name = "glass", match = { namespace = "^desk$" }, blur = true, ignore_alpha = 0.3, xray = true })

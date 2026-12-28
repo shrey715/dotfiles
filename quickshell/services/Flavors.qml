@@ -33,7 +33,14 @@ Singleton {
     function same(a: var, b: var): bool { return keys.every(k => JSON.stringify(a[k]) === JSON.stringify(b[k])); }
     readonly property string now: list.find(f => same(values(f), Prefs.now))?.name ?? ""
     function picture(flavor: var): string { return Walls.files.find(f => f.split("/").pop().startsWith(flavor.wallpaper + ".")) ?? ""; }
-    function use(flavor: var): void {
+    // The widgets fade before they are somewhere else.
+    property bool turning: false
+    property var next: null
+    Timer { id: soon; interval: 190; onTriggered: { root.next(); after.restart(); } }
+    Timer { id: after; interval: 90; onTriggered: root.turning = false }
+    function turn(run: var): void { next = run; turning = true; soon.restart(); }
+    function use(flavor: var): void { turn(() => put(flavor)); }
+    function put(flavor: var): void {
         // Your own arrangement isn't lost: it waits among the presets.
         if (!now && Prefs.changed(keys) && !mine.some(l => same(l.values, Prefs.now))) save("Before");
         Prefs.change(values(flavor));
@@ -54,6 +61,6 @@ Singleton {
         file.setText(JSON.stringify(mine, null, 2) + "\n");
     }
     function drop(name: string): void { mine = mine.filter(l => l.name !== name); file.setText(JSON.stringify(mine, null, 2) + "\n"); }
-    function wear(look: var): void { Prefs.change(look.values); if (look.wallpaper && look.wallpaper !== Paper.now) Paper.hang(look.wallpaper); }
+    function wear(look: var): void { turn(() => { Prefs.change(look.values); if (look.wallpaper && look.wallpaper !== Paper.now) Paper.hang(look.wallpaper); }); }
     FileView { id: file; path: Prefs.home + "/.config/desktop/looks.json"; printErrors: false; blockLoading: true; onLoaded: { try { root.mine = JSON.parse(text()); } catch (e) {} } }
 }
