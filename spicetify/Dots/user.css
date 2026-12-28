@@ -36,7 +36,9 @@
 .playback-bar__progress-time-elapsed, .main-playbackBarRemainingTime-container, .main-trackList-number, .main-trackList-rowSectionIndex, .main-trackList-rowSectionEnd > div { font-family: var(--mono) !important; }
 
 /* ---- pictures of dots. They get their colors back under the pointer. */
-.main-yourLibraryX-listItem img, .main-trackList-rowImage, .view-homeShortcutsGrid-shortcut img, .main-nowPlayingWidget-coverArt img, .main-nowPlayingView-queueItem img { filter: grayscale(1) contrast(1.2) brightness(1.15); mask: var(--raster); transition: filter .2s; }
+/* Dots cost time while scrolling, so the small covers in lists of songs only lose their color. */
+.main-trackList-rowImage { filter: grayscale(1); }
+.main-yourLibraryX-listItem img, .view-homeShortcutsGrid-shortcut img, .main-nowPlayingWidget-coverArt img, .main-nowPlayingView-queueItem img { filter: grayscale(1) contrast(1.2) brightness(1.15); mask: var(--raster); transition: filter .2s; }
 .main-card-card img, .main-entityHeader-image, .main-nowPlayingView-coverArt img { filter: grayscale(1) contrast(1.15) brightness(1.15); mask: var(--raster-big); transition: filter .2s; }
 .main-yourLibraryX-listItem:hover img, .main-trackList-trackListRow:hover .main-trackList-rowImage, .view-homeShortcutsGrid-shortcut:hover img, .main-nowPlayingWidget-coverArt:hover img, .main-card-card:hover img, .main-entityHeader-image:hover, .main-nowPlayingView-coverArt:hover img, .main-nowPlayingView-queueItem:hover img { filter: none; mask: none; }
 
