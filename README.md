@@ -1,6 +1,6 @@
 # dotfiles
 
-My Hyprland desktop: black, white and one red, with dot-matrix clocks, bars and icons.
+My Hyprland setup on Ubuntu. Black, white, one red, and dots everywhere.
 
 ![The desktop](screenshots/desktop.jpg)
 
@@ -11,48 +11,44 @@ My Hyprland desktop: black, white and one red, with dot-matrix clocks, bars and 
 | ![Control panel](screenshots/control.jpg) | ![Music, weather and calendar](screenshots/calendar.jpg) |
 | ![Arranging the top bar](screenshots/arrange-bar.jpg) | ![Arranging the desktop](screenshots/arrange-desktop.jpg) |
 
-- **Three notches** along the top that open into workspaces, music, notifications, a calendar and a control panel
-- **Dock** with previews of windows, a menu for every app, pinning, and minimized windows
-- **Dashboard** that grows out of the dock with Super + G: events, weather, what uses the computer, network and music
-- **Tiles on the desktop** for the clock, weather, date, music, processor, memory, battery, events, storage, phone and a picture in dots
-- **Arrange by dragging**: the pieces of the top bar, the tiles and the cards of the dashboard
-- **Launcher** with Super by itself: a grid of all apps, and a search for apps, files, your own commands, sums, units, currencies and the web
-- **Emoji, kaomoji and symbols** with Super + .
-- **Clipboard history** with pictures
-- **Overview** of every workspace with live windows, and Alt + Tab with pictures
-- **Phone and tablet** through KDE Connect: battery, files, clipboard, ring
-- **USB drives** open when you plug them in, and Eject tells you what still uses them
-- **Settings** in one window: screens and their colors, sound, night light by the sun, keyboard, pointer, gestures, looks, title bars, the top bar and the dock, rules for apps, every shortcut, power on battery and plugged in, login and logout, privacy, backup and more
-- **Calendar, timers, alarms and world clocks** behind the clock. Follow any calendar that has an iCal link. The launcher understands `timer 10 min tea`, `alarm 7:30` and `note buy milk`
-- **System monitor** that adds up all processes of an app, and ends it
-- **Encrypted folders** (gocryptfs), a firewall page (ufw), and a question before an app records the screen
-- **Notes** on the desktop, and a menu with a right click
-- **Game mode**, by itself for a game in full screen
-- **Neovim** in the same look: completion, errors, debugging, several cursors and Claude Code. `remote.nvim`, a plugin made here, works on another computer over SSH the way VS Code does. With `npm install -g @github/copilot-language-server` and `:LspCopilotSignIn`, Copilot suggests code in gray and Tab takes it
-- **A theme for VS Code**: the same black window, and a clear color for each part of the code and pixel icons for files. `vscode/make install` adds it
-- **ZapFast** (WhatsApp) in the same colors. Choose Messages in its settings under Appearance: `zapfast/make` gives a copy of the program other colors for it, and the installed one stays as it is. `Dots` in the list of themes is the same without the round bubbles and floating buttons
-- **Discord** as black glass, with a theme for BetterDiscord and a start script that keeps BetterDiscord in place when Discord updates
-- **Spotify** in black, white and red, with covers made of dots that get their colors back under the pointer. A start script puts the [Spicetify](https://spicetify.app) theme back after an update
-- **`updates`** in a terminal, for apt and Flatpak
-- **A top bar and a dock that hide**, each in its own way on tiled and on floating workspaces. The edge of the screen brings them back
-- **Floating or tiled**, for each workspace. Floating windows have title bars with buttons to close, maximize, minimize and keep above. Super + arrows puts them in halves and quarters, Super + Home keeps one above the others and Super + End below
-- **Shake the pointer** and it grows, so you can find it
-- **Tabs**: several windows in one place with Super + Y
-- **Hidden workspaces** for apps that should be close but out of sight, such as Spotify on Super + M
-- **Screenshots** of a frozen screen: an area, a window or all of it, with a timer, a magnifier that copies colors, and an editor to mark, cover and crop
-- **Screen recording** of an area, a window or the screen, with sound
-- **Notices** for the battery, keyboard layouts and Bluetooth, and a button for the sign-in page of a Wi-Fi network
-- **Lock screen and login screen** that match. The lock screen comes back by itself if it ever crashes
-- **Boot menu, startup and shutdown** in the same dots, for GRUB and Plymouth
-- **Icons** of all your installed apps, redrawn as dots
+## What's in it
 
-`Super + /` lists every key.
+- A top bar split into three notches and a dock, both of which can hide
+- A launcher for apps, files, maths, units, web searches and your own commands
+- Tiling or floating windows, set per workspace
+- Desktop widgets, bar and dashboard that you rearrange by dragging
+- A settings app, so you rarely have to open a config file
+- Notifications, calendar, timers, clipboard history, an emoji picker
+- Screenshots and screen recording, with an editor
+- Your phone through KDE Connect
+- Lock screen, login screen, boot menu and shutdown screen that all match
+- Every app icon redrawn in dots
+
+Neovim, VS Code, Discord, Spotify, ZapFast (WhatsApp), kitty, Thunar and btop have themes to go with it.
+
+## Keys
+
+| Key | |
+| --- | --- |
+| Super | Launcher |
+| Super + Q | Terminal |
+| Super + Tab | All workspaces (or swipe up with three fingers) |
+| Swipe down with three fingers | Windows on this workspace |
+| Super + T | Switch the workspace between tiling and floating |
+| Super + Y | Stack windows as tabs |
+| Super + G | Dashboard |
+| Super + A | Control panel |
+| Super + N | Notifications and calendar |
+| Super + V | Clipboard history |
+| Super + . | Emoji |
+| Super + M | Spotify, on its own hidden workspace |
+| Super + Shift + B | Hide the bar |
+| Super + I | Settings |
+| Super + / | Everything else |
 
 ## Install
 
-Made on Ubuntu 26.10 with Hyprland 0.56 and Quickshell 0.3. Hyprland's config is Lua, so it needs 0.55 or newer.
-
-You need: hyprland, quickshell, hyprpaper, hypridle, hyprlock, hyprsunset, kitty, thunar, starship, cava, grim, slurp, wl-clipboard, playerctl, jq, imagemagick, libnotify, cliphist, qalc, wf-recorder, kdeconnect, zenity, xdg-user-dirs, gocryptfs, qrencode, sound-theme-freedesktop, rustc, python3-dateutil, fd-find, uv, [Bibata](https://github.com/ful1e5/Bibata_Cursor) cursors (`bibata-cursor-theme`), and the JetBrainsMono Nerd Font.
+I run this on Ubuntu 26.10 with Hyprland 0.56 and Quickshell 0.3. The Hyprland config is written in Lua, so you need 0.55 or newer.
 
 ```sh
 git clone https://github.com/shrey715/dotfiles ~/.dotfiles && cd ~/.dotfiles
@@ -61,25 +57,51 @@ ln -s ~/Pictures/your-wallpaper.jpg ~/.config/wallpaper.jpg
 ./sddm/install.sh    # the login screen, if you use SDDM
 ```
 
-Nothing is overwritten: what was there gets the ending `.before-dotfiles`.
+Your old configs are kept, with `.before-dotfiles` added to their names.
 
-Change these to fit your computer:
+<details>
+<summary>Packages</summary>
 
-- `hypr/monitors.lua` and `hypr/rules.lua`: the laptop's screen is `eDP-1`
-- `quickshell/services/Brightness.qml`: the backlight is `intel_backlight`
+hyprland, quickshell, hyprpaper, hypridle, hyprlock, hyprsunset, kitty, thunar, starship, cava, grim, slurp, wl-clipboard, playerctl, jq, imagemagick, libnotify, cliphist, qalc, wf-recorder, kdeconnect, zenity, xdg-user-dirs, gocryptfs, qrencode, sound-theme-freedesktop, rustc, python3-dateutil, fd-find, uv, [Bibata](https://github.com/ful1e5/Bibata_Cursor) cursors (`bibata-cursor-theme`) and the JetBrainsMono Nerd Font.
+
+Optional: `hyprland-plugin-hyprbars` for title bars, `hyprshutdown` so apps get asked before a logout or restart, `ddcutil` for the brightness of external monitors.
+
+</details>
+
+<details>
+<summary>Things to change for your machine</summary>
+
+- `hypr/monitors.lua` and `hypr/rules.lua`: my laptop screen is `eDP-1`
+- `quickshell/services/Brightness.qml`: my backlight is `intel_backlight`
 - `quickshell/services/Order.qml`: the apps in the dock
 
-For title bars, install `hyprland-plugin-hyprbars`. With `hyprshutdown`, logging out and restarting ask every app to close first. For the brightness of monitors, `ddcutil`.
-
-To use your own commands in a terminal, add this to `.zshrc`:
+For your own commands (Super + X) in the terminal, add this to `.zshrc`:
 
 ```sh
 [ -r ~/.config/commands/commands.zsh ] && source ~/.config/commands/commands.zsh
 ```
 
-### Boot menu and startup
+</details>
 
-For Ubuntu with GRUB and Plymouth. Keep copies of the two settings files first:
+<details>
+<summary>App themes</summary>
+
+Install the app first, then run `./install.sh`.
+
+- Discord: get the .deb from [discord.com](https://discord.com/download) and put [betterdiscord.asar](https://github.com/BetterDiscord/BetterDiscord/releases/latest) into `~/.config/BetterDiscord/data/`. After the second start, turn on Dots under Themes in the settings.
+- Spotify: needs [Spicetify](https://spicetify.app) and `sudo chmod a+wr /usr/share/spotify -R`.
+- ZapFast: choose Messages under Appearance.
+- VS Code: `vscode/make install`
+- Neovim: for Copilot, run `npm install -g @github/copilot-language-server`, then `:LspCopilotSignIn`. There's also a small plugin, `remote.nvim`, for working over SSH.
+
+Discord and Spotify drop their themes when they update. The start scripts here put them back.
+
+</details>
+
+<details>
+<summary>Boot menu and startup screen (GRUB and Plymouth)</summary>
+
+Back up the two config files first:
 
 ```sh
 sudo cp /etc/default/grub /etc/default/grub.before-dots
@@ -96,35 +118,29 @@ sudo update-grub
 sudo update-initramfs -u -k "$(uname -r)"
 ```
 
-To undo, put the two copies back, run `sudo update-alternatives --remove default.plymouth /usr/share/plymouth/themes/dots/dots.plymouth`, and then the last two commands again.
+To undo it, restore the two backups, run `sudo update-alternatives --remove default.plymouth /usr/share/plymouth/themes/dots/dots.plymouth`, then the last two commands again.
 
-## Where things are
+</details>
 
-- `quickshell/`: the shell. `Theme.qml` has every color, size and font
-- `hypr/`: Hyprland, the idle timer and the wallpaper
-- `sddm/`: the login screen
-- `vscode/`: the VS Code theme. `vscode/make` has its colors and writes the rest
-- `zapfast/`: colors for ZapFast
-- `discord/`: the BetterDiscord theme (`discord/make` writes it) and the start script. Install the .deb from [discord.com](https://discord.com/download) before `./install.sh`, and put [betterdiscord.asar](https://github.com/BetterDiscord/BetterDiscord/releases/latest) into `~/.config/BetterDiscord/data/`. The start script brings the theme along: from the second start on, it is in Discord's settings under Themes, as Dots
-- `spicetify/`: the Spotify theme and its start script. Install Spotify and Spicetify, and run `sudo chmod a+wr /usr/share/spotify -R` before `./install.sh`
-- `boot/`: the boot menu and the startup and shutdown animation. `boot/make` draws them
-- `fonts/`: Inter for text and Doto for titles. With `Ndot 57` installed, titles use that instead
-- `kitty/`, `starship/`, `gtk/`, `cava/`, `fastfetch/`, `btop/`: the rest
-- `bin/`: `desk-ask` (Rust) finds apps, cursors and devices for the shell, `agenda` reads calendars, and `updates` updates the system from a terminal
+## Good to know
 
-After installing an app, run `~/.config/quickshell/icons/make` to redraw its icon. Problems show up in `journalctl --user -u quickshell -f`.
+- Colors, sizes and fonts are in `quickshell/Theme.qml`.
+- Installed a new app? Run `~/.config/quickshell/icons/make` to give it a dotted icon.
+- `updates` in a terminal updates apt and Flatpak together.
+- Titles use Doto. If you have `Ndot 57` installed, they use that.
+- If something breaks, look at `journalctl --user -u quickshell -f`.
 
 ## Credits
 
 - [Quickshell](https://quickshell.org) by outfoxxed, and [Hyprland](https://hypr.land)
-- [quick-ricer](https://github.com/shrey715/quick-ricer), where the files in `quickshell/widgets` come from. MIT
-- [Nothing](https://nothing.tech), whose dot-matrix look inspired this. None of its fonts or artwork are included
-- [ChillPill-Shell](https://github.com/LUCKYS1NGHH/ChillPill-Shell), for the idea of a notch that opens up and the layout of the lock screen. None of its code is used
-- [glyph-rice](https://github.com/Nebelung-cloud/glyph-rice), for the ideas of the tiles, the dashboard and the capture tools. None of its code is used
-- [PixelArtIcons](https://pixelarticons.com) by Gerrit Halfmann, the file icons in the VS Code theme. MIT
-- [Inter](https://rsms.me/inter) by Rasmus Andersson and [Doto](https://github.com/oliverlalan/Doto) by Óliver Lalan. SIL Open Font License
-- [cava](https://github.com/karlstav/cava), which listens to the music
+- [quick-ricer](https://github.com/shrey715/quick-ricer), my other project. The files in `quickshell/widgets` come from there.
+- [Nothing](https://nothing.tech) for the dot-matrix look. None of its fonts or artwork are in here.
+- [ChillPill-Shell](https://github.com/LUCKYS1NGHH/ChillPill-Shell) for the idea of a notch that opens up, and the layout of the lock screen
+- [glyph-rice](https://github.com/Nebelung-cloud/glyph-rice) for the ideas behind the tiles, the dashboard and the capture tools
+- [PixelArtIcons](https://pixelarticons.com) by Gerrit Halfmann, used in the VS Code theme (MIT)
+- [Inter](https://rsms.me/inter) by Rasmus Andersson and [Doto](https://github.com/oliverlalan/Doto) by Óliver Lalan (SIL Open Font License)
+- [cava](https://github.com/karlstav/cava) for the music bars
 
 ## License
 
-[MIT](LICENSE). The icons in `vscode/icons` keep [their own](vscode/icons/LICENSE.txt), and so do the widgets in [`quickshell/widgets`](quickshell/widgets/LICENSE). Both are MIT, too. The fonts in `fonts/` have their licenses next to them.
+[MIT](LICENSE). The [icons](vscode/icons/LICENSE.txt), the [widgets](quickshell/widgets/LICENSE) and the fonts in `fonts/` come with their own licenses.
