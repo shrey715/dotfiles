@@ -1,13 +1,13 @@
 /* Spotify in the look of the desktop: dark panes on a faint board of dots, titles and pictures made of dots, and red only
    for where the song is and for what goes wrong. Spotify keeps its layout: only colors, letters, corners and pictures
    are changed. color.ini has the colors. */
+/* How far the dots of a picture have grown: at 1 they touch, and all of it shows. Registered, so that it can move. */
+@property --whole { syntax: "<number>"; inherits: false; initial-value: 0; }
 :root {
     --red: #f2383c; --text-font: "Inter", "Inter Variable", sans-serif; --mono: "JetBrainsMono Nerd Font", "JetBrains Mono", monospace;
     --title: "Ndot 57", "Doto", var(--text-font);       /* sharp at 20, 30, 40 and so on */
     --board: radial-gradient(circle, rgb(244 244 242 / .08) 1px, transparent 1.4px) 0 0 / 14px 14px;
     --row: radial-gradient(circle, #000 1.8px, transparent 2.2px) 0 50% / 6px 100% repeat-x;
-    --raster: radial-gradient(circle, #000 1.25px, transparent 1.6px) 0 0 / 3px 3px;
-    --raster-big: radial-gradient(circle, #000 1.7px, transparent 2.1px) 0 0 / 4px 4px;
 }
 :root, body, .encore-layout-themes, .encore-dark-theme, .encore-text {
     --encore-body-font-stack: var(--text-font) !important; --encore-title-font-stack: var(--text-font) !important; --encore-variable-font-stack: var(--text-font) !important;
@@ -37,10 +37,10 @@
 
 /* ---- pictures of dots. They get their colors back under the pointer. */
 /* Dots cost time while scrolling, so the small covers in lists of songs only lose their color. */
-.main-trackList-rowImage { filter: grayscale(1); }
-.main-yourLibraryX-listItem img, .view-homeShortcutsGrid-shortcut img, .main-nowPlayingWidget-coverArt img, .main-nowPlayingView-queueItem img { filter: grayscale(1) contrast(1.2) brightness(1.15); mask: var(--raster); transition: filter .2s; }
-.main-card-card img, .main-entityHeader-image, .main-nowPlayingView-coverArt img { filter: grayscale(1) contrast(1.15) brightness(1.15); mask: var(--raster-big); transition: filter .2s; }
-.main-yourLibraryX-listItem:hover img, .main-trackList-trackListRow:hover .main-trackList-rowImage, .view-homeShortcutsGrid-shortcut:hover img, .main-nowPlayingWidget-coverArt:hover img, .main-card-card:hover img, .main-entityHeader-image:hover, .main-nowPlayingView-coverArt:hover img, .main-nowPlayingView-queueItem:hover img { filter: none; mask: none; }
+.main-trackList-rowImage { filter: grayscale(1) contrast(1) brightness(1); transition: filter .2s ease-out; }
+.main-yourLibraryX-listItem img, .view-homeShortcutsGrid-shortcut img, .main-nowPlayingWidget-coverArt img, .main-nowPlayingView-queueItem img { filter: grayscale(1) contrast(1.2) brightness(1.15); mask: radial-gradient(circle, #000 calc(1.25px + var(--whole) * 1.2px), transparent calc(1.6px + var(--whole) * 1.2px)) 0 0 / 3px 3px; transition: --whole .28s ease-out, filter .28s ease-out; }
+.main-card-card img, .main-entityHeader-image, .main-nowPlayingView-coverArt img { filter: grayscale(1) contrast(1.15) brightness(1.15); mask: radial-gradient(circle, #000 calc(1.7px + var(--whole) * 1.3px), transparent calc(2.1px + var(--whole) * 1.3px)) 0 0 / 4px 4px; transition: --whole .28s ease-out, filter .28s ease-out; }
+.main-yourLibraryX-listItem:hover img, .main-trackList-trackListRow:hover .main-trackList-rowImage, .view-homeShortcutsGrid-shortcut:hover img, .main-nowPlayingWidget-coverArt:hover img, .main-card-card:hover img, .main-entityHeader-image:hover, .main-nowPlayingView-coverArt:hover img, .main-nowPlayingView-queueItem:hover img { filter: grayscale(0) contrast(1) brightness(1); --whole: 1; }
 
 /* ---- what plays: rows of dots, and the red one is where the song is */
 .x-progressBar-background, .x-progressBar-middleground, .x-progressBar-foregroundWrapper { mask: var(--row); border-radius: 0 !important; }
@@ -53,3 +53,21 @@
 ::-webkit-scrollbar { width: 8px !important; }
 ::-webkit-scrollbar-thumb, .os-scrollbar-handle { background: radial-gradient(circle, rgb(244 244 242 / .55) 1.6px, transparent 2px) 50% 0 / 6px 6px repeat-y !important; border-radius: 0 !important; }
 ::selection { background: var(--spice-text); color: #000; }
+
+/* ---- movement: only colors, see-through and size, which cost next to nothing */
+.main-trackList-trackListRow, .main-yourLibraryX-listItem > *, .view-homeShortcutsGrid-shortcut, .main-card-card, .main-contextMenu-menuItemButton, .main-globalNav-searchInputContainer { transition: background-color .16s ease-out !important; }
+.x-progressBar-handle { transition: scale .16s ease-out; }
+.x-progressBar-progressBar:hover .x-progressBar-handle { scale: 1.5; }
+.main-contextMenu-menu, [data-encore-id="dialog"] { animation: dots-open .16s ease-out; }
+.main-entityHeader-container, .main-trackList-trackList, .main-home-content, .main-shelf-shelf, .search-searchCategory-contentArea { animation: dots-page .26s ease-out; }
+/* The sidebars. The left one has its width as a number of Spotify's, which can glide, unless you drag it. For the right one
+   Spotify makes room at once, and only the edges that you see glide there. */
+.Root__nav-bar { transition: --left-sidebar-width .26s cubic-bezier(.2, .8, .2, 1); }
+.Root__top-container:has(.LayoutResizer__resize-bar--resizing) .Root__nav-bar { transition: none; }
+.Root__right-sidebar > * { animation: dots-side .28s cubic-bezier(.2, .8, .2, 1); }
+[data-right-sidebar-hidden="true"] .Root__main-view { animation: dots-wide .28s cubic-bezier(.2, .8, .2, 1); }
+@keyframes dots-open { from { opacity: 0; scale: .97; } }
+@keyframes dots-page { from { opacity: 0; } }
+@keyframes dots-side { from { opacity: 0; clip-path: inset(0 0 0 100% round 20px); } to { clip-path: inset(0 round 20px); } }
+@keyframes dots-wide { from { clip-path: inset(0 340px 0 0 round 20px); } to { clip-path: inset(0 round 20px); } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
