@@ -76,8 +76,8 @@ PanelWindow {
 
     Loader {
         anchors.fill: middle
-        active: Glow.way !== "" || (item?.visible ?? false)
-        sourceComponent: Lights { way: Glow.way; value: Glow.value; corner: middle.cornerNow }
+        active: Glow.way !== "" && !root.open || (item?.visible ?? false)
+        sourceComponent: Lights { way: root.open ? "" : Glow.way; value: Glow.value; corner: middle.cornerNow }
     }
     Notch {
         id: middle
