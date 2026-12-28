@@ -20,5 +20,6 @@ Column {
             Pick { anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } text: "Change picture"; onTapped: pick.running = true }
         }
     }
+    Group { Line { name: "Name in greetings"; Field { anchors.verticalCenter: parent.verticalCenter; width: 220; hint: Me.account; text: Prefs.now.callMe; input.onEditingFinished: Prefs.set("callMe", text.trim()); onAccepted: Prefs.set("callMe", text.trim()) } } }
     Entry { width: root.width; icon: Icons.lock; name: "Change password"; onTapped: Launch.app(["kitty", "--title", "Password", "sh", "-c", "passwd; read -r _"], "kitty", "") }
 }

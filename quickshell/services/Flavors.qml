@@ -7,7 +7,7 @@ import qs
 // filled, how numbers are set, what is drawn on the wallpaper, and which tiles lie where. What isn't named is the usual.
 Singleton {
     id: root
-    readonly property var keys: ["ground", "ink", "tint", "round", "hair", "lineTone", "fillOn", "digits", "marks", "deskTiles", "deskSpot", "deskSize", "deskGlass", "barGlass", "corner", "border", "gapOut"]
+    readonly property var keys: ["ground", "ink", "tint", "round", "hair", "lineTone", "fillOn", "digits", "marks", "deskTiles", "deskColumns", "deskRows", "deskSpot", "deskSize", "deskGlass", "barGlass", "corner", "border", "gapOut"]
     function at(kind: string, x: int, y: int, w: int, h: int): var { return { kind, x, y, w, h }; }
     readonly property var list: [
         { name: "Dots", wallpaper: "", values: {} },

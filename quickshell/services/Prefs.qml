@@ -24,7 +24,7 @@ Singleton {
         { name: "Network", group: "Connections", words: "wifi vpn wired hotspot airplane" },
         { name: "Bluetooth", group: "Connections", words: "headphones pair" },
         { name: "Phone", group: "Connections", words: "kde connect tablet" },
-        { name: "Personalization", group: "Appearance", words: "wallpaper background cursor pointer look theme slideshow", keys: ["deskTiles", "deskSpot", "deskSize", "deskGlass", "deskPicture", "boardCards", "wallFade", "wallMode", "wallEvery", "wallMix", "wallNight", "wallScreens", "cursor", "cursorSize", "cursorHide", "cursorShake"] },
+        { name: "Personalization", group: "Appearance", words: "wallpaper background cursor pointer look theme slideshow", keys: ["quoteEvery", "quoteKind", "deskTiles", "deskColumns", "deskRows", "deskSpot", "deskSize", "deskGlass", "deskPicture", "boardCards", "wallFade", "wallMode", "wallEvery", "wallMix", "wallNight", "wallScreens", "cursor", "cursorSize", "cursorHide", "cursorShake"] },
         { name: "Colors", group: "Appearance", words: "accent theme look black red background text save", keys: ["ground", "ink", "tint", "tintFollows", "round", "hair", "lineTone", "fillOn", "digits", "marks"] },
         { name: "Fonts", group: "Appearance", words: "font text size scale" },
         { name: "Animations", group: "Appearance", words: "animation movement speed slide fade", keys: ["pace", "animOpen", "animClose", "animSpaces", "animWindowPace", "animSpacePace"] },
@@ -50,7 +50,7 @@ Singleton {
         { name: "Region & language", group: "System", words: "date time zone clock language format week", keys: ["clock24", "weekStart"] },
         { name: "Accessibility", group: "System", words: "zoom magnifier color blind invert gray motion", keys: ["filter"] },
         { name: "Backup", group: "System", words: "reset default export import restore changed" },
-        { name: "Account", group: "System", words: "user picture password account name" },
+        { name: "Account", group: "System", words: "user picture password account name greeting", keys: ["callMe"] },
         { name: "About", group: "System", words: "update version hardware computer" }
     ]
     function visit(name: string): void { if (name) part = name; shown = true; }
@@ -66,7 +66,8 @@ Singleton {
             { kind: "clock", x: 0, y: 0 }, { kind: "weather", x: 2, y: 0 },
             { kind: "music", x: 0, y: 1 }, { kind: "date", x: 2, y: 1 }, { kind: "picture", x: 3, y: 1 },
             { kind: "system", x: 0, y: 2 }, { kind: "sound", x: 2, y: 2 }
-        ], deskSpot: "leftdown", deskSize: 1, deskGlass: 0.72, deskPicture: "", boardCards: ["today", "weather", "system", "network", "music"],
+        ], deskSpot: "leftdown", deskColumns: 4, deskRows: 3, deskSize: 1, deskGlass: 0.72, deskPicture: "", boardCards: ["today", "weather", "system", "network", "music"],
+        callMe: "", quoteEvery: 0, quoteKind: "",
         noticeTime: 5.5, noticeFull: false, noticeMuted: [], noticeAlways: [],
         quietTimes: [30, 60, 180], quietMorning: "08:00", quietPlan: false, quietFrom: "22:00", quietTo: "07:00",
         corners: {},

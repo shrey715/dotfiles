@@ -5,18 +5,30 @@ import Quickshell
 import Quickshell.Io
 import qs
 
-// The tiles there are for the desktop, and where they are: a grid of four by three. Each has the sizes it can have, in
+// The tiles there are for the desktop, and where they are: a grid that is as large as you make it. Each has the sizes it can have, in
 // cells, and the first is the usual one.
 Singleton {
     id: root
-    readonly property int columns: 4
-    readonly property int rows: 3
+    readonly property int columns: Prefs.now.deskColumns
+    readonly property int rows: Prefs.now.deskRows
+    readonly property int cell: 168
+    readonly property int gap: 14
+    // How many cells the screen has room for
+    function most(length: real, edges: real): int { return Math.floor((length - edges + gap) / (cell + gap)); }
+    // Another size of the grid. What is in the corner it hangs in stays there, and what falls out gets another place.
+    function grow(c: int, r: int): void {
+        const dx = right ? c - columns : 0, dy = high ? 0 : r - rows;
+        const moved = list.map(t => Object.assign({}, t, { x: t.x + dx, y: t.y + dy })), fits = t => t.x >= 0 && t.y >= 0 && t.x + t.w <= c && t.y + t.h <= r;
+        const stay = moved.filter(fits);
+        for (const t of moved.filter(t => !fits(t))) for (let i = 0; i < c * r; i++) { const x = i % c, y = Math.floor(i / c), next = Object.assign({}, t, { x, y }); if (fits(next) && !stay.some(o => o.y < y + t.h && y < o.y + o.h && x < o.x + o.w && o.x < x + t.w)) { stay.push(next); break; } }
+        Prefs.change({ deskColumns: c, deskRows: r, deskTiles: stay });
+    }
     readonly property var kinds: ({
         hero: { name: "Large clock", icon: Icons.hourglass, sizes: [[4, 1], [2, 1]] },
         clock: { name: "Clock", icon: Icons.hourglass, sizes: [[2, 1], [1, 1]] }, date: { name: "Date", icon: Icons.grid, sizes: [[1, 1], [2, 2]] },
         weather: { name: "Weather", icon: Icons.partly, sizes: [[2, 1], [1, 1], [2, 2]] }, agenda: { name: "Events", icon: Icons.list, sizes: [[2, 1], [2, 2]] },
         music: { name: "Music", icon: Icons.note, sizes: [[2, 1], [2, 2], [1, 1]] }, lyrics: { name: "Lyrics", icon: Icons.even, sizes: [[2, 1]] }, sound: { name: "Visualizer", icon: Icons.sound, sizes: [[2, 1], [1, 1], [4, 1]] },
-        picture: { name: "Picture", icon: Icons.picture, sizes: [[1, 1], [2, 2]] }, system: { name: "System", icon: Icons.pulse, sizes: [[2, 1]] }, storage: { name: "Storage", icon: Icons.disk, sizes: [[2, 1]] },
+        quote: { name: "Quote", icon: Icons.page, sizes: [[2, 1], [2, 2], [4, 1], [3, 1]] }, picture: { name: "Picture", icon: Icons.picture, sizes: [[1, 1], [2, 2]] }, system: { name: "System", icon: Icons.pulse, sizes: [[2, 1]] }, storage: { name: "Storage", icon: Icons.disk, sizes: [[2, 1]] },
         usage: { name: "Screen time", icon: Icons.eye, sizes: [[2, 1], [1, 1]] },
         processor: { name: "Processor", icon: Icons.pulse, sizes: [[1, 1]] }, memory: { name: "Memory", icon: Icons.box, sizes: [[1, 1]] }, battery: { name: "Battery", icon: Icons.bolt, sizes: [[1, 1]] }, phone: { name: "Phone", icon: Icons.phone, sizes: [[1, 1]] }
     })

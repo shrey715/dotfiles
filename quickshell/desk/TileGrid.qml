@@ -11,8 +11,8 @@ Item {
     id: root
     property bool arranging: false
     property bool live: true
-    readonly property int cell: 168
-    readonly property int gap: 14
+    readonly property int cell: Tiles.cell
+    readonly property int gap: Tiles.gap
     readonly property int step: cell + gap
     implicitWidth: Tiles.columns * step - gap
     implicitHeight: Tiles.rows * step - gap
