@@ -62,6 +62,7 @@ Singleton {
             if (Prefs.now.noticeMuted.includes(n.appName) && !urgent) { n.dismiss(); return; }
             const full = Prefs.now.noticeFull && (Hyprland.focusedWorkspace?.hasFullscreen ?? false);
             if (!root.quiet && !full || urgent || Prefs.now.noticeAlways.includes(n.appName)) {
+                Glow.news(n, urgent);
                 Audio.play(urgent ? "dialog-warning" : "message-new-instant", "soundNotice");
                 Ui.show({ kind: "notification", it: n }, urgent ? 12000 : Prefs.now.noticeTime * 1000);
             }

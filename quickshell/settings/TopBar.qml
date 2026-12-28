@@ -18,6 +18,13 @@ Column {
         Level { name: "Delay"; setting: "barStay"; low: 0.1; high: 3; step: 0.1; unit: " s" }
     }
     Group {
+        title: "Lights"
+        Line { name: "Calls and alarms"; Flip { setting: "glowCall" } }
+        Line { name: "Charging"; Flip { setting: "glowCharge" } }
+        Line { name: "Timers"; Flip { setting: "glowTimer" } }
+        Line { name: "Every notification"; Flip { setting: "glowNotice" } }
+    }
+    Group {
         title: "Clock"
         Line { name: "Date"; Choice { setting: "barDate"; values: [{ text: "None", value: "" }, { text: Qt.formatDate(new Date(), "ddd d"), value: "ddd d" }, { text: Qt.formatDate(new Date(), "d MMM"), value: "d MMM" }, { text: Qt.formatDate(new Date(), "ddd d MMM"), value: "ddd d MMM" }] } }
         Line { name: "Seconds"; Flip { setting: "barSeconds" } }

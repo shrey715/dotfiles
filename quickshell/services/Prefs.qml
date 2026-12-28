@@ -16,7 +16,7 @@ Singleton {
     readonly property var parts: [
         { name: "Displays", group: "Devices", words: "monitor display resolution scale mirror rotate refresh color profile icc hdr vrr", keys: ["monitors", "colors"] },
         { name: "Brightness", group: "Devices", words: "backlight keyboard light" },
-        { name: "Sound", group: "Devices", words: "speaker microphone volume output input push to talk balance louder", keys: ["soundNotice", "soundVolume", "soundPlug", "soundStep", "soundMost", "talkKey"] },
+        { name: "Sound", group: "Devices", words: "speaker microphone volume output input push to talk balance louder lyrics", keys: ["soundNotice", "soundVolume", "soundPlug", "soundStep", "soundMost", "talkKey", "lyrics"] },
         { name: "Mouse & touchpad", group: "Devices", words: "mouse touchpad scroll speed tap click left handed", keys: ["mouseSpeed", "mouseSteady", "mouseNatural", "mouseScroll", "mouseLeft", "middlePaste", "padNatural", "padTap", "padTyping", "padScroll", "padDrag", "padLock", "padFingers", "padMiddle", "devices"] },
         { name: "Gestures", group: "Devices", words: "swipe fingers mouse buttons back forward", keys: ["gestures", "buttons"] },
         { name: "Keyboard", group: "Devices", words: "layout language repeat caps lock num", keys: ["layouts", "layoutKeys", "superAlone", "capsKey", "keyDelay", "keyRate", "numlock"] },
@@ -24,11 +24,11 @@ Singleton {
         { name: "Network", group: "Connections", words: "wifi vpn wired hotspot airplane" },
         { name: "Bluetooth", group: "Connections", words: "headphones pair" },
         { name: "Phone", group: "Connections", words: "kde connect tablet" },
-        { name: "Personalization", group: "Appearance", words: "wallpaper background cursor pointer look theme slideshow", keys: ["deskTiles", "deskPicture", "boardCards", "wallMode", "wallEvery", "wallMix", "wallNight", "wallScreens", "cursor", "cursorSize", "cursorHide", "cursorShake"] },
-        { name: "Colors", group: "Appearance", words: "accent theme look black red background text save", keys: ["ground", "ink", "tint"] },
+        { name: "Personalization", group: "Appearance", words: "wallpaper background cursor pointer look theme slideshow", keys: ["deskTiles", "deskPicture", "boardCards", "wallFade", "wallMode", "wallEvery", "wallMix", "wallNight", "wallScreens", "cursor", "cursorSize", "cursorHide", "cursorShake"] },
+        { name: "Colors", group: "Appearance", words: "accent theme look black red background text save", keys: ["ground", "ink", "tint", "tintFollows"] },
         { name: "Windows", group: "Appearance", words: "gaps border corners blur shadow focus tiling opacity", keys: ["gapIn", "gapOut", "border", "corner", "blur", "shadow", "dim", "fade", "layout", "follow", "snap", "edges", "edgeSnap", "snapStrip", "snapAssist", "snapLink"] },
         { name: "Title bars", group: "Appearance", words: "buttons close minimize maximize titlebar keep above below", keys: ["tbHeight", "tbTitle", "tbAlign", "tbSize", "tbSide", "tbDouble", "tbButtons"] },
-        { name: "Top bar", group: "Appearance", words: "clock tray status height order hide auto floating tiled", keys: ["barHeight", "barGlass", "barTitle", "barMusic", "barDate", "barSeconds", "barAway", "barAwayFree", "barStay", "barSides"] },
+        { name: "Top bar", group: "Appearance", words: "clock tray status height order hide auto floating tiled dots lights glow", keys: ["barHeight", "barGlass", "barTitle", "barMusic", "barDate", "barSeconds", "barAway", "barAwayFree", "barStay", "barSides", "glowCall", "glowCharge", "glowTimer", "glowNotice"] },
         { name: "Animations", group: "Appearance", words: "animation movement speed slide fade", keys: ["pace", "animOpen", "animClose", "animSpaces", "animWindowPace", "animSpacePace"] },
         { name: "Fonts", group: "Appearance", words: "font text size scale" },
         { name: "Night light", group: "Appearance", words: "warm evening blue", keys: ["nightOn", "nightMode", "nightFrom", "nightTo", "nightWarmth", "nightDay", "nightFade"] },
@@ -43,6 +43,7 @@ Singleton {
         { name: "Calendars", group: "Desktop", words: "events google ical ics appointment reminder", keys: ["remind"] },
         { name: "Startup & session", group: "System", words: "startup autostart session restore script", keys: ["leaveAsk", "restoreApps"] },
         { name: "Power", group: "System", words: "lock and sleep dim screen timeout suspend lid button battery charge game mode", keys: ["idleDim", "idleLock", "idleOff", "idleSleep", "lid", "powerKey", "onBattery", "onPower", "powerSplit", "acDim", "acLock", "acOff", "acSleep", "lowWarn", "lowAt", "lowDo", "pauseMusic", "gameAuto"] },
+        { name: "Screen time", group: "System", words: "usage apps hours day week", keys: ["screenTime"] },
         { name: "Encrypted folders", group: "System", words: "vault password secret private gocryptfs lock", keys: ["vaultIdle"] },
         { name: "Firewall", group: "System", words: "network security ufw ports block allow ssh" },
         { name: "Files and privacy", group: "System", words: "folders downloads recent history flatpak permission clipboard screen record capture", keys: ["keepClips", "askRecord"] },
@@ -70,8 +71,9 @@ Singleton {
         corners: {},
         barHeight: 36, barGlass: 1, barTitle: true, barMusic: true, barDate: "ddd d", barSeconds: false, barAway: "never", barAwayFree: "never", barStay: 0.6,
         barOrder: ["tray", "awake", "drives", "phone", "bluetooth", "vpn", "network", "layout", "brightness", "sound", "timer", "battery", "power"], barHide: [], barSides: null,
+        glowCall: true, glowCharge: true, glowTimer: true, glowNotice: false,
         tbHeight: 38, tbTitle: true, tbAlign: "center", tbSize: 11, tbSide: "right", tbDouble: "maximize", tbButtons: ["close", "maximize", "minimize", "above", "menu"],
-        wallMode: "one", wallEvery: 30, wallMix: true, wallNight: "", wallScreens: {},
+        tintFollows: false, screenTime: true, lyrics: true, wallFade: true, wallMode: "one", wallEvery: 30, wallMix: true, wallNight: "", wallScreens: {},
         rules: [], edgeSnap: true, snapStrip: true, snapAssist: true, snapLink: true, gestures: {}, buttons: {}, devices: {},
         spaceCount: 4, spaceNames: {}, spaceAround: false, spaceFixed: false, spaceSay: false, hiddenApps: [{ id: "spotify", name: "Spotify" }],
         animOpen: "popin", animClose: "popin", animSpaces: "slide", animWindowPace: 1, animSpacePace: 1,
@@ -170,13 +172,18 @@ Singleton {
     Process { running: true; command: ["readlink", "-f", root.home + "/.config/wallpaper.jpg"]; stdout: StdioCollector { onStreamFinished: root.wallpaper = text.trim() } }
     function hang(path: string): void {
         wallpaper = path;
+        hung();
         Quickshell.execDetached(["sh", "-c", 'ln -sfn "$1" ~/.config/wallpaper.jpg', "hang", path]);
         paper(path);
     }
     // On every screen, except the ones with a picture of their own.
+    // desk/Dissolve.qml shows the change, and has it hung then.
     function paper(path: string): void {
-        for (const s of Quickshell.screens) Quickshell.execDetached(["hyprctl", "hyprpaper", "wallpaper", `${s.name},${now.wallScreens[s.name] || path},cover`]);
+        for (const s of Quickshell.screens) { const file = now.wallScreens[s.name] || path; if (now.wallFade && now.pace > 0 && !Game.on) turned(s.name, file); else show(s.name, file); }
     }
+    signal hung
+    signal turned(monitor: string, file: string)
+    function show(monitor: string, file: string): void { Quickshell.execDetached(["hyprctl", "hyprpaper", "wallpaper", `${monitor},${file},cover`]); }
 
     // ---- Hyprland
 

@@ -10,10 +10,10 @@ import qs.services
 Column {
     id: root
     spacing: 22
-    property var walls: ({ now: "", folder: "", all: [] })
+    readonly property var walls: ({ now: Prefs.wallpaper, folder: Walls.folder, all: Walls.files })
+    Component.onCompleted: Walls.refresh()
     property var cursors: []
 
-    Process { id: look; running: true; command: [Prefs.ask, "wallpapers"]; stdout: StdioCollector { onStreamFinished: { try { root.walls = JSON.parse(text); } catch (e) {} } } }
     Process { running: true; command: [Prefs.ask, "cursors"]; stdout: StdioCollector { onStreamFinished: { try { root.cursors = JSON.parse(text); } catch (e) {} } } }
     Process {
         id: other
@@ -22,8 +22,7 @@ Column {
     }
     property var chosen: null
     function choose(then: var): void { chosen = then; other.running = true; }
-    function hang(path: string): void { walls = Object.assign({}, walls, { now: path }); Prefs.hang(path); again.restart(); }
-    Timer { id: again; interval: 600; onTriggered: look.running = true }
+    function hang(path: string): void { Prefs.hang(path); }
 
     Group {
         title: "Wallpaper"
@@ -48,6 +47,18 @@ Column {
                     Behavior on scale { NumberAnimation { duration: 90 } }
                     opacity: wall.on || over.hovered ? 1 : 0.75
                     Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+                    Button {
+                        property bool sure: false
+                        anchors { right: parent.right; top: parent.top; margins: 8 }
+                        size: 28
+                        icon: Icons.close
+                        on: sure
+                        opacity: over.hovered && root.walls.all.length > 1 ? 1 : 0
+                        visible: opacity > 0
+                        onVisibleChanged: sure = false
+                        onTapped: if (sure) Walls.drop(wall.modelData); else sure = true
+                        Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+                    }
                     HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                     TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.hang(wall.modelData) }
                 }
@@ -56,6 +67,7 @@ Column {
         Line { name: "Mode"; Choice { setting: "wallMode"; values: [{ text: "Static", value: "one" }, { text: "Slideshow", value: "slides" }, { text: "Day and night", value: "day" }] } }
         Line { visible: Prefs.now.wallMode === "slides"; name: "Interval"; Choice { setting: "wallEvery"; values: [{ text: "5 min", value: 5 }, { text: "30 min", value: 30 }, { text: "1 hour", value: 60 }, { text: "1 day", value: 1440 }] } }
         Line { visible: Prefs.now.wallMode === "slides"; name: "Shuffle"; Flip { setting: "wallMix" } }
+        Line { name: "Dissolve on change"; Flip { setting: "wallFade" } }
         Line {
             visible: Prefs.now.wallMode === "day"
             name: "Night, " + Prefs.hours.from + " to " + Prefs.hours.to
@@ -77,8 +89,8 @@ Column {
         }
         Row {
             spacing: 6
-            Pick { visible: Prefs.now.wallMode === "slides"; text: "Next"; icon: Icons.next; onTapped: { Walls.next(); again.restart(); } }
-            Pick { text: "Browse"; icon: Icons.plus; onTapped: root.choose(f => root.hang(f)) }
+            Pick { visible: Prefs.now.wallMode === "slides"; text: "Next"; icon: Icons.next; onTapped: { Walls.next(); } }
+            Pick { text: "Add"; icon: Icons.plus; onTapped: Walls.add(f => { if (f) root.hang(f); }) }
             Pick { text: "Set as login background"; icon: Icons.lock; onTapped: Launch.app(["kitty", "--title", "Login screen", "sh", "-c", '"$(readlink -f ~/.config/quickshell)/../sddm/install.sh"; read -r _'], "kitty", "") }
         }
     }

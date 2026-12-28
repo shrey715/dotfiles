@@ -12,7 +12,7 @@ Singleton {
     readonly property int rows: 3
     readonly property var kinds: ({
         clock: { name: "Clock", icon: Icons.hourglass, w: 2 }, date: { name: "Date", icon: Icons.grid, w: 1 }, weather: { name: "Weather", icon: Icons.partly, w: 1 }, agenda: { name: "Events", icon: Icons.list, w: 2 },
-        music: { name: "Music", icon: Icons.note, w: 2 }, sound: { name: "Visualizer", icon: Icons.sound, w: 2 }, picture: { name: "Picture", icon: Icons.picture, w: 1 }, storage: { name: "Storage", icon: Icons.disk, w: 2 },
+        music: { name: "Music", icon: Icons.note, w: 2 }, lyrics: { name: "Lyrics", icon: Icons.even, w: 2 }, sound: { name: "Visualizer", icon: Icons.sound, w: 2 }, picture: { name: "Picture", icon: Icons.picture, w: 1 }, storage: { name: "Storage", icon: Icons.disk, w: 2 },
         processor: { name: "Processor", icon: Icons.pulse, w: 1 }, memory: { name: "Memory", icon: Icons.box, w: 1 }, battery: { name: "Battery", icon: Icons.bolt, w: 1 }, phone: { name: "Phone", icon: Icons.phone, w: 1 }
     })
     readonly property var list: Prefs.now.deskTiles.filter(t => kinds[t.kind])

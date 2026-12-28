@@ -23,7 +23,7 @@ FloatingWindow {
         "Network": [Icons.wifi, network], "Bluetooth": [Icons.bluetooth, bluetooth], "Phone": [Icons.phone, phone],
         "Personalization": [Icons.picture, look], "Colors": [Icons.drop, colors], "Windows": [Icons.window, windows], "Title bars": [Icons.even, titles], "Top bar": [Icons.window, topbar], "Animations": [Icons.next, movement], "Workspaces": [Icons.grid, spaces], "Fonts": [Icons.letter, texts], "Night light": [Icons.warm, evening],
         "Notifications": [Icons.bell, notices], "Hot corners": [Icons.corner, corners], "Shortcuts": [Icons.keyboard, shortcuts], "Dock": [Icons.dock, dock], "Default apps": [Icons.grid, defaults], "Startup & session": [Icons.leave, startup], "Encrypted folders": [Icons.lock, vaulted], "Firewall": [Icons.wall, firewall], "Files and privacy": [Icons.folder, privacy], "Weather": [Icons.partly, weather], "Calendars": [Icons.page, calendars],
-        "Power": [Icons.bolt, power], "Region & language": [Icons.globe, region], "Accessibility": [Icons.access, access], "Backup": [Icons.box, backup], "Account": [Icons.person, you], "About": [Icons.info, about]
+        "Power": [Icons.bolt, power], "Screen time": [Icons.hourglass, usage], "Region & language": [Icons.globe, region], "Accessibility": [Icons.access, access], "Backup": [Icons.box, backup], "Account": [Icons.person, you], "About": [Icons.info, about]
     })
     readonly property var parts: Prefs.parts.map(p => ({ name: p.name, group: p.group, words: p.words, keys: p.keys, icon: looks[p.name][0], view: looks[p.name][1] }))
     readonly property var found: {
@@ -44,6 +44,7 @@ FloatingWindow {
     Component { id: network; Panel { NetworkPanel {} } }
     Component { id: bluetooth; Panel { DeviceShelf {} } }
     Component { id: phone; Panel { PhonePanel {} } }
+    Component { id: usage; TimePage {} }
     Component { id: look; Look {} }
     Component { id: colors; ColorsPage {} }
     Component { id: backup; Backup {} }

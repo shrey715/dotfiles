@@ -21,7 +21,7 @@ Rectangle {
     Loader {
         anchors.fill: parent
         enabled: !root.quiet
-        sourceComponent: ({ clock: time, weather: sky, date: day, agenda: events, music: song, processor: ring, memory: ring, battery: ring, phone: ring, storage: disks, sound: bars, picture: dots })[root.kind] ?? null
+        sourceComponent: ({ clock: time, weather: sky, date: day, agenda: events, music: song, processor: ring, memory: ring, battery: ring, phone: ring, storage: disks, sound: bars, picture: dots, lyrics: words })[root.kind] ?? null
     }
     component Press: MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor }
 
@@ -114,6 +114,13 @@ Rectangle {
             Icon { visible: !gauge.there; anchors.horizontalCenter: parent.horizontalCenter; y: 48; path: Icons.phone; size: 28; color: Theme.soft }
             Label { anchors.horizontalCenter: parent.horizontalCenter; y: 93; width: Math.min(implicitWidth, 104); text: root.kind === "phone" ? gauge.there ? gauge.phone.name : "Offline" : Tiles.kinds[root.kind].name; size: 12; color: Theme.soft }
             Press { onClicked: if (root.kind === "phone") Ui.visit("phone", ""); else if (root.kind === "battery") Ui.visit("battery", ""); else Load.shown = true }
+        }
+    }
+    Component {
+        id: words
+        Item {
+            Verse { visible: Lyrics.there; x: 22; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 44; line: 40; size: 19 }
+            Label { visible: !Lyrics.there; anchors.centerIn: parent; text: Media.title ? "No lyrics" : "No media"; size: 15; color: Theme.soft }
         }
     }
     Component {

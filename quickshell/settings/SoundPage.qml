@@ -25,6 +25,10 @@ Column {
         Line { name: "Charger"; Flip { setting: "soundPlug" } }
     }
     Group {
+        title: "Music"
+        Line { name: "Lyrics from lrclib.net"; Flip { setting: "lyrics" } }
+    }
+    Group {
         title: "Microphone"
         Line { name: "Push to talk"; Choice { setting: "talkKey"; values: [{ text: "Off", value: "" }, { text: "Right Ctrl", value: "Control_R" }, { text: "F9", value: "F9" }, { text: "F10", value: "F10" }, { text: "Pause", value: "Pause" }] } }
     }

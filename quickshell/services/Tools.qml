@@ -16,6 +16,9 @@ Singleton {
         { name: "Timers and alarms", words: "clock countdown stopwatch world time zone", icon: Icons.hourglass, run: () => { Ui.side = 1; Ui.toggle("hub", ""); } },
         { name: "Screenshot", words: "capture picture area window snip annotate draw", icon: Icons.picture, run: () => Shot.start() },
         { name: "Record screen", words: "video capture film screencast", icon: Icons.film, note: Record.on ? "On" : "", run: () => Shot.film() },
+        { name: "Wallpapers and presets", words: "background look theme picker change colors", icon: Icons.picture, run: () => Ui.toggle("walls", "") },
+        { name: "Color picker", words: "colour dropper pipette hex eyedropper", icon: Icons.drop, run: () => Dropper.copy() },
+        { name: "Screen time", words: "usage hours apps", icon: Icons.hourglass, run: () => Prefs.visit("Screen time") },
         { name: "New note", words: "sticky memo desktop", icon: Icons.page, run: () => Notes.add("", -1, -1, Ui.here) },
         { name: "Game mode", words: "play performance fps", icon: Icons.pad, note: Game.on ? "On" : "", run: () => Game.toggle() }
     ]

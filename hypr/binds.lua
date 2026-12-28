@@ -39,6 +39,8 @@ bind(mod .. " + Space", run("qs ipc call notch toggle launcher"), "Search")
 -- Notches
 bind(mod .. " + Tab", run("qs ipc call notch toggle overview"), "Workspace overview")
 bind(mod .. " + W", run("qs ipc call notch toggle overview"), "Overview")
+bind(mod .. " + SHIFT + W", run("qs ipc call notch toggle walls"), "Wallpapers and presets")
+bind(mod .. " + SHIFT + C", run("qs ipc call color pick"), "Color picker")
 bind(mod .. " + N", run("qs ipc call notch toggle hub"), "Notification center")
 bind(mod .. " + A", run("qs ipc call notch toggle control"), "Control panel")
 bind(mod .. " + G", run("qs ipc call notch toggle board"), "Dashboard")

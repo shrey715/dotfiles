@@ -17,7 +17,7 @@ Column {
 
     Rectangle {
         width: parent.width
-        height: !Media.player ? 0 : Media.playing ? 148 : 92
+        height: !Media.player ? 0 : (Media.playing ? 148 : 92) + (Lyrics.there ? 88 : 0)
         visible: height > 0
         opacity: Media.player ? 1 : 0
         radius: Theme.round
@@ -26,7 +26,8 @@ Column {
         Behavior on height { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
         Behavior on opacity { NumberAnimation { duration: 200 } }
         Player { width: parent.width; height: 92 }
-        Spectre { anchors.horizontalCenter: parent.horizontalCenter; y: 94; columns: 49; rows: 6; opacity: Media.playing ? 1 : 0; watching: Media.playing; Behavior on opacity { NumberAnimation { duration: 240 } } }
+        Verse { x: 12; y: 92; width: parent.width - 24; opacity: Lyrics.there ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 240 } } }
+        Spectre { anchors.horizontalCenter: parent.horizontalCenter; y: Lyrics.there ? 182 : 94; columns: 49; rows: 6; opacity: Media.playing ? 1 : 0; watching: Media.playing; Behavior on opacity { NumberAnimation { duration: 240 } } }
     }
 
     Item {

@@ -24,6 +24,7 @@ ShellRoot {
             Top { screen: one.modelData }
             Dock { screen: one.modelData }
             Desk { screen: one.modelData; monitor: one.modelData.name }
+            Dissolve { screen: one.modelData; monitor: one.modelData.name }
             Edge { screen: one.modelData; monitor: one.modelData.name }
             Assist { screen: one.modelData; monitor: one.modelData.name }
             WindowPopup { screen: one.modelData; monitor: one.modelData.name }
@@ -34,6 +35,8 @@ ShellRoot {
             Switcher { screen: one.modelData; monitor: one.modelData.name }
             Overview { screen: one.modelData; monitor: one.modelData.name }
             Leave { screen: one.modelData; monitor: one.modelData.name }
+            Backdrop { screen: one.modelData }
+            Gallery { screen: one.modelData; monitor: one.modelData.name }
             Finder { screen: one.modelData; monitor: one.modelData.name }
             // Made when it is opened, and gone again once it has faded out
             LazyLoader {
@@ -64,6 +67,7 @@ ShellRoot {
         function wallpaper(file: string): void { Services.Prefs.hang(file); }
         function set(name: string, value: string): void { if (name in Services.Prefs.standard) Services.Prefs.set(name, typeof Services.Prefs.standard[name] === "string" ? value : JSON.parse(value)); }
     }
+    IpcHandler { target: "color"; function pick(): void { Ui.close(); Services.Dropper.copy(); } }
     IpcHandler { target: "sound"; function step(by: int): void { Services.Audio.step(by); } function talk(on: bool): void { Services.Audio.talk(on); } }
     IpcHandler { target: "session"; function menu(): void { Ui.leave(0, ""); } function leave(): void { if (Services.Prefs.now.leaveAsk) Ui.leave(2, ""); else Services.Session.leave("logout"); } }
     // The keys for the light of the screen and of the keyboard
@@ -80,7 +84,7 @@ ShellRoot {
         function lid(state: string): void { Services.Buttons.lid(state === "closed"); }
         function button(): void { Services.Buttons.button(); }
     }
-    Component.onCompleted: { Services.Buttons.start(); Services.Walls.start(); Services.Session.start(); Services.Permit.start(); Services.Game.start(); Services.Clocks.start(); Services.Agenda.start(); Services.Tooth.start(); Services.Record.look(); }
+    Component.onCompleted: { Services.Buttons.start(); Services.Usage.start(); Services.Walls.start(); Services.Session.start(); Services.Permit.start(); Services.Game.start(); Services.Clocks.start(); Services.Agenda.start(); Services.Tooth.start(); Services.Record.look(); }
     IpcHandler {
         target: "shot"
         function start(): void { Ui.close(); Services.Shot.start(); }

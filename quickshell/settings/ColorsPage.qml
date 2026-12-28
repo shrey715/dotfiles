@@ -11,21 +11,8 @@ import qs.services
 Column {
     id: root
     spacing: 22
-    property var found: []           // colors in the wallpaper
-    Process {
-        running: Prefs.wallpaper !== ""
-        // The most colorful ones, made light enough to read on black.
-        command: ["sh", "-c", `convert "$1[0]" -resize 120x120 -modulate 100,140 +dither -colors 24 -unique-colors txt:- | grep -oE '#[0-9A-Fa-f]{6}'`, "find", Prefs.wallpaper]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const all = text.trim().split("\n").filter(Boolean).map(h => Qt.color(h)).filter(c => c.hsvSaturation > 0.35 && c.hsvValue > 0.2);
-                const out = [];
-                for (const c of all.sort((a, b) => b.hsvSaturation * b.hsvValue - a.hsvSaturation * a.hsvValue))
-                    if (!out.some(o => Math.min(Math.abs(o.hsvHue - c.hsvHue), 1 - Math.abs(o.hsvHue - c.hsvHue)) < 0.06)) out.push(Qt.hsva(c.hsvHue, Math.min(0.78, c.hsvSaturation), 0.95, 1));
-                root.found = out.slice(0, 6).map(c => String(c));
-            }
-        }
-    }
+    readonly property var found: Walls.colors
+    Component.onCompleted: Walls.sample()
 
     component Swatches: Flow {
         id: swatches
@@ -57,6 +44,7 @@ Column {
     component Own: Line {
         id: own
         property string setting
+        Button { anchors.verticalCenter: parent.verticalCenter; size: 32; icon: Icons.drop; onTapped: Dropper.pick(c => Prefs.set(own.setting, c)) }
         Field {
             code: true
             id: field
@@ -75,6 +63,8 @@ Column {
         Swatches { setting: "tint"; values: ["#f2383c", "#ff7a3d", "#f5c542", "#7ed957", "#3ddbc0", "#4ea1ff", "#9d7bff", "#ff6fb1", "#f4f4f2"] }
         Label { visible: root.found.length > 0; x: 10; text: "From wallpaper"; size: 12; color: Theme.soft }
         Swatches { visible: root.found.length > 0; setting: "tint"; values: root.found }
+        Line { name: "Pick from wallpaper"; Button { anchors.verticalCenter: parent.verticalCenter; size: 32; icon: Icons.picture; onTapped: Dropper.wall(c => Prefs.set("tint", c)) } }
+        Line { name: "Follow wallpaper"; Flip { setting: "tintFollows" } }
         Own { name: "Custom"; setting: "tint" }
     }
     Group {

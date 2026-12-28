@@ -15,6 +15,67 @@ Singleton {
     function start(): void {}
 
     function next(): void { look.running = true; }
+
+    // ---- the pictures in the folder
+
+    property var files: []
+    property string folder: ""
+    function refresh(): void { see.running = true; }
+    Process { id: see; command: [Prefs.ask, "wallpapers"]; stdout: StdioCollector { onStreamFinished: { try { const said = JSON.parse(text); root.files = said.all; root.folder = said.folder; } catch (e) {} } } }
+    // Asks for pictures and copies them there. `then` gets the first one.
+    property var then: null
+    function add(done: var): void { then = done; ask.running = true; }
+    Process {
+        id: ask
+        command: ["sh", "-c", `
+            picked=$(zenity --file-selection --multiple --separator='
+' --title="Add wallpapers" --filename="$HOME/Pictures/" --file-filter="Pictures | *.jpg *.jpeg *.png *.webp") || exit 1
+            mkdir -p "$1"; first=
+            while IFS= read -r f; do
+                [ -f "$f" ] || continue
+                name=\${f##*/}; to="$1/$name"; n=1
+                if [ "$(dirname "$f")" != "$1" ]; then
+                    while [ -e "$to" ] && ! cmp -s "$f" "$to"; do n=$((n + 1)); to="$1/\${name%.*}-$n.\${name##*.}"; done
+                    [ -e "$to" ] || cp -- "$f" "$to" || continue
+                fi
+                [ -n "$first" ] || { first=$to; printf '%s' "$to"; }
+            done <<EOF
+$picked
+EOF
+        `, "add", root.folder || Quickshell.env("HOME") + "/Pictures"]
+        stdout: StdioCollector { id: added }
+        onExited: code => { root.refresh(); const f = added.text.trim(); if (root.then) root.then(f); root.then = null; }
+    }
+    // To the trash. The one that hangs is replaced first.
+    function drop(file: string): void {
+        const rest = files.filter(f => f !== file);
+        if (!file || !rest.length) return;
+        if (file === Prefs.wallpaper) Prefs.hang(rest[Math.min(rest.length - 1, files.indexOf(file))]);
+        files = rest;
+        Quickshell.execDetached(["gio", "trash", "--", file]);
+    }
+
+    // ---- the most colorful ones in the wallpaper, made light enough to read on black
+
+    property var colors: []
+    property bool follow: false
+    function sample(): void { if (Prefs.wallpaper && !hues.running) hues.running = true; }
+    Process {
+        id: hues
+        command: ["sh", "-c", `convert "$1[0]" -resize 120x120 -modulate 100,140 +dither -colors 24 -unique-colors txt:- | grep -oE '#[0-9A-Fa-f]{6}'`, "find", Prefs.wallpaper]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const all = text.trim().split("\n").filter(Boolean).map(h => Qt.color(h)).filter(c => c.hsvSaturation > 0.35 && c.hsvValue > 0.2);
+                const out = [];
+                for (const c of all.sort((a, b) => b.hsvSaturation * b.hsvValue - a.hsvSaturation * a.hsvValue))
+                    if (!out.some(o => Math.min(Math.abs(o.hsvHue - c.hsvHue), 1 - Math.abs(o.hsvHue - c.hsvHue)) < 0.06)) out.push(Qt.hsva(c.hsvHue, Math.min(0.78, c.hsvSaturation), 0.95, 1));
+                root.colors = out.slice(0, 6).map(c => String(c));
+                if (root.follow && Prefs.now.tintFollows) Prefs.set("tint", root.colors[0] ?? Prefs.now.ink);
+                root.follow = false;
+            }
+        }
+    }
+    Connections { target: Prefs; function onHung(): void { root.colors = []; if (Prefs.now.tintFollows) root.follow = true; root.sample(); } }
     Process {
         id: look
         command: [Prefs.ask, "wallpapers"]

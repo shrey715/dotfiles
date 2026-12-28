@@ -21,7 +21,7 @@ PanelWindow {
     anchors { top: true; left: true; right: true }
     implicitHeight: screen.height
     exclusionMode: ExclusionMode.Ignore
-    readonly property bool busy: !["", "overview", "leave", "launcher", "board", "arrange"].includes(open)
+    readonly property bool busy: !["", "overview", "leave", "launcher", "board", "arrange", "walls"].includes(open)
     color: "transparent"
     WlrLayershell.namespace: "notches"
     WlrLayershell.keyboardFocus: busy ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
@@ -74,6 +74,11 @@ PanelWindow {
 
     // ---- middle: the clock, and whatever is new
 
+    Loader {
+        anchors.fill: middle
+        active: Glow.way !== "" || (item?.visible ?? false)
+        sourceComponent: Lights { way: Glow.way; value: Glow.value; corner: middle.cornerNow }
+    }
     Notch {
         id: middle
         readonly property string now: ["hub", "clips", "symbols", "keys", "clockMenu"].includes(root.open) ? root.open : Clocks.ringing.length ? "ring" : root.toast?.kind ?? "clock"
@@ -152,7 +157,7 @@ PanelWindow {
                 spacing: 12
                 leftPadding: 20
                 rightPadding: Ui.words?.choice ? 9 : 22
-                Icon { anchors.verticalCenter: parent.verticalCenter; path: Ui.words?.icon ?? ""; color: Ui.words?.alert ? Theme.alert : Theme.accent }
+                Icon { anchors.verticalCenter: parent.verticalCenter; path: Ui.words?.icon ?? ""; color: Ui.words?.tone ?? (Ui.words?.alert ? Theme.alert : Theme.accent) }
                 Label { height: 48; verticalAlignment: Text.AlignVCenter; text: Ui.words?.text ?? ""; strong: true }
                 Pick { visible: !!Ui.words?.choice; anchors.verticalCenter: parent.verticalCenter; text: Ui.words?.choice ?? ""; on: true; onTapped: { const run = Ui.words.run; Ui.toast = null; run(); } }
             }
