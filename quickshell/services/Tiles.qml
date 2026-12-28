@@ -22,6 +22,7 @@ Singleton {
         weather: { name: "Weather", icon: Icons.partly, sizes: [[2, 1], [1, 1], [2, 2]] }, agenda: { name: "Events", icon: Icons.list, sizes: [[2, 1], [2, 2]] },
         music: { name: "Music", icon: Icons.note, sizes: [[2, 1], [2, 2], [1, 1]] }, lyrics: { name: "Lyrics", icon: Icons.even, sizes: [[2, 1]] }, sound: { name: "Visualizer", icon: Icons.sound, sizes: [[2, 1], [1, 1], [4, 1]] },
         quote: { name: "Quote", icon: Icons.page, sizes: [[2, 1], [2, 2], [4, 1], [3, 1]] }, picture: { name: "Picture", icon: Icons.picture, sizes: [[1, 1], [2, 2]] }, system: { name: "System", icon: Icons.pulse, sizes: [[2, 1]] }, storage: { name: "Storage", icon: Icons.disk, sizes: [[2, 1]] },
+        year: { name: "Year", icon: Icons.grid, sizes: [[2, 1], [4, 1], [1, 1]] },
         usage: { name: "Screen time", icon: Icons.eye, sizes: [[2, 1], [1, 1]] },
         processor: { name: "Processor", icon: Icons.pulse, sizes: [[1, 1]] }, memory: { name: "Memory", icon: Icons.box, sizes: [[1, 1]] }, battery: { name: "Battery", icon: Icons.bolt, sizes: [[1, 1]] }, phone: { name: "Phone", icon: Icons.phone, sizes: [[1, 1]] }
     })
