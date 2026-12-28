@@ -28,13 +28,13 @@ Rectangle {
     Component {
         id: time
         Item {
-            Dots { anchors.horizontalCenter: parent.horizontalCenter; y: said.visible ? 28 : (parent.height - height) / 2; text: Prefs.clock(root.now); pitch: 12; dot: 10; unlit: 0.09; colon: Qt.alpha(Theme.second, root.now.getSeconds() % 2 ? 0.35 : 1) }
+            Dots { anchors.horizontalCenter: parent.horizontalCenter; y: 28; text: Prefs.clock(root.now); pitch: 12; dot: 10; unlit: 0.09; colon: Qt.alpha(Theme.second, root.now.getSeconds() % 2 ? 0.35 : 1) }
+            // With the date in a tile of its own, there is room for a greeting.
             Label {
-                id: said
-                visible: !Tiles.list.some(t => t.kind === "date")
                 x: 28
                 anchors { bottom: parent.bottom; bottomMargin: 20 }
-                text: Qt.formatDateTime(root.now, "dddd, d MMMM")
+                readonly property int hour: root.now.getHours()
+                text: !Tiles.list.some(t => t.kind === "date") ? Qt.formatDateTime(root.now, "dddd, d MMMM") : hour < 5 ? "Good night" : hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening"
                 size: 16
             }
             Press { onClicked: { Ui.side = 1; Ui.toggle("hub", ""); } }
