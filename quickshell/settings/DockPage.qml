@@ -21,6 +21,7 @@ Column {
         component Way: Choice { values: [{ text: "Never", value: "never" }, { text: "Empty desktop", value: "bare" }, { text: "Open windows", value: "room" }, { text: "Always", value: "always" }] }
         Line { name: "Tiled workspaces"; Way { setting: "dockHide" } }
         Line { name: "Floating workspaces"; Way { setting: "dockHideFree" } }
+        Level { name: "Delay"; setting: "dockStay"; low: 0.1; high: 3; step: 0.1; unit: " s" }
     }
     Group {
         title: "Click"

@@ -107,7 +107,7 @@ PanelWindow {
             Loader { id: menu; x: 10; y: 10; active: root.card === "menu" || sheet.visible && !look.active; sourceComponent: AppMenu { entry: root.about; windows: root.aboutWindows; onDone: root.closeCard() } }
             Loader { id: look; x: 10; y: 10; active: root.card === "look"; sourceComponent: Previews { entry: root.about; windows: root.aboutWindows; onDone: root.closeCard() } }
         }
-        Timer { id: late; interval: 450 }
+        Timer { id: late; interval: Prefs.now.dockStay * 1000 }
 
         Notch {
             id: body

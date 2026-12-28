@@ -39,7 +39,7 @@ PanelWindow {
         width: parent.width
         height: Theme.bar + 6
         HoverHandler { id: touch; onHoveredChanged: if (!hovered) late.restart(); else if (!root.busy) root.out = true }
-        Timer { id: late; interval: 600; onTriggered: if (!touch.hovered && !root.busy) root.out = false }
+        Timer { id: late; interval: Prefs.now.barStay * 1000; onTriggered: if (!touch.hovered && !root.busy) root.out = false }
     }
     Item { id: strip; width: parent.width; height: 3 }
 

@@ -15,6 +15,7 @@ Column {
         component Way: Choice { values: [{ text: "Never", value: "never" }, { text: "Empty desktop", value: "bare" }, { text: "Open windows", value: "room" }, { text: "Always", value: "always" }] }
         Line { name: "Tiled workspaces"; Way { setting: "barAway" } }
         Line { name: "Floating workspaces"; Way { setting: "barAwayFree" } }
+        Level { name: "Delay"; setting: "barStay"; low: 0.1; high: 3; step: 0.1; unit: " s" }
     }
     Group {
         title: "Clock"
