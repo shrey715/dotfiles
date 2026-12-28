@@ -11,11 +11,13 @@ Loader {
     opacity: shown ? 1 : 0
     scale: shown ? 1 : 0.97
     transformOrigin: Item.Top
+    // It goes by the value it is on its way to: `shown` would still be the old one when the animation starts.
     Behavior on opacity {
+        id: fade
         SequentialAnimation {
-            PauseAnimation { duration: root.shown ? 90 : 0 }
-            NumberAnimation { duration: root.shown ? 260 : 150; easing.type: Easing.InOutQuad }
+            PauseAnimation { duration: fade.targetValue ? 90 : 0 }
+            NumberAnimation { duration: fade.targetValue ? 260 : 80; easing.type: fade.targetValue ? Easing.InOutQuad : Easing.OutQuad }
         }
     }
-    Behavior on scale { NumberAnimation { duration: root.shown ? 380 : 200; easing.type: Easing.OutCubic } }
+    Behavior on scale { id: grow; NumberAnimation { duration: grow.targetValue === 1 ? 380 : 200; easing.type: Easing.OutCubic } }
 }

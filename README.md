@@ -33,6 +33,7 @@ My Hyprland desktop: black, white and one red, with dot-matrix clocks, bars and 
 - **ZapFast** (WhatsApp) in the same colors. Choose Messages in its settings under Appearance: `zapfast/make` gives a copy of the program other colors for it, and the installed one stays as it is. `Dots` in the list of themes is the same without the round bubbles and floating buttons
 - **Discord** as black glass, with a theme for BetterDiscord and a start script that keeps BetterDiscord in place when Discord updates
 - **`updates`** in a terminal, for apt and Flatpak
+- **A top bar and a dock that hide**, each in its own way on tiled and on floating workspaces. The edge of the screen brings them back
 - **Floating or tiled**, for each workspace. Floating windows have title bars with buttons to close, maximize, minimize and keep above. Super + arrows puts them in halves and quarters, Super + Home keeps one above the others and Super + End below
 - **Shake the pointer** and it grows, so you can find it
 - **Tabs**: several windows in one place with Super + Y

@@ -11,11 +11,16 @@ Column {
     spacing: 22
     Group {
         Level { name: "Size"; setting: "dockSize"; low: 28; high: 72; step: 2 }
-        Line { name: "Auto-hide"; Choice { setting: "dockHide"; values: [{ text: "With open windows", value: "room" }, { text: "Always", value: "always" }, { text: "Never", value: "never" }] } }
         Line { name: "Magnify on hover"; Flip { setting: "dockGrow" } }
         Line { name: "Window previews"; Flip { setting: "dockPreviews" } }
         Line { name: "Show unpinned apps"; Flip { setting: "dockOthers" } }
         Line { name: "Current workspace only"; Flip { setting: "dockHere" } }
+    }
+    Group {
+        title: "Auto-hide"
+        component Way: Choice { values: [{ text: "Never", value: "never" }, { text: "Empty desktop", value: "bare" }, { text: "Open windows", value: "room" }, { text: "Always", value: "always" }] }
+        Line { name: "Tiled workspaces"; Way { setting: "dockHide" } }
+        Line { name: "Floating workspaces"; Way { setting: "dockHideFree" } }
     }
     Group {
         title: "Click"

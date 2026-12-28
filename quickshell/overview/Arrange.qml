@@ -157,13 +157,12 @@ PanelWindow {
                     }
                     Rectangle {
                         visible: root.page === "bar"
-                        width: 456; height: 188; radius: 26
+                        width: 456; height: 142; radius: 26
                         color: Theme.card
                         Column {
                             x: 8; y: 6; width: parent.width - 16
                             Level { wide: 300; name: "Height"; setting: "barHeight"; low: 28; high: 48; step: 2 }
                             Level { wide: 300; name: "Opacity"; setting: "barGlass"; low: 0; high: 1; step: 0.05 }
-                            Line { name: "Hide on empty desktop"; Flip { setting: "barTuck" } }
                             Line { name: "Seconds"; Flip { setting: "barSeconds" } }
                         }
                     }

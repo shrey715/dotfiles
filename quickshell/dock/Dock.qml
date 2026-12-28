@@ -36,8 +36,7 @@ PanelWindow {
         }
         return found;
     }
-    readonly property bool roomy: !(Hyprland.monitorFor(screen)?.activeWorkspace?.toplevels.values.length)
-    property bool shown: !(Ui.open === "arrange" && Ui.screen === screen.name) && (Prefs.now.dockHide === "never" || Prefs.now.dockHide === "room" && roomy || near.hovered || late.running || from >= 0 || card !== "" || board)
+    property bool shown: !(Ui.open === "arrange" && Ui.screen === screen.name) && (!Hide.now(Hide.dock(screen), screen) || near.hovered || late.running || from >= 0 || card !== "" || board)
     readonly property int size: Prefs.now.dockSize
     readonly property int grown: Prefs.now.dockGrow ? Math.round(size * 1.32) : size
 

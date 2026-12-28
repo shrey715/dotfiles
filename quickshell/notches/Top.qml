@@ -26,21 +26,27 @@ PanelWindow {
     WlrLayershell.namespace: "notches"
     WlrLayershell.keyboardFocus: busy ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
-    // With no windows the desktop shows the time itself, so the notches tuck away.
-    // They come back while something is open, or when the pointer touches the top edge.
-    readonly property bool bare: !(Hyprland.monitorFor(screen)?.activeWorkspace?.toplevels.values.length)
-    readonly property bool tucked: open === "arrange" || Prefs.now.barTuck && bare && !open && !touch.hovered && !late.running
+    // The bar can hide, and the pointer at the top edge brings it out. A panel that opens by a key only brings its own
+    // notch, and one that closes shrinks into the bar before that slides away. While a panel is open, the other notches
+    // stay the way they were.
+    readonly property bool hides: Hide.now(Hide.bar(screen), screen)
+    property bool out: false
+    readonly property bool tucked: open === "arrange" || hides && !out
+    function rests(notch: Item): bool { return notch.height < Theme.bar + 2; }
+    onBusyChanged: if (!busy) late.restart()
+    onHidesChanged: out = hides && touch.hovered
     Item {
-        anchors.fill: parent
-        HoverHandler { id: touch; onHoveredChanged: if (!hovered) late.restart() }
-        Timer { id: late; interval: 600 }
+        width: parent.width
+        height: Theme.bar + 6
+        HoverHandler { id: touch; onHoveredChanged: if (!hovered) late.restart(); else if (!root.busy) root.out = true }
+        Timer { id: late; interval: 600; onTriggered: if (!touch.hovered && !root.busy) root.out = false }
     }
     Item { id: strip; width: parent.width; height: 3 }
 
     MouseArea { id: beside; anchors.fill: parent; enabled: root.busy; acceptedButtons: Qt.AllButtons; onPressed: Ui.close() }
     mask: Region {
         Region { item: root.busy ? beside : null }
-        Region { item: root.bare ? strip : null }
+        Region { item: root.hides ? strip : null }
         Region { item: left }
         Region { item: middle }
         Region { item: right }
@@ -54,7 +60,7 @@ PanelWindow {
         readonly property Item view: ({ window: windowMenu })[root.open]?.item ?? null
         readonly property bool big: root.open === "window"
         x: Theme.edge
-        y: root.tucked || !big && !Prefs.sides.left.length ? -Theme.bar - 6 : 0
+        y: !big && root.rests(left) && (root.tucked || !Prefs.sides.left.length) ? -Theme.bar - 6 : 0
         Behavior on y { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
         bodyWidth: big ? (view?.width ?? 300) + Theme.pad * 2 : start.width + 14
         bodyHeight: big ? (view?.height ?? 200) + Theme.bar + Theme.pad : Theme.bar
@@ -74,7 +80,7 @@ PanelWindow {
         readonly property Item view: ({ hub, clips, symbols, keys, clockMenu, level, words, gauge, track, ring, notification: notice })[now]?.item ?? null
         readonly property int around: ["hub", "keys", "clockMenu"].includes(now) ? Theme.pad : 0
         anchors.horizontalCenter: parent.horizontalCenter
-        y: now === "clock" && (root.tucked || !Prefs.sides.middle.length && !Record.on) ? -Theme.bar - 6 : 0
+        y: now === "clock" && root.rests(middle) && (root.tucked || !Prefs.sides.middle.length && !Record.on) ? -Theme.bar - 6 : 0
         Behavior on y { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
         bodyWidth: now === "clock" ? clock.width + 28 : (view?.width ?? 300) + around * 2
         bodyHeight: now === "clock" ? Theme.bar : (view?.height ?? Theme.bar) + around * 2
@@ -90,7 +96,7 @@ PanelWindow {
             height: Theme.bar
             spacing: 3
             opacity: middle.now === "clock" ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+            Behavior on opacity { id: tick; SequentialAnimation { PauseAnimation { duration: tick.targetValue ? 100 : 0 } NumberAnimation { duration: tick.targetValue ? Theme.fast : 80 } } }
             // While a video is made there is a way to end it, whatever you put in the bar.
             BarPiece { kind: "record"; monitor: root.monitor; visible: Record.on && ![...Prefs.sides.left, ...Prefs.sides.middle, ...Prefs.sides.right].includes("record") }
             Repeater { model: Prefs.sides.middle; BarPiece { required property string modelData; kind: modelData; monitor: root.monitor; sits: middle.now === "clock" } }
@@ -109,6 +115,7 @@ PanelWindow {
                     "line",
                     { icon: Icons.clip, text: "Clipboard", key: "Super V", run: () => Qt.callLater(Ui.toggle, "clips", root.monitor) },
                     { icon: Icons.free, text: "Floating workspace", key: "Super T", run: () => Quickshell.execDetached(["hyprctl", "eval", 'require("free")()']) },
+                    { icon: Icons.up, text: "Auto-hide", key: "Super Shift B", on: Hide.on, run: () => Hide.flip() },
                     { icon: Icons.cog, text: "Settings", key: "Super I", run: () => Prefs.shown = true },
                     { icon: Icons.list, text: "Keyboard shortcuts", key: "Super /", run: () => Qt.callLater(Ui.toggle, "keys", root.monitor) },
                     { icon: Icons.again, text: "Restart shell", run: () => Quickshell.execDetached(["systemctl", "--user", "restart", "quickshell"]) }
@@ -179,7 +186,7 @@ PanelWindow {
         readonly property bool big: ["control", "statusMenu", "tray"].includes(root.open)
         readonly property Item view: ({ control, statusMenu, tray: trayMenu })[root.open]?.item ?? null
         anchors { right: parent.right; rightMargin: Theme.edge }
-        y: root.tucked || !big && !Prefs.sides.right.length ? -Theme.bar - 6 : 0
+        y: !big && root.rests(right) && (root.tucked || !Prefs.sides.right.length) ? -Theme.bar - 6 : 0
         Behavior on y { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
         bodyWidth: big ? Math.max(view?.width ?? 0, 272) + Theme.pad * 2 : status.width + 20
         bodyHeight: big ? (view?.implicitHeight ?? 200) + Theme.bar + Theme.pad : Theme.bar

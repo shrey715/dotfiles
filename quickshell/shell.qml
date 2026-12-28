@@ -91,6 +91,7 @@ ShellRoot {
         target: "notch"
         function toggle(name: string): void { Ui.toggle(name, ""); }
         function close(): void { Ui.close(); }
+        function hide(): void { Services.Hide.flip(); }
         function arrange(what: string): void { Ui.arrange(what, ""); }
         function clear(): void { Services.Notifs.clear(); }
         function say(icon: string, text: string): void { Ui.show({ kind: "words", icon: Icons[icon] ?? Icons.bell, text }, 1800); }

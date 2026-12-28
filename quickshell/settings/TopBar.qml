@@ -9,7 +9,12 @@ Column {
         Line { name: "Pieces"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Arrange"; icon: Icons.sliders; onTapped: { Prefs.shown = false; Ui.arrange("bar", ""); } } }
         Level { name: "Height"; setting: "barHeight"; low: 28; high: 48; step: 2 }
         Level { name: "Opacity"; setting: "barGlass"; low: 0; high: 1; step: 0.05 }
-        Line { name: "Hide on empty desktop"; Flip { setting: "barTuck" } }
+    }
+    Group {
+        title: "Auto-hide"
+        component Way: Choice { values: [{ text: "Never", value: "never" }, { text: "Empty desktop", value: "bare" }, { text: "Open windows", value: "room" }, { text: "Always", value: "always" }] }
+        Line { name: "Tiled workspaces"; Way { setting: "barAway" } }
+        Line { name: "Floating workspaces"; Way { setting: "barAwayFree" } }
     }
     Group {
         title: "Clock"

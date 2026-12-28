@@ -52,6 +52,8 @@ local last = io.open(file)
 if last then
     for line in last:lines() do local id = tonumber(line); if id then free[id] = true; calm(id, true) end end
     last:close()
+else
+    keep() -- so that the bar and the dock can watch it from the start
 end
 
 -- The one you choose with the keyboard comes to the front. After a click Hyprland does that itself.

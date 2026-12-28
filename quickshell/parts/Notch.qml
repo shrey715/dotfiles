@@ -20,8 +20,21 @@ Item {
     width: bodyWidth
     height: bodyHeight
 
-    Behavior on width { NumberAnimation { duration: root.quick ? 220 : Theme.slow; easing.type: Easing.OutQuint } }
-    Behavior on height { NumberAnimation { duration: root.quick ? 220 : Theme.slow; easing.type: Easing.OutQuint } }
+    // A panel that closes is empty before it shrinks, so nothing sticks out of its corners.
+    Behavior on width {
+        id: broad
+        SequentialAnimation {
+            PauseAnimation { duration: broad.targetValue < root.width - 40 && root.height > Theme.bar + 40 ? 80 : 0 }
+            NumberAnimation { duration: root.quick ? 220 : Theme.slow; easing.type: Easing.OutQuint }
+        }
+    }
+    Behavior on height {
+        id: tall
+        SequentialAnimation {
+            PauseAnimation { duration: tall.targetValue < root.height - 40 ? 80 : 0 }
+            NumberAnimation { duration: root.quick ? 220 : Theme.slow; easing.type: Easing.OutQuint }
+        }
+    }
     Behavior on glass { NumberAnimation { duration: 240 } }
     Behavior on corner { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutQuint } }
 
