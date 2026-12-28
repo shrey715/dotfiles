@@ -416,7 +416,7 @@ if hl.plugin.hyprbars then
     -- Apps on the engine of Chrome (VS Code, Discord, Spotify), or on libadwaita of GNOME, bring a bar.
     local function guess(window)
         local name = window.class:lower()
-        for _, known in ipairs({ "^org%.gnome", "remmina", "quickshell", "jetbrains", "steam", "firefox", "^crx_", "portal%-gtk" }) do if name:find(known) then return true end end
+        for _, known in ipairs({ "^org%.gnome", "remmina", "quickshell", "jetbrains", "steam", "firefox", "^crx_" }) do if name:find(known) then return true end end
         local maps = io.open("/proc/" .. window.pid .. "/maps")
         if not maps then return false end
         local folder

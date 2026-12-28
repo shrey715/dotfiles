@@ -66,6 +66,9 @@ hl.window_rule({ name = "maximized", match = { tag = "max" }, rounding = 0, bord
 hl.window_rule({ name = "float-files-dialogs", match = { class = "^(thunar|Thunar)$", title = "^(File Operation Progress|Rename.*|Confirm.*)$" }, float = true, center = true })
 hl.window_rule({ name = "discord-setup", match = { title = "^Discord Setup$" }, float = true, center = true, size = { 360, 420 } })
 
+-- Spotify paints a solid ground behind its page, so the glass has to come from here. Solid in full screen.
+hl.window_rule({ name = "spotify-glass", match = { class = "^(spotify|Spotify)$" }, opacity = "0.82 0.82 1" })
+
 -- Dragging out of an Xwayland app opens an invisible window that would take the focus.
 hl.window_rule({
     name  = "xwayland-drags",

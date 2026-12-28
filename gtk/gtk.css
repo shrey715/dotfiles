@@ -57,6 +57,22 @@ menubar > menuitem { box-shadow: none; }
 menuitem { border-radius: 9px; padding: 6px 10px; }
 menuitem:hover { background-color: @dots_line; color: @dots_ink; }
 
+/* Xfce's dialogs always bring a header with the title and a cross. Hyprland's bar has both, so it is folded away. */
+dialog > headerbar.titlebar { min-height: 0; padding: 0; margin: 0 0 -17px 0; opacity: 0; }
+dialog > headerbar.titlebar label { font-size: 1px; padding: 0; margin: 0; }
+dialog > headerbar.titlebar button { min-height: 0; min-width: 0; padding: 0; margin: 0; border: none; }
+dialog > headerbar.titlebar separator { min-height: 0; margin: 0; }
+
+/* Tabs: a row of pills, the open one white */
+notebook, notebook > header, notebook > stack { background-color: @dots_ground; background-image: none; border: none; box-shadow: none; }
+notebook > header { background-color: @dots_card; border-radius: 19px; padding: 4px; margin-bottom: 8px; }
+notebook > header > tabs { margin: 0; }
+notebook > header tab { background-color: transparent; background-image: none; border: none; box-shadow: none; outline: none; border-radius: 15px; margin: 0; padding: 4px 14px; min-height: 22px; color: @dots_soft; }
+notebook > header tab:hover { background-color: @dots_raised; color: @dots_ink; }
+notebook > header tab:checked { background-color: @dots_ink; color: @dots_ground; }
+notebook > header tab label { color: inherit; }
+frame > border { border-color: @dots_raised; border-radius: 12px; }
+
 scrollbar, scrollbar trough { background-color: transparent; border: none; }
 scrollbar slider { background-color: @dots_line; border-radius: 6px; min-width: 6px; min-height: 40px; }
 scrollbar slider:hover { background-color: @dots_soft; }
