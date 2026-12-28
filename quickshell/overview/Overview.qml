@@ -11,7 +11,8 @@ import qs.services
 
 // Two levels. First every workspace, with live pictures of its windows. A click goes into one and spreads
 // its windows out. A click on a window goes to it. Escape goes one level back up. The second level also opens by itself
-// for the workspace you are on: then its windows fly from where they are, and Escape closes it.
+// for the workspace you are on: then its windows fly from where they are, and Escape closes it. Typing finds windows on
+// every workspace, and the last cell is for a new one.
 PanelWindow {
     id: root
     required property string monitor
@@ -22,7 +23,17 @@ PanelWindow {
 
     readonly property var spaces: Hyprland.workspaces.values.filter(w => !w.name.startsWith("special") && w.monitor?.name === monitor)
     readonly property var space: spaces.find(w => w.name === inside) ?? null
-    readonly property var windows: ordered(space)
+    property string typed: ""
+    readonly property bool deep: inside !== "" || typed !== ""       // the second level, with windows
+    readonly property var windows: typed ? found : ordered(space)
+    readonly property var found: {
+        const words = shownTyped.toLowerCase().split(" ").filter(Boolean);
+        if (!words.length) return [];
+        const says = w => (w.title + " " + (w.lastIpcObject?.class ?? "") + " " + (Apps.entry(w.lastIpcObject?.class ?? "")?.name ?? "")).toLowerCase();
+        return Hyprland.toplevels.values.filter(w => w.lastIpcObject?.size && w.wayland && (!w.workspace?.name.startsWith("special") || w.workspace.name === "special:minimized") && words.every(x => says(w).includes(x))).slice(0, 12);
+    }
+    // The first number that no workspace has
+    readonly property string fresh: { const all = Hyprland.workspaces.values.map(w => w.id); let n = 1; while (all.includes(n)) n++; return String(n); }
     // The way they lie on the screen, row by row, so that none has to cross another when they spread out
     function ordered(space: var): var {
         const all = (space?.toplevels.values ?? []).filter(w => w.lastIpcObject?.size), across = Math.max(1, Math.ceil(Math.sqrt(all.length)));
@@ -54,6 +65,8 @@ PanelWindow {
         direct = Ui.page === "windows" && here !== undefined && here.toplevels.values.length > 0;
         inside = "";
         shownInside = "";
+        typed = "";
+        shownTyped = "";
         at = Math.max(0, spaces.findIndex(w => w.active));
         if (direct) { inside = here.name; at = Math.max(0, windows.findIndex(w => w.activated)); }
         fly.stop();
@@ -71,19 +84,21 @@ PanelWindow {
             root.inside = Ui.page === "windows" && here?.toplevels.values.length ? here.name : "";
         }
     }
-    function up(): void { if (direct || !inside) Ui.close(); else inside = ""; }
+    function up(): void { if (typed) typed = ""; else if (direct || !inside) Ui.close(); else inside = ""; }
     property string shownInside: ""        // keeps the last one while it fades
-    onInsideChanged: { if (inside) { shownInside = inside; at = 0; } else at = Math.max(0, spaces.findIndex(w => w.name === shownInside)); }
+    property string shownTyped: ""
+    onTypedChanged: { if (typed) { shownTyped = typed; at = 0; spread.part = 1; } else if (inside) shownTyped = ""; else at = Math.max(0, spaces.findIndex(w => w.active)); }
+    onInsideChanged: { if (inside) shownTyped = ""; if (inside) { shownInside = inside; at = 0; } else at = Math.max(0, spaces.findIndex(w => w.name === shownInside)); }
 
     function dispatch(what: string): void { Quickshell.execDetached(["hyprctl", "dispatch", what]); }
     function address(window: var): string { return "address:0x" + window.address.replace(/^0x/, ""); }
     // This window holds the keyboard. When it lets go, Hyprland returns to the window from before, and to its workspace.
     // So the way to the chosen one starts a moment later.
-    property string way: ""
-    Timer { id: free; interval: 50; onTriggered: { root.dispatch(root.way); root.way = ""; } }
-    function leave(to: string): void { way = to; Ui.close(); free.restart(); }
-    function goTo(window: var): void { leave(`hl.dsp.focus({ window = "${address(window)}" })`); }
-    function goIn(name: string): void { leave(`hl.dsp.focus({ workspace = ${Prefs.q(name)} })`); }
+    property var way: null
+    Timer { id: free; interval: 50; onTriggered: { root.way?.(); root.way = null; } }
+    function leave(to: var): void { way = to; Ui.close(); free.restart(); }
+    function goTo(window: var): void { leave(window.workspace?.name === "special:minimized" ? () => Tasks.back(window) : () => dispatch(`hl.dsp.focus({ window = "${address(window)}" })`)); }
+    function goIn(name: string): void { leave(() => dispatch(`hl.dsp.focus({ workspace = ${Prefs.q(name)} })`)); }
 
     Item {
         id: all
@@ -92,23 +107,26 @@ PanelWindow {
         Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad; onRunningChanged: if (!running && !root.on) root.alive = false } }
 
         Rectangle { anchors.fill: parent; color: Theme.ground; opacity: 0.86 }
-        MouseArea { anchors.fill: parent; onClicked: root.up(); onWheel: wheel => { if (wheel.angleDelta.y > 0 && root.inside) root.up(); } }
+        MouseArea { anchors.fill: parent; onClicked: root.up(); onWheel: wheel => { if (wheel.angleDelta.y > 0 && root.deep) root.up(); } }
 
         Item {
             id: keys
             focus: true
             Keys.onPressed: event => {
-                const count = root.inside ? root.windows.length : root.spaces.length, across = root.inside ? spread.across : level.across;
+                const count = root.deep ? root.windows.length : root.spaces.length + 1, across = root.deep ? spread.across : level.across;
                 const step = ({ [Qt.Key_Left]: -1, [Qt.Key_Right]: 1, [Qt.Key_Up]: -across, [Qt.Key_Down]: across })[event.key];
                 if (step !== undefined) root.at = Math.max(0, Math.min(count - 1, root.at + step));
                 else if (event.key === Qt.Key_Tab && count) root.at = (root.at + 1) % count;
                 else if (event.key === Qt.Key_Escape) root.up();
+                else if (event.key === Qt.Key_Backspace && root.typed) root.typed = event.modifiers & Qt.ControlModifier ? "" : root.typed.slice(0, -1);
                 else if (event.key === Qt.Key_Backspace && root.inside) root.up();
                 else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-                    if (root.inside) { if (root.windows[root.at]) root.goTo(root.windows[root.at]); }
+                    if (root.deep) { if (root.windows[root.at]) root.goTo(root.windows[root.at]); }
                     else if (root.spaces[root.at]?.toplevels.values.length) root.inside = root.spaces[root.at].name;
                     else if (root.spaces[root.at]) root.goIn(root.spaces[root.at].name);
-                } else if (event.key >= Qt.Key_1 && event.key <= Qt.Key_9) root.goIn(event.text);
+                    else if (root.at === root.spaces.length) root.goIn(root.fresh);
+                } else if (!root.typed && event.key >= Qt.Key_1 && event.key <= Qt.Key_9) root.goIn(event.text);
+                else if (event.text && event.text >= " " && event.text !== "\x7f" && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) && (root.typed || event.text.trim())) root.typed += event.text;
                 else return;
                 event.accepted = true;
             }
@@ -120,17 +138,18 @@ PanelWindow {
             id: level
             readonly property int across: Math.ceil(Math.sqrt(root.spaces.length))
             readonly property int down: Math.max(1, Math.ceil(root.spaces.length / Math.max(1, across)))
-            readonly property real wide: Math.min((root.width - 160 - (across - 1) * spacing) / Math.max(1, across), (root.height - 150 - (down - 1) * spacing) / down * root.width / root.height)
+            readonly property real wide: Math.min((root.width - 160 - (across - 1) * spacing) / Math.max(1, across), (root.height - 210 - (down - 1) * spacing) / down * root.width / root.height)
             readonly property real shrink: wide / root.width
             // Which one a dragged window is over
             property string over: ""
-            anchors.centerIn: parent
+            property bool carrying: false
+            anchors { centerIn: parent; verticalCenterOffset: -30 }
             columns: Math.max(1, across)
             spacing: 26
-            enabled: !root.inside
-            opacity: root.inside ? 0 : 1
+            enabled: !root.deep
+            opacity: root.deep ? 0 : 1
             visible: opacity > 0
-            scale: root.inside ? 1.25 : root.on ? 1 : 1.06
+            scale: root.deep ? 1.25 : root.on ? 1 : 1.06
             Behavior on opacity { enabled: !root.direct; NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
             Behavior on scale { enabled: !root.direct; NumberAnimation { duration: 340; easing.type: Easing.OutCubic } }
 
@@ -192,6 +211,7 @@ PanelWindow {
                                 target: null
                                 onActiveChanged: {
                                     cell.held = active;
+                                    level.carrying = active;
                                     if (active) return;
                                     if (level.over && level.over !== cell.modelData.name) {
                                         root.dispatch(`hl.dsp.window.move({ workspace = ${Prefs.q(level.over)}, follow = false, window = "${root.address(win.modelData)}" })`);
@@ -202,7 +222,8 @@ PanelWindow {
                                 onCentroidChanged: {
                                     if (!active) return;
                                     const p = win.mapToItem(level, centroid.position.x, centroid.position.y);
-                                    level.over = level.childAt(p.x, p.y)?.modelData?.name ?? "";
+                                    const q = extra.mapFromItem(level, p.x, p.y);
+                                    level.over = extra.contains(q) ? root.fresh : level.childAt(p.x, p.y)?.modelData?.name ?? "";
                                 }
                             }
                         }
@@ -220,6 +241,26 @@ PanelWindow {
                 }
             }
         }
+        // One more: a click goes there, and a window can be dropped on it.
+        Rectangle {
+            id: extra
+            readonly property bool lit: level.over === root.fresh
+            readonly property bool chosen: root.at === root.spaces.length
+            anchors { horizontalCenter: parent.horizontalCenter; top: level.bottom; topMargin: 26 }
+            width: level.carrying ? Math.min(level.width, 640) : 150
+            height: 52
+            radius: 26
+            opacity: level.opacity
+            visible: opacity > 0
+            enabled: level.enabled
+            color: lit ? Theme.second : Theme.card
+            border { width: 2; color: chosen && !lit ? Theme.ink : "transparent" }
+            Behavior on width { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+            Behavior on color { ColorAnimation { duration: Theme.fast } }
+            Icon { anchors.centerIn: parent; path: Icons.plus; size: 24; color: extra.lit ? Theme.ground : extra.chosen ? Theme.ink : Theme.soft }
+            HoverHandler { cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered) root.at = root.spaces.length }
+            TapHandler { onTapped: root.goIn(root.fresh) }
+        }
         // Once at once, and once when Hyprland has finished moving things.
         Timer { id: again; property int left: 0; interval: 160; repeat: true; onRunningChanged: if (running) left = 3; onTriggered: { Hyprland.refreshToplevels(); if (!--left) stop(); } }
 
@@ -227,14 +268,14 @@ PanelWindow {
 
         Item {
             id: spread
-            readonly property var windows: root.ordered(root.spaces.find(w => w.name === root.shownInside))
+            readonly property var windows: root.shownTyped ? root.found : root.ordered(root.spaces.find(w => w.name === root.shownInside))
             readonly property int across: Math.max(1, Math.ceil(Math.sqrt(windows.length)))
             readonly property int down: Math.max(1, Math.ceil(windows.length / across))
             anchors { fill: parent; margins: 80; topMargin: 110; bottomMargin: 90 }
-            enabled: root.inside !== ""
-            opacity: root.inside ? 1 : 0
+            enabled: root.deep
+            opacity: root.deep ? 1 : 0
             visible: opacity > 0
-            scale: root.inside ? 1 : 0.86
+            scale: root.deep ? 1 : 0.86
             Behavior on opacity { enabled: !root.direct; NumberAnimation { duration: 220; easing.type: Easing.InOutQuad } }
             Behavior on scale { enabled: !root.direct; NumberAnimation { duration: 340; easing.type: Easing.OutCubic } }
             // From 0, where the windows are on the workspace, to 1, spread out
@@ -245,8 +286,10 @@ PanelWindow {
                 anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.top; bottomMargin: 26 }
                 spacing: 14
                 opacity: spread.part
-                Dots { anchors.verticalCenter: parent.verticalCenter; text: root.shownInside; pitch: 5; dot: 4; unlit: 0 }
-                Label { anchors.verticalCenter: parent.verticalCenter; text: spread.windows.length + (spread.windows.length === 1 ? " window" : " windows"); size: 15; color: Theme.soft }
+                Dots { visible: !root.shownTyped; anchors.verticalCenter: parent.verticalCenter; text: root.shownInside; pitch: 5; dot: 4; unlit: 0 }
+                Icon { visible: root.shownTyped !== ""; anchors.verticalCenter: parent.verticalCenter; path: Icons.search; size: 20 }
+                Label { visible: root.shownTyped !== ""; anchors.verticalCenter: parent.verticalCenter; text: root.shownTyped; size: 22; strong: true }
+                Label { anchors.verticalCenter: parent.verticalCenter; text: !spread.windows.length ? "No results" : spread.windows.length + (spread.windows.length === 1 ? " window" : " windows"); size: 15; color: Theme.soft }
             }
 
             Repeater {
