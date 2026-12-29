@@ -103,7 +103,7 @@ ShellRoot {
         function lid(state: string): void { Services.Buttons.lid(state === "closed"); }
         function button(): void { Services.Buttons.button(); }
     }
-    Component.onCompleted: { Services.Buttons.start(); Services.Usage.start(); Services.Walls.start(); Services.Flavors.start(); Services.Idle.start(); Services.Session.start(); Services.Permit.start(); Services.Game.start(); Services.Clocks.start(); Services.Agenda.start(); Services.Tooth.start(); Services.Swipe.start(); Services.Flights.start(); Services.Record.look(); }
+    Component.onCompleted: { Services.Buttons.start(); Services.Usage.start(); Services.Walls.start(); Services.Flavors.start(); Services.Idle.start(); Services.Session.start(); Services.Permit.start(); Services.Game.start(); Services.Clocks.start(); Services.Agenda.start(); Services.Tooth.start(); Services.Flights.start(); Services.Record.look(); }
     IpcHandler {
         target: "shot"
         function start(): void { Ui.close(); Services.Shot.start(); }
@@ -115,7 +115,7 @@ ShellRoot {
         target: "notch"
         function toggle(name: string): void { Ui.press(name); }
         function browse(what: string): void { Ui.browse(what === "presets" ? 1 : 0); }
-        function survey(what: string): void { Ui.pressed = true; Ui.survey(what === "windows" ? "windows" : "", ""); Ui.pressed = false; }
+        function survey(what: string): void { Ui.survey(what === "windows" ? "windows" : "", ""); }
         function close(): void { Ui.close(); }
         function hide(): void { Services.Hide.flip(); }
         function arrange(what: string): void { Ui.arrange(what, ""); }

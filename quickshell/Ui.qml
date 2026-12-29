@@ -52,18 +52,9 @@ Singleton {
     function browse(what: int): void { shelf = what; open = ""; toggle("walls", ""); }
     // The overview of all workspaces, or with "windows" of the one you are on. Asking for the other one goes there.
     function survey(what: string, on: string): void {
-        const where = on || here;
-        if (open === "overview" && screen === where) { if (page === what) close(); else page = what; return; }
-        page = what;
-        screen = where;
-        keyed = pressed;
-        toast = null;
-        open = "overview";
+        if (open !== "overview" || screen !== (on || here) || page === what) toggle("overview", on);
+        if (open === "overview") page = what;
     }
-    // While your fingers pull it (services/Swipe.qml): how far it is open, from 0 to 1. Without them this is -1.
-    property real pull: -1
-    property bool pulling: false
-    signal released(speed: real)
     function leave(first: int, on: string): void { way = first; toggle("leave", on); }
     // The last press on the bar, the dock or a widget (parts/PressWatch.qml). A panel grows from there. And a menu can be used in
     // one movement: press, slide to what you want, let go (parts/MenuTouch.qml).

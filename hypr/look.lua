@@ -85,6 +85,6 @@ function animate(o)
     set("windowsOut", 1.8 * open,  "out", closes)
     set("fadeIn",     2 * open,    "out")
     set("fadeOut",    1.5 * open,  "out")
-    set("layers",     2,           "out", "fade")
+    set("layers",     3,           "out", "fade")
     set("workspaces", 1,           "space", ({ slidefade = "slidefade 30%" })[o.spaces] or o.spaces or "slide")
 end

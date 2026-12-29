@@ -57,38 +57,6 @@ function S.guard(action, kind)
         hl.timer(run, { timeout = 170, type = "oneshot" })
     end
 end
--- The overview, pulled open or shut. The shell hears where the fingers are, and how fast they were when they let go.
-function S.pull(what)
-    local on, gone, seen = false, 0, {}
-    local function say(...) hl.dispatch(hl.dsp.event("pull " .. string.format(...))) end
-    return {
-        start = function(e)
-            on, gone, seen = now ~= "stay", 0, { { e.time_ms, 0 } }
-            if on then say("from %s %s", what, e.direction) end
-        end,
-        update = function(e)
-            if not on then return end
-            local d = ({ UP = -e.delta.y, DOWN = e.delta.y, LEFT = -e.delta.x, RIGHT = e.delta.x })[e.direction] or 0
-            gone = gone + d
-            seen[#seen + 1] = { e.time_ms, gone }
-            say("to %.1f", gone)
-        end,
-        ["end"] = function(e)
-            if not on then return end
-            on = false
-            -- Over the last 150 ms before the fingers were gone, as GNOME does. Lifting them takes some of that.
-            while #seen > 1 and e.time_ms - seen[2][1] > 150 do table.remove(seen, 1) end
-            local a, b = seen[1], seen[#seen]
-            say("end %.0f", e.time_ms - b[1] > 150 and 0 or (b[2] - a[2]) / math.max(16, b[1] - a[1]) * 1000)
-        end,
-    }
-end
--- To another workspace without the way there: the overview goes into it by itself.
-function S.hop(to)
-    hl.animation({ leaf = "workspaces", enabled = false, speed = 1, bezier = "out" })
-    hl.dispatch(to)
-    hl.timer(function() animate(animation_options or {}) end, { timeout = 90, type = "oneshot" })
-end
 -- Closes what is in front: the thing that fills the screen, or the window.
 function S.close()
     if now == "leave" then hl.exec_cmd("qs ipc call notch close") elseif not now then hl.dispatch(hl.dsp.window.close()) end
