@@ -76,7 +76,8 @@ def main(source, target):
             at = m.end()
             if memory(at) + 4 + int.from_bytes(whole[at:at + 4], "little", signed=True) == goal:
                 here.add(at)
-        if len(here) != 2:
+        # The compiler puts the theme into the program once or twice.
+        if len(here) not in (1, 2) or users is not None and len(here) != len(users):
             stop(f"{len(here)} readers of {old.hex()}")
         users = [[a] for a in sorted(here)] if users is None else [u + [a] for u, a in zip(users, sorted(here))]
     for group in users:
