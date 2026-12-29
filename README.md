@@ -18,6 +18,9 @@ My Hyprland setup on Ubuntu. Black, white, one red, and dots everywhere.
 - Tiling or floating windows, set per workspace. Snapped windows resize together
 - Movement on springs that you can interrupt
 - One window to open and save files in every app, with search and paths in the same box
+- Space in Thunar shows a file without opening it: pictures, videos, music, PDFs, code, Markdown, archives, folders and fonts
+- Colored dots while an app uses your camera (green), microphone (orange), screen (violet) or location (blue)
+- A dock with notification badges and a sign for running downloads
 - Presets that change what the whole interface is made of, and a wallpaper gallery
 - Desktop widgets anywhere on the screen, each with its own colors (right click), and a bar and dashboard that you rearrange by dragging
 - A settings app, so you rarely have to open a config file
@@ -51,6 +54,7 @@ Neovim, VS Code, Discord, Spotify, ZapFast (WhatsApp), kitty, Thunar and btop ha
 | Super + M | Spotify, on its own hidden workspace |
 | Super + Shift + B | Hide the bar |
 | Super + I | Settings |
+| Space, in Thunar | Preview |
 | Super + / | Everything else |
 
 ## Install
@@ -78,7 +82,7 @@ The quote widget needs a free key from [API Ninjas](https://api-ninjas.com). Pas
 <details>
 <summary>Packages</summary>
 
-hyprland, quickshell, hyprpaper, hypridle, hyprlock, hyprsunset, hyprpicker, kitty, thunar, starship, cava, grim, slurp, wl-clipboard, playerctl, jq, imagemagick, libnotify, cliphist, qalc, wf-recorder, kdeconnect, python3-gi, xdg-user-dirs, gocryptfs, qrencode, sound-theme-freedesktop, rustc, python3-dateutil, fd-find, uv, [Bibata](https://github.com/ful1e5/Bibata_Cursor) cursors (`bibata-cursor-theme`) and the JetBrainsMono Nerd Font.
+hyprland, quickshell, hyprpaper, hypridle, hyprlock, hyprsunset, hyprpicker, kitty, thunar, starship, cava, grim, slurp, wl-clipboard, playerctl, jq, imagemagick, libnotify, cliphist, qalc, wf-recorder, kdeconnect, python3-gi, xdg-user-dirs, gocryptfs, qrencode, sound-theme-freedesktop, rustc, python3-dateutil, fd-find, uv, poppler-utils, 7zip, bat, qml6-module-qtmultimedia, [Bibata](https://github.com/ful1e5/Bibata_Cursor) cursors (`bibata-cursor-theme`) and the JetBrainsMono Nerd Font.
 
 Optional: `hyprland-plugin-hyprbars` for title bars, `hyprshutdown` so apps get asked before a logout or restart, `ddcutil` for the brightness of external monitors.
 
@@ -145,18 +149,34 @@ To undo it, restore the two backups, run `sudo update-alternatives --remove defa
 - `updates` in a terminal updates apt and Flatpak together.
 - Titles use Doto. If you have `Ndot 57` installed, they use that.
 - The file window is `bin/desk-files`. To get GTK's back, take the `FileChooser` line out of `portal/hyprland-portals.conf`.
+- `sudo ~/.dotfiles/bin/sleep-test`, unplugged and with your work saved, finds out which kind of sleep uses less battery and keeps it.
+- The location dot knows GeoClue. Chrome looks up where you are by itself, so it can't be seen there.
 - If something breaks, look at `journalctl --user -u quickshell -f`.
 
 ## Credits
 
-- [Quickshell](https://quickshell.org) by outfoxxed, and [Hyprland](https://hypr.land)
-- [quick-ricer](https://github.com/shrey715/quick-ricer), my other project. The files in `quickshell/widgets` come from there.
-- [Nothing](https://nothing.tech) for the dot-matrix look. None of its fonts or artwork are in here.
+Ideas and methods:
+
+- [Nothing](https://nothing.tech) for the dot-matrix look, the lights around the notch and the colored privacy dots. None of its fonts or artwork are in here.
 - [ChillPill-Shell](https://github.com/LUCKYS1NGHH/ChillPill-Shell) for the idea of a notch that opens up, and the layout of the lock screen
 - [glyph-rice](https://github.com/Nebelung-cloud/glyph-rice) for the ideas behind the tiles, the dashboard and the capture tools
+- [Caelestia](https://github.com/caelestia-dots/shell), [end-4's dots-hyprland](https://github.com/end-4/dots-hyprland), [Noctalia](https://github.com/noctalia-dev/noctalia-shell) and [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell), whose feature lists helped me decide what to build
+- [KDE Plasma](https://kde.org/plasma-desktop/) for much of what the settings app covers, and with [Tiling Assistant](https://github.com/Leleat/Tiling-Assistant) by Leleat for snapped windows that resize together
+- Apple's talk [Designing Fluid Interfaces](https://developer.apple.com/videos/play/wwdc2018/803/) for springs you can interrupt and throw, and Quick Look on the Mac for the preview
+- [fluid-interfaces](https://github.com/nathangitter/fluid-interfaces) by Nathan Gitter, where I learned how those gestures are calculated
+- [Invisible Details of Interaction Design](https://rauno.me/craft/interaction-design) by Rauno Freiberg and [Nielsen Norman Group on animation](https://www.nngroup.com/articles/animation-duration/) for what should not be animated, and for closing faster than opening
+- The [Hyprland wiki](https://wiki.hypr.land/configuring/code-snippets/) and [this discussion](https://github.com/hyprwm/Hyprland/discussions/8281) for minimizing into a hidden workspace
+- [remote-nvim.nvim](https://github.com/amitds1997/remote-nvim.nvim) by amitds1997 for the idea behind the Neovim plugin for SSH
+
+Software, pictures and data:
+
+- [Quickshell](https://quickshell.org) by outfoxxed, and [Hyprland](https://hypr.land) with its [title bars](https://github.com/hyprwm/hyprland-plugins)
+- [quick-ricer](https://github.com/shrey715/quick-ricer), my other project. The files in `quickshell/widgets` come from there.
+- [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) for icons that have no dotted version, and [Bibata](https://github.com/ful1e5/Bibata_Cursor) for the pointers
 - [PixelArtIcons](https://pixelarticons.com) by Gerrit Halfmann, used in the VS Code theme (MIT)
 - [Inter](https://rsms.me/inter) by Rasmus Andersson and [Doto](https://github.com/oliverlalan/Doto) by Óliver Lalan (SIL Open Font License)
-- [cava](https://github.com/karlstav/cava) for the music bars
+- [cava](https://github.com/karlstav/cava) for the music bars, [LRCLIB](https://lrclib.net) for lyrics, [Open-Meteo](https://open-meteo.com) for the weather and [API Ninjas](https://api-ninjas.com) for quotes
+- [BetterDiscord](https://github.com/BetterDiscord/BetterDiscord), [Spicetify](https://spicetify.app) and [ZapFast](https://github.com/crmne/zapfast) by Carmine Paolino, which the app themes are for
 
 ## License
 
