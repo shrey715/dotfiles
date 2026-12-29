@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Gives other programs the colors you chose in Settings: GTK apps, KDE apps (Kate, Okular, Gwenview, Ark) and kitty.
 Without a choice they are black, white and one red."""
-import configparser, json, os, re, subprocess
+import configparser, json, os, re, shutil, subprocess
 from pathlib import Path
 
 config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
@@ -96,6 +96,90 @@ color8 {code(mix(0.45))}
 color15 {code(face)}
 """)
 subprocess.run(["pkill", "-USR1", "-x", "kitty"])  # open terminals read their colors again
+
+# Mister Download Manager: a theme of its own, with the lines of the shell as icons. It reads it when it starts.
+loads = data_home / "misterdownloadmanager"
+if loads.is_dir() or shutil.which("misterdownloadmanager"):
+    mine, on = loads / "themes/dots", tint if chosen.get("fillOn") else face
+    dark = sum(ground) <= sum(face)
+    read = lambda c: ground if sum(abs(a - b) for a, b in zip(c, ground)) > sum(abs(a - b) for a, b in zip(c, face)) else face
+    faint = lambda c, part: tuple(round(g + (f - g) * part) for g, f in zip(ground, c))
+    parts = {
+        "window menubar menubar.bottom menubar.line toolbar.line toolbar.line.light list list.frame list.grid tree tree.frame tree.lines header header.line header.sep header.sorted caption scroll.track scroll.corner tab.page egui.panel egui.extreme etch.light toolbar.split.shadow toolbar.split.light segments.corner": ground,
+        "field field.readonly menu menu.item egui.window egui.faint progress.connections tab": mix(0.078), "field.disabled button.disabled button.disabled.border field.disabled.border": mix(0.05),
+        "button egui.widget selection.inactive menubar.hot menu.hot toolbar.hot subtle.hot highlight.hot combo.arrow.hot check.hot row.pressed progress.track meter.track pieces.missing tab.hot list.drag-ghost": mix(0.155),
+        "button.hot button.pressed toolbar.pressed menubar.open subtle.pressed highlight.pressed combo.arrow.pressed check.pressed selection": mix(0.24), "toolbar.hot.faint": mix(0.1),
+        "field.border field.bottom field.readonly.border button.border button.bottom menu.border menu.sep group.line etch.shadow table.line grid segments.border meter.edge egui.window.border drop-target.edge flag.edge": mix(0.17),
+        "scroll.thumb check.border check.border.disabled check.on.disabled": mix(0.3), "scroll.thumb.hot scroll.thumb.pressed check.border.hot check.border.pressed": mix(0.5),
+        "text.disabled menu.text.disabled toolbar.text.disabled icon.disabled icon.disabled.end chevron.disabled progress.label.disabled caption.text.inactive reach.far": mix(0.42),
+        "text.muted selection.muted chevron combo.chevron header.sort-arrow tree.expander toolbar.arrow menu.glyph reach.medium": mix(0.64),
+        "text selection.text button.text button.text.pressed menu.text egui.text egui.selection.text caption.text chip.text link progress.status success reach.near": face,
+        "accent focus.ring selection.focus button.default.border button.default.bottom button.accent button.accent.bottom check.on check.on.hot check.on.pressed progress.bar meter.fill go go.edge pieces.have list.marquee.border": on,
+        "button.accent.hot button.accent.pressed": faint(on, 0.82), "button.accent.text button.accent.text.pressed check.mark go.ink": read(on),
+        "error error.strong warning caption.close": tint, "pieces.partial": faint(on, 0.5), "caption.close.text": read(tint),
+    }
+    roles = {name: code(c) for names, c in parts.items() for name in names.split()}
+    roles |= {"toolbar.hot.edge": roles["toolbar.hot"], "toolbar.hot.border": "#00000000", "chip.web": "#00000000", "chip.torrent": "#00000000", "list.marquee": code(face) + "22", "check": roles["window"]}
+    text = f"""# Written by theme/apply
+name = "Dots"
+inherits = "classic"
+icons = "mono"
+
+[controls]
+field-focus = "border"
+focus = "ring"
+check = "adwaita"
+progress = "bar"
+scroll = "overlay"
+caption = "system"
+
+[sizes]
+radius = 10
+"radius.button" = 10
+"radius.part" = 7
+"radius.check" = 5
+"radius.flyout" = 14
+"radius.menu-item" = 8
+"radius.egui" = 8
+"radius.popup" = 9
+"focus-line" = 1
+"list.row" = 28
+"list.header" = 30
+"font.ui" = 13
+"font.ui.bold" = 14
+
+[seeds]
+background = "{code(ground)}"
+surface = "{code(mix(0.078))}"
+text = "{code(face)}"
+accent = "{code(on)}"
+error = "{code(tint)}"
+
+[colors]
+dark = {str(dark).lower()}
+tree-chevrons = true
+"segments.missing" = "{code(mix(0.155))}"
+"segments.done" = "{code(on)}"
+"segments.start" = "{code(tint)}"
+""" + "".join(f'"{name}" = "{c}"\n' for name, c in roles.items())
+    mine.mkdir(parents=True, exist_ok=True)
+    (mine / "theme.toml").write_text(text)
+    lines = {
+        "tb-add-url": "list-add", "tb-add-torrent": "application-x-bittorrent", "tb-resume": "media-playback-start", "tb-stop": "media-playback-stop", "tb-stop-all": "process-stop", "tb-delete": "edit-delete", "tb-delete-completed": "list-done",
+        "tb-delete-missing": "list-gone", "tb-options": "emblem-system", "tb-scheduler": "alarm", "tb-start-queue": "list-start", "tb-stop-queue": "list-stop", "tb-preview": "sidebar-show-right",
+        "cat-all": "folder-download", "cat-compressed": "package-x-generic", "cat-documents": "folder-documents", "cat-music": "folder-music", "cat-programs": "application-x-executable", "cat-video": "folder-videos", "cat-torrents": "application-x-bittorrent",
+        "cat-unfinished": "alarm", "cat-finished": "object-select", "cat-queues": "view-list", "cat-folder": "folder", "cat-folder-open": "folder", "misc-emblem-ok": "object-select", "misc-up": "go-up", "misc-down": "go-down", "misc-remove": "window-close",
+        "ft-generic": "folder-documents", "ft-archive": "package-x-generic", "ft-audio": "folder-music", "ft-video": "folder-videos", "ft-image": "folder-pictures", "ft-document": "folder-documents", "ft-pdf": "folder-documents", "ft-spreadsheet": "view-grid",
+        "ft-presentation": "user-desktop", "ft-text": "folder-documents", "ft-code": "text-x-script", "ft-executable": "application-x-executable", "ft-disk-image": "drive-harddisk", "ft-font": "font-x-generic", "ft-torrent": "application-x-bittorrent",
+        "st-complete": "object-select", "st-downloading": "folder-download", "st-paused": "media-playback-pause", "st-queued": "alarm", "st-error": "dialog-warning", "st-seeding": "go-up", "st-checking": "view-refresh",
+        "ui-minimize": "list-remove", "ui-maximize": "window-maximize", "ui-restore": "window-restore", "ui-close": "window-close", "ui-to-tray": "go-bottom",
+    }
+    for size in (16, 24):
+        (mine / f"icons/{size}").mkdir(parents=True, exist_ok=True)
+        for need, name in lines.items():
+            drawn = icons / f"scalable/actions/{name}-symbolic.svg"
+            if drawn.exists():
+                (mine / f"icons/{size}/{need}-symbolic.svg").write_text(re.sub(r'width="\d+" height="\d+"', f'width="{size}" height="{size}"', re.sub(r'fill="#[0-9a-f]{6}"', 'fill="#ffffff"', drawn.read_text())))
 
 # Thunar stays in the background and keeps the look it started with. Without a window it can stop: it starts again when you open it.
 try:

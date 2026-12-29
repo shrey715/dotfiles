@@ -95,6 +95,8 @@ systemctl --user mask --now hyprpolkitagent.service 2>/dev/null || true
 "$here/quickshell/icons/make"
 for setting in "cursor-theme Bibata-Modern-Ice" "cursor-size 24" "icon-theme Dots"; do gsettings set org.gnome.desktop.interface $setting; done
 "$here/theme/apply"
+# Mister Download Manager, once it has been started
+[ -e "${XDG_DATA_HOME:-$HOME/.local/share}/misterdownloadmanager/downloads.json" ] && { "$here/mdm/setup" || true; }
 # Thunar: the location bar as buttons, line icons in the sidebar, and rows with room
 for setting in "last-location-bar string ThunarLocationButtons" "misc-symbolic-icons-in-sidepane bool true" "misc-small-toolbar-icons bool true" "shortcuts-icon-size string THUNAR_ICON_SIZE_16" \
     "tree-icon-size string THUNAR_ICON_SIZE_16" "last-details-view-zoom-level string THUNAR_ZOOM_LEVEL_50_PERCENT" "last-compact-view-zoom-level string THUNAR_ZOOM_LEVEL_50_PERCENT" "last-separator-position int 208"; do
