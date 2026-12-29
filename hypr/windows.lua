@@ -262,16 +262,37 @@ hl.on("window.active", watch)
 hl.on("config.reloaded", function() watch(hl.get_active_window()) end)
 
 -- Out of the way until the dock or Alt + Tab brings it back. Hyprland can't minimize, so this is a hidden workspace.
+local away = "special:minimized"
 function M.minimize(address)
     local window = address and hl.get_window("address:" .. address) or hl.get_active_window()
-    if window then hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", window = by(window), silent = true, follow = false })) end
+    if not window then return end
+    -- One that is pinned is on every workspace, whatever it is moved to. Its tag stays, so it is pinned again later.
+    if window.pinned then hl.dispatch(hl.dsp.window.pin({ action = "disable", window = by(window) })) end
+    hl.dispatch(hl.dsp.window.move({ workspace = away, window = by(window), silent = true, follow = false }))
 end
-function M.back(address)
-    local space = hl.get_active_workspace()
+function M.back(address, space)
+    space = space or hl.get_active_workspace()
     if not space then return end
-    hl.dispatch(hl.dsp.window.move({ workspace = space.id, window = "address:" .. address }))
-    hl.dispatch(hl.dsp.focus({ window = "address:" .. address }))
+    local at = "address:" .. address
+    hl.dispatch(hl.dsp.window.move({ workspace = space.id, window = at }))
+    local window = hl.get_window(at)
+    if window and tagged(window, "above") and not window.pinned then hl.dispatch(hl.dsp.window.pin({ action = "enable", window = at })) end
+    hl.dispatch(hl.dsp.focus({ window = at }))
 end
+-- When something gives the focus to a minimized window, Hyprland shows that hidden workspace over everything, with all that
+-- is in it, and it would stay there wherever you go. So it is closed at once. A window that asked for you comes back by
+-- itself; when only the overview or the like has just let go of the keyboard, nobody asked.
+hl.on("workspace.special_active", function(space, monitor)
+    if not space or space.name ~= away or not monitor then return end
+    local name, nobody = monitor.name, require("still").left()
+    hl.timer(function()
+        local m, window = hl.get_monitor(name), hl.get_active_window()
+        if not m or not m.active_special_workspace or m.active_special_workspace.name ~= away then return end
+        local asked = not nobody and window and window.workspace and window.workspace.name == away
+        hl.dispatch(hl.dsp.workspace.toggle_special("minimized"))
+        if asked then M.back(window.address, m.active_workspace) end
+    end, { timeout = 1, type = "oneshot" })
+end)
 
 -- The menu of a window, where the window is: Alt + F3, or the button in its title bar. What that bar has buttons
 -- for isn't in the menu again.

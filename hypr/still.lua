@@ -29,6 +29,14 @@ end
 local function soon() hl.timer(look, { timeout = 1, type = "oneshot" }) end
 hl.on("layer.opened", soon)
 hl.on("layer.closed", soon)
+-- One of them is open, or was a moment ago: it takes the focus along, and Hyprland gives it to some window then.
+local ended = 0
+hl.on("layer.closed", function(layer)
+    if not layer or not modes[layer.namespace] then return end
+    ended = ended + 1
+    hl.timer(function() ended = ended - 1 end, { timeout = 400, type = "oneshot" })
+end)
+function S.left() return now ~= nil or ended > 0 end
 
 function S.swipe(fingers, direction)
     swipes[#swipes + 1] = { fingers = fingers, direction = direction, on = false }

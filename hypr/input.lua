@@ -16,6 +16,7 @@ hl.config({
 })
 
 -- A click on a title bar that moves a little isn't a drag yet.
-hl.config({ binds = { drag_threshold = 4 } })
+-- The scratchpad and an app with a hidden workspace stay behind when you go to another workspace.
+hl.config({ binds = { drag_threshold = 4, hide_special_on_workspace_change = true } })
 
 -- Gestures are in after.lua.
