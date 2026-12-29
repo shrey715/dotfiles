@@ -62,6 +62,10 @@ Item {
             const at = text ? rank(a.name, [a.genericName, ...a.keywords].join(" "), text.toLowerCase()) : 1;
             if (at >= 0) found.push({ at, row: row("app:" + a.id, () => ({ title: a.name, note: "", picture: Apps.picture(a.icon), entry: a })) });
         }
+        for (const i of text ? Seek.images : []) {
+            const at = rank(i.name, i.path.split("/").pop(), text.toLowerCase());
+            if (at >= 0) found.push({ at, row: row("image:" + i.path, () => ({ title: i.name, note: i.note, glyph: Icons.window, file: i.path })) });
+        }
         for (const t of text ? Tools.list : []) {
             const at = rank(t.name, t.words, text.toLowerCase());
             if (at >= 0) found.push({ at, row: row("tool:" + t.name, () => ({ title: t.name, note: t.note ?? "", glyph: t.icon, tool: t })) });
@@ -74,7 +78,7 @@ Item {
         if (!text) return rows;
         if (sum) return [{ key: "sum", title: "", note: "Copy", glyph: Icons.sum }, ...rows, web];
         // Files come last, so that nothing moves under your finger when they are found.
-        const files = Seek.files.map(f => row("file:" + f, () => ({ title: f.split("/").pop(), note: f.slice(Seek.home.length + 1).split("/").slice(0, -1).join("/") || "Home", glyph: /\.[^.\/]+$/.test(f) ? Icons.page : Icons.folder, file: f })));
+        const files = Seek.files.filter(f => !/\.appimage$/i.test(f)).map(f => row("file:" + f, () => ({ title: f.split("/").pop(), note: f.slice(Seek.home.length + 1).split("/").slice(0, -1).join("/") || "Home", glyph: /\.[^.\/]+$/.test(f) ? Icons.page : Icons.folder, file: f })));
         return [...rows, ...(Seek.programs[first] && !site ? [line, web] : [web, line]), ...files];
     }
 
@@ -116,7 +120,7 @@ Item {
             closed();
             return Launch.app(["xdg-open", item.note === "Open" ? text.replace(/^(?!https?:)/, "https://") : "https://www.google.com/search?q=" + encodeURIComponent(text)], "", "");
         }
-        if (item.file) { closed(); return Launch.app(["xdg-open", item.file], "", ""); }
+        if (item.file) { if (item.key.startsWith("image:")) count(item); closed(); return Launch.file(item.file); }
         const words = item.command ? text.split(/\s+/).slice(1).join(" ") : "";
         if (item.ask && !words) { input.text = item.command + " "; return; }
         count(item);
@@ -127,7 +131,7 @@ Item {
         else Launch.entry(item.entry, null);
     }
 
-    Component.onCompleted: { input.text = Ui.typed; Ui.typed = ""; input.cursorPosition = input.text.length; Qt.callLater(() => input.forceActiveFocus()); }
+    Component.onCompleted: { Seek.look(); input.text = Ui.typed; Ui.typed = ""; input.cursorPosition = input.text.length; Qt.callLater(() => input.forceActiveFocus()); }
     // It is made a moment before it is switched on, and something that is off can't take the keyboard.
     onEnabledChanged: if (enabled) input.forceActiveFocus()
 

@@ -50,6 +50,13 @@ fi
 for font in Inter Doto; do link fonts/$font.ttf "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/$font.ttf"; done
 link bin/updates "$HOME/.local/bin/updates"
 link bin/agenda "$HOME/.local/bin/agenda"
+link bin/open-file "$HOME/.local/bin/open-file"
+# AppImages, which no app opens by itself: xdg-open would give them to the browser
+apps=${XDG_DATA_HOME:-$HOME/.local/share}/applications
+mkdir -p "$apps"
+printf '[Desktop Entry]\nType=Application\nName=AppImage\nNoDisplay=true\nExec=%s %%f\nMimeType=application/vnd.appimage;application/x-iso9660-appimage;\n' "$HOME/.local/bin/open-file" > "$apps/appimage.desktop"
+update-desktop-database -q "$apps" 2>/dev/null || true
+xdg-mime default appimage.desktop application/vnd.appimage application/x-iso9660-appimage 2>/dev/null || true
 link cava/config "$c/cava/config"
 link fastfetch/config.jsonc "$c/fastfetch/config.jsonc"
 link btop/dots.theme "$c/btop/themes/dots.theme"

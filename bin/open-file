@@ -1,0 +1,13 @@
+#!/bin/sh
+# open-file: opens a file with its app. An AppImage is started, and what no app knows is shown in its folder.
+# xdg-open would hand both to the browser, which downloads them once more.
+file=$(realpath -- "$1") || exit 1
+case $file in
+    *.[Aa][Pp][Pp][Ii][Mm][Aa][Gg][Ee])
+        [ -x "$file" ] || chmod u+x -- "$file"
+        exec "$file" ;;
+esac
+gio open "$file" 2> /dev/null && exit
+uri=$(python3 -c 'import pathlib, sys; print(pathlib.Path(sys.argv[1]).as_uri())' "$file")
+exec gdbus call --session --dest org.freedesktop.FileManager1 --object-path /org/freedesktop/FileManager1 \
+    --method org.freedesktop.FileManager1.ShowItems "['$uri']" "" > /dev/null

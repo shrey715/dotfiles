@@ -18,6 +18,8 @@ Singleton {
         const command = [...(action ?? entry).command];
         if (command.length) app(entry.runInTerminal ? ["kitty", ...command] : command, entry.id, entry.workingDirectory);
     }
+    // With the app for it (bin/open-file)
+    function file(path: string): void { app([Quickshell.env("HOME") + "/.local/bin/open-file", path], path.split("/").pop(), ""); }
     // On a certain workspace. Hyprland starts it then, because only it can say where the window goes.
     function on(entry: var, space: int): void {
         const words = (entry.runInTerminal ? ["kitty", ...entry.command] : [...entry.command]).map(w => "'" + w.replace(/'/g, "'\\''") + "'").join(" ");

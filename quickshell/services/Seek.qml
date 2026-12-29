@@ -85,6 +85,26 @@ Singleton {
         }
     }
 
+    // ---- AppImages. They are apps too, but nothing lists them. { path, name, note }
+
+    property var images: []
+    function look(): void { if (!images.length || Date.now() - looked > 5000) scan.running = true; }
+    property real looked: 0
+    Process {
+        id: scan
+        running: true
+        command: ["timeout", "4", "fdfind", "--no-ignore", "--ignore-case", "--extension", "appimage", "--type", "f", "--max-depth", "5", "--exclude", "node_modules", "--exclude", "build", "--color", "never", ".", root.home]
+        stdout: StdioCollector { id: found }
+        onExited: {
+            root.looked = Date.now();
+            // "Modrinth App_0.23.1_amd64.appimage" is Modrinth App, 0.23.1
+            root.images = found.text.split("\n").filter(Boolean).map(path => {
+                const file = path.split("/").pop().replace(/\.appimage$/i, ""), name = file.replace(/[-_ .]+(v?\d|linux|x86|x64|amd64|aarch64|arm64).*$/i, "");
+                return { path, name: name[0].toUpperCase() + name.slice(1), note: ["AppImage", file.match(/\d+(\.\d+)+/)?.[0]].filter(Boolean).join(" ") };
+            });
+        }
+    }
+
     // ---- programs, to tell a command from a question
 
     property var programs: ({})
