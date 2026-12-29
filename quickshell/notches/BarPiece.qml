@@ -131,9 +131,13 @@ Loader {
         id: bars
         Item {
             readonly property bool wanted: Media.playing || Media.fresh
-            width: keys.x + keys.width + 6
+            width: keys.x + keys.width
             height: Theme.bar
-            Spectre { x: 4; anchors.verticalCenter: parent.verticalCenter; watching: Media.playing && root.sits; columns: 10; rows: 6; pitch: 3; dot: 2; unlit: 0.12 }
+            Spectre { id: wave; x: 4; anchors.verticalCenter: parent.verticalCenter; watching: Media.playing && root.sits; columns: 10; rows: 6; pitch: 3; dot: 2; unlit: 0.12 }
+            // It keeps its width while the pointer is on the buttons, so they stay where they are from song to song.
+            Binding { target: called; property: "width"; value: called.implicitWidth; when: !Media.held; restoreMode: Binding.RestoreNone }
+            Slide { id: called; x: wave.x + 40; anchors.verticalCenter: parent.verticalCenter; words: Media.title; color: Media.playing ? Theme.ink : Theme.soft; moving: Media.playing && root.sits; led: Spectrum.bars.length > 0 }
+            Connections { target: Spectrum; function onBarsChanged(): void { called.step(); } }
             Hall {}
             component Key: MouseArea {
                 id: key
@@ -147,7 +151,7 @@ Loader {
             }
             Row {
                 id: keys
-                x: 40
+                x: called.x + (called.width ? called.width + 8 : -4)
                 Key { path: Icons.previous; enabled: Media.player?.canGoPrevious ?? false; onClicked: Media.player.previous() }
                 Key { path: Media.playing ? Icons.pause : Icons.play; enabled: Media.player?.canTogglePlaying ?? false; onClicked: Media.player.togglePlaying() }
                 Key { path: Icons.next; enabled: Media.player?.canGoNext ?? false; onClicked: Media.player.next() }

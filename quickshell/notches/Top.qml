@@ -68,7 +68,7 @@ PanelWindow {
         corner: big ? 28 : 16
         glass: big ? 1 : Prefs.now.barGlass
 
-        Row { id: start; x: 5; height: Theme.bar; spacing: 3; Repeater { model: Prefs.sides.left; BarPiece { required property string modelData; kind: modelData; monitor: root.monitor } } }
+        Row { id: start; x: 5; height: Theme.bar; spacing: 3; BarSide { model: Prefs.sides.left; monitor: root.monitor } }
         View { id: windowMenu; from: Ui.spot.x - left.x - x; x: Theme.pad; y: Theme.bar; shown: root.open === "window"; sourceComponent: WindowMenu {} }
     }
 
@@ -104,7 +104,7 @@ PanelWindow {
             Fade on opacity { wait: 70; come: 140; go: 70 }
             // While a video is made there is a way to end it, whatever you put in the bar.
             BarPiece { kind: "record"; monitor: root.monitor; visible: Record.on && ![...Prefs.sides.left, ...Prefs.sides.middle, ...Prefs.sides.right].includes("record") }
-            Repeater { model: Prefs.sides.middle; BarPiece { required property string modelData; kind: modelData; monitor: root.monitor; sits: middle.now === "clock" } }
+            BarSide { model: Prefs.sides.middle; monitor: root.monitor; sits: middle.now === "clock" }
         }
 
         View { id: hub; from: Ui.spot.x - middle.x - x; x: Theme.pad; y: Theme.pad; shown: middle.now === "hub"; sourceComponent: Hub {} }
@@ -217,7 +217,7 @@ PanelWindow {
             spacing: 3
             // Always there while something uses the camera and the like, whatever you put in the bar
             BarPiece { kind: "privacy"; monitor: root.monitor; visible: (item?.wanted ?? false) && ![...Prefs.sides.left, ...Prefs.sides.middle, ...Prefs.sides.right].includes("privacy") }
-            Repeater { model: Prefs.sides.right; BarPiece { required property string modelData; kind: modelData; monitor: root.monitor } }
+            BarSide { model: Prefs.sides.right; monitor: root.monitor }
         }
         View { id: control; from: Ui.spot.x - right.x - x; x: Theme.pad; y: Theme.bar; shown: root.open === "control"; sourceComponent: Control {} }
         View { id: trayMenu; from: Ui.spot.x - right.x - x; x: Theme.pad; y: Theme.bar; shown: root.open === "tray"; sourceComponent: TrayMenu {} }
