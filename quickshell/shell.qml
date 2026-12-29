@@ -29,7 +29,7 @@ ShellRoot {
             Dissolve { screen: one.modelData; monitor: one.modelData.name }
             Edge { screen: one.modelData; monitor: one.modelData.name }
             Assist { screen: one.modelData; monitor: one.modelData.name }
-            LazyLoader { active: Services.Flights.list.some(f => f.screen === one.modelData.name); Flight { screen: one.modelData; monitor: one.modelData.name } }
+            Flight { screen: one.modelData; monitor: one.modelData.name }
             WindowPopup { screen: one.modelData; monitor: one.modelData.name }
             Corners { screen: one.modelData }
             Found { screen: one.modelData }

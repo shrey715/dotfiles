@@ -14,22 +14,24 @@ local steps = {
 -- Hyprland maximizes one window on each workspace, and lets go of the one before. So here a window gets the whole
 -- place, and `client` tells the app that it is maximized: it draws the right button, and can ask to go back.
 local busy = false
+local flying = {} -- by address: { way }, a new one for each flight, so that what belongs to an earlier one is left out
 local function say(window, on)
     if tagged(window, "max") ~= on then tag(window, "max", on) end
     if window.fullscreen_client == (on and 1 or 0) and window.fullscreen == 0 then return end
     hl.dispatch(hl.dsp.window.fullscreen_state({ internal = 0, client = on and 1 or 0, action = "set", window = by(window) }))
 end
+local moves, morph -- below
 local function put(window, spot, monitor)
     local id, was = window.address, busy
     local k = kept[id]
     busy = true
     if spot == "back" then
         if k and k.spot then
-            say(window, false)
             local a = area(window.monitor)
             -- Back to a place as large as the screen would look like nothing happened.
             if k.w > a.w * .95 and k.h > a.h * .95 then k.w, k.h = math.floor(a.w * .6), math.floor(a.h * .72); k.x, k.y = math.floor(a.x + (a.w - k.w) / 2), math.floor(a.y + (a.h - k.h) / 2) end
-            place(window, k.x, k.y, k.w, k.h)
+            local x, y, w, h = k.x, k.y, k.w, k.h
+            morph(window, function(window) say(window, false); place(window, x, y, w, h) end)
             k.spot = nil
         end
     else
@@ -43,8 +45,7 @@ local function put(window, spot, monitor)
         local id = monitor and monitor.active_workspace and monitor.active_workspace.id or window.workspace and window.workspace.id
         P.relax(id, spot, window.address)
         local x, y, w, h = M.spot(spot, m, id)
-        say(window, spot == "all")
-        place(window, x, y, w, h)
+        morph(window, function(window) say(window, spot == "all"); place(window, x, y, w, h) end)
         k.spot, k.at, k.wide = spot, math.floor(x), math.floor(w)
     end
     note()
@@ -121,7 +122,7 @@ hl.on("window.close", function(window) if window then filled[window.address], wa
 hl.on("window.fullscreen", function(window)
     if not window then return end
     if window.fullscreen == 2 then filled[window.address] = true; return end
-    if busy then return end
+    if busy or flying[window.address] then return end
     if window.fullscreen == 0 then
         if filled[window.address] then leave(window) end
     elseif window.floating and not settle(window) then
@@ -134,7 +135,7 @@ hl.on("window.fullscreen", function(window)
 end)
 -- The button in an app's own title bar, or a video that fills the screen.
 hl.on("window.update_rules", function(window)
-    if busy or not window or not window.floating or window.fullscreen ~= 0 then return end
+    if busy or not window or flying[window.address] or window.workspace and window.workspace.name == "special:minimized" or not window.floating or window.fullscreen ~= 0 then return end
     if filled[window.address] then return leave(window) end
     local k, client = kept[window.address], window.fullscreen_client
     local all = k ~= nil and k.spot == "all"
@@ -183,7 +184,7 @@ end
 function M.maximize()
     local window = hl.get_active_window()
     if not window then return end
-    if not window.floating then return hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized" })) end
+    if not window.floating then return morph(window, function() hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized" })) end) end
     put(window, where(window) == "all" and "back" or "all")
 end
 function M.restore()
@@ -265,12 +266,11 @@ hl.on("config.reloaded", function() watch(hl.get_active_window()) end)
 local away = "special:minimized"
 -- The shell shows it on the way into its icon in the dock, and out again (quickshell/desk/Flight.qml). The window itself
 -- waits until its picture is there, but not for long: without the shell it just goes.
-local flying = {} -- by address: { way }, a new one for each flight, so that what belongs to an earlier one is left out
-local function moves() return (animation_options or {}).pace ~= 0 end
+function moves() return (animation_options or {}).pace ~= 0 end
 local function fly(way, window)
     local x, y = xy(window.at)
     local w, h = xy(window.size)
-    hl.dispatch(hl.dsp.event(string.format("fly %s %s %.0f %.0f %.0f %.0f", way, window.address, x, y, w, h)))
+    hl.dispatch(hl.dsp.event(string.format("fly %s %s %.0f %.0f %.0f %.0f %.0f", way, window.address, x, y, w, h, above(window))))
 end
 -- While it carries this tag it can't be seen (rules.lua). Without an animation, or it would fade.
 local function hide(address, on)
@@ -280,6 +280,32 @@ local function hide(address, on)
     if on then still("1") end
     tag(window, "flying", on)
     if not on then hl.timer(function() if hl.get_window("address:" .. address) then still("unset") end end, { timeout = 60, type = "oneshot" }) end
+end
+-- To another size: `change` does it as soon as the picture is there, and the old picture turns into the new one on the way.
+-- Hyprland alone would leave what the app has drawn in a corner of the growing frame.
+local function change(id, this)
+    local window = hl.get_window("address:" .. id)
+    if flying[id] ~= this or not window then return end
+    hide(id, true)
+    local was = busy
+    busy = true
+    this.change(window)
+    busy = was
+    this.way = "change"
+    hl.timer(function()
+        window = hl.get_window("address:" .. id)
+        if window and flying[id] == this then fly("to", window) end
+    end, { timeout = 1, type = "oneshot" })
+    hl.timer(function() if flying[id] == this then M.landed(id) end end, { timeout = 1300, type = "oneshot" })
+end
+function morph(window, what)
+    local id, now = window.address, flying[window.address]
+    if not moves() or not window.workspace or not window.workspace.active or now and now.way ~= "change" then return what(window) end
+    if now then now.change = what; return change(id, now) end
+    local this = { way = "morph", change = what }
+    flying[id] = this
+    fly("morph", window)
+    hl.timer(function() if flying[id] == this and this.way == "morph" then change(id, this) end end, { timeout = 160, type = "oneshot" })
 end
 function M.minimize(address)
     local window = address and hl.get_window("address:" .. address) or hl.get_active_window()
@@ -294,11 +320,20 @@ function M.minimize(address)
     hl.timer(function() if flying[id] == this then M.away(id) end end, { timeout = 180, type = "oneshot" })
 end
 -- The shell has its picture.
-function M.ready(address) local f = flying[address]; if f and f.way == "out" then M.away(address) end end
+function M.ready(address)
+    local f = flying[address]
+    if not f then return end
+    if f.way == "out" then M.away(address) elseif f.way == "morph" then change(address, f) end
+end
 function M.away(address)
-    flying[address] = nil
+    -- Hyprland takes "maximized" from a window that changes its workspace, and gives it back later. It keeps its place here.
+    local this = { way = "gone" }
+    flying[address] = this
+    hl.timer(function() if flying[address] == this then flying[address] = nil end end, { timeout = 120, type = "oneshot" })
     local window = hl.get_window("address:" .. address)
     if not window then return end
+    hl.dispatch(hl.dsp.window.set_prop({ prop = "no_anim", value = "1", window = by(window) })) -- its picture is on the way already
+    hl.timer(function() if hl.get_window("address:" .. address) and (flying[address] == this or not flying[address]) then hl.dispatch(hl.dsp.window.set_prop({ prop = "no_anim", value = "unset", window = "address:" .. address })) end end, { timeout = 60, type = "oneshot" })
     -- One that is pinned is on every workspace, whatever it is moved to. Its tag stays, so it is pinned again later.
     if window.pinned then hl.dispatch(hl.dsp.window.pin({ action = "disable", window = by(window) })) end
     hl.dispatch(hl.dsp.window.move({ workspace = away, window = by(window), silent = true, follow = false }))
@@ -324,7 +359,7 @@ function M.back(address, space)
 end
 function M.landed(address)
     local f = flying[address]
-    if f and f.way == "in" then flying[address] = nil; hide(address, false) end
+    if f and (f.way == "in" or f.way == "change") then flying[address] = nil; hide(address, false) end
 end
 -- When something gives the focus to a minimized window, Hyprland shows that hidden workspace over everything, with all that
 -- is in it, and it would stay there wherever you go. So it is closed at once. A window that asked for you comes back by
