@@ -76,7 +76,7 @@ The quote widget needs a free key from [API Ninjas](https://api-ninjas.com). Pas
 <details>
 <summary>Packages</summary>
 
-hyprland, quickshell, hyprpaper, hypridle, hyprlock, hyprsunset, hyprpicker, kitty, thunar, starship, cava, grim, slurp, wl-clipboard, playerctl, jq, imagemagick, libnotify, cliphist, qalc, wf-recorder, kdeconnect, zenity, xdg-user-dirs, gocryptfs, qrencode, sound-theme-freedesktop, rustc, python3-dateutil, fd-find, uv, [Bibata](https://github.com/ful1e5/Bibata_Cursor) cursors (`bibata-cursor-theme`) and the JetBrainsMono Nerd Font.
+hyprland, quickshell, hyprpaper, hypridle, hyprlock, hyprsunset, hyprpicker, kitty, thunar, starship, cava, grim, slurp, wl-clipboard, playerctl, jq, imagemagick, libnotify, cliphist, qalc, wf-recorder, kdeconnect, python3-gi, xdg-user-dirs, gocryptfs, qrencode, sound-theme-freedesktop, rustc, python3-dateutil, fd-find, uv, [Bibata](https://github.com/ful1e5/Bibata_Cursor) cursors (`bibata-cursor-theme`) and the JetBrainsMono Nerd Font.
 
 Optional: `hyprland-plugin-hyprbars` for title bars, `hyprshutdown` so apps get asked before a logout or restart, `ddcutil` for the brightness of external monitors.
 

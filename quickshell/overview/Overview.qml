@@ -92,6 +92,7 @@ PanelWindow {
         if (direct) { inside = here.name; at = Math.max(0, windows.findIndex(w => w.activated)); }
         home = here?.name ?? "";
         got = {};
+        last = null;
         ready = part > 0 || !here?.toplevels.values.length;
         patience.restart();
         alive = true;
@@ -107,8 +108,8 @@ PanelWindow {
         }
     }
     // The pointer chooses when it moves, and not when things move under it.
-    property point last
-    function steer(to: point, index: int): void { const moved = last.x !== to.x || last.y !== to.y; last = to; if (moved && part > 0.98 && !Ui.pulling) at = index; }
+    property var last: null
+    function steer(to: point, index: int): void { const moved = last !== null && (last.x !== to.x || last.y !== to.y); last = to; if (moved && part > 0.98 && !Ui.pulling) at = index; }
     function up(): void { if (typed) typed = ""; else if (direct || !inside) Ui.close(); else inside = ""; }
     property string shownInside: ""        // keeps the last one while it fades
     property string shownTyped: ""

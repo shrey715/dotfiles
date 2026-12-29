@@ -19,7 +19,7 @@ PanelWindow {
     WlrLayershell.namespace: "flight"
 
     Repeater {
-        model: ScriptModel { values: Flights.list.filter(f => f.screen === root.monitor); objectProp: "address" }
+        model: ScriptModel { values: Flights.list.filter(f => f.screen === root.monitor); objectProp: "id" }
         ClippingRectangle {
             id: one
             required property var modelData
@@ -39,7 +39,7 @@ PanelWindow {
             color: "transparent"
             opacity: view.hasContent ? Math.min(1, (1 - part) * 4) : 0
             onPartChanged: if (off && part === (modelData.out ? 1 : 0)) { if (!modelData.out) Flights.lua("landed", modelData); end.start(); }
-            ScreencopyView { id: view; anchors.fill: parent; captureSource: one.modelData.window.wayland; paintCursor: false; onHasContentChanged: if (hasContent && !one.off) { if (one.modelData.out) Flights.lua("away", one.modelData); go.start(); } }
+            ScreencopyView { id: view; anchors.fill: parent; captureSource: one.modelData.window.wayland; paintCursor: false; onHasContentChanged: if (hasContent && !one.off) { if (one.modelData.out) Flights.lua("ready", one.modelData); go.start(); } }
             // A picture later, so that it lies over the window before that goes
             Timer { id: go; interval: 16; onTriggered: one.off = true }
             Timer { id: end; interval: one.modelData.out ? 0 : 90; onTriggered: Flights.done(one.modelData) }

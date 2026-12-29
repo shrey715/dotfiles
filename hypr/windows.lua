@@ -265,7 +265,7 @@ hl.on("config.reloaded", function() watch(hl.get_active_window()) end)
 local away = "special:minimized"
 -- The shell shows it on the way into its icon in the dock, and out again (quickshell/desk/Flight.qml). The window itself
 -- waits until its picture is there, but not for long: without the shell it just goes.
-local flying = {}
+local flying = {} -- by address: { way }, a new one for each flight, so that what belongs to an earlier one is left out
 local function moves() return (animation_options or {}).pace ~= 0 end
 local function fly(way, window)
     local x, y = xy(window.at)
@@ -283,13 +283,18 @@ local function hide(address, on)
 end
 function M.minimize(address)
     local window = address and hl.get_window("address:" .. address) or hl.get_active_window()
-    if not window or flying[window.address] then return end
-    if not moves() or not window.workspace or not window.workspace.active then return M.away(window.address) end
-    local id = window.address
-    flying[id] = true
+    if not window then return end
+    local id, now = window.address, flying[window.address]
+    if now and now.way == "out" then return end
+    M.landed(id)
+    if not moves() or not window.workspace or not window.workspace.active then return M.away(id) end
+    local this = { way = "out" }
+    flying[id] = this
     fly("out", window)
-    hl.timer(function() if flying[id] then M.away(id) end end, { timeout = 180, type = "oneshot" })
+    hl.timer(function() if flying[id] == this then M.away(id) end end, { timeout = 180, type = "oneshot" })
 end
+-- The shell has its picture.
+function M.ready(address) local f = flying[address]; if f and f.way == "out" then M.away(address) end end
 function M.away(address)
     flying[address] = nil
     local window = hl.get_window("address:" .. address)
@@ -309,15 +314,17 @@ function M.back(address, space)
     hl.dispatch(hl.dsp.focus({ window = at }))
     if not moves() then return end
     -- It is in its place already, only not to be seen before its picture has landed there.
-    flying[address] = true
+    local this = { way = "in" }
+    flying[address] = this
     hl.timer(function()
         window = hl.get_window(at)
-        if window then fly("in", window) end
+        if window and flying[address] == this then fly("in", window) end
     end, { timeout = 1, type = "oneshot" })
-    hl.timer(function() M.landed(address) end, { timeout = 700, type = "oneshot" })
+    hl.timer(function() if flying[address] == this then M.landed(address) end end, { timeout = 700, type = "oneshot" })
 end
 function M.landed(address)
-    if flying[address] then flying[address] = nil; hide(address, false) end
+    local f = flying[address]
+    if f and f.way == "in" then flying[address] = nil; hide(address, false) end
 end
 -- When something gives the focus to a minimized window, Hyprland shows that hidden workspace over everything, with all that
 -- is in it, and it would stay there wherever you go. So it is closed at once. A window that asked for you comes back by
