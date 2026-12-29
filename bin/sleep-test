@@ -1,0 +1,36 @@
+#!/bin/sh
+# sudo sleep-test [MINUTES]: how much battery each way to sleep takes, and the better one is kept.
+# The laptop sleeps twice, 30 minutes each, and wakes by itself. Save your work and unplug it first: if it doesn't come back
+# from "deep", hold the power button. Nothing has been changed then.
+set -eu
+sys=${SYS:-/sys}; conf=${CONF:-/etc/systemd/sleep.conf.d/deep.conf}; minutes=${1:-30}
+bat=$(for b in "$sys"/class/power_supply/BAT*; do [ -e "$b/energy_now" ] && echo "$b" && break; done)
+[ -w "$sys/power/mem_sleep" ] || { echo "Run it with sudo."; exit 1; }
+grep -q deep "$sys/power/mem_sleep" || { echo "This laptop has no deep sleep."; exit 1; }
+[ -n "$bat" ] && [ "$(cat "$bat/status")" = Discharging ] || { echo "Unplug the charger first."; exit 1; }
+rest=$sys/devices/system/cpu/cpuidle/low_power_idle_system_residency_us
+idle() { cat "$rest" 2> /dev/null || echo 0; }
+
+measure() {     # sleeps the way $1 says, and sets `used` to milliwatts
+    echo "$1" > "$sys/power/mem_sleep"
+    sync; sleep "${WAIT:-20}"
+    from=$(cat "$bat/energy_now") began=$(date +%s) low=$(idle)
+    rtcwake -m mem -s $((minutes * 60)) > /dev/null
+    sleep "${WAIT:-20}"
+    took=$(($(date +%s) - began)); [ "$took" -gt 0 ] || took=1
+    used=$(((from - $(cat "$bat/energy_now")) * 36 / 10 / took))
+    echo "$1: $used mW$([ "$1" = s2idle ] && echo ", in its lowest state $(($(($(idle) - low)) / 10000 / took))% of the time")"
+}
+
+old=$(sed 's/.*\[\(.*\)\].*/\1/' "$sys/power/mem_sleep")
+trap 'echo "$old" > "$sys/power/mem_sleep"' EXIT
+loginctl lock-sessions 2> /dev/null || true
+measure s2idle; light=$used
+measure deep; deep=$used
+if [ $((deep * 5)) -lt $((light * 4)) ]; then
+    mkdir -p "$(dirname "$conf")"
+    printf '# Written by sleep-test: %s mW instead of %s\n[Sleep]\nMemorySleepMode=deep\n' "$deep" "$light" > "$conf"
+    echo "Deep sleep is on from now. To go back: sudo rm $conf"
+else
+    echo "Deep sleep isn't much better, so nothing was changed."
+fi
