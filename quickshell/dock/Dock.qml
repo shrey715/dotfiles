@@ -166,7 +166,7 @@ PanelWindow {
                     required property int index
                     readonly property var entry: modelData === "line" ? null : modelData
                     readonly property var mine: entry ? root.windows.filter(w => Apps.owner(w) === entry) : []
-                    readonly property bool active: mine.some(w => w.activated)
+                    readonly property bool active: mine.some(Tasks.inside)
 
                     anchors.bottom: parent.bottom
                     width: entry ? root.size : 10
@@ -261,7 +261,7 @@ PanelWindow {
                         }
                     }
                     Timer { id: peek; interval: 420; onTriggered: if (hover.hovered && !root.card && root.from < 0) root.openCard("look", app.entry, app.middle) }
-                    WheelHandler { onWheel: event => { if (!app.mine.length) return; const at = Math.max(0, app.mine.findIndex(w => w.activated)); Tasks.show(app.mine[(at + (event.angleDelta.y < 0 ? 1 : app.mine.length - 1)) % app.mine.length]); } }
+                    WheelHandler { onWheel: event => { if (!app.mine.length) return; const at = Math.max(0, app.mine.findIndex(Tasks.inside)); Tasks.show(app.mine[(at + (event.angleDelta.y < 0 ? 1 : app.mine.length - 1)) % app.mine.length]); } }
                     TapHandler { acceptedButtons: Qt.RightButton; onPressedChanged: if (pressed && app.entry) { peek.stop(); if (root.card === "menu" && root.about === app.entry) root.closeCard(); else root.openCard("menu", app.entry, app.middle); } }
                     TapHandler {
                         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
@@ -269,7 +269,7 @@ PanelWindow {
                             if (!app.entry) return;
                             peek.stop();
                             root.closeCard();
-                            const at = app.mine.findIndex(w => w.activated), middle = button === Qt.MiddleButton ? Prefs.now.dockMiddle : "";
+                            const at = app.mine.findIndex(Tasks.inside), middle = button === Qt.MiddleButton ? Prefs.now.dockMiddle : "";
                             if (middle === "close") { app.mine[Math.max(0, at)]?.close(); return; }
                             if (middle === "minimize") { for (const w of app.mine) if (!Tasks.away(w)) Tasks.minimize(w); return; }
                             if (middle || !app.mine.length) { hop.restart(); Launch.entry(app.entry, null); return; }

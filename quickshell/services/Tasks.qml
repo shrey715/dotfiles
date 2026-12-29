@@ -11,6 +11,8 @@ Singleton {
     property var menu: null          // where the menu of a window is open: { x, y, screen }
     function of(window: var): HyprlandToplevel { return Hyprland.toplevels.values.find(h => h.wayland === window) ?? null; }
     function away(window: var): bool { return of(window)?.workspace?.name === "special:minimized"; }
+    // The one you are in. Hyprland still says so of a minimized one when there is no other to go to.
+    function inside(window: var): bool { return window.activated && !away(window); }
     function address(window: var): string { return "0x" + (window?.address ?? "").replace(/^0x/, ""); }
     function lua(what: string): void { Quickshell.execDetached(["hyprctl", "eval", what]); }
 

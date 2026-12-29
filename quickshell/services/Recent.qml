@@ -34,7 +34,7 @@ Singleton {
             Hyprland.refreshToplevels();
             screen = Hyprland.focusedMonitor?.name ?? "";
             // With nothing focused the first one is already another window.
-            at = windows[0].activated ? 0 : -1;
+            at = windows[0].activated && windows[0].workspace?.name !== "special:minimized" ? 0 : -1;
             on = true;
             late.restart();
         }
