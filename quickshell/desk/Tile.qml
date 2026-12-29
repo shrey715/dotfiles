@@ -38,15 +38,12 @@ Rectangle {
     // ---- its colors. They have the names of the theme, so whatever is drawn in it can take this as its `scheme`.
 
     property var spot: ({})            // from services/Tiles.qml: { fill, ink, tint } besides its place
-    readonly property string fill: spot.fill ?? (kind === "hero" ? "none" : Prefs.now.fillOn && kind === "date" && small ? "accent" : "")
+    readonly property var self: Object.assign({ kind }, spot)
+    readonly property string fill: Tiles.bed(self)
     readonly property bool bare: fill === "none" && !quiet         // nothing behind it. While arranging there always is.
-    readonly property color hue: spot.tint ?? Theme.second
-    readonly property color base: Tiles.behind(fill, hue)
-    // The text you chose, unless it couldn't be read on this
-    readonly property color wish: spot.ink === "dark" ? Theme.deep : Theme.pale
-    readonly property bool clear: spot.ink !== undefined && (bare || Tiles.apart(wish, base))
-    readonly property color ink: clear ? wish : !bare ? fill === "" || fill === "none" ? Theme.ink : Theme.over(base)
-        : Walls.inkAt((spot.x ?? 0) / Tiles.columns, (spot.y ?? 0) / Tiles.rows, across / Tiles.columns, down / Tiles.rows)
+    readonly property color base: Tiles.base(self)
+    readonly property color ink: Tiles.ink(self, bare)
+    readonly property color hue: Tiles.hue(self, bare)
     readonly property color ground: bare ? ink === Theme.pale ? Theme.deep : Theme.pale : base
     readonly property color second: fill === "accent" ? ink === Theme.pale ? Theme.deep : Theme.pale : hue
     readonly property color alert: second

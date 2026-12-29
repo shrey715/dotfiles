@@ -18,7 +18,7 @@ DotRing {
     count: 44
     value: part
     Dots { color: tile.ink; visible: gauge.there; anchors.horizontalCenter: parent.horizontalCenter; y: 47; text: String(Math.round(gauge.part * 100)); pitch: 5; dot: 4; unlit: 0 }
-    Icon { visible: !gauge.there; anchors.horizontalCenter: parent.horizontalCenter; y: 48; path: Icons.phone; size: 28; color: tile.spot.tint ? tile.mark : tile.soft }
+    Icon { visible: !gauge.there; anchors.horizontalCenter: parent.horizontalCenter; y: 48; path: Icons.phone; size: 28; color: tile.second }
     Label { anchors.horizontalCenter: parent.horizontalCenter; y: 93; width: Math.min(implicitWidth, 104); text: tile.kind === "phone" ? gauge.there ? gauge.phone.name : "Offline" : Tiles.kinds[tile.kind].name; size: 12; color: tile.soft }
     Press { onClicked: if (tile.kind === "phone") Ui.visit("phone", ""); else if (tile.kind === "battery") Ui.visit("battery", ""); else Load.shown = true }
 }

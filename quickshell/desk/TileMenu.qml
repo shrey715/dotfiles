@@ -13,6 +13,9 @@ Item {
     property bool arranging: false
     readonly property var it: Tiles.list.find(t => t.kind === kind) ?? null
     readonly property bool on: it !== null && shown
+    // The first circle of each row is what the widget has when you choose nothing.
+    readonly property var bland: Object.assign({}, it ?? {}, { fill: undefined })
+    readonly property color usual: Tiles.hue(Object.assign({}, it ?? {}, { tint: undefined }), Tiles.bed(it ?? {}) === "none" && !arranging)
     property bool shown: false
     property string before: ""
     anchors.fill: parent
@@ -115,7 +118,7 @@ Item {
                 title: "Background"
                 now: root.it?.fill ?? ""
                 own: true
-                choices: [{ value: "", color: Theme.card, name: "Default" }, { value: "dark", color: Theme.deep, name: "Dark" }, { value: "light", color: Theme.pale, name: "Light" }, { value: "accent", color: root.it?.tint ?? Theme.second, name: "Accent" }, { value: "none", none: true, name: "None" }]
+                choices: [{ value: "", none: Tiles.bed(root.bland) === "none", color: Tiles.bed(root.bland) === "none" ? "transparent" : Tiles.base(root.bland), name: "Default" }, { value: "dark", color: Theme.deep, name: "Dark" }, { value: "light", color: Theme.pale, name: "Light" }, { value: "accent", color: root.it?.tint ?? Theme.second, name: "Accent" }, { value: "none", none: true, name: "None" }]
                 onChosen: value => root.paint({ fill: value })
             }
             Colors {
@@ -129,7 +132,7 @@ Item {
                 title: "Accent"
                 now: root.it?.tint ?? ""
                 own: true
-                choices: [{ value: "", color: Theme.second, name: "Default" }, ...["#ff7a3d", "#f5c542", "#7ed957", "#3ddbc0", "#4ea1ff", "#9d7bff", "#ff6fb1"].map(c => ({ value: c, color: c, name: c })), ...Walls.colors.slice(0, 4).map(c => ({ value: c, color: c, name: "Wallpaper" }))]
+                choices: [{ value: "", color: root.usual, name: "Default" }, ...(Qt.colorEqual(root.usual, Theme.second) ? [] : [{ value: String(Theme.second), color: Theme.second, name: "Theme" }]), ...["#ff7a3d", "#f5c542", "#7ed957", "#3ddbc0", "#4ea1ff", "#9d7bff", "#ff6fb1"].map(c => ({ value: c, color: c, name: c })), ...Walls.colors.filter(c => !Qt.colorEqual(c, Theme.second)).slice(0, 4).map(c => ({ value: c, color: c, name: "Wallpaper" }))]
                 onChosen: value => root.paint({ tint: value })
             }
             Menu {

@@ -47,10 +47,22 @@ Singleton {
         if (hex.test(t.tint)) out.tint = t.tint;
         return out;
     }
+    // What one looks like, by what you chose for it and what it is without that. The tile and its menu both ask here.
+    function bed(t: var): string { return t.fill ?? (t.kind === "hero" ? "none" : Prefs.now.fillOn && t.kind === "date" && t.w === 1 ? "accent" : ""); }
+    function base(t: var): color { return behind(bed(t), t.tint ?? Theme.second); }
+    // The text you chose, unless it couldn't be read there. `bare` is without anything behind it.
+    function ink(t: var, bare: bool): color {
+        const wish = t.ink === "dark" ? Theme.deep : Theme.pale, on = base(t);
+        if (t.ink !== undefined && (bare || apart(wish, on))) return wish;
+        return bare ? Walls.inkAt((t.x ?? 0) / columns, (t.y ?? 0) / rows, (t.w ?? 1) / columns, (t.h ?? 1) / rows) : ["", "none"].includes(bed(t)) ? Theme.ink : Theme.over(on);
+    }
+    // Some have no color of their own: their accent is their text until you choose one.
+    function plain(t: var): bool { return ["sound", "lyrics", "picture"].includes(t.kind) || t.w === 1 && ["clock", "music"].includes(t.kind); }
+    function hue(t: var, bare: bool): color { return t.tint ?? (plain(t) && bed(t) !== "accent" ? ink(t, bare) : Theme.second); }
     // What is behind one, and whether something can be read on it
     function behind(fill: string, tint: color): color { return ({ dark: Theme.deep, light: Theme.pale, accent: tint })[fill] ?? (fill.startsWith("#") ? fill : Theme.ground); }
     function apart(a: color, b: color): bool { return Math.abs(Theme.weight(a) - Theme.weight(b)) > 0.25; }
-    function legible(t: var, ink: string): bool { return !t || t.fill === "none" || apart(ink === "dark" ? Theme.deep : Theme.pale, behind(t.fill ?? "", t.tint ?? Theme.second)); }
+    function legible(t: var, ink: string): bool { return !t || bed(t) === "none" || apart(ink === "dark" ? Theme.deep : Theme.pale, base(t)); }
     function paint(kind: string, what: var): void { Prefs.set("deskTiles", Prefs.now.deskTiles.map(o => o.kind !== kind ? o : Object.assign({ kind, x: o.x, y: o.y, w: o.w, h: o.h }, dress(Object.assign({}, o, what))))); }
     readonly property var spare: Object.keys(kinds).filter(k => !list.some(t => t.kind === k))
     function size(kind: string): var { const t = list.find(t => t.kind === kind); return t ? [t.w, t.h] : kinds[kind]?.sizes[0] ?? [1, 1]; }

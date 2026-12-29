@@ -15,7 +15,7 @@ Item {
         visible: !air.known
         anchors.centerIn: parent
         spacing: 12
-        Icon { anchors.horizontalCenter: parent.horizontalCenter; path: Icons.partly; size: 30; color: tile.spot.tint ? tile.mark : tile.soft }
+        Icon { anchors.horizontalCenter: parent.horizontalCenter; path: Icons.partly; size: 30; color: tile.second }
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: Prefs.now.place ? "No connection" : "Choose city"; size: 13; color: tile.soft }
     }
     Item {
