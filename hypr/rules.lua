@@ -62,8 +62,6 @@ hl.window_rule({ name = "commands", match = { class = "^org.quickshell$", title 
 -- A maximized floating window has straight corners, like the edges of the screen it touches.
 hl.window_rule({ name = "maximized", match = { tag = "max" }, rounding = 0, border_size = 0, no_shadow = true })
 
--- On its way out of the dock (windows.lua)
-hl.window_rule({ name = "flying", match = { tag = "flying" }, opacity = "0 override 0 override 0 override" })
 -- Thunar's small windows.
 hl.window_rule({ name = "float-files-dialogs", match = { class = "^(thunar|Thunar)$", title = "^(File Operation Progress|Rename.*|Confirm.*)$" }, float = true, center = true })
 hl.window_rule({ name = "discord-setup", match = { title = "^Discord Setup$" }, float = true, center = true, size = { 360, 420 } })
@@ -94,7 +92,7 @@ hl.window_rule({
 
 -- The windows of the dock and the notches grow for a card or a panel. What is in them moves by itself, and Hyprland
 -- gliding to the new size would squeeze it for a moment.
-hl.layer_rule({ name = "still", match = { namespace = "^(dock|notches|launcher|walls|leave|permit|switcher|window-menu|tile-menu|files|flight)$" }, no_anim = true })
+hl.layer_rule({ name = "still", match = { namespace = "^(dock|notches|launcher|walls|leave|permit|switcher|window-menu)$" }, no_anim = true })
 -- hyprpaper opens a new window for every picture. Hyprland would fade the old one out over the new, which has already come
 -- through the dots of quickshell/desk/Dissolve.qml by then.
 hl.layer_rule({ name = "wallpaper", match = { namespace = "^(hyprpaper|dissolve|marks)$" }, no_anim = true })
