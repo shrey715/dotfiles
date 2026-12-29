@@ -58,7 +58,10 @@ EOF
     // ---- how light it is behind the large clock, which is written on the wallpaper itself
 
     property real light: 0
+    // Light or dark, whichever can be read there, unless you chose one.
     readonly property color ink: {
+        const [light_, dark] = Theme.light ? [Theme.ground, Theme.ink] : [Theme.ink, Theme.ground];
+        if (Prefs.now.heroInk !== "auto") return Prefs.now.heroInk === "dark" ? dark : light_;
         const far = c => Math.abs(c.r * 0.3 + c.g * 0.59 + c.b * 0.11 - light);
         return Prefs.now.marks === "print" || far(Theme.ink) >= far(Theme.ground) ? Theme.ink : Theme.ground;
     }

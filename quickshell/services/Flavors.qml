@@ -10,7 +10,7 @@ import qs
 // yours, in ~/.config/desktop/looks.json. What a preset doesn't name is the usual.
 Singleton {
     id: root
-    readonly property var keys: ["ground", "ink", "tint", "round", "hair", "lineTone", "fillOn", "digits", "marks", "deskTiles", "deskSize", "deskGlass", "barGlass", "corner", "border", "gapOut"]
+    readonly property var keys: ["ground", "ink", "tint", "round", "hair", "lineTone", "fillOn", "digits", "marks", "deskTiles", "deskSize", "deskGlass", "heroInk", "heroBack", "barGlass", "corner", "border", "gapOut"]
     // Its size, and its place: below 0 is from the right or from the bottom.
     function at(kind: string, w: int, h: int, x: int, y: int): var { return { kind, x, y, w, h }; }
     // `wallpaper` is a file, or its name in the folder of wallpapers.

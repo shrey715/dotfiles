@@ -3,13 +3,18 @@ import qs
 import qs.parts
 import qs.services
 
-// The tiles on the desktop, and what the quote is about.
+// The tiles on the desktop, how the large clock looks, and what the quote is about.
 Column {
     spacing: 22
     Group {
         Line { name: "Tiles"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Arrange"; icon: Icons.sliders; onTapped: { Prefs.shown = false; Ui.arrange("desktop", ""); } } }
         Level { name: "Size"; setting: "deskSize"; low: 0.6; high: 1.3; step: 0.05 }
         Level { name: "Opacity"; setting: "deskGlass"; low: 0; high: 1; step: 0.05 }
+    }
+    Group {
+        title: "Large clock"
+        Line { name: "Background"; Flip { setting: "heroBack" } }
+        Line { visible: !Prefs.now.heroBack; name: "Color"; Choice { setting: "heroInk"; values: [{ text: "Automatic", value: "auto" }, { text: "Light", value: "light" }, { text: "Dark", value: "dark" }] } }
     }
     Group {
         title: "Quotes"

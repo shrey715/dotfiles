@@ -39,7 +39,7 @@ Rectangle {
     color: filled ? Theme.second : Qt.alpha(Theme.ground, quiet ? 0.9 : bare ? 0 : Prefs.now.deskGlass)
     Behavior on color { enabled: root.moving; ColorAnimation { duration: 240 } }
     border { width: bare ? 0 : Theme.hair || 1; color: Theme.hair ? Theme.line : Qt.alpha(Theme.ink, 0.07) }
-    readonly property bool bare: kind === "hero" && !quiet     // nothing behind it
+    readonly property bool bare: kind === "hero" && !quiet && !Prefs.now.heroBack     // nothing behind it
     SystemClock { id: clock; enabled: root.live; precision: root.kind === "clock" ? SystemClock.Seconds : SystemClock.Minutes }
 
     // What is in it, by the name of its file
