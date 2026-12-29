@@ -5,7 +5,8 @@ file=$(realpath -- "$1") || exit 1
 case $file in
     *.[Aa][Pp][Pp][Ii][Mm][Aa][Gg][Ee])
         [ -x "$file" ] || chmod u+x -- "$file"
-        exec "$file" ;;
+        # GTK 3 inside it then asks for files with the desktop's own window (desk-files), as Chrome does
+        GTK_USE_PORTAL=1 exec "$file" ;;
 esac
 gio open "$file" 2> /dev/null && exit
 uri=$(python3 -c 'import pathlib, sys; print(pathlib.Path(sys.argv[1]).as_uri())' "$file")

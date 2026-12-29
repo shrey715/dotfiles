@@ -85,6 +85,13 @@ hl.window_rule({
     float  = true,
     center = true,
 })
+-- The file windows apps draw themselves. Some don't say which app they belong to, and would be tiled.
+hl.window_rule({
+    name  = "float-file-windows",
+    match = { title = "^((Open|Save|Select|Choose|Upload|Import|Export)( a| an| the)? (File|Files|Folder|Folders|Directory|Image|Images)|File Upload|Save As|Save as)(\\.\\.\\.|…)?$" },
+    float  = true,
+    center = true,
+})
 hl.window_rule({
     name  = "picture-in-picture",
     match = { title = "^Picture.in.[Pp]icture$" },
