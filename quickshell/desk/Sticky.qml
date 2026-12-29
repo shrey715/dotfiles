@@ -14,7 +14,7 @@ Item {
     // A note of a screen that isn't there is shown on the first one.
     readonly property var mine: Services.Notes.list.filter(n => n.screen === monitor || Quickshell.screens[0]?.name === monitor && !Quickshell.screens.some(s => s.name === n.screen))
     default property alias tiles: below.data     // under the notes, but over the part that listens for clicks
-    onSeenChanged: if (!seen) { menu.visible = false; Services.Notes.write(); }
+    onSeenChanged: if (!seen) { menu.open = false; Services.Notes.write(); }
 
     MouseArea {
         id: bare
@@ -22,14 +22,19 @@ Item {
         acceptedButtons: Qt.LeftButton | Qt.RightButton
         onPressed: mouse => {
             forceActiveFocus();
-            if (mouse.button === Qt.LeftButton) { menu.visible = false; return; }
+            if (mouse.button === Qt.LeftButton) { menu.open = false; return; }
+            // One that is still open somewhere else is gone at once, and grows here.
+            menu.still = true;
+            menu.open = false;
             menu.x = Math.min(mouse.x, width - menu.width - 12);
             menu.y = Math.min(mouse.y, height - menu.height - 12);
-            menu.visible = true;
+            menu.from = Qt.point(mouse.x - menu.x, mouse.y - menu.y);
+            menu.still = false;
+            menu.open = true;
         }
     }
     // While the menu is open, a click anywhere closes it.
-    Item { id: below; anchors.fill: parent; enabled: !menu.visible }
+    Item { id: below; anchors.fill: parent; enabled: !menu.open }
     Repeater {
         model: ScriptModel { values: root.mine; objectProp: "id" }
         Rectangle {
@@ -97,7 +102,16 @@ Item {
     }
     Rectangle {
         id: menu
-        visible: false
+        property bool open: false
+        property bool still: false
+        property point from                // where you clicked, and it grows from there
+        property real size: open ? 1 : 0.88
+        visible: opacity > 0
+        enabled: open
+        opacity: open ? 1 : 0
+        transform: Scale { origin.x: menu.from.x; origin.y: menu.from.y; xScale: menu.size; yScale: menu.size }
+        Fade on opacity { enabled: !menu.still }
+        Glide on size { enabled: !menu.still; shrink: 0.14 }
         width: list.width + 16
         height: list.height + 16
         radius: Theme.r(22)
@@ -107,7 +121,7 @@ Item {
             id: list
             x: 8
             y: 8
-            onRan: menu.visible = false
+            onRan: menu.open = false
             rows: [
                 { icon: Icons.page, text: "New note", run: () => Services.Notes.add("", menu.x, menu.y, root.monitor) },
                 Services.Notes.gone !== null && { icon: Icons.again, text: "Restore note", run: () => Services.Notes.back() },
