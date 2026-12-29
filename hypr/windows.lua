@@ -263,6 +263,16 @@ hl.on("config.reloaded", function() watch(hl.get_active_window()) end)
 
 -- Out of the way until the dock or Alt + Tab brings it back. Hyprland can't minimize, so this is a hidden workspace.
 local away = "special:minimized"
+-- When a window comes or goes, Hyprland forgets what is under the pointer until that moves, and clicks go nowhere: a second
+-- one on the same icon in the dock, for example. So it is put where it is already, which makes Hyprland look again.
+local function look()
+    for _, ms in ipairs({ 10, 200 }) do
+        hl.timer(function()
+            local at = hl.get_cursor_pos()
+            if at then hl.dispatch(hl.dsp.cursor.move({ x = at.x, y = at.y })) end
+        end, { timeout = ms, type = "oneshot" })
+    end
+end
 local gone = {} -- the latest last
 function M.minimize(address)
     local window = address and hl.get_window("address:" .. address) or hl.get_active_window()
@@ -271,6 +281,7 @@ function M.minimize(address)
     -- One that is pinned is on every workspace, whatever it is moved to. Its tag stays, so it is pinned again later.
     if window.pinned then hl.dispatch(hl.dsp.window.pin({ action = "disable", window = by(window) })) end
     hl.dispatch(hl.dsp.window.move({ workspace = away, window = by(window), silent = true, follow = false }))
+    look()
 end
 -- The pointer stays where it is meanwhile. Hyprland would take it to the middle of the window.
 local function calmly(what)
@@ -278,6 +289,7 @@ local function calmly(what)
     hl.config({ ["cursor.no_warps"] = true })
     what()
     hl.config({ ["cursor.no_warps"] = before == true or before == 1 })
+    look()
 end
 -- It fades in, the way it faded out. By itself Hyprland would slide it over from the hidden workspace. So it is put in its
 -- place without a movement, while a rule keeps it out of sight (rules.lua), and then that goes.

@@ -52,6 +52,7 @@ PanelWindow {
     readonly property var aboutWindows: about ? windows.filter(w => Apps.owner(w) === about) : []
     function openCard(kind: string, entry: var, x: real): void { about = entry; spot = x; card = kind; }
     property int over: 0             // icons under the pointer
+    property real clicked: 0         // when. Hyprland lets the pointer in again after that, and it is no reason for a preview
     function closeCard(): void { card = ""; }
     onAboutWindowsChanged: if (card === "look" && !aboutWindows.length) closeCard()
     HyprlandFocusGrab { active: root.card === "menu" && !Ui.down; windows: [root]; onCleared: root.closeCard() }
@@ -257,7 +258,7 @@ PanelWindow {
                             root.over += hovered ? 1 : -1;
                             if (!hovered) { peek.stop(); return; }
                             if (root.card === "look" && app.entry !== root.about) { if (app.mine.length) root.openCard("look", app.entry, app.middle); else root.closeCard(); }
-                            else if (!root.card && app.mine.length && Prefs.now.dockPreviews) peek.restart();
+                            else if (!root.card && app.mine.length && Prefs.now.dockPreviews && Date.now() - root.clicked > 500) peek.restart();
                         }
                     }
                     Timer { id: peek; interval: 420; onTriggered: if (hover.hovered && !root.card && root.from < 0) root.openCard("look", app.entry, app.middle) }
@@ -267,6 +268,7 @@ PanelWindow {
                         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
                         onTapped: (point, button) => {
                             if (!app.entry) return;
+                            root.clicked = Date.now();
                             peek.stop();
                             root.closeCard();
                             const at = app.mine.findIndex(Tasks.inside), middle = button === Qt.MiddleButton ? Prefs.now.dockMiddle : "";
