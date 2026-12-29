@@ -63,7 +63,7 @@ function S.pull(what)
     local function say(...) hl.dispatch(hl.dsp.event("pull " .. string.format(...))) end
     return {
         start = function(e)
-            on, gone, seen = now ~= "stay", 0, {}
+            on, gone, seen = now ~= "stay", 0, { { e.time_ms, 0 } }
             if on then say("from %s %s", what, e.direction) end
         end,
         update = function(e)
@@ -71,15 +71,15 @@ function S.pull(what)
             local d = ({ UP = -e.delta.y, DOWN = e.delta.y, LEFT = -e.delta.x, RIGHT = e.delta.x })[e.direction] or 0
             gone = gone + d
             seen[#seen + 1] = { e.time_ms, gone }
-            while #seen > 2 and e.time_ms - seen[1][1] > 80 do table.remove(seen, 1) end
             say("to %.1f", gone)
         end,
         ["end"] = function(e)
             if not on then return end
             on = false
-            local a, b, speed = seen[1], seen[#seen], 0
-            if a and b[1] - a[1] > 8 and e.time_ms - b[1] < 60 then speed = (b[2] - a[2]) / (b[1] - a[1]) * 1000 end
-            say("end %.0f", speed)
+            -- Over the last 150 ms before the fingers were gone, as GNOME does. Lifting them takes some of that.
+            while #seen > 1 and e.time_ms - seen[2][1] > 150 do table.remove(seen, 1) end
+            local a, b = seen[1], seen[#seen]
+            say("end %.0f", e.time_ms - b[1] > 150 and 0 or (b[2] - a[2]) / math.max(16, b[1] - a[1]) * 1000)
         end,
     }
 end
