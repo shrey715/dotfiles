@@ -53,7 +53,7 @@ Item {
             y: spot.y * root.step
             width: spot.w * root.step - root.gap
             height: spot.h * root.step - root.gap
-            z: drag.active || land.running ? 1 : 0
+            z: drag.active || tile.offX || tile.offY ? 1 : 0
             Glide on x { enabled: root.arranging && !tile.dropping; time: 0.26 }
             Glide on y { enabled: root.arranging && !tile.dropping; time: 0.26 }
             Glide on width { enabled: root.arranging; time: 0.26 }
@@ -77,11 +77,9 @@ Item {
                 property bool dropping: false
                 x: offX
                 y: offY
-                ParallelAnimation {
-                    id: land
-                    NumberAnimation { target: tile; property: "offX"; to: 0; duration: Theme.t(260); easing.type: Easing.OutCubic }
-                    NumberAnimation { target: tile; property: "offY"; to: 0; duration: Theme.t(260); easing.type: Easing.OutCubic }
-                }
+                property bool landing: false
+                Glide on offX { id: landX; enabled: tile.landing; time: 0.26 }
+                Glide on offY { id: landY; enabled: tile.landing; time: 0.26 }
                 scale: drag.active ? 1.03 : 1
                 Glide on scale { time: 0.14 }
                 // One that is new comes in, and one that is taken away goes out.
@@ -94,6 +92,9 @@ Item {
                 }
                 DragHandler {
                     id: drag
+                    property Toss toss: Toss {}
+                    // The cell it is over, and with some speed the one it is on its way to
+                    function aim(x: real, y: real): void { root.aim = root.under(place.x + place.width / 2 + tile.offX + x, place.y + place.height / 2 + tile.offY + y, place.kind); }
                     enabled: root.arranging
                     target: null
                     cursorShape: Qt.ClosedHandCursor
@@ -101,10 +102,14 @@ Item {
                         if (!active) return;
                         tile.offX = activeTranslation.x;
                         tile.offY = activeTranslation.y;
-                        root.aim = root.under(place.x + place.width / 2 + tile.offX, place.y + place.height / 2 + tile.offY, place.kind);
+                        toss.at(tile.offX, tile.offY);
+                        aim(0, 0);
                     }
                     onActiveChanged: {
-                        if (active) { land.stop(); root.held = place.kind; return; }
+                        if (active) { tile.landing = false; toss.start(); root.held = place.kind; return; }
+                        toss.stop();
+                        const thrown = Math.hypot(toss.x, toss.y) > 400;
+                        if (thrown) { aim(toss.reach(toss.x), toss.reach(toss.y)); if (!root.fits) aim(0, 0); }
                         const at = root.aim, x = place.x + tile.offX, y = place.y + tile.offY;
                         root.held = "";
                         tile.dropping = true;
@@ -113,7 +118,9 @@ Item {
                         tile.offX = x - place.x;
                         tile.offY = y - place.y;
                         tile.dropping = false;
-                        land.restart();
+                        tile.landing = true;
+                        for (const [side, speed] of [[landX, toss.x], [landY, toss.y]]) { side.push = speed; side.bounce = thrown ? 0.15 : 0; }
+                        tile.offX = tile.offY = 0;
                     }
                 }
                 HoverHandler { enabled: root.arranging; cursorShape: Qt.OpenHandCursor }

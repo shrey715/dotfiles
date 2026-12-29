@@ -37,7 +37,8 @@ Column {
         Row {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 6
-            Label { anchors.verticalCenter: parent.verticalCenter; visible: text !== ""; text: Notifs.said; size: 13; color: Theme.soft }
+            Label { anchors.verticalCenter: parent.verticalCenter; visible: text !== "" && !Undo.last; text: Notifs.said; size: 13; color: Theme.soft }
+            Back { brief: true; anchors.verticalCenter: parent.verticalCenter }
             Button { size: 34; icon: Icons.close; opacity: Notifs.list.length ? 1 : 0; visible: opacity > 0; onTapped: Notifs.clear(); Fade on opacity {} }
             Button { size: 34; icon: Notifs.quiet ? Icons.bellOff : Icons.bell; on: Notifs.quiet; onTapped: Notifs.hush(!Notifs.quiet, 0) }
         }
@@ -75,7 +76,7 @@ Column {
         visible: height > 0
         clip: true
         spacing: 8
-        boundsBehavior: Flickable.StopAtBounds
+        rebound: Settle {}
         Glide on height { time: 0.26 }
 
         model: ScriptModel { values: Notifs.list }
@@ -89,6 +90,7 @@ Column {
             height: one.implicitHeight
             radius: Theme.round
             color: Theme.card; border { width: Theme.hair; color: Theme.line }
+            transform: Translate { x: one.slide }
             Notice { id: one; anchors.fill: parent; it: parent.modelData; brief: true }
         }
     }

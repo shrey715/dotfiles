@@ -15,7 +15,6 @@ Item {
         const words = input.text.trim().toLowerCase();
         return Clips.all.filter(c => !words || c.text.toLowerCase().includes(words));
     }
-    property bool sure: false
     function take(clip: var): void { if (!clip) return; closed(); Clips.take(clip); Ui.show({ kind: "words", icon: Icons.clip, text: "Copied" }, 1200); }
 
     Component.onCompleted: { Clips.refresh(); Qt.callLater(() => input.forceActiveFocus()); }
@@ -43,18 +42,17 @@ Item {
         Keys.onReturnPressed: root.take(root.found[view.currentIndex])
         Keys.onEnterPressed: root.take(root.found[view.currentIndex])
         Keys.onDeletePressed: event => { if (cursorPosition < text.length) event.accepted = false; else if (root.found[view.currentIndex]) Clips.drop(root.found[view.currentIndex]); }
-        Keys.onPressed: event => { if (event.key === Qt.Key_P && event.modifiers & Qt.ControlModifier && root.found[view.currentIndex]) { Clips.pin(root.found[view.currentIndex]); event.accepted = true; } }
+        Keys.onPressed: event => { if (event.key === Qt.Key_Z && event.modifiers & Qt.ControlModifier && Undo.last) { Undo.take(); event.accepted = true; } else if (event.key === Qt.Key_P && event.modifiers & Qt.ControlModifier && root.found[view.currentIndex]) { Clips.pin(root.found[view.currentIndex]); event.accepted = true; } }
         Keys.onEscapePressed: text ? clear() : root.closed()
         Label { anchors.verticalCenter: parent.verticalCenter; visible: !input.text; text: "Clipboard"; size: 19; color: Qt.alpha(Theme.ink, 0.55) }
     }
     Pick {
         anchors { right: parent.right; rightMargin: 18 }
         y: 15
-        visible: Clips.list.length > 0
-        bad: true
-        text: root.sure ? "Clear all?" : "Clear"
-        onTapped: { if (root.sure) Clips.wipe(); root.sure = !root.sure; unsure.restart(); }
-        Timer { id: unsure; interval: 2500; onTriggered: root.sure = false }
+        visible: Undo.last !== null || Clips.list.length > 0
+        bad: !Undo.last
+        text: Undo.last ? "Undo" : "Clear"
+        onTapped: if (Undo.last) Undo.take(); else Clips.wipe(null)
     }
     Label { x: 26; y: 74; visible: !root.found.length; text: input.text ? "No results" : "Empty"; color: Theme.soft }
 
@@ -65,11 +63,11 @@ Item {
         width: parent.width - 24
         height: parent.height - y - 12
         clip: true
-        boundsBehavior: Flickable.StopAtBounds
+        rebound: Settle {}
         model: ScriptModel { values: root.found; objectProp: "id" }
         keyNavigationWraps: true
-        highlightMoveDuration: 130
-        highlightResizeDuration: 130
+        highlightMoveDuration: 0
+        highlightResizeDuration: 0
         highlight: Rectangle { radius: Theme.r(17); color: Theme.raised }
         remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.t(120) } }
         displaced: Transition { NumberAnimation { property: "y"; duration: Theme.t(180); easing.type: Easing.OutCubic } }

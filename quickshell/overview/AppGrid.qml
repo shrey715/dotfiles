@@ -60,7 +60,7 @@ Item {
         anchors { fill: parent; rightMargin: 40 }
         contentHeight: all.height + 14
         clip: true
-        boundsBehavior: Flickable.StopAtBounds
+        rebound: Settle {}
         Column {
             id: all
             x: 10

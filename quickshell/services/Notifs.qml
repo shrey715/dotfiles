@@ -34,14 +34,20 @@ Singleton {
     property var replying: null     // the one an answer is typed for
     property var seen: []           // the apps that ever sent one
     FileView { id: known; path: Quickshell.statePath("notifiers.json"); printErrors: false; blockLoading: true; onLoaded: { try { root.seen = JSON.parse(text()); } catch (e) {} } }
-    readonly property var list: [...server.trackedNotifications.values].reverse()
+    property var gone: []           // cleared, but not for good yet
+    readonly property var list: [...server.trackedNotifications.values].filter(n => !gone.includes(n)).reverse()
 
     // One after the other, from the top. The rest goes at once, because it can't be seen.
     function clear(): void {
-        for (const n of list.slice(5)) n.dismiss();
+        const all = [...list];
+        if (!all.length) return;
+        Undo.finish();
+        gone = all.slice(5);
+        sweep.left = all.slice(0, 5);
         sweep.start();
+        Undo.offer(all.length === 1 ? "Notification cleared" : all.length + " notifications cleared", () => { sweep.stop(); root.gone = []; }, () => { sweep.stop(); for (const n of all) n?.dismiss(); root.gone = []; });
     }
-    Timer { id: sweep; interval: 55; repeat: true; triggeredOnStart: true; onTriggered: if (root.list.length) root.list[0].dismiss(); else stop() }
+    Timer { id: sweep; property var left: []; interval: 45; repeat: true; triggeredOnStart: true; onTriggered: if (left.length) { root.gone = [...root.gone, left[0]]; left = left.slice(1); } else stop() }
 
     NotificationServer {
         id: server

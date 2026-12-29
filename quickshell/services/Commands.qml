@@ -68,7 +68,7 @@ Singleton {
         const next = old && find(old) ? list.map(c => c.name === old ? command : c) : [...list, command];
         store(next, command.name);
     }
-    function remove(name: string): void { store(list.filter(c => c.name !== name), ""); }
+    function remove(name: string): void { const was = list; store(list.filter(c => c.name !== name), ""); Undo.offer(name + " deleted", () => store(was, ""), null); }
     function store(next: var, name: string): void {
         test.next = next;
         test.name = name;

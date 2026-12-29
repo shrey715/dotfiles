@@ -95,6 +95,7 @@ Singleton {
     readonly property string hand: "M6.5 10V5.2A1.2 1.2 0 0 1 9 5.2V9M9 8.5V3.8A1.2 1.2 0 0 1 11.5 3.8V9M11.5 9V5A1.2 1.2 0 0 1 14 5V11.5C14 15 12.5 17 9.8 17C7.5 17 6.3 15.8 5.2 13.5L3.8 10.8A1.2 1.2 0 0 1 6 9.6"
     readonly property string face: "M3 10A7 7 0 1 0 17 10A7 7 0 1 0 3 10M7.5 8V8.6M12.5 8V8.6M6.8 12A4 4 0 0 0 13.2 12"
     readonly property string pen: "M4 16L5 12.5L13.5 4L16 6.5L7.5 15ZM11.5 6L14 8.5"
+    readonly property string bin: "M4 6H16M8 6V4H12V6M5.6 6L6.4 16.2H13.6L14.4 6"
     readonly property string undo: "M4.5 8H12.5A3.8 3.8 0 0 1 12.5 15.6H8M7.6 4.5L4 8L7.6 11.5"
     readonly property string headphones: "M3.5 13V10A6.5 6.5 0 0 1 16.5 10V13M3.5 11.5H6.5V16H5A1.5 1.5 0 0 1 3.5 14.5ZM16.5 11.5H13.5V16H15A1.5 1.5 0 0 0 16.5 14.5Z"
     readonly property string sliders: "M3 6H9M13 6H17M3 14H6M10 14H17M9 6A2 2 0 1 0 13 6A2 2 0 1 0 9 6M6 14A2 2 0 1 0 10 14A2 2 0 1 0 6 14"

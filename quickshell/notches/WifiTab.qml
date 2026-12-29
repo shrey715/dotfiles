@@ -59,7 +59,7 @@ Column {
         Glide on height { time: 0.26 }
         clip: true
         spacing: 2
-        boundsBehavior: Flickable.StopAtBounds
+        rebound: Settle {}
         model: ScriptModel { values: root.networks }
         add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.t(220) } }
         remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.t(160) } }

@@ -94,7 +94,7 @@ Item {
         width: parent.width - 34
         height: parent.height - y - 54
         clip: true
-        boundsBehavior: Flickable.StopAtBounds
+        rebound: Settle {}
         cellWidth: Math.floor(width / root.across * 10) / 10 - 0.05
         cellHeight: 46
         model: root.found

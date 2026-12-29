@@ -54,6 +54,7 @@ PanelWindow {
         anchors.fill: parent
         focus: true
         Keys.onEscapePressed: Ui.close()
+        Keys.onPressed: event => { if (event.key === Qt.Key_Z && event.modifiers & Qt.ControlModifier) { Undo.take(); event.accepted = true; } }
         opacity: root.on && root.ready ? 1 : 0
         Fade on opacity {}
         Rectangle { anchors.fill: parent; color: Theme.ground; opacity: 0.5 }
@@ -126,6 +127,7 @@ PanelWindow {
                     Row {
                         anchors { right: parent.right; rightMargin: 4 }
                         spacing: 6
+                        Back { height: 36; anchors.verticalCenter: parent.verticalCenter }
                         Button { size: 36; icon: tray.folded ? Icons.up : Icons.down; onTapped: tray.folded = !tray.folded }
                         Pick { height: 36; text: "Reset"; onTapped: { const names = ({ bar: ["barSides", "barTitle", "barMusic", "barOrder", "barHide"], desktop: ["deskTiles", "deskSize", "deskGlass"], dashboard: ["boardCards"] })[root.page]; for (const n of names) Prefs.set(n, Prefs.standard[n]); } }
                         Pick { height: 36; text: "Done"; on: true; onTapped: Ui.close() }

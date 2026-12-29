@@ -64,7 +64,7 @@ Item {
                 anchors { fill: parent; leftMargin: 18; rightMargin: 14; topMargin: 32; bottomMargin: 14 }
                 contentHeight: text.height
                 clip: true
-                boundsBehavior: Flickable.StopAtBounds
+                rebound: Settle {}
                 TextEdit {
                     id: text
                     width: view.width

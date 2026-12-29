@@ -51,6 +51,43 @@ Item {
 
     implicitHeight: Math.max(42, words.height) + 24
 
+    // Pushed aside, with the pointer or two fingers, it is gone. Whatever holds it moves along (`slide`).
+    property real slide: 0
+    property bool leaving: false
+    Glide on slide { id: slip; enabled: !hold.active && !rest.running; time: 0.2 }
+    onSlideChanged: if (leaving && Math.abs(slide) >= width) { leaving = false; it?.dismiss(); done(); if (!brief) slide = 0; }
+    Toss { id: toss }
+    function loosen(): void {
+        toss.stop();
+        const far = slide + toss.reach(toss.x);
+        slip.push = toss.x;
+        leaving = Math.abs(far) > width * 0.4;
+        slide = leaving ? Math.sign(far) * (width + 40) : 0;
+    }
+    DragHandler {
+        id: hold
+        target: null
+        yAxis.enabled: false
+        onActiveTranslationChanged: if (active) { root.slide = activeTranslation.x; toss.at(root.slide, 0); }
+        onActiveChanged: if (active) toss.start(); else root.loosen()
+    }
+    // A touchpad tells how far, but not when the fingers are gone.
+    WheelHandler {
+        orientation: Qt.Horizontal
+        acceptedDevices: PointerDevice.TouchPad | PointerDevice.Mouse
+        onWheel: event => {
+            const by = event.pixelDelta.x || event.angleDelta.x / 8;
+            if (!by || root.leaving) return;
+            if (!rest.running) toss.start();
+            rest.restart();
+            root.slide += by;
+            toss.at(root.slide, 0);
+        }
+    }
+    Timer { id: rest; interval: 90; onTriggered: root.loosen() }
+    transform: Translate { x: root.brief ? 0 : root.slide }
+    opacity: brief ? 1 : 1 - Math.min(1, Math.abs(slide) / width) * 0.7
+
     TapHandler { onTapped: root.choose("") }
 
     ClippingRectangle {

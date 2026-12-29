@@ -48,15 +48,12 @@ Column {
                     opacity: wall.on || over.hovered ? 1 : 0.75
                     Fade on opacity {}
                     Button {
-                        property bool sure: false
                         anchors { right: parent.right; top: parent.top; margins: 8 }
                         size: 28
                         icon: Icons.close
-                        on: sure
                         opacity: over.hovered && root.walls.all.length > 1 ? 1 : 0
                         visible: opacity > 0
-                        onVisibleChanged: sure = false
-                        onTapped: if (sure) Walls.drop(wall.modelData); else sure = true
+                        onTapped: Walls.drop(wall.modelData)
                         Fade on opacity {}
                     }
                     HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }

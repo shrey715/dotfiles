@@ -94,10 +94,12 @@ Singleton {
     }
     function drop(preset: var): void {
         if (list.length < 2) return;
+        const was = { own, drafts, active };
         own = list.filter(p => p.name !== preset.name);
         keep(preset.name, null);
         if (active === preset.name) active = "";
         store();
+        Undo.offer(preset.name + " deleted", () => { root.own = was.own; root.drafts = was.drafts; if (!root.active) root.active = was.active; root.store(); }, null);
     }
     // The ones that come with the shell, as they were. Those you made stay.
     function restore(): void {

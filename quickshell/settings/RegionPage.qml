@@ -35,7 +35,7 @@ Column {
                 width: parent.width
                 height: 220
                 clip: true
-                boundsBehavior: Flickable.StopAtBounds
+                rebound: Settle {}
                 model: chooser.open ? chooser.values.filter(v => (v + chooser.title(v)).toLowerCase().includes(search.text.trim().toLowerCase().replace(/ /g, "_"))) : []
                 delegate: Rectangle {
                     id: value

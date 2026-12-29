@@ -88,7 +88,11 @@ Singleton {
             if (place) return store([...list, { kind, x: place.x, y: place.y, w, h }]);
         }
     }
-    function drop(kind: string): void { store(but(kind)); }
+    function drop(kind: string): void {
+        const was = Prefs.now.deskTiles;
+        store(but(kind));
+        Undo.offer(kinds[kind].name + " removed", () => Prefs.set("deskTiles", was), null);
+    }
     function store(next: var): void {
         // One that stays where it is keeps the edge it belongs to.
         const old = t => list.some(o => o.kind === t.kind && o.x === t.x && o.y === t.y && o.w === t.w && o.h === t.h) ? Prefs.now.deskTiles.find(o => o.kind === t.kind) : null;

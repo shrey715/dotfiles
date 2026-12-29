@@ -21,7 +21,7 @@ Singleton {
     property var files: []
     property string folder: ""
     function refresh(): void { see.running = true; }
-    Process { id: see; command: [Prefs.ask, "wallpapers"]; stdout: StdioCollector { onStreamFinished: { try { const said = JSON.parse(text); root.files = said.all; root.folder = said.folder; } catch (e) {} } } }
+    Process { id: see; command: [Prefs.ask, "wallpapers"]; stdout: StdioCollector { onStreamFinished: { try { const said = JSON.parse(text); root.files = said.all.filter(f => f !== root.leaving); root.folder = said.folder; } catch (e) {} } } }
     // Asks for pictures and copies them there. `then` gets the first one.
     property var then: null
     function add(done: var): void { then = done; ask.running = true; }
@@ -46,13 +46,16 @@ EOF
         stdout: StdioCollector { id: added }
         onExited: code => { root.refresh(); const f = added.text.trim(); if (root.then) root.then(f); root.then = null; }
     }
-    // To the trash. The one that hangs is replaced first.
+    // To the trash, a few seconds later. The one that hangs is replaced first.
+    property string leaving: ""
     function drop(file: string): void {
-        const rest = files.filter(f => f !== file);
+        const all = files, rest = files.filter(f => f !== file), hung = file === Paper.now;
         if (!file || !rest.length) return;
-        if (file === Paper.now) Paper.hang(rest[Math.min(rest.length - 1, files.indexOf(file))]);
+        if (hung) Paper.hang(rest[Math.min(rest.length - 1, files.indexOf(file))]);
+        Undo.finish();
+        leaving = file;
         files = rest;
-        Quickshell.execDetached(["gio", "trash", "--", file]);
+        Undo.offer("Wallpaper deleted", () => { root.leaving = ""; root.files = all; if (hung) Paper.hang(file); }, () => { Quickshell.execDetached(["gio", "trash", "--", file]); root.leaving = ""; });
     }
 
     // ---- how light the wallpaper is, for what is written on it without a tile behind

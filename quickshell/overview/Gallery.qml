@@ -23,9 +23,8 @@ PanelWindow {
     property int tab: Ui.shelf
     Component.onDestruction: Ui.shelf = 0
     property int at: 0
-    property bool sure: false         // of deleting
     property string naming: ""        // new or rename, while a name is typed
-    onAtChanged: { sure = false; naming = ""; }
+    onAtChanged: naming = ""
     readonly property var walls: Walls.files
     readonly property var list: tab ? Flavors.list.map(p => { const look = Flavors.look(p); return { name: p.name, file: Flavors.picture(look), look: Flavors.full(look.values), preset: p }; })
         : walls.map(f => ({ name: f.split("/").pop().replace(/\.\w+$/, "").replace(/[-_]+/g, " "), file: f, look: null, preset: null }))
@@ -34,11 +33,15 @@ PanelWindow {
 
     // To the one that is there now
     function home(): void { at = Math.max(0, tab ? Flavors.list.findIndex(p => p.name === Flavors.active) : walls.indexOf(Paper.now)); }
-    onTabChanged: if (ready) { naming = ""; sure = false; home(); }
+    onTabChanged: if (ready) { naming = ""; home(); }
     property bool moved: false        // until then it also follows the list, which takes a moment to be read
     onWallsChanged: if (ready && !tab && !moved) home()
     onListChanged: if (ready && at >= list.length) at = Math.max(0, list.length - 1)
-    function step(by: int): void { moved = true; at = Math.max(0, Math.min(list.length - 1, at + by)); }
+    function step(by: int): void {
+        moved = true;
+        const to = Math.max(0, Math.min(list.length - 1, at + by));
+        if (to === at && by) strip.nudge(by); else at = to;
+    }
     function go(name: string): void { at = Math.max(0, list.findIndex(l => l.name === name)); }
     function take(): void {
         if (!chosen) return;
@@ -52,8 +55,6 @@ PanelWindow {
     Connections { target: Walls; function onFilesChanged(): void { if (root.fresh && root.walls.includes(root.fresh)) { root.at = root.walls.indexOf(root.fresh); root.fresh = ""; } } }
     function drop(): void {
         if (!chosen || list.length < 2) return;
-        if (!sure) { sure = true; return; }
-        sure = false;
         if (chosen.preset) Flavors.drop(chosen.preset); else Walls.drop(chosen.file);
     }
     function name(what: string): void { naming = what; field.text = what === "rename" ? chosen.name : ""; field.input.forceActiveFocus(); field.input.selectAll(); }
@@ -88,6 +89,7 @@ PanelWindow {
                 else if ([Qt.Key_Up, Qt.Key_Down, Qt.Key_Tab, Qt.Key_Backtab].includes(event.key)) root.tab = 1 - root.tab;
                 else if (ctrl && event.key === Qt.Key_S) { if (root.inUse && Flavors.edited) Flavors.save(); }
                 else if (ctrl && event.key === Qt.Key_N) { if (root.tab) root.name("new"); }
+                else if (ctrl && event.key === Qt.Key_Z) Undo.take();
                 else if (event.key === Qt.Key_F2) { if (root.tab) root.name("rename"); }
                 else if (event.key === Qt.Key_Home) root.at = 0;
                 else if (event.key === Qt.Key_End) root.at = root.list.length - 1;
@@ -110,6 +112,28 @@ PanelWindow {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width
             height: tall
+            // Held with the pointer it follows, and lands on the card it was thrown at. At either end it gives a little.
+            property real shift: 0
+            Glide on shift { id: slide; enabled: !hold.active }
+            function nudge(way: int): void { shift = -way * 22; again.restart(); }
+            Timer { id: again; interval: 70; onTriggered: strip.shift = 0 }
+            DragHandler {
+                id: hold
+                target: null
+                yAxis.enabled: false
+                property Toss toss: Toss {}
+                readonly property real pitch: strip.thin + 14
+                onActiveTranslationChanged: if (active) { toss.at(activeTranslation.x, 0); strip.shift = toss.soft(activeTranslation.x, (root.at - root.list.length + 1) * pitch, root.at * pitch); }
+                onActiveChanged: {
+                    if (active) { toss.start(); return; }
+                    toss.stop();
+                    const past = strip.shift, to = Math.max(0, Math.min(root.list.length - 1, root.at - Math.round((past + toss.reach(toss.x)) / pitch)));
+                    slide.push = toss.x;
+                    root.moved = true;
+                    root.at = to;
+                    strip.shift = 0;
+                }
+            }
             Label { anchors.centerIn: parent; visible: !root.list.length; text: root.tab ? "No presets" : "No wallpapers"; size: 16; color: Theme.soft }
             Repeater {
                 model: ScriptModel { values: root.list; objectProp: root.tab ? "name" : "file" }
@@ -124,6 +148,7 @@ PanelWindow {
                     height: strip.tall
                     x: strip.width / 2 + (chosen ? -strip.wide / 2 : off < 0 ? -strip.wide / 2 + off * (strip.thin + 14) : strip.wide / 2 + 14 + (off - 1) * (strip.thin + 14))
                     visible: near
+                    transform: Translate { x: strip.shift }
                     Glide on x { time: 0.26 }
                     Glide on width { time: 0.26 }
 
@@ -176,7 +201,7 @@ PanelWindow {
                     Pick { visible: root.inUse && Flavors.edited; text: "Undo changes"; icon: Icons.undo; onTapped: Flavors.undo() }
                     Pick { visible: root.tab === 1 && (root.inUse || !Flavors.active); text: "Save as new"; icon: Icons.plus; onTapped: root.name("new") }
                     Pick { visible: root.tab === 1; text: "Rename"; icon: Icons.pen; onTapped: root.name("rename") }
-                    Pick { visible: root.list.length > 1; text: root.sure ? "Delete?" : "Delete"; icon: Icons.close; bad: true; on: root.sure; onTapped: root.drop() }
+                    Pick { visible: root.list.length > 1; text: "Delete"; icon: Icons.close; bad: true; onTapped: root.drop() }
                 }
                 Field {
                     id: field
@@ -189,6 +214,7 @@ PanelWindow {
                     onAccepted: root.named(text)
                 }
             }
+            Back { anchors.horizontalCenter: parent.horizontalCenter }
         }
     }
 }

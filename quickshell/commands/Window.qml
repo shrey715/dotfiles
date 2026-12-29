@@ -19,7 +19,6 @@ FloatingWindow {
     property string old: ""          // the name it had when it was opened; empty for a new one
     property bool quiet: false
     property string keys: ""
-    property bool sure: false        // about deleting
     property bool fresh: true
     readonly property var found: {
         const words = search.text.trim().toLowerCase();
@@ -35,7 +34,6 @@ FloatingWindow {
         ask.text = command?.ask ?? "";
         quiet = command?.quiet ?? false;
         keys = command?.keys ?? "";
-        sure = false;
         Commands.problem = "";
         if (!command) name.input.forceActiveFocus();
     }
@@ -70,7 +68,7 @@ FloatingWindow {
             height: parent.height - y - 16
             clip: true
             spacing: 4
-            boundsBehavior: Flickable.StopAtBounds
+            rebound: Settle {}
             model: ScriptModel { values: root.found; objectProp: "name" }
             add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.t(200) } }
             remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.t(140) } }
@@ -220,10 +218,8 @@ FloatingWindow {
             x: 24
             anchors { bottom: parent.bottom; bottomMargin: 22 }
             visible: !root.fresh
-            text: root.sure ? "Delete " + root.old + "?" : "Delete"
-            bad: root.sure
-            onTapped: { if (root.sure) Commands.remove(root.old); else { root.sure = true; unsure.restart(); } }
-            Timer { id: unsure; interval: 2800; onTriggered: root.sure = false }
+            text: "Delete"
+            onTapped: Commands.remove(root.old)
         }
     }
 }

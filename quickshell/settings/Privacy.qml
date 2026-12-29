@@ -14,7 +14,6 @@ Column {
     property bool recent: true
     property int age: -1             // days, -1 for ever
     property var flats: []           // { id, name, shares: { network, home } }
-    property bool sure: false
     readonly property string home: Quickshell.env("HOME")
 
     Process {
@@ -74,9 +73,8 @@ Column {
             Pick {
                 anchors.verticalCenter: parent.verticalCenter
                 bad: true
-                text: root.sure ? "Confirm" : "Clear"
-                onTapped: { if (root.sure) { Clips.wipe(); root.run("rm", "-f", "--", root.home + "/.local/share/recently-used.xbel"); } root.sure = !root.sure; unsure.restart(); }
-                Timer { id: unsure; interval: 3000; onTriggered: root.sure = false }
+                text: "Clear"
+                onTapped: Clips.wipe(() => Quickshell.execDetached(["rm", "-f", "--", root.home + "/.local/share/recently-used.xbel"]))
             }
         }
     }

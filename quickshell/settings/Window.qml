@@ -92,7 +92,7 @@ FloatingWindow {
             width: parent.width - 30
             height: parent.height - y - 12
             clip: true
-            boundsBehavior: Flickable.StopAtBounds
+            rebound: Settle {}
             contentHeight: rows.height
             onContentHeightChanged: returnToBounds()
             function reveal(item: Item): void { if (item?.visible) contentY = Math.max(0, Math.min(contentHeight - height, Math.max(item.y + item.height - height, Math.min(item.y, contentY)))); }
@@ -138,7 +138,7 @@ FloatingWindow {
         height: parent.height
         contentHeight: page.y + (page.item?.height ?? 0) + (reset.visible ? 64 : 26)
         clip: true
-        boundsBehavior: Flickable.StopAtBounds
+        rebound: Settle {}
         Title { x: 18; y: 22; width: page.width; text: root.parts[root.at].name; size: 30; opacity: page.opacity }
         Loader {
             id: page

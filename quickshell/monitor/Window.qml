@@ -76,7 +76,7 @@ FloatingWindow {
         height: parent.height - y - 14
         clip: true
         spacing: 2
-        boundsBehavior: Flickable.StopAtBounds
+        rebound: Settle {}
         HoverHandler { id: over; onHoveredChanged: if (!hovered) root.sort(true) }
         model: ScriptModel { values: root.order }
         move: Transition { NumberAnimation { property: "y"; duration: Theme.t(260); easing.type: Easing.OutCubic } }
