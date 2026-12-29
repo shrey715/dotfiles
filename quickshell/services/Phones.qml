@@ -53,7 +53,7 @@ Singleton {
     Process {
         id: pick
         property var device
-        command: ["zenity", "--file-selection", "--multiple", "--separator=\n", "--title=Send to " + (device?.name ?? "")]
+        command: [Prefs.files, "--multiple", "--separator=\n", "--title=Send to " + (device?.name ?? "")]
         stdout: StdioCollector {
             onStreamFinished: {
                 const files = text.split("\n").filter(Boolean);

@@ -107,7 +107,7 @@ Singleton {
     function choose(): void { ask.running = true; }
     Process {
         id: ask
-        command: ["zenity", "--file-selection", "--title=Picture", "--file-filter=Pictures | *.png *.jpg *.jpeg *.webp *.gif *.svg"]
+        command: [Prefs.files, "--title=Picture", "--file-filter=Pictures | *.png *.jpg *.jpeg *.webp *.gif *.svg"]
         stdout: StdioCollector { onStreamFinished: if (text.trim()) Prefs.set("deskPicture", text.trim()) }
     }
 }

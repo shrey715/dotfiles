@@ -15,7 +15,7 @@ Column {
     function mode(text: string): void { const [w, h] = text.split("@")[0].split("x").map(Number); Screens.change(it.name, { mode: text, width: w, height: h }); }
     Process {
         id: profile
-        command: ["zenity", "--file-selection", "--title=Color profile", "--filename=/usr/share/color/icc/colord/", "--file-filter=Profiles | *.icc *.icm"]
+        command: [Prefs.files, "--title=Color profile", "--filename=/usr/share/color/icc/colord/", "--file-filter=Profiles | *.icc *.icm"]
         stdout: StdioCollector { onStreamFinished: if (text.trim()) Screens.change(root.it.name, { icc: text.trim() }) }
     }
     Component.onCompleted: { Screens.reset(); Screens.refresh(); }

@@ -62,6 +62,12 @@ link fastfetch/config.jsonc "$c/fastfetch/config.jsonc"
 link btop/dots.theme "$c/btop/themes/dots.theme"
 link starship/starship.toml "$c/starship.toml"
 link portal/hyprland-portals.conf "$c/xdg-desktop-portal/hyprland-portals.conf"
+# The window to open and save files, for every app (quickshell/files). D-Bus starts it when one is asked for.
+link bin/desk-files "$HOME/.local/bin/desk-files"
+data=${XDG_DATA_HOME:-$HOME/.local/share}
+link portal/dots.portal "$data/xdg-desktop-portal/portals/dots.portal"
+mkdir -p "$data/dbus-1/services"
+printf '[D-BUS Service]\nName=org.freedesktop.impl.portal.desktop.dots\nExec=%s\n' "$HOME/.local/bin/desk-files" > "$data/dbus-1/services/org.freedesktop.impl.portal.desktop.dots.service"
 link systemd/hyprland-session.target "$c/systemd/user/hyprland-session.target"
 link systemd/quickshell.service "$c/systemd/user/quickshell.service"
 link systemd/clipboard@.service "$c/systemd/user/clipboard@.service"

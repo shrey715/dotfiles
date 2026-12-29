@@ -47,7 +47,7 @@ Column {
             model: scripts.files
             Line { id: script; required property string modelData; name: modelData; Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.close; onTapped: { change.command = ["rm", "-f", "--", Quickshell.env("HOME") + "/.config/desktop/" + scripts.folder + "/" + script.modelData]; change.running = true; } } }
         }
-        Pick { text: "Add script"; icon: Icons.plus; onTapped: { change.command = ["sh", "-c", 'f=$(zenity --file-selection --title="Script") || exit 0; [ -x "$f" ] || chmod u+x "$f"; ln -sfn "$f" "$HOME/.config/desktop/$1/$(basename "$f")"', "add", scripts.folder]; change.running = true; } }
+        Pick { text: "Add script"; icon: Icons.plus; onTapped: { change.command = ["sh", "-c", 'f=$("$HOME/.local/bin/desk-files" --title="Script") || exit 0; [ -x "$f" ] || chmod u+x "$f"; ln -sfn "$f" "$HOME/.config/desktop/$1/$(basename "$f")"', "add", scripts.folder]; change.running = true; } }
     }
     Scripts { title: "Login scripts"; folder: "login.d" }
     Scripts { title: "Logout scripts"; folder: "logout.d" }

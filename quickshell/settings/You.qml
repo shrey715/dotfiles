@@ -10,7 +10,7 @@ Column {
     id: root
     spacing: 22
     property int times: 0            // so the picture is read again
-    Process { id: pick; command: ["sh", "-c", 'f=$(zenity --file-selection --title="Your picture" --file-filter="Pictures | *.jpg *.jpeg *.png *.webp") && convert "$f[0]" -auto-orient -resize 512x512^ -gravity center -extent 512x512 "png:$HOME/.face.new" && mv -f "$HOME/.face.new" "$HOME/.face" && "$(readlink -f ~/.config/quickshell)/../fastfetch/logo"']; onExited: root.times++ }
+    Process { id: pick; command: ["sh", "-c", 'f=$("$HOME/.local/bin/desk-files" --title="Your picture" --file-filter="Pictures | *.jpg *.jpeg *.png *.webp") && convert "$f[0]" -auto-orient -resize 512x512^ -gravity center -extent 512x512 "png:$HOME/.face.new" && mv -f "$HOME/.face.new" "$HOME/.face" && "$(readlink -f ~/.config/quickshell)/../fastfetch/logo"']; onExited: root.times++ }
     Group {
         Item {
             width: parent.width

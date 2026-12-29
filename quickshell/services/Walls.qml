@@ -28,7 +28,7 @@ Singleton {
     Process {
         id: ask
         command: ["sh", "-c", `
-            picked=$(zenity --file-selection --multiple --separator='
+            picked=$("$HOME/.local/bin/desk-files" --multiple --separator='
 ' --title="Add wallpapers" --filename="$HOME/Pictures/" --file-filter="Pictures | *.jpg *.jpeg *.png *.webp") || exit 1
             mkdir -p "$1"; first=
             while IFS= read -r f; do

@@ -1,0 +1,168 @@
+#!/usr/bin/python3
+"""desk-files: the window to open and save files (quickshell/files/Window.qml), for every app.
+  desk-files         answers apps, as a part of xdg-desktop-portal. D-Bus starts it, and it ends when nobody asks any more
+  desk-files --title T [--multiple] [--save] [--directory] [--filename PATH] [--file-filter 'Name | *.a *.b'] [--separator S]
+                     asks for one of our own, and prints what was picked"""
+import argparse, itertools, json, os, sys
+import gi
+gi.require_version("Gio", "2.0")
+from gi.repository import Gio, GLib
+
+BUS, WHERE = "org.freedesktop.impl.portal.desktop.dots", "/org/freedesktop/portal/desktop"
+CHOOSER, REQUEST = "org.freedesktop.impl.portal.FileChooser", "org.freedesktop.impl.portal.Request"
+XML = f"""<node><interface name="{CHOOSER}">""" + "".join(f"""<method name="{m}"><arg type="o" direction="in"/><arg type="s" direction="in"/>
+<arg type="s" direction="in"/><arg type="s" direction="in"/><arg type="a{{sv}}" direction="in"/><arg type="u" direction="out"/><arg type="a{{sv}}" direction="out"/></method>"""
+    for m in ("OpenFile", "SaveFile", "SaveFiles")) + f"""</interface><interface name="{REQUEST}"><method name="Close"/></interface></node>"""
+loop, count, asked = GLib.MainLoop(), itertools.count(), {}
+
+
+class Ask:
+    """One window. The shell connects to a socket of its own, gets the question as a line of JSON and sends one back.
+    `done` gets the answer, {} when it was cancelled, and None when there is no shell to ask."""
+    def __init__(self, question, done):
+        self.done, self.line = done, None
+        self.path = f"{os.environ['XDG_RUNTIME_DIR']}/desk-files-{os.getpid()}-{next(count)}"
+        self.question = json.dumps(question) + "\n"
+        self.service = Gio.SocketService()
+        self.service.add_address(Gio.UnixSocketAddress.new(self.path), Gio.SocketType.STREAM, Gio.SocketProtocol.DEFAULT, None)
+        self.service.connect("incoming", self.connected)
+        self.service.start()
+        self.wait = GLib.timeout_add(4000, self.end, None)
+        try:
+            Gio.Subprocess.new(["qs", "ipc", "call", "files", "open", self.path], Gio.SubprocessFlags.STDOUT_SILENCE | Gio.SubprocessFlags.STDERR_SILENCE).wait_check_async(None, self.told)
+        except GLib.Error:
+            GLib.idle_add(self.end, None)
+
+    def told(self, process, result):
+        try:
+            process.wait_check_finish(result)
+        except GLib.Error:
+            self.end(None)
+
+    def connected(self, service, line, source):
+        if self.line or not self.done:
+            return True
+        self.line = line
+        GLib.source_remove(self.wait)
+        self.wait = 0
+        line.get_output_stream().write_all(self.question.encode(), None)
+        self.reader = Gio.DataInputStream.new(line.get_input_stream())
+        self.reader.read_line_async(GLib.PRIORITY_DEFAULT, None, self.answered)
+        return True
+
+    def answered(self, reader, result):
+        try:
+            text = reader.read_line_finish_utf8(result)[0]
+            self.end(json.loads(text) if text else {})
+        except (GLib.Error, ValueError):
+            self.end({})
+
+    def end(self, answer):
+        done, self.done = self.done, None
+        if not done:
+            return False
+        if self.wait:
+            GLib.source_remove(self.wait) if answer is not None else None
+        self.service.stop()
+        self.service.close()
+        if self.line:
+            self.line.close(None)
+        if os.path.exists(self.path):
+            os.unlink(self.path)
+        done(answer)
+        return False
+
+
+def text(raw):      # a path as bytes that end in 0
+    return bytes(raw).rstrip(b"\0").decode(errors="surrogateescape") if raw else ""
+
+
+def called(bus, sender, where, interface, method, args, invocation):
+    if interface == REQUEST:
+        if where in asked:
+            asked[where].end({})
+        return invocation.return_value(None)
+    handle, app, _, title, o = args.unpack()
+    filters = o.get("filters") or []
+    now = o.get("current_filter")
+    if now and now not in filters:
+        filters = [now, *filters]
+    file = text(o.get("current_file"))
+    names = [text(f) for f in o.get("files") or []]
+    question = {
+        "mode": "folder" if o.get("directory") or method == "SaveFiles" else "save" if method == "SaveFile" else "open", "title": title, "app": app,
+        "multiple": bool(o.get("multiple")), "accept": (o.get("accept_label") or "").replace("_", ""),
+        "folder": os.path.dirname(file) or text(o.get("current_folder")), "name": os.path.basename(file) or o.get("current_name") or "",
+        "filters": [{"name": n, "rules": r} for n, r in filters], "filter": filters.index(now) if now else 0,
+    }
+    seen = bus.register_object(handle, info.interfaces[1], called, None, None)
+
+    def done(answer):
+        bus.unregister_object(seen)
+        asked.pop(handle, None)
+        rest()
+        if answer is None:      # without the shell, the window of GTK
+            return bus.call("org.freedesktop.impl.portal.desktop.gtk", WHERE, CHOOSER, method, args, None, Gio.DBusCallFlags.NONE, 2 ** 31 - 1, None, passed)
+        paths = answer.get("paths") or []
+        if names and paths:
+            paths = [vacant(paths[0], n) for n in names]
+        out = {"uris": GLib.Variant("as", [GLib.filename_to_uri(p, None) for p in paths]), "writable": GLib.Variant("b", True)}
+        if filters and 0 <= answer.get("filter", -1) < len(filters):
+            out["current_filter"] = GLib.Variant("(sa(us))", filters[answer["filter"]])
+        if o.get("choices"):
+            out["choices"] = GLib.Variant("a(ss)", [(c[0], c[3] or (c[2][0][0] if c[2] else "false")) for c in o["choices"]])
+        invocation.return_value(GLib.Variant("(ua{sv})", (0 if paths else 1, out if paths else {})))
+
+    def passed(bus, result):
+        try:
+            invocation.return_value(bus.call_finish(result))
+        except GLib.Error:
+            invocation.return_value(GLib.Variant("(ua{sv})", (2, {})))
+    asked[handle] = Ask(question, done)
+
+
+def vacant(folder, name):
+    base, end = os.path.splitext(name)
+    for n in itertools.count(1):
+        path = os.path.join(folder, name if n == 1 else f"{base} ({n}){end}")
+        if not os.path.exists(path):
+            return path
+
+
+sleep = 0
+def rest():         # nothing to do for a minute: D-Bus starts this again
+    global sleep
+    if sleep:
+        GLib.source_remove(sleep)
+    sleep = GLib.timeout_add_seconds(60, lambda: bool(asked) or loop.quit())
+
+
+if len(sys.argv) == 1:
+    info = Gio.DBusNodeInfo.new_for_xml(XML)
+    Gio.bus_own_name(Gio.BusType.SESSION, BUS, Gio.BusNameOwnerFlags.NONE, lambda bus, _: bus.register_object(WHERE, info.interfaces[0], called, None, None), None, lambda *_: loop.quit())
+    rest()
+    loop.run()
+else:
+    p = argparse.ArgumentParser()
+    for flag in ("file-selection", "multiple", "save", "directory", "confirm-overwrite"):
+        p.add_argument("--" + flag, action="store_true")
+    p.add_argument("--title", default=""); p.add_argument("--filename", default=""); p.add_argument("--separator", default="|"); p.add_argument("--file-filter", action="append", default=[])
+    a, picked = p.parse_args(), []
+    pairs = [[s.strip() for s in f.rpartition("|")[::2]] for f in a.file_filter]
+    question = {
+        "mode": "folder" if a.directory else "save" if a.save else "open", "title": a.title, "app": "", "multiple": a.multiple, "accept": "",
+        "folder": os.path.dirname(a.filename), "name": os.path.basename(a.filename) if a.save else "",
+        "filters": [{"name": n or g, "rules": [[0, x] for x in g.split()]} for n, g in pairs], "filter": 0,
+    }
+
+    def finish(answer):
+        global picked
+        if answer is None:
+            os.execvp("zenity", ["zenity", *sys.argv[1:]])
+        picked = answer.get("paths") or []
+        loop.quit()
+    Ask(question, finish)
+    loop.run()
+    if not picked:
+        sys.exit(1)
+    print(a.separator.replace("\\n", "\n").join(picked))

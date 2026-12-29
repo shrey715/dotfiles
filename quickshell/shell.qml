@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import qs
 import qs.commands as Commands
+import qs.files as Files
 import qs.desk
 import qs.dock
 import qs.monitor as Monitor
@@ -63,6 +64,9 @@ ShellRoot {
         property Timer later: Timer { interval: 60000; onTriggered: kept.active = false }
         onWantedChanged: if (wanted) { later.stop(); active = true; } else later.restart()
     }
+    // One for each app that asks for files, and gone after that
+    Variants { model: Services.Files.lines; Files.Window {} }
+    IpcHandler { target: "files"; function open(line: string): void { Services.Files.open(line); } }
     Kept { wanted: Services.Commands.shown; Commands.Window {} }
     Kept { wanted: Services.Prefs.shown; Settings.Window {} }
     Kept { wanted: Services.Load.shown; Monitor.Window {} }

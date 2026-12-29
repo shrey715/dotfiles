@@ -57,6 +57,7 @@ Singleton {
     readonly property string arrow: "M5 3.5L15.5 10L10.5 11.2L8 16Z"
     readonly property string picture: "M3 4.5H17V15.5H3ZM3 13L7.5 8.8L11 12L13 10.3L17 13.6M12.4 7.4A0.9 0.9 0 1 0 14.2 7.4A0.9 0.9 0 1 0 12.4 7.4"
     readonly property string grid: "M3.5 3.5H8.5V8.5H3.5ZM11.5 3.5H16.5V8.5H11.5ZM3.5 11.5H8.5V16.5H3.5ZM11.5 11.5H16.5V16.5H11.5Z"
+    readonly property string fetch: "M10 3.5V12.5M6 8.8L10 12.8L14 8.8M4.5 16.5H15.5"
     readonly property string start: "M10 16.5V6M5.5 9.5L10 5L14.5 9.5M4.5 3H15.5"
     readonly property string hourglass: "M5 3H15M5 17H15M6 3C6 8 9 8.5 9 10C9 11.5 6 12 6 17M14 3C14 8 11 8.5 11 10C11 11.5 14 12 14 17"
     readonly property string globe: "M3 10A7 7 0 1 0 17 10A7 7 0 1 0 3 10M3 10H17M10 3C7 6 7 14 10 17C13 14 13 6 10 3"

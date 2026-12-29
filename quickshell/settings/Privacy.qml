@@ -55,7 +55,7 @@ Column {
                 required property var modelData
                 name: ({ DESKTOP: "Desktop", DOWNLOAD: "Downloads", DOCUMENTS: "Documents", PICTURES: "Pictures", MUSIC: "Music", VIDEOS: "Videos", TEMPLATES: "Templates", PUBLICSHARE: "Public" })[modelData.key]
                 Label { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 330); elide: Text.ElideLeft; text: folder.modelData.path.replace(root.home, "~"); size: 13; color: Theme.soft }
-                Pick { anchors.verticalCenter: parent.verticalCenter; text: "Change"; onTapped: root.run("sh", "-c", 'd=$(zenity --file-selection --directory --title="$1" --filename="$2/") || exit 0; xdg-user-dirs-update --set "$1" "$d"', folder.modelData.key, folder.modelData.key, folder.modelData.path) }
+                Pick { anchors.verticalCenter: parent.verticalCenter; text: "Change"; onTapped: root.run("sh", "-c", 'd=$("$HOME/.local/bin/desk-files" --directory --title="$1" --filename="$2/") || exit 0; xdg-user-dirs-update --set "$1" "$d"', folder.modelData.key, folder.modelData.key, folder.modelData.path) }
             }
         }
     }

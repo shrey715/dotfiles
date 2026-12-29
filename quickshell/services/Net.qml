@@ -173,7 +173,7 @@ Singleton {
     }
     function importVpn(): void {
         Ui.close();
-        work("import", ["sh", "-c", `f=$(zenity --file-selection --title="Import VPN" --file-filter="VPN files | *.ovpn *.conf") || exit 0
+        work("import", ["sh", "-c", `f=$("$HOME/.local/bin/desk-files" --title="Import VPN" --file-filter="VPN files | *.ovpn *.conf") || exit 0
             case "$f" in *.conf) grep -q "^\\[Interface\\]" "$f" && t=wireguard || t=openvpn ;; *) t=openvpn ;; esac
             if said=$(nmcli connection import type $t file "$f" 2>&1); then notify-send -a Network "VPN added" "$(basename "$f")"; else notify-send -a Network "VPN import failed" "$said"; fi`], "", null);
     }

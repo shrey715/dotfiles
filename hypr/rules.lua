@@ -57,7 +57,7 @@ hl.on("hyprland.start", laptop)
 hl.on("config.reloaded", laptop)
 
 -- Settings, your commands and the system monitor.
-hl.window_rule({ name = "commands", match = { class = "^org.quickshell$", title = "^(Commands|Settings|System monitor)$" }, float = true, center = true })
+hl.window_rule({ name = "commands", match = { class = "^org.quickshell$", title = "^(Commands|Settings|System monitor|Open file|Save file|Choose folder)$" }, float = true, center = true })
 
 -- A maximized floating window has straight corners, like the edges of the screen it touches.
 hl.window_rule({ name = "maximized", match = { tag = "max" }, rounding = 0, border_size = 0, no_shadow = true })

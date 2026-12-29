@@ -15,13 +15,13 @@ Column {
     // Everything this desktop keeps for you, in one file. Wi-Fi and passwords aren't in it.
     Process {
         id: out
-        command: ["sh", "-c", 'f=$(zenity --file-selection --save --title="Export settings" --filename="$HOME/desktop-settings-$(date +%Y-%m-%d).tar.gz") || exit 0; cd "$HOME/.config" && tar czf "$f" --ignore-failed-read $(ls -d desktop/settings.json desktop/looks.json desktop/shortcuts.json desktop/rules.json desktop/titlebars commands/commands.json autostart 2>/dev/null) && echo saved']
+        command: ["sh", "-c", 'f=$("$HOME/.local/bin/desk-files" --save --title="Export settings" --filename="$HOME/desktop-settings-$(date +%Y-%m-%d).tar.gz") || exit 0; cd "$HOME/.config" && tar czf "$f" --ignore-failed-read $(ls -d desktop/settings.json desktop/looks.json desktop/shortcuts.json desktop/rules.json desktop/titlebars commands/commands.json autostart 2>/dev/null) && echo saved']
         stdout: StdioCollector { onStreamFinished: if (text.trim()) Ui.show({ kind: "words", icon: Icons.box, text: "Settings exported" }, 2400) }
     }
     property bool all: false         // also what can run something
     Process {
         id: back
-        command: ["sh", "-c", 'f=$(zenity --file-selection --title="Import settings" --file-filter="Settings | *.tar.gz") || exit 0; tar tzf "$f" | grep -qx "desktop/settings.json" && ! tar tvzf "$f" | grep -qv "^[-d]" || { echo wrong; exit; }; cd "$HOME/.config" && cp -r desktop "desktop.before-$(date +%s)" && for p in desktop/settings.json desktop/looks.json desktop/shortcuts.json desktop/titlebars $1; do tar xzf "$f" --no-same-owner --no-overwrite-dir "$p" 2>/dev/null; done; echo loaded', "load", root.all ? "commands/commands.json autostart" : ""]
+        command: ["sh", "-c", 'f=$("$HOME/.local/bin/desk-files" --title="Import settings" --file-filter="Settings | *.tar.gz") || exit 0; tar tzf "$f" | grep -qx "desktop/settings.json" && ! tar tvzf "$f" | grep -qv "^[-d]" || { echo wrong; exit; }; cd "$HOME/.config" && cp -r desktop "desktop.before-$(date +%s)" && for p in desktop/settings.json desktop/looks.json desktop/shortcuts.json desktop/titlebars $1; do tar xzf "$f" --no-same-owner --no-overwrite-dir "$p" 2>/dev/null; done; echo loaded', "load", root.all ? "commands/commands.json autostart" : ""]
         stdout: StdioCollector { onStreamFinished: { const said = text.trim(); if (said === "wrong") Ui.show({ kind: "words", icon: Icons.box, text: "Not a settings file", alert: true }, 3000); else if (said) Prefs.reread(); } }
     }
     Group {

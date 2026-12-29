@@ -10,6 +10,7 @@ Singleton {
     id: root
     readonly property string home: Quickshell.env("HOME")
     readonly property string ask: home + "/.local/bin/desk-ask"   // bin/desk-ask.rs: lists of apps, cursors, printers
+    readonly property string files: home + "/.local/bin/desk-files"     // the window to pick files, for the shell itself
     property bool shown: false       // the window
     property string part: "Personalization"     // and what it shows
     // Every part of the window, in groups. The words are what the search and the launcher find it by.

@@ -17,7 +17,7 @@ Column {
     Process { running: true; command: [Prefs.ask, "cursors"]; stdout: StdioCollector { onStreamFinished: { try { root.cursors = JSON.parse(text); } catch (e) {} } } }
     Process {
         id: other
-        command: ["zenity", "--file-selection", "--title=Wallpaper", "--filename=" + root.walls.folder + "/", "--file-filter=Pictures | *.jpg *.jpeg *.png *.webp"]
+        command: [Prefs.files, "--title=Wallpaper", "--filename=" + root.walls.folder + "/", "--file-filter=Pictures | *.jpg *.jpeg *.png *.webp"]
         stdout: StdioCollector { onStreamFinished: if (text.trim()) root.chosen(text.trim()) }
     }
     property var chosen: null
