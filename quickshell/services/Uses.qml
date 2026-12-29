@@ -53,5 +53,6 @@ Singleton {
     onFindsChanged: if (!finds) placed = false
     FileView { id: clue; path: "/sys/fs/cgroup/system.slice/geoclue.service/cgroup.procs"; printErrors: false; onLoaded: root.finds = true; onLoadFailed: root.finds = false }
     Process { id: ask; command: ["busctl", "--system", "--auto-start=no", "--timeout=2", "get-property", "org.freedesktop.GeoClue2", "/org/freedesktop/GeoClue2/Manager", "org.freedesktop.GeoClue2.Manager", "InUse"]; stdout: StdioCollector { onStreamFinished: root.placed = text.trim() === "b true" } }
-    Timer { interval: 1500; repeat: true; triggeredOnStart: true; running: Prefs.now.dotCamera || Prefs.now.dotPlace; onTriggered: { if (Prefs.now.dotCamera) count.reload(); if (Prefs.now.dotPlace) { clue.reload(); if (root.finds) ask.running = true; } } }
+    Timer { interval: 2000; repeat: true; triggeredOnStart: true; running: Prefs.now.dotCamera; onTriggered: count.reload() }
+    Timer { interval: root.finds ? 2000 : 8000; repeat: true; triggeredOnStart: true; running: Prefs.now.dotPlace; onTriggered: { clue.reload(); if (root.finds) ask.running = true; } }
 }
