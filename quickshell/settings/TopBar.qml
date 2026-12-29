@@ -25,6 +25,13 @@ Column {
         Line { name: "Every notification"; Flip { setting: "glowNotice" } }
     }
     Group {
+        title: "Privacy"
+        Line { name: "Camera"; Flip { setting: "dotCamera" } }
+        Line { name: "Microphone"; Flip { setting: "dotMic" } }
+        Line { name: "Screen sharing"; Flip { setting: "dotScreen" } }
+        Line { name: "Location"; Flip { setting: "dotPlace" } }
+    }
+    Group {
         title: "Clock"
         Line { name: "Date"; Choice { setting: "barDate"; values: [{ text: "None", value: "" }, { text: Qt.formatDate(new Date(), "ddd d"), value: "ddd d" }, { text: Qt.formatDate(new Date(), "d MMM"), value: "d MMM" }, { text: Qt.formatDate(new Date(), "ddd d MMM"), value: "ddd d MMM" }] } }
         Line { name: "Seconds"; Flip { setting: "barSeconds" } }

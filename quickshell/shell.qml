@@ -2,6 +2,7 @@
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import qs
 import qs.commands as Commands
@@ -31,6 +32,7 @@ ShellRoot {
             Assist { screen: one.modelData; monitor: one.modelData.name }
             WindowPopup { screen: one.modelData; monitor: one.modelData.name }
             Corners { screen: one.modelData }
+            LazyLoader { active: Services.Uses.list.length > 0 && !Services.Game.on && (Services.Hide.now(Services.Hide.bar(one.modelData), one.modelData) || (Hyprland.monitorFor(one.modelData)?.activeWorkspace?.hasFullscreen ?? false)); Beacon { screen: one.modelData } }
             Found { screen: one.modelData }
             Shot { screen: one.modelData }
             Editor { screen: one.modelData; monitor: one.modelData.name }
@@ -102,7 +104,7 @@ ShellRoot {
         function lid(state: string): void { Services.Buttons.lid(state === "closed"); }
         function button(): void { Services.Buttons.button(); }
     }
-    Component.onCompleted: { Services.Buttons.start(); Services.Usage.start(); Services.Walls.start(); Services.Flavors.start(); Services.Idle.start(); Services.Session.start(); Services.Permit.start(); Services.Game.start(); Services.Clocks.start(); Services.Agenda.start(); Services.Tooth.start(); Services.Record.look(); }
+    Component.onCompleted: { Services.Buttons.start(); Services.Usage.start(); Services.Walls.start(); Services.Flavors.start(); Services.Idle.start(); Services.Session.start(); Services.Permit.start(); Services.Game.start(); Services.Clocks.start(); Services.Uses.start(); Services.Agenda.start(); Services.Tooth.start(); Services.Record.look(); }
     IpcHandler {
         target: "shot"
         function start(): void { Ui.close(); Services.Shot.start(); }

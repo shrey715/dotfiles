@@ -10,6 +10,8 @@ Singleton {
     readonly property string sound: "M3 8h3l4-3.5v11L6 12H3zM13.5 7.5a3.5 3.5 0 0 1 0 5M16 5.5a6.5 6.5 0 0 1 0 9"
     readonly property string muted: "M3 8h3l4-3.5v11L6 12H3zM13.5 8l4 4M17.5 8l-4 4"
     readonly property string mic: "M7.5 5A2.5 2.5 0 0 1 12.5 5V9.5A2.5 2.5 0 0 1 7.5 9.5ZM4.5 9.5A5.5 5.5 0 0 0 15.5 9.5M10 15V17.5"
+    readonly property string camera: "M3 6H13V14H3ZM13 9.4L17 6.8V13.2L13 10.6"
+    readonly property string place: "M10 17.2C6.6 13.2 5 10.8 5 8.2A5 5 0 0 1 15 8.2C15 10.8 13.4 13.2 10 17.2ZM8.4 8.2A1.6 1.6 0 1 0 11.6 8.2A1.6 1.6 0 1 0 8.4 8.2"
     readonly property string micOff: mic + "M3.5 3.5L16.5 16.5"
     readonly property string sun: "M6.8 10A3.2 3.2 0 1 0 13.2 10A3.2 3.2 0 1 0 6.8 10M10 2.5V4M10 16V17.5M2.5 10H4M16 10H17.5M4.7 4.7L5.8 5.8M14.2 14.2L15.3 15.3M15.3 4.7L14.2 5.8M5.8 14.2L4.7 15.3"
     readonly property string bell: "M5 13.5V9A5 5 0 0 1 15 9V13.5L16.5 15H3.5ZM8.5 17.2A1.8 1.8 0 0 0 11.5 17.2"

@@ -215,6 +215,8 @@ PanelWindow {
             anchors { right: parent.right; rightMargin: 14 }
             height: Theme.bar
             spacing: 3
+            // Always there while something uses the camera and the like, whatever you put in the bar
+            BarPiece { kind: "privacy"; monitor: root.monitor; visible: (item?.wanted ?? false) && ![...Prefs.sides.left, ...Prefs.sides.middle, ...Prefs.sides.right].includes("privacy") }
             Repeater { model: Prefs.sides.right; BarPiece { required property string modelData; kind: modelData; monitor: root.monitor } }
         }
         View { id: control; from: Ui.spot.x - right.x - x; x: Theme.pad; y: Theme.bar; shown: root.open === "control"; sourceComponent: Control {} }

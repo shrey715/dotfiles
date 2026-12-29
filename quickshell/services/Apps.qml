@@ -4,7 +4,7 @@ import Quickshell
 
 // From a window to its app, and from an app to its icon.
 Singleton {
-    readonly property var names: ({ "code": "com.microsoft.VSCode", "dolphin": "org.kde.dolphin", "Claude": "com.anthropic.Claude", "Termius": "termius-app", "Discord Setup": "discord" })
+    readonly property var names: ({ "code": "com.microsoft.VSCode", "chrome": "google-chrome", "dolphin": "org.kde.dolphin", "Claude": "com.anthropic.Claude", "Termius": "termius-app", "Discord Setup": "discord" })
 
     function entry(id: string): var {
         if (!id) return null;

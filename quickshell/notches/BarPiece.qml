@@ -22,7 +22,7 @@ Loader {
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property var pieces: ({
         workspaces: spaces, title: named, music: bars, date: day, clock: time, notices: news, weather: sky, processor: busy, record: film,
-        tray: aTray, awake: anEye, drives: aDrive, phone: aPhone, bluetooth: aTooth, vpn: aShield, network: aNetwork, layout: aLayout, brightness: aSun, sound: aSpeaker, battery: aBattery, timer: aTimer, power: aPower
+        tray: aTray, awake: anEye, drives: aDrive, phone: aPhone, bluetooth: aTooth, vpn: aShield, network: aNetwork, layout: aLayout, brightness: aSun, sound: aSpeaker, battery: aBattery, timer: aTimer, power: aPower, privacy: dots
     })
     height: Theme.bar
     visible: item?.wanted ?? true
@@ -48,6 +48,59 @@ Loader {
         Icon { id: sign; anchors.centerIn: parent; size: lamp.size; color: lamp.faint ? Theme.soft : Theme.ink }
         HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.show(lamp.page, lamp.tab) }
+    }
+    // What uses the camera, the microphone, the screen or your location: a dot in a color of its own, which tells more when it
+    // comes and under the pointer. A click goes to the app, a right click on the microphone mutes it.
+    Component {
+        id: dots
+        Item {
+            readonly property bool wanted: Uses.list.length > 0
+            width: all.width + 8
+            height: Theme.bar
+            Row {
+                id: all
+                x: 4
+                height: Theme.bar
+                spacing: 5
+                Repeater {
+                    model: ScriptModel { values: Uses.list; objectProp: "kind" }
+                    Rectangle {
+                        id: use
+                        required property var modelData
+                        readonly property string who: modelData.apps.map(a => a.name).filter(Boolean).join(", ") || modelData.name
+                        readonly property bool wide: fresh.running || over.hovered
+                        anchors.verticalCenter: parent?.verticalCenter
+                        width: wide ? 28 + Math.min(150, called.implicitWidth) + 10 : 9
+                        height: wide ? 24 : 9
+                        radius: height / 2
+                        color: modelData.color
+                        clip: true
+                        Glide on width {}
+                        Glide on height {}
+                        Timer { id: fresh; interval: 3200; running: true }
+                        onWhoChanged: fresh.restart()
+                        Item {
+                            anchors.fill: parent
+                            opacity: use.wide ? 1 : 0
+                            Fade on opacity {}
+                            Icon { x: 8; anchors.verticalCenter: parent.verticalCenter; size: 15; path: use.modelData.kind === "mic" && Audio.micMuted ? Icons.micOff : use.modelData.icon; color: "#101010" }
+                            Label { id: called; x: 28; width: Math.min(150, implicitWidth); anchors.verticalCenter: parent.verticalCenter; text: use.who; size: 12; strong: true; color: "#101010" }
+                        }
+                        HoverHandler { id: over; margin: 8; cursorShape: Qt.PointingHandCursor }
+                        TapHandler {
+                            margin: 8
+                            acceptedButtons: Qt.LeftButton | Qt.RightButton
+                            gesturePolicy: TapHandler.ReleaseWithinBounds
+                            onTapped: (point, button) => {
+                                if (button === Qt.RightButton && use.modelData.kind === "mic") { if (Audio.source) Audio.source.muted = !Audio.source.muted; return; }
+                                const entries = use.modelData.apps.map(a => a.entry).filter(Boolean), window = ToplevelManager.toplevels.values.find(w => entries.includes(Apps.owner(w)));
+                                if (window) Tasks.show(window); else if (use.modelData.kind === "mic") root.show("sound", 0);
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
     // What opens the notifications and the calendar
     component Hall: MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; cursorShape: Qt.PointingHandCursor; onPressed: mouse => { if (mouse.button === Qt.RightButton) Ui.toggle("clockMenu", root.monitor); } onClicked: mouse => { if (mouse.button === Qt.LeftButton) Ui.toggle("hub", root.monitor); } }
