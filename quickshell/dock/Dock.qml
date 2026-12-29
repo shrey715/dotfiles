@@ -34,9 +34,6 @@ PanelWindow {
             const entry = Apps.owner(w);
             if (entry && !entry.noDisplay && !pinned.includes(entry) && !found.includes(entry)) found.push(entry);
         }
-        // It works without a window, and its progress is to be seen.
-        const loads = Prefs.now.dockFetch && Fetching.told.length ? DesktopEntries.byId(Fetching.teller) : null;
-        if (loads && !pinned.includes(loads) && !found.includes(loads)) found.push(loads);
         return found;
     }
     property bool shown: !(Ui.open === "arrange" && Ui.screen === screen.name) && (!Hide.now(Hide.dock(screen), screen) || near.hovered || late.running || from >= 0 || card !== "" || board)
@@ -253,6 +250,7 @@ PanelWindow {
                         readonly property var files: Prefs.now.dockFetch ? Fetching.of(app.entry) : []
                         readonly property real part: Fetching.part(files)
                         readonly property bool known: part >= 0
+                        readonly property bool still: files.length > 0 && files.every(f => f.paused ?? false)
                         property int step: 0
                         anchors { horizontalCenter: picture.right; horizontalCenterOffset: -6; verticalCenter: picture.bottom; verticalCenterOffset: -6 }
                         width: known ? 28 : 22
@@ -262,8 +260,8 @@ PanelWindow {
                         scale: files.length ? 1 : 0
                         visible: scale > 0
                         Glide on scale {}
-                        Timer { interval: 110; repeat: true; running: load.files.length > 0 && !load.known; onTriggered: load.step = (load.step + 1) % 8 }
-                        DotRing { visible: load.known; anchors.fill: parent; anchors.margins: 2; count: 16; dot: 2.5; value: Math.max(0, load.part); Label { anchors.centerIn: parent; text: Math.floor(Math.max(0, load.part) * 100); size: 9; strong: true } }
+                        Timer { interval: 110; repeat: true; running: load.files.length > 0 && !load.known && !load.still; onTriggered: load.step = (load.step + 1) % 8 }
+                        DotRing { visible: load.known; anchors.fill: parent; anchors.margins: 2; count: 16; dot: 2.5; value: Math.max(0, load.part); color: load.still ? Theme.soft : Theme.ink; last: load.still ? Theme.soft : Theme.second; Label { anchors.centerIn: parent; text: Math.floor(Math.max(0, load.part) * 100); size: 9; strong: true } }
                         Repeater { model: load.known ? 0 : 8; Rectangle { required property int index; readonly property real turn: index / 8 * 2 * Math.PI; x: 11 + Math.sin(turn) * 7 - 1.5; y: 11 - Math.cos(turn) * 7 - 1.5; width: 3; height: 3; radius: 1.5; color: Theme.ink; opacity: [1, 0.7, 0.45, 0.25][(load.step - index + 8) % 8] ?? 0.15 } }
                     }
                     Connections { target: Fetching; enabled: Prefs.now.dockFetch; function onFinished(id: string): void { if (id === app.entry?.id) hop.restart(); } }
@@ -293,7 +291,7 @@ PanelWindow {
                         radius: Theme.r(10)
                         color: Theme.ground
                         Fade on opacity {}
-                        Label { id: name; anchors.centerIn: parent; text: (app.entry?.name ?? "") + (load.files.length ? "  " + (load.files.length > 1 ? load.files.length + " downloads" : load.known ? load.files[0].name : Disks.words(load.files[0].size)) + (load.known ? "  " + (load.files.reduce((a, f) => a + f.speed, 0) / 1e6).toFixed(1) + " MB/s" : "") : ""); size: 13 }
+                        Label { id: name; anchors.centerIn: parent; text: (app.entry?.name ?? "") + (load.files.length ? "  " + (load.files.length > 1 ? load.files.length + " downloads" : load.known ? load.files[0].name : Disks.words(load.files[0].size)) + (load.still ? "  Paused" : load.known ? "  " + (load.files.reduce((a, f) => a + f.speed, 0) / 1e6).toFixed(1) + " MB/s" : "") : ""); size: 13 }
                     }
                     readonly property real middle: app.x + app.width / 2 - row.width / 2
                     HoverHandler {

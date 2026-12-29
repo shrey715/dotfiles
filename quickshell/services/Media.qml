@@ -7,7 +7,9 @@ import qs
 
 Singleton {
     id: root
-    readonly property MprisPlayer player: Mpris.players.values.find(p => p.isPlaying) ?? Mpris.players.values[0] ?? null
+    // A browser plays under its own name and, with Plasma Integration, once more with the picture and the length. That one goes first.
+    readonly property var players: [...Mpris.players.values].sort((a, b) => /plasma-browser/.test(b.dbusName) - /plasma-browser/.test(a.dbusName))
+    readonly property MprisPlayer player: players.find(p => p.isPlaying) ?? players[0] ?? null
     readonly property bool playing: player?.isPlaying ?? false
     readonly property string title: player?.trackTitle ?? ""
     readonly property string cover: /^(file|https|data):/.test(player?.trackArtUrl ?? "") ? player.trackArtUrl : ""

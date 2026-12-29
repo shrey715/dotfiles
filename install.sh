@@ -47,6 +47,12 @@ if [ -e /usr/share/spotify/spotify.desktop ] && [ -x "$spice" ]; then
     sed "s#^Exec=spotify#Exec=$HOME/.local/bin/spotify#" /usr/share/spotify/spotify.desktop > "$apps/spotify.desktop"
     "$spice" config current_theme Dots color_scheme Dots inject_css 1 replace_colors 1 > /dev/null
 fi
+# Plasma Integration tells the dock about downloads. Ubuntu's package sets it up for Chromium and Firefox, but not for Google Chrome.
+helper=/usr/share/plasma-browser-integration/org.kde.plasma.browser_integration.json
+if [ -e "$helper" ] && [ -d "$c/google-chrome" ]; then
+    mkdir -p "$c/google-chrome/NativeMessagingHosts"
+    ln -sfn "$helper" "$c/google-chrome/NativeMessagingHosts/"
+fi
 for font in Inter Doto; do link fonts/$font.ttf "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/$font.ttf"; done
 link bin/updates "$HOME/.local/bin/updates"
 link bin/agenda "$HOME/.local/bin/agenda"

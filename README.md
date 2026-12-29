@@ -20,7 +20,7 @@ My Hyprland setup on Ubuntu. Black, white, one red, and dots everywhere.
 - One window to open and save files in every app, with search and paths in the same box
 - Space in Thunar shows a file without opening it: pictures, videos, music, PDFs, code, Markdown, archives, folders and fonts
 - Colored dots while an app uses your camera (green), microphone (orange), screen (violet) or location (blue)
-- A dock with notification badges and a sign for running downloads
+- A dock with notification badges and the progress of your browser downloads, which you can pause and cancel there
 - Presets that change what the whole interface is made of, and a wallpaper gallery
 - Desktop widgets anywhere on the screen, each with its own colors (right click), and a bar and dashboard that you rearrange by dragging
 - A settings app, so you rarely have to open a config file
@@ -104,6 +104,20 @@ For your own commands (Super + X) in the terminal, add this to `.zshrc`:
 </details>
 
 <details>
+<summary>Downloads and media from the browser</summary>
+
+Plasma Integration tells the dock how far your downloads are, and gives browser media its cover and length. It doesn't need Plasma:
+
+```sh
+sudo apt install plasma-browser-integration
+./install.sh
+```
+
+Then add it to [Chrome](https://chromewebstore.google.com/detail/plasma-integration/cimiefiiaegbelhefglklhhakcgmhkai) or [Firefox](https://addons.mozilla.org/firefox/addon/plasma-integration/). Without it, the dock only shows that something is downloaded.
+
+</details>
+
+<details>
 <summary>App themes</summary>
 
 Install the app first, then run `./install.sh`.
@@ -171,6 +185,7 @@ Ideas and methods:
 Software, pictures and data:
 
 - [Quickshell](https://quickshell.org) by outfoxxed, and [Hyprland](https://hypr.land) with its [title bars](https://github.com/hyprwm/hyprland-plugins)
+- [Plasma Integration](https://invent.kde.org/plasma/plasma-browser-integration) by Kai Uwe Broulik and David Edmundson, which tells the dock about browser downloads
 - [quick-ricer](https://github.com/shrey715/quick-ricer), my other project. The files in `quickshell/widgets` come from there.
 - [Papirus](https://github.com/PapirusDevelopmentTeam/papirus-icon-theme) for icons that have no dotted version, and [Bibata](https://github.com/ful1e5/Bibata_Cursor) for the pointers
 - [PixelArtIcons](https://pixelarticons.com) by Gerrit Halfmann, used in the VS Code theme (MIT)

@@ -7,7 +7,7 @@ import qs
 import qs.parts
 import qs.services
 
-// Right click on an app: its windows, what it can do by itself, and its place in the dock.
+// Right click on an app: what it downloads, its windows, what it can do by itself, and its place in the dock.
 Column {
     id: root
     property var entry
@@ -18,6 +18,39 @@ Column {
     readonly property var latest: windows.find(w => w.activated) ?? windows[0] ?? null
     width: 272
     spacing: 4
+
+    readonly property var loads: Prefs.now.dockFetch ? Fetching.of(entry).filter(f => f.id) : []
+    function rest(f: var): string { const s = f.speed ? Math.round((f.total - f.size) / f.speed) : 0; return s >= 3600 ? Math.floor(s / 3600) + " h " + Math.floor(s / 60) % 60 + " min" : s >= 60 ? Math.floor(s / 60) + " min" : s + " s"; }
+    Label { visible: root.loads.length > 0; x: 12; height: 24; verticalAlignment: Text.AlignVCenter; text: root.loads.length > 1 ? root.loads.length + " downloads" : "Download"; size: 12; color: Theme.soft }
+    Repeater {
+        model: ScriptModel { values: root.loads.slice(0, 5); objectProp: "id" }
+        Item {
+            id: load
+            required property var modelData
+            readonly property bool known: modelData.total > 0
+            width: root.width
+            height: 52
+            Column {
+                anchors { left: parent.left; leftMargin: 12; right: deeds.left; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                spacing: 3
+                Label { width: parent.width; text: load.modelData.name || "Download"; size: 13; elide: Text.ElideMiddle }
+                Label {
+                    width: parent.width
+                    size: 12
+                    color: Theme.soft
+                    text: [load.known ? Math.floor(load.modelData.size / load.modelData.total * 100) + "%" : Disks.words(load.modelData.size), load.modelData.paused ? "Paused" : load.modelData.speed ? (load.modelData.speed / 1e6).toFixed(1) + " MB/s" : "", load.known && load.modelData.speed ? root.rest(load.modelData) : ""].filter(Boolean).join(" · ")
+                }
+            }
+            Row {
+                id: deeds
+                anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
+                spacing: 5
+                Button { visible: (load.modelData.can & 2) > 0; size: 30; icon: load.modelData.paused ? Icons.play : Icons.pause; filled: true; onTapped: Fetching.tell(load.modelData.paused ? "resume" : "pause", load.modelData) }
+                Button { visible: (load.modelData.can & 1) > 0; size: 30; icon: Icons.close; onTapped: Fetching.tell("cancel", load.modelData) }
+            }
+        }
+    }
+    Rows { visible: root.loads.length > 0; rows: ["line"] }
 
     component Rows: Menu { width: root.width; onRan: root.done() }
     Label { visible: root.windows.length > 0; x: 12; height: 24; verticalAlignment: Text.AlignVCenter; text: root.windows.length > 1 ? root.windows.length + " windows" : "Window"; size: 12; color: Theme.soft }

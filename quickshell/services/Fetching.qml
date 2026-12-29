@@ -5,33 +5,36 @@ import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
 
-// Downloads of the browsers. They tell nobody how far they are, but a file that isn't whole has an ending of its own, and the
-// shell knows where you save things (services/Files.qml). A file that stops growing doesn't count.
-// Mister Download Manager does tell: it writes its list down when something starts or ends, and is asked every second until then.
+// Downloads of the browsers. With Plasma Integration they tell how far they are, to bin/desk-jobs. Without it only the files
+// show it: one that isn't whole has an ending of its own, and the shell knows where you save things (services/Files.qml). A
+// file that stops growing doesn't count.
 Singleton {
     id: root
-    property var now: []             // { path, size, app, name }
-    property var told: []            // the same with { total, speed }
-    readonly property string teller: "misterdownloadmanager"
-    function of(entry: var): var { return entry?.id === teller ? told : now.filter(f => f.app === entry?.id); }
+    property var now: []             // from the files: { path, size, app, name }
+    property var told: []            // from the browser: the same with { id, total, speed, paused, can, note }
+    property var heard: ({})         // when each app last told something
+    function of(entry: var): var { const mine = told.filter(f => f.app === entry?.id); return mine.length ? mine : now.filter(f => f.app === entry?.id && !tells(f.app)); }
+    function tells(app: string): bool { return Date.now() - (heard[app] ?? 0) < 8000; }
     // How much of all of them is there, from 0 to 1, and -1 when nobody knows
-    function part(files: var): real { const all = files.reduce((a, f) => a + (f.total || NaN), 0); return all > 0 ? files.reduce((a, f) => a + f.size, 0) / all : -1; }
-    FileView { path: (Quickshell.env("XDG_DATA_HOME") || Prefs.home + "/.local/share") + "/misterdownloadmanager/downloads.json"; watchChanges: true; preload: false; printErrors: false; onFileChanged: { reload(); status.running = true; } }
-    Timer { interval: 1000; repeat: true; running: root.told.length > 0; onTriggered: status.running = true }
+    function part(files: var): real { const all = files.reduce((a, f) => a + (f.total || NaN), 0); return all > 0 ? Math.min(1, files.reduce((a, f) => a + f.size, 0) / all) : -1; }
+    // pause, resume or cancel
+    function tell(what: string, file: var): void { jobs.write(what + " " + file.id + "\n"); }
     Process {
-        id: status
+        id: jobs
         running: true
-        command: ["timeout", "3", "misterdownloadmanager-cli", "status", "-s", "downloading"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                let list = [];
-                try { list = JSON.parse(text).downloads ?? []; } catch (e) {}
-                const next = list.filter(d => /^downloading$/i.test(d.status)).map(d => ({ id: d.id, path: d.path, size: d.downloaded ?? 0, total: d.size ?? 0, speed: d.speed ?? 0, app: root.teller, name: d.file }));
-                if (root.told.length && !next.length) root.finished(root.teller, root.told[0].path);
-                root.told = next;
+        command: [Quickshell.shellPath("../bin/desk-jobs")]
+        stdinEnabled: true
+        stdout: SplitParser {
+            onRead: line => {
+                const said = JSON.parse(line);
+                for (const f of [...root.told, ...(said.jobs ?? []), ...(said.end ? [said.end] : [])]) root.heard[f.app] = Date.now();
+                if (said.jobs) root.told = said.jobs.map(f => Object.assign(f, { name: f.path.split("/").pop() }));
+                if (said.end && !said.end.code) root.finished(said.end.app, said.end.path);
             }
         }
+        onExited: { root.told = []; again.restart(); }
     }
+    Timer { id: again; interval: 5000; onTriggered: jobs.running = true }
     signal finished(app: string, path: string)
 
     readonly property var places: [...new Set([Prefs.home + "/Downloads", Files.kept.save, Files.kept.open].filter(Boolean))]
@@ -48,7 +51,7 @@ Singleton {
         now = now.filter(f => found.includes(f.path));
         if (found.length) { idle.again = 0; stat.running = true; }
     }
-    Process { id: end; stdout: StdioCollector { onStreamFinished: { const [app, path] = text.split("\n"); if (path) root.finished(app, path); } } }
+    Process { id: end; stdout: StdioCollector { onStreamFinished: { const [app, path] = text.split("\n"); if (path && !root.tells(app)) root.finished(app, path); } } }
     Timer { id: idle; property int again: 0; interval: 1500; repeat: true; running: root.found.length > 0 && again < 20; onTriggered: stat.running = true }
     Process {
         id: stat
