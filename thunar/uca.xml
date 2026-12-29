@@ -54,7 +54,7 @@
 	<name>Preview</name>
 	<submenu></submenu>
 	<unique-id>1798265893143831-5</unique-id>
-	<command>desk-preview %F</command>
+	<command>sh -c 'exec "$HOME/.local/bin/desk-preview" "$@"' preview %F</command>
 	<description></description>
 	<range>*</range>
 	<patterns>*</patterns>
