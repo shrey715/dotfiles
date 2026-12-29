@@ -156,10 +156,6 @@ LINES = {
     "columns": "M3.5 5.5H8M3.5 10H8M3.5 14.5H8M12 5.5H16.5M12 10H16.5M12 14.5H16.5", "rows": "M3.5 5.5H3.6M7 5.5H16.5M3.5 10H3.6M7 10H16.5M3.5 14.5H3.6M7 14.5H16.5",
     "copy": "M7 7H16.5V16.5H7ZM13 7V3.5H3.5V13H7", "heart": "M4 4H16V17L10 13L4 17Z", "question": "M3 10A7 7 0 1 0 17 10A7 7 0 1 0 3 10M8 8.2A2 2 0 1 1 10.8 10.1C10.2 10.4 10 10.8 10 11.4M10 13.7H10.1",
     "warning": "M10 3.5L17.5 16.5H2.5ZM10 8.4V12M10 14.1H10.1", "error": "M3 10A7 7 0 1 0 17 10A7 7 0 1 0 3 10M10 6.4V10.8M10 13.6H10.1", "clear": "M7.5 5H17V15H7.5L3 10ZM10 8L14 12M14 8L10 12", "link": "M6 14L14 6M7.5 6H14V12.5",
-    "stop": "M5.5 5.5H14.5V14.5H5.5Z", "stopAll": "M3.5 6H10.5V14H3.5ZM13.3 6V14M16.3 6V14", "code": "M7 6L3.2 10L7 14M13 6L16.8 10L13 14", "aside": "M3 4.5H17V15.5H3ZM12.3 4.5V15.5",
-    "magnet": "M4.8 3.8V10A5.2 5.2 0 0 0 15.2 10V3.8H11.8V10A1.8 1.8 0 0 1 8.2 10V3.8ZM4.8 7H8.2M11.8 7H15.2",
-    "rowsDone": "M3.5 5.5H16.5M3.5 10H9M3.5 14.5H8M11 13L13.2 15.2L17 10.6", "rowsGone": "M3.5 5.5H16.5M3.5 10H9M3.5 14.5H8M12 10.8L16.6 15.4M16.6 10.8L12 15.4",
-    "rowsPlay": "M3.5 5.5H16.5M3.5 10H8M3.5 14.5H8M11.8 9.4L16.8 12.7L11.8 16Z", "rowsStop": "M3.5 5.5H16.5M3.5 10H8M3.5 14.5H8M11.8 10.4H16.4V15H11.8Z",
     "zoomIn": "+M8.8 6.4V11.2M6.4 8.8H11.2", "zoomOut": "+M6.4 8.8H11.2",
 }
 BUTTONS = {
@@ -171,8 +167,6 @@ BUTTONS = {
     "folder-videos": "film", "user-desktop computer video-display": "screen", "package-x-generic": "box", "drive-harddisk drive-harddisk-system drive-harddisk-solidstate drive-harddisk-usb drive-multidisk": "disk",
     "drive-removable-media drive-removable-media-usb media-removable media-flash": "usb", "media-eject": "eject", "network-workgroup network-server folder-remote": "globe", "phone multimedia-player": "phone",
     "dialog-question help-contents help-browser": "question", "dialog-warning": "warning", "dialog-error": "error", "dialog-information help-about": "info", "edit-clear edit-clear-all": "clear",
-    "media-playback-start": "play", "media-playback-pause": "pause", "media-playback-stop": "stop", "process-stop": "stopAll", "alarm": "hourglass", "text-x-script": "code", "font-x-generic": "letter", "application-x-executable": "prompt",
-    "application-x-bittorrent": "magnet", "sidebar-show-right": "aside", "list-done": "rowsDone", "list-gone": "rowsGone", "list-start": "rowsPlay", "list-stop": "rowsStop", "window-maximize": "maximize", "window-restore": "free", "go-bottom": "below",
 }
 
 

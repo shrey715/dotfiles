@@ -31,7 +31,7 @@ My Hyprland setup on Ubuntu. Black, white, one red, and dots everywhere.
 - Lock screen, login screen, boot menu and shutdown screen that all match
 - Every app icon redrawn in dots
 
-Neovim, VS Code, Discord, Spotify, ZapFast (WhatsApp), kitty, Thunar, Mister Download Manager and btop have themes to go with it.
+Neovim, VS Code, Discord, Spotify, ZapFast (WhatsApp), kitty, Thunar and btop have themes to go with it.
 
 ## Keys
 
@@ -111,7 +111,6 @@ Install the app first, then run `./install.sh`.
 - Discord: get the .deb from [discord.com](https://discord.com/download) and put [betterdiscord.asar](https://github.com/BetterDiscord/BetterDiscord/releases/latest) into `~/.config/BetterDiscord/data/`. After the second start, turn on Dots under Themes in the settings.
 - Spotify: needs [Spicetify](https://spicetify.app) and `sudo chmod a+wr /usr/share/spotify -R`.
 - ZapFast: choose Messages under Appearance.
-- [Mister Download Manager](https://github.com/anefzaoui/misterdownloadmanager): start it once, close it with Tasks, Exit, and run `theme/apply` and `mdm/setup`. The dock then shows how far your downloads are.
 - VS Code: `vscode/make install`
 - Neovim: for Copilot, run `npm install -g @github/copilot-language-server`, then `:LspCopilotSignIn`. There's also a small plugin, `remote.nvim`, for working over SSH.
 
@@ -177,7 +176,7 @@ Software, pictures and data:
 - [PixelArtIcons](https://pixelarticons.com) by Gerrit Halfmann, used in the VS Code theme (MIT)
 - [Inter](https://rsms.me/inter) by Rasmus Andersson and [Doto](https://github.com/oliverlalan/Doto) by Óliver Lalan (SIL Open Font License)
 - [cava](https://github.com/karlstav/cava) for the music bars, [LRCLIB](https://lrclib.net) for lyrics, [Open-Meteo](https://open-meteo.com) for the weather and [API Ninjas](https://api-ninjas.com) for quotes
-- [BetterDiscord](https://github.com/BetterDiscord/BetterDiscord), [Spicetify](https://spicetify.app), [Mister Download Manager](https://github.com/anefzaoui/misterdownloadmanager) by Ahmed Nefzaoui and [ZapFast](https://github.com/crmne/zapfast) by Carmine Paolino, which the app themes are for
+- [BetterDiscord](https://github.com/BetterDiscord/BetterDiscord), [Spicetify](https://spicetify.app) and [ZapFast](https://github.com/crmne/zapfast) by Carmine Paolino, which the app themes are for
 
 ## License
 
