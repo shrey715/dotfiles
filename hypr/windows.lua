@@ -270,14 +270,41 @@ function M.minimize(address)
     if window.pinned then hl.dispatch(hl.dsp.window.pin({ action = "disable", window = by(window) })) end
     hl.dispatch(hl.dsp.window.move({ workspace = away, window = by(window), silent = true, follow = false }))
 end
+-- The pointer stays where it is meanwhile. Hyprland would take it to the middle of the window.
+local function calmly(what)
+    local before = hl.get_config("cursor.no_warps")
+    hl.config({ ["cursor.no_warps"] = true })
+    what()
+    hl.config({ ["cursor.no_warps"] = before == true or before == 1 })
+end
+-- It fades in, the way it faded out. By itself Hyprland would slide it over from the hidden workspace. So it is put in its
+-- place without a movement, while a rule keeps it out of sight (rules.lua), and then that goes.
 function M.back(address, space)
     space = space or hl.get_active_workspace()
-    if not space then return end
     local at = "address:" .. address
-    hl.dispatch(hl.dsp.window.move({ workspace = space.id, window = at }))
     local window = hl.get_window(at)
-    if window and tagged(window, "above") and not window.pinned then hl.dispatch(hl.dsp.window.pin({ action = "enable", window = at })) end
-    hl.dispatch(hl.dsp.focus({ window = at }))
+    if not space or not window then return end
+    local function still(value) hl.dispatch(hl.dsp.window.set_prop({ prop = "no_anim", value = value, window = at })) end
+    still("1")
+    tag(window, "unseen", true)
+    calmly(function()
+        hl.dispatch(hl.dsp.window.move({ workspace = space.id, window = at }))
+        window = hl.get_window(at)
+        if window and tagged(window, "above") and not window.pinned then hl.dispatch(hl.dsp.window.pin({ action = "enable", window = at })) end
+        hl.dispatch(hl.dsp.focus({ window = at }))
+    end)
+    local function show()
+        local now = hl.get_window(at)
+        if not now then return end
+        still("unset")
+        if tagged(now, "unseen") or tagged(now, "unseen*") then tag(now, "unseen", false) end
+    end
+    hl.timer(show, { timeout = 30, type = "oneshot" })
+    hl.timer(show, { timeout = 400, type = "oneshot" }) -- whatever happened, it can be seen
+end
+-- For the dock: to a window that is open
+function M.show(address)
+    calmly(function() hl.dispatch(hl.dsp.focus({ window = "address:" .. address })); hl.dispatch(hl.dsp.window.bring_to_top()) end)
 end
 -- When something gives the focus to a minimized window, Hyprland shows that hidden workspace over everything, with all that
 -- is in it, and it would stay there wherever you go. So it is closed at once. A window that asked for you comes back by

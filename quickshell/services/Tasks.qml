@@ -18,7 +18,7 @@ Singleton {
 
     function minimize(window: var): void { lua(`require("windows").minimize("${address(of(window))}")`); }
     function back(top: var): void { lua(`require("windows").back("${address(top)}")`); }
-    function show(window: var): void { if (away(window)) back(of(window)); else window.activate(); }
+    function show(window: var): void { if (away(window)) back(of(window)); else lua(`require("windows").show("${address(of(window))}")`); }
     function send(window: var, workspace: string): void { Quickshell.execDetached(["hyprctl", "dispatch", `hl.dsp.window.move({ workspace = ${Compositor.q(workspace)}, window = "address:${address(of(window))}" })`]); }
     // The music player of an app, if it is one.
     function player(entry: var): var { return Mpris.players.values.find(p => p.desktopEntry && (p.desktopEntry === entry?.id || p.desktopEntry.toLowerCase() === entry?.name.toLowerCase())) ?? null; }
