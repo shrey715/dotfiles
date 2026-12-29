@@ -66,6 +66,7 @@ Singleton {
             const urgent = n.urgency === NotificationUrgency.Critical;
             if (n.appName && !root.seen.includes(n.appName)) { root.seen = [...root.seen, n.appName].sort((a, b) => a.localeCompare(b)); known.setText(JSON.stringify(root.seen)); }
             if (Prefs.now.noticeMuted.includes(n.appName) && !urgent) { n.dismiss(); return; }
+            Unread.came(n);
             const full = Prefs.now.noticeFull && (Hyprland.focusedWorkspace?.hasFullscreen ?? false);
             if (!root.quiet && !full || urgent || Prefs.now.noticeAlways.includes(n.appName)) {
                 Glow.news(n, urgent);

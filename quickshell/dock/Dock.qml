@@ -38,6 +38,7 @@ PanelWindow {
     }
     property bool shown: !(Ui.open === "arrange" && Ui.screen === screen.name) && (!Hide.now(Hide.dock(screen), screen) || near.hovered || late.running || from >= 0 || card !== "" || board)
     readonly property int size: Prefs.now.dockSize
+    readonly property int rise: Math.max(0, grown - size - 11)      // how far the icon under the pointer looks out of the dock
     readonly property int grown: Prefs.now.dockGrow ? Math.round(size * 1.32) : size
 
     // The dashboard: the dock grows into it.
@@ -82,7 +83,7 @@ PanelWindow {
         HoverHandler { id: near; onHoveredChanged: if (!hovered) { late.restart(); if (root.card === "look") root.closeCard(); } }
 
         // The gap between an icon and its card, so the pointer can cross it.
-        Item { id: bridge; anchors { bottom: body.top; horizontalCenter: sheet.horizontalCenter } width: sheet.width; height: root.grown - root.size + 24 }
+        Item { id: bridge; anchors { bottom: body.top; horizontalCenter: sheet.horizontalCenter } width: sheet.width; height: root.rise + 18 }
         Rectangle {
             id: sheet
             readonly property Item inside: root.card === "menu" ? menu.item : look.item
@@ -90,7 +91,7 @@ PanelWindow {
             property real broad: inside?.width ?? 0
             readonly property real most: (root.wide - width) / 2 - 8
             property real aside: Math.max(-most, Math.min(most, root.spot))
-            anchors { bottom: body.top; bottomMargin: root.grown - root.size + 14; horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: aside }
+            anchors { bottom: body.top; bottomMargin: root.rise + 8; horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: aside }
             width: broad + 20
             height: tall + 20
             radius: Theme.r(24)
@@ -221,6 +222,39 @@ PanelWindow {
                         NumberAnimation { target: picture; property: "anchors.bottomMargin"; to: 14; duration: Theme.t(140); easing.type: Easing.OutQuad }
                         NumberAnimation { target: picture; property: "anchors.bottomMargin"; to: 0; duration: Theme.t(320); easing.type: Easing.OutBounce }
                     }
+                    // How many notifications wait, and that something is downloaded
+                    Rectangle {
+                        id: badge
+                        readonly property int count: Prefs.now.dockCount ? Unread.of(app.entry) : 0
+                        property int last: 1
+                        onCountChanged: if (count) last = count
+                        anchors { horizontalCenter: picture.right; horizontalCenterOffset: -5; verticalCenter: picture.top; verticalCenterOffset: 5 - (picture.scale - 1) * root.size }
+                        width: Math.max(18, said.implicitWidth + 10)
+                        height: 18
+                        radius: 9
+                        color: Theme.second
+                        border { width: 2; color: Theme.ground }
+                        scale: count ? 1 : 0
+                        visible: scale > 0
+                        Glide on scale { bounce: 0.25 }
+                        Label { id: said; anchors.centerIn: parent; text: badge.last > 9 ? "9+" : badge.last; size: 10; strong: true; color: Theme.over(Theme.second) }
+                    }
+                    Rectangle {
+                        id: load
+                        readonly property var files: Prefs.now.dockFetch ? Fetching.of(app.entry) : []
+                        property int step: 0
+                        anchors { horizontalCenter: picture.right; horizontalCenterOffset: -6; verticalCenter: picture.bottom; verticalCenterOffset: -6 }
+                        width: 22
+                        height: 22
+                        radius: 11
+                        color: Theme.ground
+                        scale: files.length ? 1 : 0
+                        visible: scale > 0
+                        Glide on scale {}
+                        Timer { interval: 110; repeat: true; running: load.files.length > 0; onTriggered: load.step = (load.step + 1) % 8 }
+                        Repeater { model: 8; Rectangle { required property int index; readonly property real turn: index / 8 * 2 * Math.PI; x: 11 + Math.sin(turn) * 7 - 1.5; y: 11 - Math.cos(turn) * 7 - 1.5; width: 3; height: 3; radius: 1.5; color: Theme.ink; opacity: [1, 0.7, 0.45, 0.25][(load.step - index + 8) % 8] ?? 0.15 } }
+                    }
+                    Connections { target: Fetching; enabled: Prefs.now.dockFetch; function onFinished(id: string): void { if (id === app.entry?.id) hop.restart(); } }
                     // One mark for each window, up to three. The app you are in has a long one.
                     Row {
                         anchors { top: parent.bottom; topMargin: 4; horizontalCenter: parent.horizontalCenter }
@@ -241,13 +275,13 @@ PanelWindow {
                     Rectangle {
                         visible: opacity > 0
                         opacity: hover.hovered && app.entry && !root.card ? 1 : 0
-                        anchors { bottom: parent.top; bottomMargin: root.grown - root.size + 16; horizontalCenter: parent.horizontalCenter }
+                        anchors { bottom: parent.top; bottomMargin: root.grown - root.size + 8; horizontalCenter: parent.horizontalCenter }
                         width: name.implicitWidth + 22
                         height: 28
                         radius: Theme.r(10)
                         color: Theme.ground
                         Fade on opacity {}
-                        Label { id: name; anchors.centerIn: parent; text: app.entry?.name ?? ""; size: 13 }
+                        Label { id: name; anchors.centerIn: parent; text: (app.entry?.name ?? "") + (load.files.length ? "  " + (load.files.length > 1 ? load.files.length + " downloads" : Disks.words(load.files[0].size)) : ""); size: 13 }
                     }
                     readonly property real middle: app.x + app.width / 2 - row.width / 2
                     HoverHandler {

@@ -13,6 +13,8 @@ Column {
         Level { name: "Size"; setting: "dockSize"; low: 28; high: 72; step: 2 }
         Line { name: "Magnify on hover"; Flip { setting: "dockGrow" } }
         Line { name: "Window previews"; Flip { setting: "dockPreviews" } }
+        Line { name: "Notification badges"; Flip { setting: "dockCount" } }
+        Line { name: "Download activity"; Flip { setting: "dockFetch" } }
         Line { name: "Show unpinned apps"; Flip { setting: "dockOthers" } }
         Line { name: "Current workspace only"; Flip { setting: "dockHere" } }
     }
