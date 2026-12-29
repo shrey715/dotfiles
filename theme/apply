@@ -63,7 +63,7 @@ plain = not any(chosen.get(k) for k in ("ground", "ink", "tint", "fillOn"))
 
 # Folders, files and buttons in the Dots icons (quickshell/icons/make.py). The apps stay white on their black tiles.
 icons, painted = data_home / "icons/Dots", 0
-for file in (f for part in ("places", "mimetypes", "devices", "actions") for f in (icons / "scalable" / part).glob("*.svg") if not f.is_symlink()):
+for file in (f for part in ("places", "mimetypes", "devices", "actions", "status") for f in (icons / "scalable" / part).glob("*.svg") if not f.is_symlink()):
     old = file.read_text()
     new = re.sub(r'<g id="(ink|tint)" fill="[^"]*"', lambda g: f'<g id="{g[1]}" fill="{code(face if g[1] == "ink" else tint)}"', old)
     if new != old:

@@ -82,7 +82,6 @@ scrollbar slider { background-color: @dots_line; border-radius: 6px; min-width: 
 scrollbar slider:hover { background-color: @dots_soft; }
 progressbar progress, scale highlight { background-color: @dots_ink; background-image: none; }
 progressbar trough, scale trough { background-color: @dots_raised; background-image: none; }
-check:checked, radio:checked, switch:checked { background-color: @dots_tint; background-image: none; color: @dots_ink; border-color: transparent; }
 tooltip, tooltip.background { background-color: @dots_card; border: 1px solid @dots_raised; border-radius: 10px; color: @dots_ink; }
 
 /* ---- Thunar, with the measures of the shell's own window for files (quickshell/files/Window.qml) */
@@ -122,7 +121,28 @@ treeview.view header button:hover { background-color: @dots_card; color: @dots_i
 statusbar { padding: 6px 14px; font-size: 0.92em; color: @dots_soft; }
 statusbar label { color: @dots_soft; }
 
+/* Preferences, Properties and the like */
+combobox button.combo { min-height: 24px; padding: 4px 12px; border-radius: 12px; background-color: @dots_entry; }
+combobox button.combo:hover { background-color: @dots_raised; }
+combobox button.combo:disabled { color: @dots_dim; }
+spinbutton { background-color: @dots_entry; background-image: none; border: none; border-radius: 12px; box-shadow: none; }
+spinbutton entry, spinbutton button { background-color: transparent; border: none; border-radius: 12px; }
+spinbutton button:hover { background-color: @dots_raised; }
+check, radio { min-width: 16px; min-height: 16px; margin-right: 4px; background-color: transparent; background-image: none; border: 1.5px solid @dots_dim; box-shadow: none; }
+check { border-radius: 6px; }
+check:hover, radio:hover { border-color: @dots_soft; }
+check:disabled, radio:disabled { border-color: @dots_line; }
+check:checked, radio:checked, check:indeterminate, switch:checked { background-color: @dots_accent; border-color: @dots_accent; color: @dots_ground; }
+check:checked:disabled, radio:checked:disabled { background-color: @dots_line; border-color: @dots_line; }
+menu check, menu radio, .menu check, .menu radio { min-width: 14px; min-height: 14px; }
+progressbar trough, progressbar progress { min-height: 6px; border: none; border-radius: 3px; }
+progressbar progress { background-color: @dots_accent; }
+infobar, infobar > revealer > box { background-color: @dots_card; background-image: none; border: none; color: @dots_ink; }
+menubar { padding: 6px 10px 0 10px; }
+menubar > menuitem { padding: 5px 10px; border-radius: 10px; }
+
 /* Buttons of a dialog: the one Return presses is filled */
+dialog .dialog-action-area, dialog .dialog-action-box, messagedialog .dialog-action-area { padding: 10px 12px 12px 12px; margin: 0; }
 .dialog-action-area button, .dialog-action-box button, messagedialog button { min-height: 24px; padding: 6px 18px; margin: 0 3px; border-radius: 14px; background-color: @dots_raised; }
 .dialog-action-area button:hover, .dialog-action-box button:hover { background-color: @dots_line; }
 .dialog-action-area button.default, .dialog-action-box button.default, .dialog-action-area button.suggested-action { background-color: @dots_accent; color: @dots_ground; }

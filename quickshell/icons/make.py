@@ -154,7 +154,9 @@ DEVICES = {"user-trash": TRASH, "user-trash-full": FULL, "drive-harddisk drive-h
 LINES = {
     "home": "M3.2 9.6L10 3.6L16.8 9.6M5 8.2V16.5H15V8.2M8.4 16.5V12H11.6V16.5", "dual": "M3 4.5H17V15.5H3ZM10 4.5V15.5",
     "columns": "M3.5 5.5H8M3.5 10H8M3.5 14.5H8M12 5.5H16.5M12 10H16.5M12 14.5H16.5", "rows": "M3.5 5.5H3.6M7 5.5H16.5M3.5 10H3.6M7 10H16.5M3.5 14.5H3.6M7 14.5H16.5",
-    "copy": "M7 7H16.5V16.5H7ZM13 7V3.5H3.5V13H7", "heart": "M4 4H16V17L10 13L4 17Z", "zoomIn": "+M8.8 6.4V11.2M6.4 8.8H11.2", "zoomOut": "+M6.4 8.8H11.2",
+    "copy": "M7 7H16.5V16.5H7ZM13 7V3.5H3.5V13H7", "heart": "M4 4H16V17L10 13L4 17Z", "question": "M3 10A7 7 0 1 0 17 10A7 7 0 1 0 3 10M8 8.2A2 2 0 1 1 10.8 10.1C10.2 10.4 10 10.8 10 11.4M10 13.7H10.1",
+    "warning": "M10 3.5L17.5 16.5H2.5ZM10 8.4V12M10 14.1H10.1", "error": "M3 10A7 7 0 1 0 17 10A7 7 0 1 0 3 10M10 6.4V10.8M10 13.6H10.1", "clear": "M7.5 5H17V15H7.5L3 10ZM10 8L14 12M14 8L10 12", "link": "M6 14L14 6M7.5 6H14V12.5",
+    "zoomIn": "+M8.8 6.4V11.2M6.4 8.8H11.2", "zoomOut": "+M6.4 8.8H11.2",
 }
 BUTTONS = {
     "go-previous": "back", "go-next": "more", "go-up": "up", "go-down": "down", "pan-start": "back", "pan-end": "more", "pan-up": "up", "pan-down": "down", "go-home user-home": "home",
@@ -164,6 +166,7 @@ BUTTONS = {
     "folder folder-open folder-new folder-templates folder-publicshare inode-directory": "folder", "folder-documents text-x-generic": "page", "folder-download": "fetch", "folder-music": "note", "folder-pictures image-x-generic": "picture",
     "folder-videos": "film", "user-desktop computer video-display": "screen", "package-x-generic": "box", "drive-harddisk drive-harddisk-system drive-harddisk-solidstate drive-harddisk-usb drive-multidisk": "disk",
     "drive-removable-media drive-removable-media-usb media-removable media-flash": "usb", "media-eject": "eject", "network-workgroup network-server folder-remote": "globe", "phone multimedia-player": "phone",
+    "dialog-question help-contents help-browser": "question", "dialog-warning": "warning", "dialog-error": "error", "dialog-information help-about": "info", "edit-clear edit-clear-all": "clear",
 }
 
 
@@ -206,8 +209,24 @@ def outline(d, width=1.6):
     return out
 
 
+# The same lines as pictures of their own: what a dialog is about, and the small marks on a file
+SIGNS = {"dialog-question": ("question", "ink"), "dialog-warning": ("warning", "tint"), "org.xfce.settings.default-applications preferences-desktop-default-applications": ("heart", "tint"), "gnome-applications applications-other": ("grid", "ink"), "dialog-error": ("error", "tint"), "emblem-symbolic-link": ("link", "ink"), "emblem-readonly emblem-nowrite": ("lock", "ink"), "emblem-unreadable emblem-noread": ("lock", "tint")}
+
+
+def signs(lines):
+    folder = OUT / "scalable/status"
+    for names, (key, color) in SIGNS.items():
+        first, *more = names.split()
+        ground = '<circle cx="10" cy="10" r="9.5" fill="#262626"/>' if first.startswith("emblem") else ""
+        size = ' transform="translate(4 4) scale(.6)"' if ground else ""
+        (folder / f"{first}.svg").write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 20 20">{ground}<g id="{color}" fill="{WHITE if color == "ink" else RED}"><path{size} fill-rule="evenodd" d="{outline(lines[key], 2.6 if ground else 1.4)}"/></g></svg>\n')
+        for name in more:
+            (folder / f"{name}.svg").symlink_to(f"{first}.svg")
+
+
 def buttons():
     lines = dict(re.findall(r'string (\w+): "([^"]+)"', (Path(__file__).resolve().parent.parent / "Icons.qml").read_text())) | LINES
+    signs(lines)
     for names, key in BUTTONS.items():
         d = lines[key].replace("+", lines["search"])
         first, *more = (f"{n}-symbolic.svg" for n in names.split())
@@ -248,7 +267,7 @@ def main():
     QIcon.setThemeSearchPaths([str(Path.home() / ".local/share/icons"), "/usr/local/share/icons", "/usr/share/icons", "/usr/share/pixmaps", str(Path.home() / ".local/share/flatpak/exports/share/icons"), "/var/lib/flatpak/exports/share/icons"])
     QIcon.setThemeName(base)
     shutil.rmtree(OUT / "scalable", ignore_errors=True)
-    parts = {"apps": "Applications", "places": "Places", "mimetypes": "MimeTypes", "devices": "Devices", "actions": "Actions"}
+    parts = {"apps": "Applications", "places": "Places", "mimetypes": "MimeTypes", "devices": "Devices", "actions": "Actions", "status": "Status"}
     for part in parts:
         (OUT / "scalable" / part).mkdir(parents=True, exist_ok=True)
     (OUT / "index.theme").write_text(f"[Icon Theme]\nName=Dots\nComment=Black tiles and white dots\nInherits={base},Adwaita,hicolor\nDirectories=" + ",".join(f"scalable/{p}" for p in parts) + "\n"

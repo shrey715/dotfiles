@@ -92,7 +92,7 @@ for setting in "cursor-theme Bibata-Modern-Ice" "cursor-size 24" "icon-theme Dot
 "$here/theme/apply"
 # Thunar: the location bar as buttons, line icons in the sidebar, and rows with room
 for setting in "last-location-bar string ThunarLocationButtons" "misc-symbolic-icons-in-sidepane bool true" "misc-small-toolbar-icons bool true" "shortcuts-icon-size string THUNAR_ICON_SIZE_16" \
-    "tree-icon-size string THUNAR_ICON_SIZE_16" "last-details-view-zoom-level string THUNAR_ZOOM_LEVEL_50_PERCENT" "last-separator-position int 208"; do
+    "tree-icon-size string THUNAR_ICON_SIZE_16" "last-details-view-zoom-level string THUNAR_ZOOM_LEVEL_50_PERCENT" "last-compact-view-zoom-level string THUNAR_ZOOM_LEVEL_50_PERCENT" "last-separator-position int 208"; do
     set -- $setting; xfconf-query -c thunar -p "/$1" -n -t "$2" -s "$3" 2> /dev/null || true
 done
 [ -e "$HOME/.face" ] && "$here/fastfetch/logo"
