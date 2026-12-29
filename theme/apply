@@ -97,6 +97,14 @@ color15 {code(face)}
 """)
 subprocess.run(["pkill", "-USR1", "-x", "kitty"])  # open terminals read their colors again
 
+# Thunar stays in the background and keeps the look it started with. Without a window it can stop: it starts again when you open it.
+try:
+    windows = json.loads(subprocess.run(["hyprctl", "clients", "-j"], capture_output=True, text=True).stdout)
+    if not any(w["class"].lower() == "thunar" for w in windows):
+        subprocess.run(["thunar", "-q"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+except (OSError, ValueError, KeyError, subprocess.TimeoutExpired):
+    pass
+
 # Apps and websites that have a light and a dark side follow. Your own choice of the two stays while the ground is dark.
 light = sum(ground) > sum(face)
 key = ["org.gnome.desktop.interface", "color-scheme"]
