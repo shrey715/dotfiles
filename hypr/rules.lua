@@ -85,10 +85,16 @@ hl.window_rule({
     float  = true,
     center = true,
 })
--- The file windows apps draw themselves. Some don't say which app they belong to, and would be tiled.
+-- The file windows apps draw themselves. Some don't say which app they belong to, and would be tiled. These are the titles
+-- of Qt, GTK 3 and 4, Firefox, Chrome, VS Code, Java, Tk and zenity, in large and small letters.
+local file_titles = {
+    "open", "save", "save as", "save( a)? copy( as)?", "export( as)?", "import", "file upload", "find directory", "browse( for (files?|folders?))?",
+    "(open|save|select|choose|pick|upload|import|export|load|attach|insert|add|find)( an?| the| one or more| multiple)?"
+        .. " (files?|filename|folders?|director(y|ies)|file or folder|images?|pictures?|photos?|videos?|audio|media|documents?|project|archive|helper application)( as| to upload| to workspace)?",
+}
 hl.window_rule({
     name  = "float-file-windows",
-    match = { title = "^((Open|Save|Select|Choose|Upload|Import|Export)( a| an| the)? (File|Files|Folder|Folders|Directory|Image|Images)|File Upload|Save As|Save as)(\\.\\.\\.|…)?$" },
+    match = { title = "^(?i)(" .. table.concat(file_titles, "|") .. ")( ?(\\.\\.\\.|…|:))?$" },
     float  = true,
     center = true,
 })
