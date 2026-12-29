@@ -3,6 +3,7 @@
 here=$(dirname "$(readlink -f "$0")")
 uv run --quiet --no-project --with PySide6-Essentials python "$here/make.py" 2>&1 | grep -v "^qt.svg"
 gtk-update-icon-cache -qf ~/.local/share/icons/Dots 2>/dev/null
+"$here/../../theme/apply"   # with the colors from Settings
 # The shell remembers which icons there were when it started.
 systemctl --user try-restart quickshell 2>/dev/null
 true

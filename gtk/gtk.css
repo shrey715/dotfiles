@@ -16,7 +16,7 @@
 @define-color theme_unfocused_text_color @dots_ink;
 @define-color insensitive_fg_color @dots_dim;
 @define-color borders @dots_raised;
-@define-color accent_bg_color @dots_ink;
+@define-color accent_bg_color @dots_accent;
 @define-color accent_fg_color @dots_ground;
 @define-color accent_color @dots_ink;
 @define-color destructive_bg_color @dots_tint;
@@ -38,9 +38,9 @@ separator, paned > separator { background-color: @dots_entry; background-image: 
 
 button { background-image: none; background-color: transparent; border: none; border-radius: 12px; box-shadow: none; text-shadow: none; color: @dots_ink; }
 button:hover { background-color: @dots_raised; }
-button:active, button:checked { background-color: @dots_ink; color: @dots_ground; }
+button:active, button:checked { background-color: @dots_accent; color: @dots_ground; }
 button:checked image, button:active image { color: @dots_ground; }
-button.suggested-action { background-color: @dots_ink; color: @dots_ground; }
+button.suggested-action { background-color: @dots_accent; color: @dots_ground; }
 button.destructive-action { background-color: @dots_tint; color: @dots_ground; }
 
 entry { background-color: @dots_entry; background-image: none; border: 1px solid transparent; border-radius: 14px; box-shadow: none; color: @dots_ink; }
@@ -48,8 +48,10 @@ entry:focus { border-color: @dots_ink; }
 
 .view:selected, iconview:selected, treeview.view:selected, row:selected, .sidebar .view:selected { background-color: @dots_line; color: @dots_ink; border-radius: 12px; }
 .view:selected:backdrop, iconview:selected:backdrop, treeview.view:selected:backdrop, row:selected:backdrop { background-color: @dots_raised; color: @dots_ink; }
-/* Thunar draws the highlight itself, and multiplies a selected icon by this color. White leaves it as it is. */
-.standard-view .view:selected, .standard-view .view:selected:focus, .standard-view .view:selected:backdrop, .standard-view .view:active { background-color: #ffffff; color: @dots_ink; }
+/* In Thunar's icon view the name of what is selected is a white pill, and Thunar multiplies the picture by the same color. */
+.standard-view .view:selected, .standard-view .view:selected:focus { background-color: @dots_accent; color: @dots_ground; border-radius: 10px; }
+.standard-view .view:selected:backdrop { background-color: @dots_soft; color: @dots_ground; }
+.standard-view treeview.view:selected, .standard-view treeview.view:selected:focus, .standard-view treeview.view:selected:backdrop { background-color: @dots_raised; color: @dots_ink; border-radius: 0; }
 selection { background-color: @dots_ink; color: @dots_ground; }
 
 menu, .menu, .context-menu, popover, popover > contents { background-color: @dots_card; border: 1px solid @dots_raised; border-radius: 14px; padding: 6px; color: @dots_ink; }
@@ -69,8 +71,10 @@ notebook > header { background-color: @dots_card; border-radius: 19px; padding: 
 notebook > header > tabs { margin: 0; }
 notebook > header tab { background-color: transparent; background-image: none; border: none; box-shadow: none; outline: none; border-radius: 15px; margin: 0; padding: 4px 14px; min-height: 22px; color: @dots_soft; }
 notebook > header tab:hover { background-color: @dots_raised; color: @dots_ink; }
-notebook > header tab:checked { background-color: @dots_ink; color: @dots_ground; }
+notebook > header tab:checked { background-color: @dots_accent; color: @dots_ground; }
 notebook > header tab label { color: inherit; }
+notebook > header tab button { min-width: 20px; min-height: 20px; padding: 0; border-radius: 8px; color: inherit; }
+notebook > header tab:checked button:hover { background-color: alpha(@dots_ground, 0.15); }
 frame > border { border-color: @dots_raised; border-radius: 12px; }
 
 scrollbar, scrollbar trough { background-color: transparent; border: none; }
@@ -80,3 +84,54 @@ progressbar progress, scale highlight { background-color: @dots_ink; background-
 progressbar trough, scale trough { background-color: @dots_raised; background-image: none; }
 check:checked, radio:checked, switch:checked { background-color: @dots_tint; background-image: none; color: @dots_ink; border-color: transparent; }
 tooltip, tooltip.background { background-color: @dots_card; border: 1px solid @dots_raised; border-radius: 10px; color: @dots_ink; }
+
+/* ---- Thunar, with the measures of the shell's own window for files (quickshell/files/Window.qml) */
+
+button, entry, tab, menuitem, scrollbar slider { transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out; }
+
+/* Toolbar and location bar */
+toolbar { padding: 10px 12px 8px 12px; }
+toolbar button { min-width: 34px; min-height: 34px; padding: 0 2px; border-radius: 13px; color: @dots_soft; }
+toolbar button:hover { color: @dots_ink; }
+toolbar button:disabled { color: @dots_line; background-color: transparent; }
+toolbar entry { min-height: 34px; border-radius: 13px; padding: 0 12px; background-color: @dots_card; border: 1px solid @dots_raised; }
+.location-button { min-height: 28px; padding: 0 9px; margin: 3px 1px; border-radius: 10px; color: @dots_soft; }
+.location-button:checked { background-color: transparent; color: @dots_ink; font-weight: 600; }
+.location-button:checked:hover { background-color: @dots_raised; }
+.location-button:checked image { color: @dots_ink; }
+
+/* Sidebar */
+.sidebar, .sidebar .view { background-color: @dots_ground; }
+.sidebar { border: none; padding: 4px 8px; }
+.sidebar .view { -GtkTreeView-vertical-separator: 16; -GtkTreeView-horizontal-separator: 8; color: @dots_ink; border-radius: 13px; }
+.sidebar .view:hover { background-color: @dots_raised; }
+.sidebar .view:selected, .sidebar .view:selected:focus, .sidebar .view:selected:backdrop { background-color: @dots_accent; color: @dots_ground; border-radius: 13px; }
+paned > separator { background-color: transparent; min-width: 1px; }
+
+/* File list */
+.standard-view { border: none; padding: 0 12px; }
+.standard-view treeview.view { -GtkTreeView-vertical-separator: 8; -GtkTreeView-horizontal-separator: 12; }
+.standard-view treeview.view:hover { background-color: @dots_card; }
+treeview.view header button { background-color: @dots_ground; border-radius: 10px; padding: 6px 8px; font-weight: 500; font-size: 0.92em; color: @dots_soft; }
+treeview.view header button:hover { background-color: @dots_card; color: @dots_ink; }
+
+.view { outline: 1px solid @dots_line; outline-offset: -2px; -gtk-outline-radius: 10px; }
+.view:selected { outline: none; }
+
+/* Status bar */
+statusbar { padding: 6px 14px; font-size: 0.92em; color: @dots_soft; }
+statusbar label { color: @dots_soft; }
+
+/* Buttons of a dialog: the one Return presses is filled */
+.dialog-action-area button, .dialog-action-box button, messagedialog button { min-height: 24px; padding: 6px 18px; margin: 0 3px; border-radius: 14px; background-color: @dots_raised; }
+.dialog-action-area button:hover, .dialog-action-box button:hover { background-color: @dots_line; }
+.dialog-action-area button.default, .dialog-action-box button.default, .dialog-action-area button.suggested-action { background-color: @dots_accent; color: @dots_ground; }
+.dialog-action-area button:disabled { color: @dots_dim; background-color: @dots_entry; }
+
+/* Context menu */
+window.popup, window.popup.background, .popup decoration { background-color: transparent; box-shadow: none; }
+menu, .menu, .context-menu { border-radius: 16px; padding: 6px; }
+menu menuitem, .menu menuitem { min-height: 20px; padding: 7px 12px; border-radius: 11px; }
+menu separator, .menu separator { background-color: @dots_raised; min-height: 1px; margin: 5px 10px; }
+menuitem accelerator { color: @dots_soft; }
+menuitem:disabled { color: @dots_dim; }

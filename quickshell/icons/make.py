@@ -1,4 +1,5 @@
-"""Makes the Dots icon theme: installed apps redrawn as dots, plus folders and files drawn here.
+"""Makes the Dots icon theme: installed apps redrawn as dots, plus folders and files drawn here, and the shell's own lines
+(Icons.qml) for the buttons of GTK apps. theme/apply gives folders and files the colors from Settings.
 
     ~/.config/quickshell/icons/make            all icons
 Run it again after installing an app.
@@ -6,14 +7,16 @@ Run it again after installing an app.
 import bisect
 import configparser
 import glob
+import math
 import os
+import re
 import shutil
 import sys
 from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-from PySide6.QtCore import QSize, Qt
-from PySide6.QtGui import QGuiApplication, QIcon, QImage
+from PySide6.QtCore import QRectF, QSize, Qt
+from PySide6.QtGui import QGuiApplication, QIcon, QImage, QPainterPath, QPainterPathStroker
 
 OUT = Path.home() / ".local/share/icons/Dots"
 WHITE, RED, TILE = "#f4f4f2", "#f2383c", "#171717"
@@ -22,7 +25,9 @@ GRID = 19
 
 def svg(dots, tile):
     body = f'<rect x="2" y="2" width="60" height="60" rx="19" fill="{TILE}"/>' if tile else ""
-    body += "".join(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}" fill="{c}"/>' for x, y, r, c in dots)
+    for name, color in ("ink", WHITE), ("tint", RED):
+        some = "".join(f'<circle cx="{x:.2f}" cy="{y:.2f}" r="{r:.2f}"/>' for x, y, r, c in dots if c == color)
+        body += f'<g id="{name}" fill="{color}">{some}</g>' if some else ""
     return f'<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">{body}</svg>\n'
 
 
@@ -144,6 +149,74 @@ GLOBE = ["....xxxxx....", "..xx..x..xx..", ".x...x.x...x.", ".x..x...x..x.", "x.
 DEVICES = {"user-trash": TRASH, "user-trash-full": FULL, "drive-harddisk drive-harddisk-system drive-multidisk": DISK, "drive-removable-media drive-removable-media-usb media-removable media-flash": STICK, "computer video-display": SCREEN, "network-server folder-network": GLOBE}
 
 
+# ---- buttons: GTK gives icons that end in -symbolic the color of the text next to them, but only fills. So lines become shapes.
+
+LINES = {
+    "home": "M3.2 9.6L10 3.6L16.8 9.6M5 8.2V16.5H15V8.2M8.4 16.5V12H11.6V16.5", "dual": "M3 4.5H17V15.5H3ZM10 4.5V15.5",
+    "columns": "M3.5 5.5H8M3.5 10H8M3.5 14.5H8M12 5.5H16.5M12 10H16.5M12 14.5H16.5", "rows": "M3.5 5.5H3.6M7 5.5H16.5M3.5 10H3.6M7 10H16.5M3.5 14.5H3.6M7 14.5H16.5",
+    "copy": "M7 7H16.5V16.5H7ZM13 7V3.5H3.5V13H7", "heart": "M4 4H16V17L10 13L4 17Z", "zoomIn": "+M8.8 6.4V11.2M6.4 8.8H11.2", "zoomOut": "+M6.4 8.8H11.2",
+}
+BUTTONS = {
+    "go-previous": "back", "go-next": "more", "go-up": "up", "go-down": "down", "pan-start": "back", "pan-end": "more", "pan-up": "up", "pan-down": "down", "go-home user-home": "home",
+    "open-menu": "list", "view-more": "dots", "view-list": "rows", "view-grid view-app-grid": "grid", "view-compact": "columns", "view-dual": "dual", "view-refresh": "again", "system-search edit-find": "search",
+    "zoom-in": "zoomIn", "zoom-out": "zoomOut", "list-add tab-new": "plus", "list-remove": "minus", "window-close": "close", "object-select emblem-ok": "check", "document-edit": "pen", "edit-delete user-trash user-trash-full": "bin",
+    "edit-copy": "copy", "edit-undo": "undo", "document-open-recent folder-recent": "again", "user-bookmarks bookmark-new": "heart", "document-send": "send", "emblem-system preferences-system": "sliders",
+    "folder folder-open folder-new folder-templates folder-publicshare inode-directory": "folder", "folder-documents text-x-generic": "page", "folder-download": "fetch", "folder-music": "note", "folder-pictures image-x-generic": "picture",
+    "folder-videos": "film", "user-desktop computer video-display": "screen", "package-x-generic": "box", "drive-harddisk drive-harddisk-system drive-harddisk-solidstate drive-harddisk-usb drive-multidisk": "disk",
+    "drive-removable-media drive-removable-media-usb media-removable media-flash": "usb", "media-eject": "eject", "network-workgroup network-server folder-remote": "globe", "phone multimedia-player": "phone",
+}
+
+
+def outline(d, width=1.6):
+    path, x, y = QPainterPath(), 0, 0
+    for letter, rest in re.findall(r"([MLHVACZ])([^MLHVACZ]*)", d, re.I):
+        n, own, key = [float(v) for v in re.findall(r"-?\d*\.?\d+", rest)], letter.islower(), letter.upper()
+        if key == "Z":
+            path.closeSubpath()
+            x, y = path.currentPosition().x(), path.currentPosition().y()
+        for i in range(0, len(n), size := dict(M=2, L=2, H=1, V=1, C=6, A=7).get(key, 1)):
+            v, dx, dy = n[i:i + size], x * own, y * own
+            if key == "A":  # a part of a circle, from its two ends
+                (r, _, _, large, sweep), (u, w) = v[:5], (v[5] + dx, v[6] + dy)
+                mx, my, half = (x + u) / 2, (y + w) / 2, math.dist((x, y), (u, w)) / 2
+                r = max(r, half)
+                off = math.sqrt(max(0, r * r - half * half)) / (half or 1) * (1 if large != sweep else -1)
+                cx, cy = mx - off * (w - y) / 2, my + off * (u - x) / 2
+                a, b = math.degrees(math.atan2(cy - y, x - cx)), math.degrees(math.atan2(cy - w, u - cx))
+                path.arcTo(QRectF(cx - r, cy - r, 2 * r, 2 * r), a, -((a - b) % 360) if sweep else (b - a) % 360)
+                x, y = u, w
+                continue
+            if key == "C":
+                path.cubicTo(*(c + (dy if k % 2 else dx) for k, c in enumerate(v)))
+            x, y = (v[0] + dx, y) if key == "H" else (x, v[0] + dy) if key == "V" else (v[-2] + dx, v[-1] + dy)
+            if key == "M" and i == 0:
+                path.moveTo(x, y)
+            elif key != "C":
+                path.lineTo(x, y)
+    pen = QPainterPathStroker()
+    pen.setWidth(width)
+    pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+    pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
+    shape, out, i = pen.createStroke(path).simplified(), "", 0
+    while i < shape.elementCount():
+        e = shape.elementAt(i)
+        three = [shape.elementAt(i + k) for k in range(3)] if e.isCurveTo() else [e]
+        out += ("C" if e.isCurveTo() else "M" if e.isMoveTo() else "L") + " ".join(f"{p.x:.2f} {p.y:.2f}" for p in three)
+        i += len(three)
+    return out
+
+
+def buttons():
+    lines = dict(re.findall(r'string (\w+): "([^"]+)"', (Path(__file__).resolve().parent.parent / "Icons.qml").read_text())) | LINES
+    for names, key in BUTTONS.items():
+        d = lines[key].replace("+", lines["search"])
+        first, *more = (f"{n}-symbolic.svg" for n in names.split())
+        folder = OUT / "scalable/actions"
+        (folder / first).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="1 1 18 18"><g id="ink" fill="{WHITE}"><path fill-rule="evenodd" d="{outline(d)}"/></g></svg>\n')
+        for name in more:
+            (folder / name).symlink_to(first)
+
+
 def write(where, names, dots, tile=False):
     first, *more = names.split()
     path = OUT / "scalable" / where / f"{first}.svg"
@@ -153,19 +226,38 @@ def write(where, names, dots, tile=False):
         (path.parent / f"{name}.svg").symlink_to(path.name)
 
 
+def every_type():
+    """The theme below ours has a colored icon for most kinds of files, and an exact name wins. So each gets one of ours."""
+    folder = OUT / "scalable/mimetypes"
+    ours = {name: (folder / f"{names.split()[0]}.svg").name for names in FILES for name in names.split()}
+    kinds = dict(l.strip().replace("/", "-").split(":") for f in glob.glob("/usr/share/mime/generic-icons") for l in open(f) if ":" in l)
+    kinds |= {Path(f).stem.replace("/", "-"): None for f in glob.glob("/usr/share/icons/*/*/mimetypes/*.svg") if not f.endswith("-symbolic.svg")} | kinds
+    for name, kind in kinds.items():
+        if name in ours or name.startswith("inode"):
+            continue
+        near = {"image": "image-x-generic", "audio": "audio-x-generic", "video": "video-x-generic", "font": "font-x-generic", "message": "text-x-generic", "text": "text-x-generic"}.get(name.split("-")[0])
+        guess = next((k for w, k in (("zip|compressed|archive|package|tar|rar|jar|flatpak", "package-x-generic"), ("sheet|excel|calc", "x-office-spreadsheet"), ("presentation|powerpoint|impress", "x-office-presentation"), ("executable|appimage", "application-x-executable"),
+                                     ("disk|iso|image", "application-x-cd-image"), ("json|xml|script|source|src|sql", "application-json"), ("key|cert|encrypted|signature", "application-pgp-keys")) if re.search(w, name)), "text-x-generic")
+        (folder / f"{name}.svg").unlink(missing_ok=True)
+        (folder / f"{name}.svg").symlink_to(ours.get(kind) or ours[near or guess])
+
+
 def main():
     QGuiApplication(sys.argv)
     base = os.environ.get("BASE", "Papirus-Dark")
     QIcon.setThemeSearchPaths([str(Path.home() / ".local/share/icons"), "/usr/local/share/icons", "/usr/share/icons", "/usr/share/pixmaps", str(Path.home() / ".local/share/flatpak/exports/share/icons"), "/var/lib/flatpak/exports/share/icons"])
     QIcon.setThemeName(base)
     shutil.rmtree(OUT / "scalable", ignore_errors=True)
-    for part in ("apps", "places", "mimetypes", "devices"):
+    parts = {"apps": "Applications", "places": "Places", "mimetypes": "MimeTypes", "devices": "Devices", "actions": "Actions"}
+    for part in parts:
         (OUT / "scalable" / part).mkdir(parents=True, exist_ok=True)
-    (OUT / "index.theme").write_text(f"[Icon Theme]\nName=Dots\nComment=Black tiles and white dots\nInherits={base},Adwaita,hicolor\nDirectories=" + ",".join(f"scalable/{p}" for p in ("apps", "places", "mimetypes", "devices")) + "\n"
-        + "".join(f"\n[scalable/{p}]\nSize=64\nMinSize=8\nMaxSize=512\nType=Scalable\nContext={c}\n" for p, c in (("apps", "Applications"), ("places", "Places"), ("mimetypes", "MimeTypes"), ("devices", "Devices"))))
+    (OUT / "index.theme").write_text(f"[Icon Theme]\nName=Dots\nComment=Black tiles and white dots\nInherits={base},Adwaita,hicolor\nDirectories=" + ",".join(f"scalable/{p}" for p in parts) + "\n"
+        + "".join(f"\n[scalable/{p}]\nSize=64\nMinSize=8\nMaxSize=512\nType=Scalable\nContext={c}\n" for p, c in parts.items()))
     for group, make in ((PLACES, folder), (FILES, page)):
         for names, mark in group.items():
             write("places" if group is PLACES else "mimetypes", names, make(mark))
+    every_type()
+    buttons()
     for names, rows in DEVICES.items():
         write("devices", names, draw(rows))
         write("places", names, draw(rows))

@@ -130,7 +130,7 @@ Singleton {
         { of: n => n.startsWith("night") || n === "place", run: () => Night.write() },
         { of: n => n === "keepClips", run: () => Clips.listen() },
         { of: n => n === "cursor" || n === "cursorSize", run: () => Compositor.cursor() },
-        { of: n => ["ground", "ink", "tint"].includes(n), run: () => paint.restart() }
+        { of: n => ["ground", "ink", "tint", "fillOn"].includes(n), run: () => paint.restart() }
     ]
     // Several at once. What is the same as the standard isn't kept, so it follows the dotfiles again.
     function change(what: var): void {
