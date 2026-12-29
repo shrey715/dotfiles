@@ -22,6 +22,7 @@ Item {
         before = JSON.stringify(Prefs.now.deskTiles);
         card.x = Math.max(12, Math.min(width - card.width - 12, x));
         card.y = Math.max(Theme.bar + 8, Math.min(height - card.height - 12, y));
+        card.from = Qt.point(x - card.x, y - card.y);
         shown = true;
         forceActiveFocus();
         Walls.sample();
@@ -96,10 +97,12 @@ Item {
         opacity: root.on ? 1 : 0
         visible: opacity > 0
         enabled: root.on
-        scale: root.on ? 1 : 0.97
-        transformOrigin: Item.TopLeft
+        // Out of the widget you clicked
+        property point from
+        property real size: root.on ? 1 : 0.88
+        transform: Scale { origin.x: card.from.x; origin.y: card.from.y; xScale: card.size; yScale: card.size }
         Fade on opacity {}
-        Glide on scale {}
+        Glide on size { shrink: 0.14 }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
 
         Column {

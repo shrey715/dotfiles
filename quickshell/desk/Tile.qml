@@ -62,7 +62,7 @@ Rectangle {
 
     // Under what is in it, which only takes the left button
     signal asked(x: real, y: real)
-    MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: mouse => { const p = mapToItem(null, mouse.x, mouse.y); root.asked(p.x, p.y); } }
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onPressed: mouse => { const p = mapToItem(null, mouse.x, mouse.y); root.asked(p.x, p.y); } }
 
     SystemClock { id: clock; enabled: root.live; precision: root.kind === "clock" ? SystemClock.Seconds : SystemClock.Minutes }
 

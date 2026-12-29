@@ -24,7 +24,8 @@ PanelWindow {
     readonly property bool busy: !["", "overview", "leave", "launcher", "board", "arrange", "walls"].includes(open)
     color: "transparent"
     WlrLayershell.namespace: "notches"
-    WlrLayershell.keyboardFocus: busy ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    // Not while a button is down: Hyprland would take the pointer away in the middle of the movement.
+    WlrLayershell.keyboardFocus: busy && !Ui.down ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     // The bar can hide, and the pointer at the top edge brings it out. A panel that opens by a key only brings its own
     // notch, and one that closes shrinks into the bar before that slides away. While a panel is open, the other notches
@@ -68,7 +69,7 @@ PanelWindow {
         glass: big ? 1 : Prefs.now.barGlass
 
         Row { id: start; x: 5; height: Theme.bar; spacing: 3; Repeater { model: Prefs.sides.left; BarPiece { required property string modelData; kind: modelData; monitor: root.monitor } } }
-        View { id: windowMenu; x: Theme.pad; y: Theme.bar; shown: root.open === "window"; sourceComponent: WindowMenu {} }
+        View { id: windowMenu; from: Ui.spot.x - left.x - x; x: Theme.pad; y: Theme.bar; shown: root.open === "window"; sourceComponent: WindowMenu {} }
     }
 
     // ---- middle: the clock, and whatever is new
@@ -92,7 +93,7 @@ PanelWindow {
         corner: now === "clock" ? 16 : now === "level" || now === "words" ? 20 : 28
 
         HoverHandler { onHoveredChanged: Ui.hold(hovered) }
-        MouseArea { anchors.fill: parent; enabled: middle.now === "clock"; acceptedButtons: Qt.LeftButton | Qt.RightButton; cursorShape: Qt.PointingHandCursor; onClicked: mouse => Ui.toggle(mouse.button === Qt.RightButton ? "clockMenu" : "hub", root.monitor) }
+        MouseArea { anchors.fill: parent; enabled: middle.now === "clock"; acceptedButtons: Qt.LeftButton | Qt.RightButton; cursorShape: Qt.PointingHandCursor; onPressed: mouse => { if (mouse.button === Qt.RightButton) Ui.toggle("clockMenu", root.monitor); } onClicked: mouse => { if (mouse.button === Qt.LeftButton) Ui.toggle("hub", root.monitor); } }
 
         Row {
             id: clock
@@ -106,9 +107,10 @@ PanelWindow {
             Repeater { model: Prefs.sides.middle; BarPiece { required property string modelData; kind: modelData; monitor: root.monitor; sits: middle.now === "clock" } }
         }
 
-        View { id: hub; x: Theme.pad; y: Theme.pad; shown: middle.now === "hub"; sourceComponent: Hub {} }
+        View { id: hub; from: Ui.spot.x - middle.x - x; x: Theme.pad; y: Theme.pad; shown: middle.now === "hub"; sourceComponent: Hub {} }
         View {
             id: clockMenu
+            from: Ui.spot.x - middle.x - x
             x: Theme.pad
             y: Theme.pad
             shown: middle.now === "clockMenu"
@@ -204,7 +206,8 @@ PanelWindow {
             height: Theme.bar
             cursorShape: Qt.PointingHandCursor
             acceptedButtons: Qt.LeftButton | Qt.RightButton
-            onClicked: mouse => Ui.toggle(mouse.button === Qt.RightButton ? "statusMenu" : "control", root.monitor)
+            onPressed: mouse => { if (mouse.button === Qt.RightButton) Ui.toggle("statusMenu", root.monitor); }
+            onClicked: mouse => { if (mouse.button === Qt.LeftButton) Ui.toggle("control", root.monitor); }
             onWheel: wheel => Audio.step(Math.sign(wheel.angleDelta.y))
         }
         Row {
@@ -214,10 +217,11 @@ PanelWindow {
             spacing: 3
             Repeater { model: Prefs.sides.right; BarPiece { required property string modelData; kind: modelData; monitor: root.monitor } }
         }
-        View { id: control; x: Theme.pad; y: Theme.bar; shown: root.open === "control"; sourceComponent: Control {} }
-        View { id: trayMenu; x: Theme.pad; y: Theme.bar; shown: root.open === "tray"; sourceComponent: TrayMenu {} }
+        View { id: control; from: Ui.spot.x - right.x - x; x: Theme.pad; y: Theme.bar; shown: root.open === "control"; sourceComponent: Control {} }
+        View { id: trayMenu; from: Ui.spot.x - right.x - x; x: Theme.pad; y: Theme.bar; shown: root.open === "tray"; sourceComponent: TrayMenu {} }
         View {
             id: statusMenu
+            from: Ui.spot.x - right.x - x
             x: Theme.pad
             y: Theme.bar
             shown: root.open === "statusMenu"
@@ -236,4 +240,5 @@ PanelWindow {
             }
         }
     }
+    PressWatch {}
 }

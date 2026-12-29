@@ -27,19 +27,18 @@ Column {
                 visible: !row.line
                 anchors.fill: parent
                 radius: Theme.r(13)
-                color: hover.hovered ? row.bad ? Theme.alert : Theme.raised : "transparent"
-                scale: press.pressed ? 0.97 : 1
+                color: touch.over ? row.bad ? Theme.alert : Theme.raised : "transparent"
+                scale: touch.held ? 0.97 : 1
                 Behavior on color { ColorAnimation { duration: Theme.fast } }
                 Glide on scale { time: 0.14 }
-                readonly property color face: hover.hovered && row.bad ? Theme.ground : Theme.ink
+                readonly property color face: touch.over && row.bad ? Theme.ground : Theme.ink
                 id: face
 
                 Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; path: row.modelData.icon ?? ""; size: 17; color: face.face }
                 Label { x: 42; width: parent.width - 42 - (row.modelData.key ? 74 : row.modelData.on ? 32 : 10); anchors.verticalCenter: parent.verticalCenter; text: row.modelData.text ?? ""; color: face.face }
-                Label { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } visible: !dot.visible; text: row.modelData.key ?? ""; size: 11; color: hover.hovered && row.bad ? Theme.ground : Theme.soft }
+                Label { anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } visible: !dot.visible; text: row.modelData.key ?? ""; size: 11; color: touch.over && row.bad ? Theme.ground : Theme.soft }
                 Rectangle { id: dot; visible: row.modelData.on ?? false; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } width: 8; height: 8; radius: 4; color: Theme.second }
-                HoverHandler { id: hover; enabled: !row.line; cursorShape: Qt.PointingHandCursor }
-                TapHandler { id: press; enabled: !row.line; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { Ui.close(); const run = row.modelData.run; root.ran(); run(); } }
+                MenuTouch { id: touch; enabled: !row.line; onChosen: { Ui.close(); const run = row.modelData.run; root.ran(); run(); } }
             }
         }
     }

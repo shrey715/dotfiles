@@ -54,7 +54,7 @@ PanelWindow {
     property int over: 0             // icons under the pointer
     function closeCard(): void { card = ""; }
     onAboutWindowsChanged: if (card === "look" && !aboutWindows.length) closeCard()
-    HyprlandFocusGrab { active: root.card === "menu"; windows: [root]; onCleared: root.closeCard() }
+    HyprlandFocusGrab { active: root.card === "menu" && !Ui.down; windows: [root]; onCleared: root.closeCard() }
     Shortcut { sequence: "Escape"; onActivated: { root.closeCard(); if (root.board) Ui.close(); } }
 
     anchors.bottom: true
@@ -97,10 +97,11 @@ PanelWindow {
             border { width: 1; color: Theme.raised }
             opacity: root.card ? 1 : 0
             visible: opacity > 0
-            scale: root.card ? 1 : 0.96
-            transformOrigin: Item.Bottom
+            // Out of its icon
+            property real size: root.card ? 1 : 0.88
+            transform: Scale { origin.x: sheet.width / 2 + root.spot - sheet.aside; origin.y: sheet.height; xScale: sheet.size; yScale: sheet.size }
             Fade on opacity {}
-            Glide on scale {}
+            Glide on size { shrink: 0.14 }
             Glide on aside { enabled: root.card !== "" }
             Glide on width { enabled: root.card !== "" }
             clip: true
@@ -261,7 +262,7 @@ PanelWindow {
                     }
                     Timer { id: peek; interval: 420; onTriggered: if (hover.hovered && !root.card && root.from < 0) root.openCard("look", app.entry, app.middle) }
                     WheelHandler { onWheel: event => { if (!app.mine.length) return; const at = Math.max(0, app.mine.findIndex(w => w.activated)); Tasks.show(app.mine[(at + (event.angleDelta.y < 0 ? 1 : app.mine.length - 1)) % app.mine.length]); } }
-                    TapHandler { acceptedButtons: Qt.RightButton; onTapped: if (app.entry) { peek.stop(); if (root.card === "menu" && root.about === app.entry) root.closeCard(); else root.openCard("menu", app.entry, app.middle); } }
+                    TapHandler { acceptedButtons: Qt.RightButton; onPressedChanged: if (pressed && app.entry) { peek.stop(); if (root.card === "menu" && root.about === app.entry) root.closeCard(); else root.openCard("menu", app.entry, app.middle); } }
                     TapHandler {
                         acceptedButtons: Qt.LeftButton | Qt.MiddleButton
                         onTapped: (point, button) => {
@@ -280,4 +281,5 @@ PanelWindow {
             }
         }
     }
+    PressWatch {}
 }

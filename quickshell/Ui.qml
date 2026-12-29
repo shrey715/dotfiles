@@ -65,6 +65,17 @@ Singleton {
     property bool pulling: false
     signal released(speed: real)
     function leave(first: int, on: string): void { way = first; toggle("leave", on); }
+    // The last press on the bar, the dock or a widget (parts/PressWatch.qml). A panel grows from there. And a menu can be used in
+    // one movement: press, slide to what you want, let go (parts/MenuTouch.qml).
+    property point spot
+    property point finger
+    property var holder: null            // the window it is in
+    property bool down: false            // a button of the pointer is
+    property bool sliding: false
+    property bool inMenu: false          // that is an ordinary click
+    signal fingerDown
+    signal fingerMoved
+    signal fingerUp
     // Straight to a page of the control panel. The page is known before the panel is made, so only that is seen.
     function visit(name: string, on: string): void {
         page = name;

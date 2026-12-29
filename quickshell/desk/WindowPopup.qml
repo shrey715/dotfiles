@@ -38,10 +38,10 @@ PanelWindow {
         color: Theme.ground
         border { width: 1; color: Theme.raised }
         opacity: root.on ? 1 : 0
-        scale: root.on ? 1 : 0.96
-        transformOrigin: Item.TopLeft
+        property real size: root.on ? 1 : 0.88
+        transform: Scale { origin.x: root.spotX - card.x; origin.y: root.spotY - card.y; xScale: card.size; yScale: card.size }
         Fade on opacity {}
-        Glide on scale {}
+        Glide on size { shrink: 0.14 }
         MouseArea { anchors.fill: parent }
         Loader { id: menu; x: 10; y: 10; active: root.visible; sourceComponent: WindowMenu { barred: root.barred; onDone: Tasks.menu = null } }
     }

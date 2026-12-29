@@ -50,7 +50,7 @@ Loader {
         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.show(lamp.page, lamp.tab) }
     }
     // What opens the notifications and the calendar
-    component Hall: MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; cursorShape: Qt.PointingHandCursor; onClicked: mouse => Ui.toggle(mouse.button === Qt.RightButton ? "clockMenu" : "hub", root.monitor) }
+    component Hall: MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton; cursorShape: Qt.PointingHandCursor; onPressed: mouse => { if (mouse.button === Qt.RightButton) Ui.toggle("clockMenu", root.monitor); } onClicked: mouse => { if (mouse.button === Qt.LeftButton) Ui.toggle("hub", root.monitor); } }
 
     Component {
         id: spaces

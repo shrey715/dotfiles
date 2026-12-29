@@ -53,8 +53,8 @@ Column {
                 anchors.fill: parent
                 radius: Theme.r(13)
                 opacity: row.modelData.enabled ? 1 : 0.4
-                color: hover.hovered && row.modelData.enabled ? Theme.raised : "transparent"
-                scale: press.pressed ? 0.97 : 1
+                color: touch.over && row.modelData.enabled ? Theme.raised : "transparent"
+                scale: touch.held ? 0.97 : 1
                 Behavior on color { ColorAnimation { duration: Theme.fast } }
                 Glide on scale { time: 0.14 }
 
@@ -63,12 +63,10 @@ Column {
                 Icon { visible: row.modelData.hasChildren; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } path: Icons.more; size: 14; color: Theme.soft }
                 Rectangle { visible: row.modelData.checkState !== Qt.Unchecked && !row.modelData.hasChildren; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } width: 8; height: 8; radius: 4; color: Theme.second }
 
-                HoverHandler { id: hover; cursorShape: row.modelData.enabled ? Qt.PointingHandCursor : Qt.ArrowCursor }
-                TapHandler {
-                    id: press
+                MenuTouch {
+                    id: touch
                     enabled: row.modelData.enabled
-                    gesturePolicy: TapHandler.ReleaseWithinBounds
-                    onTapped: {
+                    onChosen: {
                         if (row.modelData.hasChildren) { root.path = [...root.path, row.modelData]; return; }
                         row.modelData.triggered();
                         Ui.close();

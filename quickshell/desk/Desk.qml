@@ -44,6 +44,7 @@ PanelWindow {
             }
         }
         TileMenu { id: menu; monitor: root.monitor; enabled: root.seen }
+        PressWatch {}
     }
     property bool counted: false
     onSeenChanged: count(seen)

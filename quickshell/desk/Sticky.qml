@@ -20,7 +20,7 @@ Item {
         id: bare
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
-        onClicked: mouse => {
+        onPressed: mouse => {
             forceActiveFocus();
             if (mouse.button === Qt.LeftButton) { menu.visible = false; return; }
             menu.x = Math.min(mouse.x, width - menu.width - 12);
