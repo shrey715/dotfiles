@@ -16,6 +16,8 @@ My Hyprland setup on Ubuntu. Black, white, one red, and dots everywhere.
 - A top bar split into three notches and a dock, both of which can hide
 - A launcher for apps, files, maths, units, web searches and your own commands
 - Tiling or floating windows, set per workspace. Snapped windows resize together
+- Movement on springs that you can interrupt, and an overview that follows three fingers
+- One window to open and save files in every app, with search and paths in the same box
 - Presets that change what the whole interface is made of, and a wallpaper gallery
 - Desktop widgets anywhere on the screen, each with its own colors (right click), and a bar and dashboard that you rearrange by dragging
 - A settings app, so you rarely have to open a config file
@@ -142,6 +144,7 @@ To undo it, restore the two backups, run `sudo update-alternatives --remove defa
 - Installed a new app? Run `~/.config/quickshell/icons/make` to give it a dotted icon.
 - `updates` in a terminal updates apt and Flatpak together.
 - Titles use Doto. If you have `Ndot 57` installed, they use that.
+- The file window is `bin/desk-files`. To get GTK's back, take the `FileChooser` line out of `portal/hyprland-portals.conf`.
 - If something breaks, look at `journalctl --user -u quickshell -f`.
 
 ## Credits
