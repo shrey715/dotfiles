@@ -49,4 +49,20 @@
 	<patterns>*</patterns>
 	<image-files/>
 </action>
+<action>
+	<icon>image-x-generic-symbolic</icon>
+	<name>Preview</name>
+	<submenu></submenu>
+	<unique-id>1798265893143831-5</unique-id>
+	<command>desk-preview %F</command>
+	<description></description>
+	<range>*</range>
+	<patterns>*</patterns>
+	<directories/>
+	<audio-files/>
+	<image-files/>
+	<other-files/>
+	<text-files/>
+	<video-files/>
+</action>
 </actions>

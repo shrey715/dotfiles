@@ -52,6 +52,11 @@ link bin/updates "$HOME/.local/bin/updates"
 link bin/agenda "$HOME/.local/bin/agenda"
 link bin/desk-update "$HOME/.local/bin/desk-update"
 link bin/open-file "$HOME/.local/bin/open-file"
+link bin/desk-preview "$HOME/.local/bin/desk-preview"
+# Space in Thunar shows a preview (thunar/uca.xml). Thunar writes this file when it ends, so close it first.
+keys=$c/Thunar/accels.scm action='"<Actions>/ThunarActions/uca-action-1798265893143831-5"'
+mkdir -p "$c/Thunar" && touch "$keys"
+grep -qF "(gtk_accel_path $action \"space\")" "$keys" || { sed -i "\#uca-action-1798265893143831-5#d" "$keys"; echo "(gtk_accel_path $action \"space\")" >> "$keys"; }
 # AppImages, which no app opens by itself: xdg-open would give them to the browser
 apps=${XDG_DATA_HOME:-$HOME/.local/share}/applications
 mkdir -p "$apps"
