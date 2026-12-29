@@ -20,7 +20,7 @@ My Hyprland setup on Ubuntu. Black, white, one red, and dots everywhere.
 - One window to open and save files in every app, with search and paths in the same box
 - Space in Thunar shows a file without opening it: pictures, videos, music, PDFs, code, Markdown, archives, folders and fonts
 - Colored dots while an app uses your camera (green), microphone (orange), screen (violet) or location (blue)
-- A dock with notification badges and the progress of your browser downloads, which you can pause and cancel there
+- A dock with notification badges and the progress of your browser downloads, which you can cancel there and, in Chrome, pause
 - Presets that change what the whole interface is made of, and a wallpaper gallery
 - Desktop widgets anywhere on the screen, each with its own colors (right click), and a bar and dashboard that you rearrange by dragging
 - A settings app, so you rarely have to open a config file

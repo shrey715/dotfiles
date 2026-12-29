@@ -7,9 +7,16 @@ import qs
 
 Singleton {
     id: root
-    // A browser plays under its own name and, with Plasma Integration, once more with the picture and the length. That one goes first.
-    readonly property var players: [...Mpris.players.values].sort((a, b) => /plasma-browser/.test(b.dbusName) - /plasma-browser/.test(a.dbusName))
-    readonly property MprisPlayer player: players.find(p => p.isPlaying) ?? players[0] ?? null
+    // With Plasma Integration a browser shows up twice: by itself, and once more with the cover and the length. Only that one counts.
+    readonly property var players: {
+        const all = [...Mpris.players.values], full = p => /plasma-browser/.test(p.dbusName), apps = all.filter(full).map(p => p.desktopEntry);
+        return all.filter(p => full(p) || !apps.includes(p.desktopEntry));
+    }
+    // Paused, it stays the one that played last, or play would start another app.
+    readonly property MprisPlayer going: players.find(p => p.isPlaying) ?? null
+    property MprisPlayer last: null
+    onGoingChanged: if (going) last = going
+    readonly property MprisPlayer player: going ?? (players.includes(last) ? last : players[0] ?? null)
     readonly property bool playing: player?.isPlaying ?? false
     readonly property string title: player?.trackTitle ?? ""
     readonly property string cover: /^(file|https|data):/.test(player?.trackArtUrl ?? "") ? player.trackArtUrl : ""
