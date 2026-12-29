@@ -59,7 +59,13 @@ PanelWindow {
     property real clicked: 0         // when. Hyprland lets the pointer in again after that, and it is no reason for a preview
     function closeCard(): void { card = ""; }
     onAboutWindowsChanged: if (card === "look" && !aboutWindows.length) closeCard()
-    HyprlandFocusGrab { active: root.card === "menu" && !Ui.down; windows: [root]; onCleared: root.closeCard() }
+    // Not before the button that opened the menu is up again, or it couldn't be moved to a row and let go there. From then on the
+    // menu holds the pointer: without that, a press in it goes on to the window below.
+    property bool holding: false
+    function hold(): void { holding = card === "menu" && (holding || !Ui.down); }
+    onCardChanged: hold()
+    Connections { target: Ui; function onDownChanged(): void { root.hold(); } }
+    HyprlandFocusGrab { active: root.holding; windows: [root]; onCleared: root.closeCard() }
     Shortcut { sequence: "Escape"; onActivated: { root.closeCard(); if (root.board) Ui.close(); } }
 
     anchors.bottom: true
