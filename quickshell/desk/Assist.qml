@@ -79,7 +79,7 @@ PanelWindow {
                 Item {
                     id: one
                     required property HyprlandToplevel modelData
-                    readonly property var size: modelData.lastIpcObject?.size ?? [16, 10]
+                    readonly property var size: modelData?.lastIpcObject?.size ?? [16, 10]
                     width: grid.wide
                     height: grid.wide / 1.6 + 38
                     Rectangle { anchors { fill: shot; margins: -4 } radius: Theme.r(16); color: "transparent"; border { width: 2; color: hover.hovered ? Theme.ink : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } } }
@@ -95,15 +95,15 @@ PanelWindow {
                             anchors.horizontalCenter: parent.horizontalCenter
                             width: one.size[0] * k
                             height: one.size[1] * k
-                            captureSource: root.visible ? one.modelData.wayland : null
+                            captureSource: root.visible ? one.modelData?.wayland ?? null : null
                         }
-                        IconImage { anchors.centerIn: parent; visible: !view.hasContent; implicitSize: 40; source: Apps.icon(one.modelData.lastIpcObject?.class ?? "") }
+                        IconImage { anchors.centerIn: parent; visible: !view.hasContent; implicitSize: 40; source: Apps.icon(one.modelData?.lastIpcObject?.class ?? "") }
                     }
                     Row {
                         anchors { top: shot.bottom; topMargin: 12; horizontalCenter: parent.horizontalCenter }
                         spacing: 8
-                        IconImage { implicitSize: 20; source: Apps.icon(one.modelData.lastIpcObject?.class ?? "") }
-                        Label { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, one.width - 28); text: one.modelData.title; size: 13; color: hover.hovered ? Theme.ink : Theme.soft }
+                        IconImage { implicitSize: 20; source: Apps.icon(one.modelData?.lastIpcObject?.class ?? "") }
+                        Label { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, one.width - 28); text: one.modelData?.title ?? ""; size: 13; color: hover.hovered ? Theme.ink : Theme.soft }
                     }
                     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
                     TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { root.done(); Tasks.lua(`require("windows").fill("0x${one.modelData.address.replace(/^0x/, "")}")`); } }

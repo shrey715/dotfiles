@@ -3,7 +3,7 @@
 local C, P = require("common"), require("places")
 local xy, by, above, tagged, tag, area, place = C.xy, C.by, C.above, C.tagged, C.tag, C.area, C.place
 local kept, note, offer = P.kept, P.note, P.offer
-local M = { tagged = tagged, spot = P.spot, stretch = P.stretch, bar = require("titlebars").bar }
+local M = { tagged = tagged, spot = P.spot, stretch = P.stretch, grab = P.grab, pull_line = P.pull, bar = require("titlebars").bar }
 
 local steps = {
     left  = { up = "leftup", down = "leftdown", rightup = "leftup", rightdown = "leftdown", left = "wideleft", wideleft = "first" }, -- again: two thirds, one third, half

@@ -99,6 +99,107 @@ local function lay(window, k, id)
     place(window, x, y, w, h)
     k.at, k.wide = math.floor(x), math.floor(w)
 end
+-- One that can't get as small as its place keeps its size, and the line gives way. `need` has the sizes that are known;
+-- without it, the windows are asked.
+local function give(all, moved, id, need)
+    local again = false
+    for _, o in ipairs(all) do
+        local now = hl.get_window(by(o.window))
+        if now then
+            local a, s = inner(now.monitor), spots[o.k.spot]
+            local _, _, rw, rh = P.spot(o.k.spot, now.monitor, id)
+            local w, h = xy(now.size)
+            if need then local n = need[now.address] or {}; w, h = n.w or 0, n.h or 0 end
+            for i, line in ipairs(s) do
+                local more = i % 2 == 1 and w - math.floor(rw) or i % 2 == 0 and h + above(now) - math.floor(rh) or 0
+                if moved[line] and more > 3 then
+                    lines[id][line] = lines[id][line] + (i > 2 and 1 or -1) * more / (i % 2 == 1 and a.w or a.h)
+                    again = true
+                end
+            end
+        end
+    end
+    return again
+end
+-- The lines under a point between windows that are in places, or nothing. At a crossing that is more than one.
+local reach = 17 -- as far as Hyprland takes a click for one on the border
+function P.grab(x, y)
+    local m = hl.get_monitor_at_cursor()
+    local space = m and m.active_workspace
+    if link_snapped == false or not space then return end
+    for _, w in ipairs(hl.get_windows() or {}) do
+        if w.workspace and (w.workspace.id == space.id or w.pinned) and not w.hidden then
+            local wx, wy = xy(w.at)
+            local ww, wh = xy(w.size)
+            if w.fullscreen > 0 or x >= wx and x < wx + ww and y >= wy - above(w) and y < wy + wh then return end
+        end
+    end
+    local a, held = inner(m), nil
+    for _, o in ipairs(placed(space.id, nil)) do
+        local wx, wy = xy(o.window.at)
+        local ww, wh = xy(o.window.size)
+        local up = above(o.window)
+        -- One that you moved since isn't in its place any more.
+        local ex, ey = P.spot(o.k.spot, m, space.id)
+        if math.abs(wx - ex) > 24 or math.abs(wy - up - ey) > 24 then o.k.spot = nil; goto next end
+        local edges = { wx, wy - up, wx + ww, wy + wh }
+        for i, line in ipairs(spots[o.k.spot]) do
+            local upright = i % 2 == 1
+            local here, from, to = upright and x or y, upright and edges[2] or edges[1], upright and edges[4] or edges[3]
+            local along = upright and y or x
+            if rest[line] and math.abs(here - edges[i]) <= reach and along > from - reach and along < to + reach then
+                held = held or { id = space.id, monitor = m.name, lines = {} }
+                held.lines[line] = held.lines[line] or { upright = upright, off = here - (upright and a.x + a.w * at(line, space.id) or a.y + a.h * at(line, space.id)) }
+            end
+        end
+        ::next::
+    end
+    return held
+end
+-- They go where the pointer is, and every window beside them follows, until you let go.
+function P.pull(held, x, y, done)
+    local m = hl.get_monitor(held.monitor)
+    if not m then return end
+    local id, a, all, moved = held.id, inner(m), {}, {}
+    lines[id] = lines[id] or {}
+    for line, l in pairs(held.lines) do
+        local v = l.upright and (x - l.off - a.x) / a.w or (y - l.off - a.y) / a.h
+        local low, high = least, 1 - least
+        if line == "a" then high = at("b", id) - least elseif line == "b" then low = at("a", id) + least end
+        lines[id][line] = math.max(low, math.min(high, v))
+        moved[line] = true
+    end
+    for _, o in ipairs(placed(id, nil)) do
+        for line in pairs(moved) do if uses(o.k.spot, line) then all[#all + 1] = o; break end end
+    end
+    -- An app says a moment later that it can't be that small. From then on the line stops there.
+    held.need, held.asked = held.need or {}, held.asked or {}
+    for _, o in ipairs(all) do
+        local is, was = held.need[o.window.address] or {}, held.asked[o.window.address]
+        local w, h = xy(o.window.size)
+        if was and w > was.w + 3 then is.w = w end
+        if was and h > was.h + 3 then is.h = h end
+        held.need[o.window.address] = is
+    end
+    give(all, moved, id, held.need)
+    for _, o in ipairs(all) do
+        calm(o.window, true)
+        lay(o.window, o.k, id)
+        local _, _, w, h = P.spot(o.k.spot, m, id)
+        held.asked[o.window.address] = { w = math.floor(w), h = math.floor(h - above(o.window)) }
+    end
+    if not done then return end
+    local function settle(last)
+        return function()
+            if give(all, moved, id) then for _, o in ipairs(all) do if hl.get_window(by(o.window)) then lay(o.window, o.k, id) end end end
+            if not last then return end
+            for _, o in ipairs(all) do if hl.get_window(by(o.window)) then calm(o.window, nil) end end
+            P.note()
+        end
+    end
+    hl.timer(settle(false), { timeout = 70, type = "oneshot" })
+    hl.timer(settle(true), { timeout = 260, type = "oneshot" })
+end
 function P.stretch(address, done)
     local window = hl.get_window("address:" .. address)
     local k = window and kept[address]
@@ -109,10 +210,15 @@ function P.stretch(address, done)
     y, h = y - above(window), h + above(window)
     local ex, ey, ew, eh = P.spot(k.spot, window.monitor, id)
     local is, want = { x, y, x + w, y + h }, { ex, ey, ex + ew, ey + eh }
-    local moved, off = {}, false
+    -- Hyprland pulls a corner, so the other direction always moves a little too. What moves more is what you mean.
+    local moved, off, out, own = {}, false, 0, 0
+    for i, line in ipairs(s) do
+        local far = math.abs(is[i] - want[i])
+        if type(line) == "number" then out = math.max(out, far) else own = math.max(own, far) end
+    end
     for i, line in ipairs(s) do
         if math.abs(is[i] - want[i]) > 2 then
-            if type(line) == "number" then off = off or math.abs(is[i] - want[i]) > 16
+            if type(line) == "number" then off = out > 16 and out > own
             elseif pulled[line] or math.abs(is[i] - want[i]) > 13 then
                 pulled[line] = true
                 local v = i % 2 == 1 and (is[i] - a.x + (i < 3 and -half or half)) / a.w or (is[i] - a.y + (i < 3 and -half or half)) / a.h
@@ -133,16 +239,9 @@ function P.stretch(address, done)
     if off then if done then k.spot = nil end else follow() end
     if not done then return end
     pulled = {}
-    -- One that can't get that small keeps its size, and the line gives way.
-    for _, o in ipairs(off and {} or all) do
-        local now, _, _, room = hl.get_window(by(o.window)), P.spot(o.k.spot, o.window.monitor, id)
-        local more = now and xy(now.size) - math.floor(room) or 0
-        local l = spots[o.k.spot]
-        if more > 3 then
-            local line, way = type(l[1]) == "string" and l[1] or l[3], type(l[1]) == "string" and -1 or 1
-            if lines[id] and lines[id][line] then lines[id][line] = lines[id][line] + way * more / a.w; moved = { line }; follow() end
-        end
-    end
+    local set = {}
+    for _, line in ipairs(moved) do set[line] = true end
+    if not off and give(all, set, id) then follow() end
     if not off then lay(window, k, id) end
     for _, o in ipairs(all) do if stiff[o.window.address] then calm(o.window, nil) end end
     P.note()

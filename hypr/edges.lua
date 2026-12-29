@@ -10,6 +10,7 @@ local sizing            -- a window whose edge you pull
 local cx, cy, wx, wy, ww, wh, of
 local slow, fast
 local still = 0
+local line              -- the edge between windows in places that you pull (places.lua)
 
 local function xy(v) return v.x or v[1], v.y or v[2] end
 -- The strip: one small screen for each way, and its parts.
@@ -85,9 +86,38 @@ local function sized()
     sizing = nil
 end
 
+local quick
+local function pull()
+    local at = hl.get_cursor_pos()
+    if not line then return quick:set_enabled(false) end
+    if at.x == line.x and at.y == line.y then return end
+    line.x, line.y = at.x, at.y
+    windows.pull_line(line, at.x, at.y)
+end
+-- The press comes here before Hyprland sees it. Between windows in places it is ours, whatever the speed or the direction of
+-- your hand: the line follows the pointer. Hyprland would pull one corner of one window.
+local function press()
+    local at = hl.get_cursor_pos()
+    line = at and windows.grab(at.x, at.y)
+    if not line then return end
+    hl.config({ ["general.resize_on_border"] = false })
+    hl.timer(function() hl.config({ ["general.resize_on_border"] = true }) end, { timeout = 1, type = "oneshot" })
+    hl.dispatch(hl.dsp.event("assist none"))
+    quick:set_enabled(true)
+end
+local function release()
+    if not line then return false end
+    local at, was = hl.get_cursor_pos(), line
+    line = nil
+    quick:set_enabled(false)
+    windows.pull_line(was, at.x, at.y, true)
+    cx = nil
+    return true
+end
+
 local function follow()
     local at = hl.get_cursor_pos()
-    if not at then return end
+    if not at or line then return end
     local window = held and hl.get_window("address:" .. held) or hl.get_active_window()
     if not window or not window.floating or window.fullscreen > 0 then
         if held then held = nil; strip(nil, false); if zone then show(nil) end end
@@ -147,9 +177,12 @@ local function wake()
     fast:set_enabled(true)
 end
 fast = hl.timer(follow, { timeout = 25, type = "repeat" })
+quick = hl.timer(pull, { timeout = 16, type = "repeat" })
+quick:set_enabled(false)
 slow = hl.timer(wake, { timeout = 150, type = "repeat" })
 slow:set_enabled(false)
 -- Windows without our title bar, and Super + drag, do tell when the button is let go.
+hl.bind("mouse:272", press, { non_consuming = true, transparent = true })
 for _, button in ipairs({ "mouse:272", "mouse:273" }) do
-    hl.bind(button, function() if held then drop() end; sized() end, { release = true, non_consuming = true, ignore_mods = true, transparent = true })
+    hl.bind(button, function() if release() then return end; if held then drop() end; sized() end, { release = true, non_consuming = true, ignore_mods = true, transparent = true })
 end
