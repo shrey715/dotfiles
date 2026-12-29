@@ -23,6 +23,7 @@ Item {
     // The cell under a point, for a tile that is held in its middle
     function under(x: real, y: real, kind: string): point { const [w, h] = Tiles.size(kind); return Qt.point(Math.round((x - (w * step - gap) / 2) / step), Math.round((y - (h * step - gap) / 2) / step)); }
 
+    signal asked(kind: string, x: real, y: real)      // for its menu
     property string held: ""
     property point aim: Qt.point(-1, -1)
     readonly property bool fits: held !== "" && (Tiles.free(held, aim.x, aim.y) || Tiles.twin(held, aim.x, aim.y) !== null)
@@ -64,6 +65,8 @@ Item {
                 width: parent.width
                 height: parent.height
                 kind: place.kind
+                spot: place.spot
+                onAsked: (x, y) => root.asked(place.kind, x, y)
                 across: place.spot.w
                 down: place.spot.h
                 moving: root.arranging

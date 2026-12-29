@@ -39,9 +39,11 @@ PanelWindow {
             seen: root.seen
             TileGrid {
                 live: root.seen
+                onAsked: (kind, x, y) => menu.open(kind, x, y)
                 visible: Ui.open !== "arrange" || Ui.page !== "desktop" || Ui.screen !== root.monitor
             }
         }
+        TileMenu { id: menu; monitor: root.monitor; enabled: root.seen }
     }
     property bool counted: false
     onSeenChanged: count(seen)

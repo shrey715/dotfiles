@@ -28,7 +28,7 @@ Singleton {
         { name: "Colors", group: "Appearance", words: "accent theme look black red background text save", keys: ["ground", "ink", "tint", "tintFollows", "round", "hair", "lineTone", "fillOn", "digits", "marks"] },
         { name: "Fonts", group: "Appearance", words: "font text size scale" },
         { name: "Animations", group: "Appearance", words: "animation movement speed slide fade", keys: ["pace", "animOpen", "animClose", "animSpaces", "animWindowPace", "animSpacePace"] },
-        { name: "Widgets", group: "Desktop", words: "tiles desktop arrange grid quote clock columns rows corner", keys: ["quoteEvery", "quoteKind", "deskTiles", "deskSize", "deskGlass", "heroInk", "heroBack", "deskPicture"] },
+        { name: "Widgets", group: "Desktop", words: "tiles desktop arrange grid quote clock columns rows corner", keys: ["quoteEvery", "quoteKind", "deskTiles", "deskSize", "deskGlass", "deskPicture"] },
         { name: "Top bar", group: "Desktop", words: "clock tray status height order hide auto floating tiled dots lights glow", keys: ["barHeight", "barGlass", "barTitle", "barMusic", "barDate", "barSeconds", "barAway", "barAwayFree", "barStay", "barSides", "glowCall", "glowCharge", "glowTimer", "glowNotice"] },
         { name: "Dock", group: "Desktop", words: "taskbar pin icons size hide auto floating tiled", keys: ["dockSize", "dockHide", "dockHideFree", "dockStay", "dockGrow", "dockOthers", "dockPreviews", "dockClick", "dockMiddle", "dockHere"] },
         { name: "Notifications", group: "Desktop", words: "quiet mute do not disturb", keys: ["noticeTime", "noticeFull", "noticeMuted", "noticeAlways", "quietTimes", "quietMorning", "quietPlan", "quietFrom", "quietTo"] },
@@ -67,7 +67,7 @@ Singleton {
             { kind: "clock", x: 0, y: -3, w: 2, h: 1 }, { kind: "weather", x: 2, y: -3, w: 2, h: 1 },
             { kind: "music", x: 0, y: -2, w: 2, h: 1 }, { kind: "date", x: 2, y: -2, w: 1, h: 1 }, { kind: "picture", x: 3, y: -2, w: 1, h: 1 },
             { kind: "system", x: 0, y: -1, w: 2, h: 1 }, { kind: "sound", x: 2, y: -1, w: 2, h: 1 }
-        ], deskSize: 1, deskGlass: 0.72, heroInk: "auto", heroBack: false, deskPicture: "", boardCards: ["today", "weather", "system", "network", "music"],
+        ], deskSize: 1, deskGlass: 0.72, deskPicture: "", boardCards: ["today", "weather", "system", "network", "music"],
         callMe: "", quoteEvery: 0, quoteKind: "",
         noticeTime: 5.5, noticeFull: false, noticeMuted: [], noticeAlways: [],
         quietTimes: [30, 60, 180], quietMorning: "08:00", quietPlan: false, quietFrom: "22:00", quietTo: "07:00",

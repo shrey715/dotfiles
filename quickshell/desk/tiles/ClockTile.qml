@@ -13,9 +13,9 @@ Item {
         visible: tile.small
         anchors.centerIn: parent
         spacing: 14
-        Repeater { model: Prefs.clock(tile.now).padStart(5, "0").split(":"); Dots { required property string modelData; text: modelData; pitch: 8; dot: 6.5; unlit: 0.08 } }
+        Repeater { model: Prefs.clock(tile.now).padStart(5, "0").split(":"); Dots { color: tile.ink; required property string modelData; text: modelData; pitch: 8; dot: 6.5; unlit: 0.08 } }
     }
-    Dots { visible: !tile.small; anchors.horizontalCenter: parent.horizontalCenter; y: 26; text: Prefs.clock(tile.now); pitch: 12; dot: 10; unlit: 0.07; colon: Qt.alpha(Theme.second, tile.now.getSeconds() % 2 ? 0.35 : 1) }
+    Dots { color: tile.ink; visible: !tile.small; anchors.horizontalCenter: parent.horizontalCenter; y: 26; text: Prefs.clock(tile.now); pitch: 12; dot: 10; unlit: 0.07; colon: Qt.alpha(tile.second, tile.now.getSeconds() % 2 ? 0.35 : 1) }
     Item {
         visible: !tile.small
         x: 28
@@ -23,6 +23,7 @@ Item {
         anchors { bottom: parent.bottom; bottomMargin: 18 }
         height: 20
         Label {
+            color: tile.ink
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - 104
             // With the date in a tile of its own, there is room for a greeting.
@@ -33,7 +34,7 @@ Item {
         Row {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 4
-            Repeater { model: 12; Rectangle { required property int index; readonly property int now: Math.floor(tile.now.getSeconds() / 5); width: 4; height: 4; radius: 2; color: index === now ? Theme.second : Qt.alpha(Theme.ink, index < now ? 0.8 : 0.16) } }
+            Repeater { model: 12; Rectangle { required property int index; readonly property int now: Math.floor(tile.now.getSeconds() / 5); width: 4; height: 4; radius: 2; color: index === now ? tile.second : Qt.alpha(tile.ink, index < now ? 0.8 : 0.16) } }
         }
     }
     Press { onClicked: { Ui.side = 1; Ui.toggle("hub", ""); } }

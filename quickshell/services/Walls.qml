@@ -12,7 +12,7 @@ Singleton {
     property var all: []
     readonly property bool dark: { const [f, t, n] = [Night.hours.from, Night.hours.to, Qt.formatTime(clock.date, "HH:mm")]; return f > t ? n >= f || n < t : n >= f && n < t; }
     SystemClock { id: clock; precision: SystemClock.Minutes }
-    function start(): void { refresh(); }
+    function start(): void { refresh(); if (Paper.now) settle.restart(); }
 
     function next(): void { look.running = true; }
 
@@ -55,27 +55,26 @@ EOF
         Quickshell.execDetached(["gio", "trash", "--", file]);
     }
 
-    // ---- how light it is behind the large clock, which is written on the wallpaper itself
+    // ---- how light the wallpaper is, for what is written on it without a tile behind
 
-    property real light: 0
-    // Light or dark, whichever can be read there, unless you chose one.
-    readonly property color ink: {
-        const [light_, dark] = Theme.light ? [Theme.ground, Theme.ink] : [Theme.ink, Theme.ground];
-        if (Prefs.now.heroInk !== "auto") return Prefs.now.heroInk === "dark" ? dark : light_;
-        const far = c => Math.abs(c.r * 0.3 + c.g * 0.59 + c.b * 0.11 - light);
-        return Prefs.now.marks === "print" || far(Theme.ink) >= far(Theme.ground) ? Theme.ink : Theme.ground;
-    }
+    readonly property int across: 32
+    readonly property int down: 18
+    property var map: []             // from 0 to 255, row by row
     Process {
         id: shade
-        readonly property var spot: Tiles.list.find(t => t.kind === "hero") ?? { x: 0, y: 0, w: 4, h: 1 }
-        function part(n: int, of: int, length: int): int { return Math.round(n / of * length); }
-        command: ["convert", Paper.now + "[0]", "-resize", "160x90^", "-gravity", "center", "-extent", "160x90", "+gravity",
-            "-crop", `${part(spot.w, Tiles.columns, 160)}x${part(spot.h, Tiles.rows, 90)}+${part(spot.x, Tiles.columns, 160)}+${part(spot.y, Tiles.rows, 90)}`, "+repage", "-colorspace", "gray", "-format", "%[fx:mean]", "info:"]
-        stdout: StdioCollector { onStreamFinished: root.light = Number(text) || 0 }
+        command: ["sh", "-c", 'convert "$1[0]" -resize "$2^" -gravity center -extent "$2" -colorspace gray -depth 8 gray:- | od -An -v -tu1', "map", Paper.now, root.across + "x" + root.down]
+        stdout: StdioCollector { onStreamFinished: root.map = text.trim().split(/\s+/).map(Number) }
     }
     Timer { id: settle; interval: 120; onTriggered: if (shade.running) restart(); else shade.running = true }
-    readonly property string about: Paper.now + JSON.stringify(shade.spot)
-    onAboutChanged: if (Paper.now) settle.restart()
+    Connections { target: Paper; function onNowChanged(): void { if (Paper.now) settle.restart(); } }
+    // Of the two colors of the theme, the one that can be read there. The place is in parts of the screen.
+    function inkAt(x: real, y: real, w: real, h: real): color {
+        if (Prefs.now.marks === "print" || map.length < across * down) return Theme.ink;
+        let sum = 0, n = 0;
+        for (let j = Math.floor(y * down); j < Math.min(down, Math.ceil((y + h) * down)); j++) for (let i = Math.floor(x * across); i < Math.min(across, Math.ceil((x + w) * across)); i++) { sum += map[j * across + i]; n++; }
+        const light = sum / Math.max(1, n) / 255;
+        return Math.abs(Theme.weight(Theme.pale) - light) >= Math.abs(Theme.weight(Theme.deep) - light) ? Theme.pale : Theme.deep;
+    }
 
     // ---- the most colorful ones in the wallpaper, made light enough to read on black
 

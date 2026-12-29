@@ -10,7 +10,7 @@ import qs
 // yours, in ~/.config/desktop/looks.json. What a preset doesn't name is the usual.
 Singleton {
     id: root
-    readonly property var keys: ["ground", "ink", "tint", "round", "hair", "lineTone", "fillOn", "digits", "marks", "deskTiles", "deskSize", "deskGlass", "heroInk", "heroBack", "barGlass", "corner", "border", "gapOut"]
+    readonly property var keys: ["ground", "ink", "tint", "round", "hair", "lineTone", "fillOn", "digits", "marks", "deskTiles", "deskSize", "deskGlass", "barGlass", "corner", "border", "gapOut"]
     // Its size, and its place: below 0 is from the right or from the bottom.
     function at(kind: string, w: int, h: int, x: int, y: int): var { return { kind, x, y, w, h }; }
     // `wallpaper` is a file, or its name in the folder of wallpapers.
@@ -106,6 +106,8 @@ Singleton {
         store();
     }
 
+    // After something was changed on the desktop itself
+    function offer(): void { if (active && edited) Ui.show({ kind: "words", icon: Icons.grid, text: active + " edited", choice: "Save", run: () => save() }, 7000); }
     function store(): void { file.setText(JSON.stringify({ active, presets: own, drafts }, null, 2) + "\n"); }
     function start(): void { if (!active) active = list.find(p => same(full(p.values), Prefs.now))?.name ?? ""; }
     FileView {

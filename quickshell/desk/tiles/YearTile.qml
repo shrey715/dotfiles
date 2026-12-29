@@ -15,8 +15,8 @@ Item {
     readonly property int first: Prefs.now.weekStart < 0 ? Qt.locale().firstDayOfWeek % 7 : Prefs.now.weekStart
     readonly property int before: (start.getDay() - first + 7) % 7
     readonly property real pitch: tile.small ? 14 : (width - 48) / 53
-    Label { x: 24; y: 22; text: tile.now.getFullYear(); size: 14; color: Theme.soft }
-    Label { anchors { right: parent.right; rightMargin: 24 } y: 22; text: tile.small ? Math.round((grid.today + 1) / grid.days * 100) + "%" : grid.days - grid.today - 1 + " days left"; size: 14; strong: true }
+    Label { x: 24; y: 22; text: tile.now.getFullYear(); size: 14; color: tile.soft }
+    Label { color: tile.ink; anchors { right: parent.right; rightMargin: 24 } y: 22; text: tile.small ? Math.round((grid.today + 1) / grid.days * 100) + "%" : grid.days - grid.today - 1 + " days left"; size: 14; strong: true }
     Repeater {
         model: tile.small ? 52 : grid.days
         Rectangle {
@@ -29,7 +29,7 @@ Item {
             width: grid.pitch * 0.72
             height: width
             radius: width / 2
-            color: index === at ? Theme.second : Qt.alpha(Theme.ink, index < at ? 0.9 : 0.16)
+            color: index === at ? tile.second : Qt.alpha(tile.ink, index < at ? 0.9 : 0.16)
         }
     }
     Press { onClicked: { Ui.side = 0; Ui.toggle("hub", ""); } }

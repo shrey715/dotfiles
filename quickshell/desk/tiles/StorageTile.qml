@@ -14,6 +14,6 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width - 56
         spacing: 13
-        Repeater { model: Disks.list.slice(0, 3); Disk { required property var modelData; width: parent.width; disk: modelData } }
+        Repeater { model: Disks.list.slice(0, 3); Disk { scheme: tile; required property var modelData; width: parent.width; disk: modelData } }
     }
 }

@@ -17,7 +17,7 @@ My Hyprland setup on Ubuntu. Black, white, one red, and dots everywhere.
 - A launcher for apps, files, maths, units, web searches and your own commands
 - Tiling or floating windows, set per workspace. Snapped windows resize together
 - Presets that change what the whole interface is made of, and a wallpaper gallery
-- Desktop widgets anywhere on the screen, and a bar and dashboard that you rearrange by dragging
+- Desktop widgets anywhere on the screen, each with its own colors (right click), and a bar and dashboard that you rearrange by dragging
 - A settings app, so you rarely have to open a config file
 - Notifications, calendar, timers, clipboard history, an emoji picker, a color picker
 - Lyrics, screen time, and a do not disturb that ends by itself

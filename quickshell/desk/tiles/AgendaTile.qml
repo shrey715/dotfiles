@@ -15,7 +15,7 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width - 52
         spacing: 12
-        Label { visible: !parent.parent.list.length; text: "No events"; size: 15; color: Theme.soft }
+        Label { visible: !parent.parent.list.length; text: "No events"; size: 15; color: tile.soft }
         Repeater {
             model: parent.parent.list
             Item {
@@ -24,8 +24,8 @@ Item {
                 readonly property var from: new Date(modelData.from)
                 width: parent.width
                 height: 34
-                Label { width: 74; anchors.verticalCenter: parent.verticalCenter; text: event.from.toDateString() !== tile.now.toDateString() ? Qt.formatDate(event.from, "ddd d") : event.modelData.day ? "Today" : Prefs.clock(event.from); size: 13; color: Theme.soft }
-                Label { x: 82; width: parent.width - x; anchors.verticalCenter: parent.verticalCenter; text: event.modelData.title; size: 14; strong: true }
+                Label { width: 74; anchors.verticalCenter: parent.verticalCenter; text: event.from.toDateString() !== tile.now.toDateString() ? Qt.formatDate(event.from, "ddd d") : event.modelData.day ? "Today" : Prefs.clock(event.from); size: 13; color: tile.soft }
+                Label { color: tile.ink; x: 82; width: parent.width - x; anchors.verticalCenter: parent.verticalCenter; text: event.modelData.title; size: 14; strong: true }
             }
         }
     }

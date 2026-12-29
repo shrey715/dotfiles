@@ -5,16 +5,17 @@ import qs
 // one piece by music.frag.
 ShaderEffect {
     id: root
+    property var scheme: Theme         // or a desktop tile, which has colors of its own
     property var values: []
     property real columns: 24
     property real rows: 6
     property real pitch: 7
     property real dot: 5
     property real unlit: 0.12
-    property color color: Theme.ink
-    property color last: Theme.second
+    property color color: scheme.ink
+    property color last: scheme.second
     readonly property real wide: dot
-    readonly property color off: Qt.alpha(Theme.ink, unlit)
+    readonly property color off: Qt.alpha(scheme.ink, unlit)
     readonly property var tall: {
         const all = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
         for (let i = 0; i < Math.min(columns, values.length); i++) all[Math.floor(i / 5)] += Math.max(0, Math.min(rows, Math.round(values[i] * rows))) * (1 << i % 5 * 4);

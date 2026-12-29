@@ -7,6 +7,7 @@ import qs.services
 // Three lines of a song: the one before, the one that is sung, and the next.
 Item {
     id: root
+    property color color: Theme.ink
     property real line: 26
     property real size: 15
     height: line * 3
@@ -31,6 +32,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: parent.modelData.text || "·"
                     size: root.size
+                    color: root.color
                     strong: parent.index === Lyrics.at
                     opacity: parent.index === Lyrics.at ? 1 : 0.4
                     Behavior on opacity { NumberAnimation { duration: 300 } }

@@ -35,10 +35,19 @@ Singleton {
             if (!kind || out.some(o => o.kind === t.kind)) continue;
             const [w, h] = kind.sizes.find(s => s[0] === t.w && s[1] === t.h) ?? kind.sizes[0];
             const place = nearest(out, t.x < 0 ? columns + t.x : t.x, t.y < 0 ? rows + t.y : t.y, w, h);
-            if (place) out.push({ kind: t.kind, x: place.x, y: place.y, w, h });
+            if (place) out.push(Object.assign({ kind: t.kind, x: place.x, y: place.y, w, h }, dress(t)));
         }
         return out;
     }
+    // The colors one was given: what is behind it, what is written on it, and its accent
+    function dress(t: var): var {
+        const out = {}, hex = /^#[0-9a-f]{6}$/i;
+        if (["none", "dark", "light", "accent"].includes(t.fill) || hex.test(t.fill)) out.fill = t.fill;
+        if (["dark", "light"].includes(t.ink)) out.ink = t.ink;
+        if (hex.test(t.tint)) out.tint = t.tint;
+        return out;
+    }
+    function paint(kind: string, what: var): void { Prefs.set("deskTiles", Prefs.now.deskTiles.map(o => o.kind !== kind ? o : Object.assign({ kind, x: o.x, y: o.y, w: o.w, h: o.h }, dress(Object.assign({}, o, what))))); }
     readonly property var spare: Object.keys(kinds).filter(k => !list.some(t => t.kind === k))
     function size(kind: string): var { const t = list.find(t => t.kind === kind); return t ? [t.w, t.h] : kinds[kind]?.sizes[0] ?? [1, 1]; }
 
@@ -69,7 +78,7 @@ Singleton {
         const mine = list.find(t => t.kind === kind), all = kinds[kind].sizes, at = all.findIndex(s => s[0] === mine.w && s[1] === mine.h);
         for (let i = 1; i < all.length; i++) {
             const [w, h] = all[(at + i) % all.length], place = nearest(but(kind), mine.x, mine.y, w, h);
-            if (place) return store(list.map(t => t === mine ? { kind, x: place.x, y: place.y, w, h } : t));
+            if (place) return store(list.map(t => t === mine ? Object.assign({}, t, { x: place.x, y: place.y, w, h }) : t));
         }
     }
     // Near the place it was dropped. A smaller size if that is what fits.
@@ -83,7 +92,7 @@ Singleton {
     function store(next: var): void {
         // One that stays where it is keeps the edge it belongs to.
         const old = t => list.some(o => o.kind === t.kind && o.x === t.x && o.y === t.y && o.w === t.w && o.h === t.h) ? Prefs.now.deskTiles.find(o => o.kind === t.kind) : null;
-        Prefs.set("deskTiles", next.map(t => old(t) ?? ({ kind: t.kind, x: t.x + t.w / 2 > columns / 2 ? t.x - columns : t.x, y: t.y + t.h / 2 > rows / 2 ? t.y - rows : t.y, w: t.w, h: t.h })));
+        Prefs.set("deskTiles", next.map(t => old(t) ?? Object.assign({ kind: t.kind, x: t.x + t.w / 2 > columns / 2 ? t.x - columns : t.x, y: t.y + t.h / 2 > rows / 2 ? t.y - rows : t.y, w: t.w, h: t.h }, dress(t))));
     }
 
     readonly property url picture: Prefs.now.deskPicture ? "file://" + Prefs.now.deskPicture : Quickshell.shellPath("desk/cat.png")

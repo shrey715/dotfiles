@@ -20,13 +20,14 @@ Item {
                 readonly property real part: modelData[1]()
                 spacing: 9
                 DotRing {
+                    scheme: tile
                     width: 90; height: 90
                     count: 32
                     dot: 4
                     value: one.part
-                    Dots { anchors.centerIn: parent; text: String(Math.round(one.part * 100)); pitch: 4; dot: 3; unlit: 0 }
+                    Dots { color: tile.ink; anchors.centerIn: parent; text: String(Math.round(one.part * 100)); pitch: 4; dot: 3; unlit: 0 }
                 }
-                Label { anchors.horizontalCenter: parent.horizontalCenter; text: one.modelData[0]; size: 12; color: Theme.soft }
+                Label { anchors.horizontalCenter: parent.horizontalCenter; text: one.modelData[0]; size: 12; color: tile.soft }
             }
         }
     }

@@ -4,6 +4,7 @@ import qs
 // A picture drawn as dots, moving ones as well. `round` makes it a disc, and `spinning` turns the picture under the dots.
 ShaderEffect {
     id: root
+    property var scheme: Theme         // or a desktop tile, which has colors of its own
     property url picture
     property real cells: 26
     property bool round: true
@@ -14,8 +15,8 @@ ShaderEffect {
     readonly property real circle: round ? 1 : 0
     property real spin: 0
     // On a light ground the dark parts are the ink.
-    property color color: Theme.light ? Qt.alpha(Theme.ink, 0.1) : Theme.ink
-    property color off: Theme.light ? Theme.ink : Qt.alpha(Theme.ink, 0.1)
+    property color color: scheme.light ? Qt.alpha(scheme.ink, 0.1) : scheme.ink
+    property color off: scheme.light ? scheme.ink : Qt.alpha(scheme.ink, 0.1)
     // The dots are few, so a dozen steps a second look the same as sixty and cost a fifth.
     Timer { interval: 80; repeat: true; running: root.spinning && root.visible; onTriggered: root.spin = (root.spin + 0.0057) % 1 }
     property var source: seen

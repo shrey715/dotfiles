@@ -16,6 +16,10 @@ Singleton {
     readonly property color accent: Prefs.now.fillOn ? second : ink    // whatever is on
     // What gives a preset its character, besides the colors (services/Flavors.qml)
     readonly property bool light: ground.hslLightness > ink.hslLightness
+    readonly property color pale: light ? ground : ink                 // the lighter of the two, and the darker
+    readonly property color deep: light ? ink : ground
+    function weight(c: color): real { return c.r * 0.3 + c.g * 0.59 + c.b * 0.11; }      // how light it looks, from 0 to 1
+    function over(c: color): color { return weight(c) > 0.55 ? deep : pale; }            // what can be read on it
     readonly property bool thin: Prefs.now.digits === "thin"           // numbers in thin letters, not in dots
     readonly property real hair: Prefs.now.hair                        // the outline of cards, tiles and notches
     readonly property color line: Prefs.now.lineTone ? Qt.alpha(Prefs.now.lineTone, 0.75) : mix(0.24)

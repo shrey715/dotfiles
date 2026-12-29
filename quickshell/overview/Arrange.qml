@@ -25,7 +25,7 @@ PanelWindow {
     property string before: ""
     function layout(): string { return JSON.stringify(["deskTiles", "deskSize", "deskGlass", "barGlass"].map(k => Prefs.now[k])); }
     Component.onCompleted: { before = layout(); ready = true; }
-    onOnChanged: if (!on && ready && before !== layout() && Flavors.edited) Qt.callLater(() => Ui.show({ kind: "words", icon: Icons.grid, text: Flavors.active + " edited", choice: "Save", run: () => Flavors.save() }, 7000))
+    onOnChanged: if (!on && ready && before !== layout()) Qt.callLater(Flavors.offer)
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
@@ -65,6 +65,7 @@ PanelWindow {
             visible: root.page === "desktop"
             arranging: true
             live: visible
+            onAsked: (kind, x, y) => menu.open(kind, x, y)
         }
         ArrangeBar {
             id: strip
@@ -183,6 +184,7 @@ PanelWindow {
                 }
             }
         }
+        TileMenu { id: menu; arranging: true }
         // What is carried, under the pointer
         Loader {
             active: root.held !== ""

@@ -27,7 +27,7 @@ Item {
             height: Math.min(most, implicitHeight)
             text: Quotes.text || Quotes.problem || (Quotes.keyed ? "" : "Add a key in Settings")
             textFormat: Text.PlainText
-            color: Quotes.text ? Theme.ink : Theme.soft
+            color: Quotes.text ? tile.ink : tile.soft
             wrapMode: Text.WordWrap
             elide: Text.ElideRight
             lineHeight: 1.12
@@ -39,8 +39,8 @@ Item {
             id: who
             visible: Quotes.text !== "" && Quotes.author !== ""
             spacing: 8
-            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 5; height: 5; radius: 2.5; color: Theme.second }
-            Label { width: Math.min(implicitWidth, said.width - 13); text: Quotes.author; size: 13; color: Theme.soft }
+            Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 5; height: 5; radius: 2.5; color: tile.second }
+            Label { width: Math.min(implicitWidth, said.width - 13); text: Quotes.author; size: 13; color: tile.soft }
         }
     }
     // The old one goes before the new one comes.

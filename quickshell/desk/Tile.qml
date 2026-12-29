@@ -34,12 +34,36 @@ Rectangle {
     readonly property date now: clock.date
     radius: disc && Prefs.now.round >= 0.5 ? height / 2 : Theme.r(34)
     Behavior on radius { enabled: root.moving; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-    // Where the accent fills things, the small date is one of them.
-    readonly property bool filled: Prefs.now.fillOn && kind === "date" && small
-    color: filled ? Theme.second : Qt.alpha(Theme.ground, quiet ? 0.9 : bare ? 0 : Prefs.now.deskGlass)
-    Behavior on color { enabled: root.moving; ColorAnimation { duration: 240 } }
-    border { width: bare ? 0 : Theme.hair || 1; color: Theme.hair ? Theme.line : Qt.alpha(Theme.ink, 0.07) }
-    readonly property bool bare: kind === "hero" && !quiet && !Prefs.now.heroBack     // nothing behind it
+
+    // ---- its colors. They have the names of the theme, so whatever is drawn in it can take this as its `scheme`.
+
+    property var spot: ({})            // from services/Tiles.qml: { fill, ink, tint } besides its place
+    readonly property string fill: spot.fill ?? (kind === "hero" ? "none" : Prefs.now.fillOn && kind === "date" && small ? "accent" : "")
+    readonly property bool bare: fill === "none" && !quiet         // nothing behind it. While arranging there always is.
+    readonly property color hue: spot.tint ?? Theme.second
+    readonly property color base: ({ dark: Theme.deep, light: Theme.pale, accent: hue })[fill] ?? (fill.startsWith("#") ? fill : Theme.ground)
+    // The text you chose, unless it couldn't be read on this
+    readonly property color wish: spot.ink === "dark" ? Theme.deep : Theme.pale
+    readonly property bool clear: spot.ink !== undefined && (bare || Math.abs(Theme.weight(wish) - Theme.weight(base)) > 0.25)
+    readonly property color ink: clear ? wish : !bare ? fill === "" || fill === "none" ? Theme.ink : Theme.over(base)
+        : Walls.inkAt((spot.x ?? 0) / Tiles.columns, (spot.y ?? 0) / Tiles.rows, across / Tiles.columns, down / Tiles.rows)
+    readonly property color ground: bare ? ink === Theme.pale ? Theme.deep : Theme.pale : base
+    readonly property color second: fill === "accent" ? ink === Theme.pale ? Theme.deep : Theme.pale : hue
+    readonly property color alert: second
+    readonly property color soft: bare ? Qt.alpha(ink, 0.76) : mix(0.64)
+    readonly property color raised: bare ? Qt.alpha(ground, 0.5) : mix(0.155)
+    readonly property color accent: Prefs.now.fillOn && fill !== "accent" ? second : ink
+    readonly property bool light: Theme.weight(ground) > Theme.weight(ink)
+    function mix(part: real): color { return Qt.rgba(ground.r + (ink.r - ground.r) * part, ground.g + (ink.g - ground.g) * part, ground.b + (ink.b - ground.b) * part, 1); }
+
+    color: bare ? Qt.alpha(ground, 0) : Qt.alpha(base, quiet ? 0.9 : fill === "accent" || fill.startsWith("#") ? 1 : Prefs.now.deskGlass)
+    Behavior on color { ColorAnimation { duration: 220 } }
+    border { width: bare ? 0 : Theme.hair || 1; color: Theme.hair ? Theme.line : Qt.alpha(ink, 0.07) }
+
+    // Under what is in it, which only takes the left button
+    signal asked(x: real, y: real)
+    MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onClicked: mouse => { const p = mapToItem(null, mouse.x, mouse.y); root.asked(p.x, p.y); } }
+
     SystemClock { id: clock; enabled: root.live; precision: root.kind === "clock" ? SystemClock.Seconds : SystemClock.Minutes }
 
     // What is in it, by the name of its file
