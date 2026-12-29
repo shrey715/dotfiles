@@ -1,0 +1,106 @@
+#!/usr/bin/python3
+"""desk-update: the updates of the system (apt) and of the apps (Flatpak), for the page About in Settings.
+  desk-update plan          what there is, as JSON
+  desk-update run WHAT...   `system` and `apps` install that, `check` only looks for new ones. What happens is written as lines
+                            of JSON to $XDG_RUNTIME_DIR/desk-update.log. It never removes a package.
+It is not part of the shell, so an installation goes on when that starts again."""
+import json, os, re, subprocess, sys
+from concurrent.futures import ThreadPoolExecutor
+
+LOG = os.environ["XDG_RUNTIME_DIR"] + "/desk-update.log"
+APT = ["apt-get", "-V", "--with-new-pkgs"]
+PLAIN = {**os.environ, "LC_ALL": "C"}
+
+
+def said(*command):
+    try:
+        return subprocess.run(command, capture_output=True, text=True, env=PLAIN).stdout
+    except OSError:
+        return ""
+
+
+BLOCKS = {"will be upgraded": "up", "NEW packages will be installed": "add", "kept back": "kept", "deferred due to phasing": "kept"}
+def block(line):        # which list begins here, if one does
+    return next((kind for words, kind in BLOCKS.items() if words in line), None) if line[:1].strip() and line.rstrip().endswith(":") else None
+
+
+def item(line):
+    m = re.match(r"\s+(\S+) \((.*)\)$", line)
+    if not m:
+        return None
+    old, _, new = m[2].rpartition(" => ")
+    return {"name": m[1], "old": old, "new": new}
+
+
+def plan():
+    out, kind, text = {"up": [], "add": [], "kept": [], "apps": [], "parts": 0}, None, ""
+    flat = ("flatpak", "remote-ls", "--updates")
+    with ThreadPoolExecutor() as at_once:
+        text, sizes, apps, parts = at_once.map(lambda c: said(*c), [(*APT, "-s", "upgrade"), ("apt-get", "--print-uris", "-qq", "-y", "--with-new-pkgs", "upgrade"),
+            (*flat, "--app", "--columns=name,version,download-size"), (*flat, "--runtime", "--columns=ref")])
+    for line in text.splitlines():
+        kind = block(line) or (kind if line.startswith(" ") else None)
+        if kind and (one := item(line)):
+            out[kind].append(one)
+    safe = set(re.findall(r"^Inst (\S+) .*-security", text, re.M))
+    size = {m[1].split("_")[0]: int(m[2]) for m in re.finditer(r"^'[^']*' (\S+) (\d+)", sizes, re.M)}
+    for one in out["up"] + out["add"]:
+        one.update(safe=one["name"] in safe, size=size.get(one["name"].split(":")[0], 0))
+    for line in sorted(set(apps.splitlines())):
+        name, new, much = (line.split("\t") + ["", ""])[:3]
+        if name:
+            out["apps"].append({"name": name, "old": "", "new": new, "much": much.replace("\xa0", " ")})
+    out["parts"] = len(set(parts.split()))
+    try:
+        out["looked"] = int(os.stat("/var/lib/apt/lists").st_mtime * 1000)
+    except OSError:
+        out["looked"] = 0
+    return out
+
+
+def run(what):
+    check = "check" in what
+    log = open(LOG, "w", buffering=1)
+    def tell(**what):
+        log.write(json.dumps(what) + "\n")
+    tell(phase="ask", check=check, pid=os.getpid())
+    code, wrong, step = 0, [], "ask"
+
+    def phase(name):
+        nonlocal step
+        if step != name:
+            step = name
+            tell(phase=name)
+    # Your own versions of settings files stay. Another program that uses apt gets two minutes to finish.
+    system = ["pkexec", "/usr/bin/apt-get", "-y", "-o", "APT::Status-Fd=1", "-o", "DPkg::Lock::Timeout=120", "-o", "Dpkg::Options::=--force-confdef", "-o", "Dpkg::Options::=--force-confold"]
+    if check or "system" in what:
+        work = subprocess.Popen(system + (["update"] if check else ["-V", "--with-new-pkgs", "upgrade"]), stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=PLAIN)
+        for line in work.stdout:
+            if m := re.match(r"(dlstatus|pmstatus):(.*?):([\d.]+):(.*)", line):
+                phase("lists" if check else "get" if m[1] == "dlstatus" else "set")
+                tell(name="" if m[1] == "dlstatus" else m[2].split(":")[0], part=float(m[3]) / 100, text=m[4].strip())
+            elif line.startswith(("pmerror:", "E: ", "Err:", "dpkg: error")):
+                wrong.append(re.sub(r"^(pmerror:[^:]*:[\d.]+:|E: |Err:\d+ )", "", line).strip())
+            elif step == "ask" and line.startswith(("Reading", "Hit:", "Get:", "Building")):
+                phase("lists" if check else "get")
+        code = work.wait()
+        if code in (126, 127):      # no password
+            return tell(phase="", code=code)
+    if "apps" in what and not code:
+        phase("apps")
+        apps = subprocess.run(["flatpak", "update", "-y", "--noninteractive"], stdin=subprocess.DEVNULL, capture_output=True, text=True, env=PLAIN)
+        code = apps.returncode
+        wrong += [l.removeprefix("error: ") for l in apps.stderr.splitlines() if l.startswith("error:")]
+    try:
+        again = sorted(set(open("/run/reboot-required.pkgs").read().split()))
+    except OSError:
+        again = ["system"] if os.path.exists("/run/reboot-required") else []
+    tell(phase="failed" if code else "done", code=code, wrong=list(dict.fromkeys(wrong))[:4], again=again)
+
+
+if sys.argv[1:] == ["plan"]:
+    print(json.dumps(plan()))
+elif sys.argv[1:2] == ["run"] and sys.argv[2:]:
+    run(sys.argv[2:])
+else:
+    sys.exit(__doc__)

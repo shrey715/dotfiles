@@ -50,6 +50,7 @@ fi
 for font in Inter Doto; do link fonts/$font.ttf "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/$font.ttf"; done
 link bin/updates "$HOME/.local/bin/updates"
 link bin/agenda "$HOME/.local/bin/agenda"
+link bin/desk-update "$HOME/.local/bin/desk-update"
 link bin/open-file "$HOME/.local/bin/open-file"
 # AppImages, which no app opens by itself: xdg-open would give them to the browser
 apps=${XDG_DATA_HOME:-$HOME/.local/share}/applications
