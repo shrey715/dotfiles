@@ -37,7 +37,7 @@ Item {
         if (top < view.contentY) glide(top); else if (bottom > view.contentY + view.height) glide(bottom - view.height);
     }
     function glide(to: real): void { slide.to = Math.max(0, Math.min(view.contentHeight - view.height, to)); slide.restart(); }
-    NumberAnimation { id: slide; target: view; property: "contentY"; duration: 200; easing.type: Easing.OutCubic }
+    NumberAnimation { id: slide; target: view; property: "contentY"; duration: Theme.t(200); easing.type: Easing.OutCubic }
     // The pointer chooses once it moves, not because the window opened under it.
     property var rest: null
     function moved(at: point): bool { if (!rest) { rest = at; return false; } return Math.abs(at.x - rest.x) + Math.abs(at.y - rest.y) > 4; }

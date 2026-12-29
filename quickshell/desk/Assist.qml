@@ -60,8 +60,8 @@ PanelWindow {
         border { width: 1; color: Theme.raised }
         opacity: root.on ? 1 : 0
         scale: root.on ? 1 : 0.97
-        Behavior on opacity { SequentialAnimation { PauseAnimation { duration: root.on ? 160 : 0 } NumberAnimation { duration: 160 } } }
-        Behavior on scale { SequentialAnimation { PauseAnimation { duration: root.on ? 160 : 0 } NumberAnimation { duration: 260; easing.type: Easing.OutCubic } } }
+        Fade on opacity { wait: 120 }
+        Glide on scale { time: 0.26 }
         HoverHandler { id: over }
         TapHandler { onTapped: root.done() }
 

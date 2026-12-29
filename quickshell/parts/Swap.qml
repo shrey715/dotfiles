@@ -12,8 +12,8 @@ Label {
 
     SequentialAnimation {
         id: swap
-        NumberAnimation { target: root; property: "opacity"; to: 0; duration: 110; easing.type: Easing.InQuad }
+        NumberAnimation { target: root; property: "opacity"; to: 0; duration: Theme.t(110); easing.type: Easing.InQuad }
         ScriptAction { script: root.text = root.words }
-        NumberAnimation { target: root; property: "opacity"; to: 1; duration: 200; easing.type: Easing.OutQuad }
+        NumberAnimation { target: root; property: "opacity"; to: 1; duration: Theme.t(200); easing.type: Easing.OutQuad }
     }
 }

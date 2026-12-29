@@ -33,8 +33,8 @@ Column {
                 color: modelData
                 border { width: 1; color: Theme.raised }
                 scale: press.pressed ? 0.92 : 1
-                Behavior on radius { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-                Behavior on scale { NumberAnimation { duration: 90 } }
+                Glide on radius {}
+                Glide on scale { time: 0.14 }
                 Rectangle { anchors { fill: parent; margins: -5 } radius: Theme.r(27); color: "transparent"; border { width: 2; color: Theme.ink } visible: one.on }
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
                 TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Prefs.set(swatches.setting, one.modelData.toLowerCase()) }

@@ -21,9 +21,9 @@ Rectangle {
     opacity: enabledHere ? 1 : 0.35
     scale: press.pressed ? 0.92 : 1
 
-    Behavior on radius { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    Glide on radius {}
     Behavior on color { ColorAnimation { duration: Theme.fast } }
-    Behavior on scale { NumberAnimation { duration: 90 } }
+    Glide on scale { time: 0.14 }
 
     Icon { id: icon; anchors.centerIn: parent; size: root.size * 0.5; color: root.on ? root.scheme.ground : root.tone }
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }

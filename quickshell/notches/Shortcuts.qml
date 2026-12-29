@@ -67,7 +67,7 @@ Rectangle {
         x: 18
         y: 20
         opacity: root.columns.length ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 220 } }
+        Fade on opacity { come: 200 }
         Repeater {
             model: root.columns
             Column {

@@ -99,10 +99,10 @@ PanelWindow {
             visible: opacity > 0
             scale: root.card ? 1 : 0.96
             transformOrigin: Item.Bottom
-            Behavior on opacity { NumberAnimation { duration: 150 } }
-            Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-            Behavior on aside { enabled: root.card !== ""; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-            Behavior on width { enabled: root.card !== ""; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+            Fade on opacity {}
+            Glide on scale {}
+            Glide on aside { enabled: root.card !== "" }
+            Glide on width { enabled: root.card !== "" }
             clip: true
             Loader { id: menu; x: 10; y: 10; active: root.card === "menu" || sheet.visible && !look.active; sourceComponent: AppMenu { entry: root.about; windows: root.aboutWindows; onDone: root.closeCard() } }
             Loader { id: look; x: 10; y: 10; active: root.card === "look"; sourceComponent: Previews { entry: root.about; windows: root.aboutWindows; onDone: root.closeCard() } }
@@ -112,7 +112,6 @@ PanelWindow {
         Notch {
             id: body
             below: true
-            quick: !root.board && !glance.active
             anchors.horizontalCenter: parent.horizontalCenter
             // Only hiding moves it. The window growing for a card must not.
             property real away: root.shown ? 0 : height + 4
@@ -122,7 +121,7 @@ PanelWindow {
             corner: root.board ? 38 : 24
             TapHandler { acceptedButtons: Qt.LeftButton; onTapped: if (!root.over && !root.board) Ui.toggle("board", root.screen.name) }
             TapHandler { acceptedButtons: Qt.RightButton; onTapped: if (!root.over) { root.closeCard(); Prefs.visit("Dock"); } }
-            Behavior on away { NumberAnimation { duration: 300; easing.type: Easing.OutQuint } }
+            Glide on away { time: 0.26 }
             Loader {
                 id: glance
                 // Known before it is made, so the dock can grow while it is
@@ -136,14 +135,14 @@ PanelWindow {
                 active: root.board || opacity > 0
                 asynchronous: true
                 opacity: root.board && status === Loader.Ready ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: root.board ? 260 : 120; easing.type: Easing.OutQuad } }
+                Fade on opacity { come: 220 }
                 sourceComponent: Board {}
             }
         }
         Row {
             visible: opacity > 0
             opacity: root.board && body.width > glance.wide * glance.scale * 0.96 ? 1 : 0
-            Behavior on opacity { NumberAnimation { duration: 120 } }
+            Fade on opacity {}
             anchors { horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: glance.wide * glance.scale / 2 - 8 - width / 2; bottom: body.bottom; bottomMargin: (root.size + 24 - 40) / 2 }
             spacing: 6
             Button { size: 40; icon: Icons.sliders; filled: true; onTapped: Ui.arrange("dashboard", root.screen.name) }
@@ -154,8 +153,8 @@ PanelWindow {
             anchors { bottom: body.bottom; bottomMargin: 13; horizontalCenter: parent.horizontalCenter }
             height: root.grown
             spacing: 8
-            move: Transition { enabled: !root.dropping; NumberAnimation { property: "x"; duration: 260; easing.type: Easing.OutCubic } }
-            add: Transition { NumberAnimation { properties: "opacity,scale"; from: 0; to: 1; duration: 260; easing.type: Easing.OutCubic } }
+            move: Transition { enabled: !root.dropping; NumberAnimation { property: "x"; duration: Theme.t(260); easing.type: Easing.OutCubic } }
+            add: Transition { NumberAnimation { properties: "opacity,scale"; from: 0; to: 1; duration: Theme.t(260); easing.type: Easing.OutCubic } }
 
             Repeater {
                 model: ScriptModel { values: [...root.pinned, ...(root.others.length ? ["line"] : []), ...root.others] }
@@ -177,10 +176,10 @@ PanelWindow {
                     readonly property real aside: root.from < 0 || root.from === index ? 0 : root.from < index && index <= root.to ? -root.step : root.to <= index && index < root.from ? root.step : 0
                     transform: Translate {
                         x: root.from === app.index ? drag.activeTranslation.x : app.aside + app.rest
-                        Behavior on x { enabled: root.from >= 0 && root.from !== app.index; NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                        Glide on x { enabled: root.from >= 0 && root.from !== app.index }
                     }
                     property real rest: 0   // how far a dropped icon still has to go
-                    NumberAnimation { id: settle; target: app; property: "rest"; to: 0; duration: 220; easing.type: Easing.OutCubic }
+                    NumberAnimation { id: settle; target: app; property: "rest"; to: 0; duration: Theme.t(220); easing.type: Easing.OutCubic }
                     property real pulled: 0
                     DragHandler {
                         id: drag
@@ -213,12 +212,12 @@ PanelWindow {
                         scale: hover.hovered ? root.grown / root.size : 1
                         transformOrigin: Item.Bottom
                         source: app.entry ? Apps.picture(app.entry.icon) : ""
-                        Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
+                        Glide on scale { bounce: 0.25 }
                     }
                     SequentialAnimation {
                         id: hop
-                        NumberAnimation { target: picture; property: "anchors.bottomMargin"; to: 14; duration: 140; easing.type: Easing.OutQuad }
-                        NumberAnimation { target: picture; property: "anchors.bottomMargin"; to: 0; duration: 320; easing.type: Easing.OutBounce }
+                        NumberAnimation { target: picture; property: "anchors.bottomMargin"; to: 14; duration: Theme.t(140); easing.type: Easing.OutQuad }
+                        NumberAnimation { target: picture; property: "anchors.bottomMargin"; to: 0; duration: Theme.t(320); easing.type: Easing.OutBounce }
                     }
                     // One mark for each window, up to three. The app you are in has a long one.
                     Row {
@@ -233,7 +232,7 @@ PanelWindow {
                                 radius: 2
                                 color: app.active ? Theme.second : Theme.soft
                                 opacity: app.mine[index] && Tasks.away(app.mine[index]) ? 0.45 : 1
-                                Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                                Glide on width {}
                             }
                         }
                     }
@@ -245,7 +244,7 @@ PanelWindow {
                         height: 28
                         radius: Theme.r(10)
                         color: Theme.ground
-                        Behavior on opacity { NumberAnimation { duration: 120 } }
+                        Fade on opacity {}
                         Label { id: name; anchors.centerIn: parent; text: app.entry?.name ?? ""; size: 13 }
                     }
                     readonly property real middle: app.x + app.width / 2 - row.width / 2

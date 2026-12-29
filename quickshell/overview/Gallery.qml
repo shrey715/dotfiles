@@ -74,7 +74,8 @@ PanelWindow {
     Item {
         anchors.fill: parent
         opacity: root.on && root.ready ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.InOutQuad; onRunningChanged: if (!running && !root.on) root.alive = false } }
+        Fade on opacity { come: Ui.keyed ? 80 : 170; go: 120 }
+        onOpacityChanged: if (!root.on && !opacity) root.alive = false
         Rectangle { anchors.fill: parent; color: Theme.ground; opacity: 0.72 }
         MouseArea { anchors.fill: parent; onClicked: Ui.close(); property real run: 0; onWheel: wheel => { run += wheel.angleDelta.y || -wheel.angleDelta.x; if (Math.abs(run) >= 60) { root.step(run > 0 ? -1 : 1); run = 0; } } }
         Item {
@@ -123,8 +124,8 @@ PanelWindow {
                     height: strip.tall
                     x: strip.width / 2 + (chosen ? -strip.wide / 2 : off < 0 ? -strip.wide / 2 + off * (strip.thin + 14) : strip.wide / 2 + 14 + (off - 1) * (strip.thin + 14))
                     visible: near
-                    Behavior on x { NumberAnimation { duration: 340; easing.type: Easing.OutCubic } }
-                    Behavior on width { NumberAnimation { duration: 340; easing.type: Easing.OutCubic } }
+                    Glide on x { time: 0.26 }
+                    Glide on width { time: 0.26 }
 
                     ClippingRectangle {
                         anchors.fill: parent
@@ -140,13 +141,13 @@ PanelWindow {
                             fillMode: Image.PreserveAspectCrop
                             asynchronous: true
                             opacity: status === Image.Ready ? 1 : 0
-                            Behavior on opacity { NumberAnimation { duration: 220 } }
+                            Fade on opacity { come: 200 }
                         }
-                        Rectangle { anchors.fill: parent; color: "black"; opacity: card.chosen ? 0 : over.hovered ? 0.2 : 0.45; Behavior on opacity { NumberAnimation { duration: 200 } } }
+                        Rectangle { anchors.fill: parent; color: "black"; opacity: card.chosen ? 0 : over.hovered ? 0.2 : 0.45; Fade on opacity { come: 200 } }
                         // What a preset makes of a tile
-                        Loader { active: card.near && card.modelData.look !== null; anchors { left: parent.left; bottom: parent.bottom; margins: card.chosen ? 26 : 14 } Behavior on anchors.margins { NumberAnimation { duration: 340; easing.type: Easing.OutCubic } } sourceComponent: FlavorCard { look: card.modelData.look; wide: card.chosen } }
+                        Loader { active: card.near && card.modelData.look !== null; anchors { left: parent.left; bottom: parent.bottom; margins: card.chosen ? 26 : 14 } Glide on anchors.margins { time: 0.26 } sourceComponent: FlavorCard { look: card.modelData.look; wide: card.chosen } }
                     }
-                    Rectangle { anchors { fill: parent; margins: -5 } radius: Theme.r(31); color: "transparent"; border { width: 2; color: Theme.ink } opacity: card.chosen ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 200 } } }
+                    Rectangle { anchors { fill: parent; margins: -5 } radius: Theme.r(31); color: "transparent"; border { width: 2; color: Theme.ink } opacity: card.chosen ? 1 : 0; Fade on opacity { come: 200 } }
                     HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                     TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: if (card.chosen) root.take(); else root.step(card.off) }
                 }

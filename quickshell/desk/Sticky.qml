@@ -44,7 +44,7 @@ Item {
             height: Math.max(90, modelData.h)
             radius: Theme.r(22)
             color: ground
-            Behavior on color { ColorAnimation { duration: 160 } }
+            Behavior on color { ColorAnimation { duration: Theme.t(160) } }
             HoverHandler { id: over }
             function keep(): void { Services.Notes.change(modelData.id, { x: Math.round(x), y: Math.round(y), w: Math.round(width), h: Math.round(height), tint, screen: root.monitor }); }
             MouseArea { height: 34; width: parent.width; cursorShape: pressed ? Qt.ClosedHandCursor : Qt.OpenHandCursor; drag { target: note; minimumX: 0; maximumX: root.width - note.width; minimumY: Theme.bar; maximumY: root.height - note.height } onReleased: note.keep() }
@@ -53,7 +53,7 @@ Item {
                 y: 6
                 spacing: 2
                 opacity: over.hovered || text.activeFocus ? 1 : 0
-                Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+                Fade on opacity {}
                 Repeater {
                     model: [{ icon: Icons.drop, run: () => { note.tint = (note.tint + 1) % 3; note.keep(); } }, { icon: Icons.close, run: () => Services.Notes.drop(note.modelData.id) }]
                     Item { id: key; required property var modelData; width: 26; height: 26; Icon { anchors.centerIn: parent; path: key.modelData.icon; size: 14; color: note.ink } HoverHandler { cursorShape: Qt.PointingHandCursor } TapHandler { onTapped: key.modelData.run() } }

@@ -38,7 +38,8 @@ PanelWindow {
     Item {
         anchors.fill: parent
         opacity: root.on ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 220; easing.type: Easing.InOutQuad; onRunningChanged: if (!running && !root.on) { root.alive = false; word.text = ""; } } }
+        Fade on opacity { go: 120 }
+        onOpacityChanged: if (!root.on && !opacity) { root.alive = false; word.text = ""; }
         Rectangle { anchors.fill: parent; color: Theme.ground; opacity: 0.86 }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
         Rectangle {

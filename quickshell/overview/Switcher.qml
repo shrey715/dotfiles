@@ -36,10 +36,9 @@ PanelWindow {
         radius: Theme.r(34)
         color: Theme.card; border { width: Theme.hair; color: Theme.line }
         opacity: root.on ? 1 : 0
-        scale: root.on ? 1 : 0.97
         clip: true
-        Behavior on opacity { NumberAnimation { duration: root.on ? 140 : 110 } }
-        Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        // Hundreds of times a day, so nothing in here moves: it is there, and the frame is on the next window.
+        Fade on opacity { come: 0; go: 70 }
 
         focus: true
         Keys.onPressed: event => {
@@ -59,8 +58,6 @@ PanelWindow {
             radius: Theme.r(22)
             color: Theme.raised
             border { width: 2; color: Theme.ink }
-            Behavior on x { enabled: root.on; NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
-            Behavior on y { enabled: root.on; NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
         }
         Grid {
             id: grid

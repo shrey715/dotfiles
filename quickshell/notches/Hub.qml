@@ -13,7 +13,7 @@ Column {
     id: root
     width: Theme.panel
     spacing: Theme.gap
-    move: Transition { NumberAnimation { property: "y"; duration: 300; easing.type: Easing.OutCubic } }
+    move: Transition { NumberAnimation { property: "y"; duration: Theme.t(300); easing.type: Easing.OutCubic } }
 
     Rectangle {
         width: parent.width
@@ -23,11 +23,11 @@ Column {
         radius: Theme.round
         color: Theme.card; border { width: Theme.hair; color: Theme.line }
         clip: true
-        Behavior on height { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
-        Behavior on opacity { NumberAnimation { duration: 200 } }
+        Glide on height { time: 0.26 }
+        Fade on opacity { come: 200 }
         Player { width: parent.width; height: 92 }
-        Verse { x: 12; y: 92; width: parent.width - 24; opacity: Lyrics.there ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 240 } } }
-        Spectre { anchors.horizontalCenter: parent.horizontalCenter; y: Lyrics.there ? 182 : 94; columns: 49; rows: 6; opacity: Media.playing ? 1 : 0; watching: Media.playing; Behavior on opacity { NumberAnimation { duration: 240 } } }
+        Verse { x: 12; y: 92; width: parent.width - 24; opacity: Lyrics.there ? 1 : 0; Fade on opacity { come: 200 } }
+        Spectre { anchors.horizontalCenter: parent.horizontalCenter; y: Lyrics.there ? 182 : 94; columns: 49; rows: 6; opacity: Media.playing ? 1 : 0; watching: Media.playing; Fade on opacity { come: 200 } }
     }
 
     Item {
@@ -38,7 +38,7 @@ Column {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 6
             Label { anchors.verticalCenter: parent.verticalCenter; visible: text !== ""; text: Notifs.said; size: 13; color: Theme.soft }
-            Button { size: 34; icon: Icons.close; opacity: Notifs.list.length ? 1 : 0; visible: opacity > 0; onTapped: Notifs.clear(); Behavior on opacity { NumberAnimation { duration: 180 } } }
+            Button { size: 34; icon: Icons.close; opacity: Notifs.list.length ? 1 : 0; visible: opacity > 0; onTapped: Notifs.clear(); Fade on opacity {} }
             Button { size: 34; icon: Notifs.quiet ? Icons.bellOff : Icons.bell; on: Notifs.quiet; onTapped: Notifs.hush(!Notifs.quiet, 0) }
         }
     }
@@ -53,7 +53,7 @@ Column {
         visible: height > 0
         clip: true
         onOpenChanged: chosen = ""
-        Behavior on height { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+        Glide on height {}
         Row {
             spacing: 6
             Repeater {
@@ -76,12 +76,12 @@ Column {
         clip: true
         spacing: 8
         boundsBehavior: Flickable.StopAtBounds
-        Behavior on height { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+        Glide on height { time: 0.26 }
 
         model: ScriptModel { values: Notifs.list }
-        add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 240 } NumberAnimation { property: "y"; from: -40; duration: 300; easing.type: Easing.OutCubic } }
-        remove: Transition { NumberAnimation { property: "x"; to: 90; duration: 220; easing.type: Easing.InCubic } NumberAnimation { property: "opacity"; to: 0; duration: 200 } }
-        displaced: Transition { NumberAnimation { properties: "x,y"; duration: 300; easing.type: Easing.OutCubic } NumberAnimation { property: "opacity"; to: 1; duration: 120 } }
+        add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.t(240) } NumberAnimation { property: "y"; from: -40; duration: Theme.t(300); easing.type: Easing.OutCubic } }
+        remove: Transition { NumberAnimation { property: "x"; to: 90; duration: Theme.t(220); easing.type: Easing.InCubic } NumberAnimation { property: "opacity"; to: 0; duration: Theme.t(200) } }
+        displaced: Transition { NumberAnimation { properties: "x,y"; duration: Theme.t(300); easing.type: Easing.OutCubic } NumberAnimation { property: "opacity"; to: 1; duration: Theme.t(120) } }
 
         delegate: Rectangle {
             required property Notification modelData

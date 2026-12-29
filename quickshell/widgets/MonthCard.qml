@@ -27,7 +27,7 @@ Rectangle {
     radius: Theme.round
     color: ground
 
-    Behavior on implicitHeight { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+    Glide on implicitHeight {}
 
     SystemClock { id: clock; precision: SystemClock.Hours }
 
@@ -81,8 +81,8 @@ Rectangle {
     ParallelAnimation {
         id: slide
         property int dir: 1
-        NumberAnimation { target: grid; property: "x"; from: 16 + slide.dir * 36; to: 16; duration: 280; easing.type: Easing.OutCubic }
-        NumberAnimation { target: grid; property: "opacity"; from: 0; to: 1; duration: 240 }
+        NumberAnimation { target: grid; property: "x"; from: 16 + slide.dir * 36; to: 16; duration: Theme.t(280); easing.type: Easing.OutCubic }
+        NumberAnimation { target: grid; property: "opacity"; from: 0; to: 1; duration: Theme.t(240) }
     }
 
     Grid {

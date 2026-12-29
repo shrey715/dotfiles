@@ -16,7 +16,7 @@ Column {
             spacing: 4
             opacity: Prefs.now.nightOn ? 1 : 0.4
             enabled: Prefs.now.nightOn
-            Behavior on opacity { NumberAnimation { duration: 160 } }
+            Fade on opacity {}
             Line { name: "Schedule"; Choice { setting: "nightMode"; values: [{ text: "Sunset to sunrise", value: "sun" }, { text: "Custom", value: "times" }, { text: "Always", value: "always" }] } }
             Line { visible: Prefs.now.nightMode === "times"; name: "Start"; Hour { setting: "nightFrom" } }
             Line { visible: Prefs.now.nightMode === "times"; name: "End"; Hour { setting: "nightTo" } }

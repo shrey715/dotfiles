@@ -30,7 +30,7 @@ Column {
                 color: hover.hovered ? row.bad ? Theme.alert : Theme.raised : "transparent"
                 scale: press.pressed ? 0.97 : 1
                 Behavior on color { ColorAnimation { duration: Theme.fast } }
-                Behavior on scale { NumberAnimation { duration: 90 } }
+                Glide on scale { time: 0.14 }
                 readonly property color face: hover.hovered && row.bad ? Theme.ground : Theme.ink
                 id: face
 

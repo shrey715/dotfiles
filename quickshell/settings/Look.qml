@@ -41,12 +41,12 @@ Column {
                     width: (grid.width - 20) / 3
                     height: width * 9 / 16
                     Rectangle { anchors.fill: parent; radius: Theme.r(16); color: Theme.raised }
-                    Image { id: shot; anchors { fill: parent; margins: wall.on ? 5 : 0 } source: "file://" + wall.modelData; sourceSize: Qt.size(480, 270); fillMode: Image.PreserveAspectCrop; asynchronous: true; opacity: status === Image.Ready ? 1 : 0; Behavior on opacity { NumberAnimation { duration: 220 } } Behavior on anchors.margins { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } } }
+                    Image { id: shot; anchors { fill: parent; margins: wall.on ? 5 : 0 } source: "file://" + wall.modelData; sourceSize: Qt.size(480, 270); fillMode: Image.PreserveAspectCrop; asynchronous: true; opacity: status === Image.Ready ? 1 : 0; Fade on opacity { come: 200 } Glide on anchors.margins {} }
                     Rectangle { anchors.fill: parent; radius: Theme.r(wall.on ? 10 : 6); color: "transparent"; border { width: wall.on ? 2 : 0; color: Theme.second } }
                     scale: press.pressed ? 0.97 : 1
-                    Behavior on scale { NumberAnimation { duration: 90 } }
+                    Glide on scale { time: 0.14 }
                     opacity: wall.on || over.hovered ? 1 : 0.75
-                    Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+                    Fade on opacity {}
                     Button {
                         property bool sure: false
                         anchors { right: parent.right; top: parent.top; margins: 8 }
@@ -57,7 +57,7 @@ Column {
                         visible: opacity > 0
                         onVisibleChanged: sure = false
                         onTapped: if (sure) Walls.drop(wall.modelData); else sure = true
-                        Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+                        Fade on opacity {}
                     }
                     HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                     TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.hang(wall.modelData) }
@@ -116,7 +116,7 @@ Column {
                     color: on ? "#4a4a48" : hover.hovered ? "#3a3a38" : Theme.raised
                     border { width: on ? 2 : 0; color: Theme.second }
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
-                    Behavior on radius { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                    Glide on radius {}
                     Image { anchors { horizontalCenter: parent.horizontalCenter } y: 16; width: 44; height: 44; source: tile.modelData.picture; fillMode: Image.PreserveAspectFit }
                     Label { anchors.horizontalCenter: parent.horizontalCenter; y: 72; width: Math.min(implicitWidth, parent.width - 16); text: tile.modelData.name.replace(/^Bibata /, ""); size: 12; strong: tile.on }
                     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }

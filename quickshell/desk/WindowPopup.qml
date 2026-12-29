@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs
+import qs.parts
 import qs.notches
 import qs.services
 
@@ -39,8 +40,8 @@ PanelWindow {
         opacity: root.on ? 1 : 0
         scale: root.on ? 1 : 0.96
         transformOrigin: Item.TopLeft
-        Behavior on opacity { NumberAnimation { duration: 140 } }
-        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Fade on opacity {}
+        Glide on scale {}
         MouseArea { anchors.fill: parent }
         Loader { id: menu; x: 10; y: 10; active: root.visible; sourceComponent: WindowMenu { barred: root.barred; onDone: Tasks.menu = null } }
     }

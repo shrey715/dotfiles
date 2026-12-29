@@ -167,7 +167,7 @@ PanelWindow {
         readonly property real over: root.area.y - height - 14
         visible: opacity > 0
         opacity: root.chosen && !root.busy ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 140 } }
+        Fade on opacity {}
         x: Math.max(12, Math.min(root.width - width - 12, root.area.x + root.area.width / 2 - width / 2))
         y: below + height + 120 < root.height ? below : over > 12 ? over : Math.min(root.height - height - 124, root.area.y + root.area.height - height - 18)
         width: tools.width + 20
@@ -205,6 +205,6 @@ PanelWindow {
         anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 44 }
         visible: opacity > 0
         opacity: root.busy ? 0 : 1
-        Behavior on opacity { NumberAnimation { duration: 140 } }
+        Fade on opacity {}
     }
 }

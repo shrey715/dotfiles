@@ -31,7 +31,7 @@ PanelWindow {
         anchors.fill: parent
         opacity: root.seen && !Flavors.turning ? 1 : 0
         visible: opacity > 0
-        Behavior on opacity { NumberAnimation { duration: Flavors.turning ? 170 : 260 } }
+        Fade on opacity { come: 260; go: 170 }
 
         Sticky {
             anchors.fill: parent

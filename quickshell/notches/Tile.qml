@@ -20,16 +20,16 @@ Rectangle {
     color: on ? Theme.accent : hover.hovered ? Theme.raised : Theme.card
     opacity: available ? 1 : 0.45
     scale: press.pressed ? 0.97 : 1
-    Behavior on radius { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+    Glide on radius {}
     Behavior on color { ColorAnimation { duration: Theme.fast } }
-    Behavior on scale { NumberAnimation { duration: 90 } }
+    Glide on scale { time: 0.14 }
 
     Icon { id: icon; x: 16; anchors.verticalCenter: parent.verticalCenter; size: 20; color: root.face }
     Column {
         x: 46
         width: parent.width - x - (root.opens ? 40 : 14)
         y: (parent.height - height) / 2
-        Behavior on y { enabled: note.ready; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Glide on y { enabled: note.ready }
         Label { width: parent.width; text: root.name; size: 14; strong: true; color: root.face }
         Swap { id: note; width: parent.width; visible: words !== ""; words: root.note; size: 12; color: Qt.alpha(root.face, 0.78) }
     }

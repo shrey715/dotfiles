@@ -29,8 +29,8 @@ PanelWindow {
             onNextChanged: change.restart()
             Component.onCompleted: source = next
             onStatusChanged: if (status === Image.Ready) grow.restart()
-            SequentialAnimation { id: change; ScriptAction { script: grow.stop() } NumberAnimation { target: picture; property: "press"; to: 0; duration: 260; easing.type: Easing.InQuad } ScriptAction { script: picture.source = picture.next } }
-            NumberAnimation { id: grow; target: picture; property: "press"; to: 1; duration: 700; easing.type: Easing.OutCubic }
+            SequentialAnimation { id: change; ScriptAction { script: grow.stop() } NumberAnimation { target: picture; property: "press"; to: 0; duration: Theme.t(260); easing.type: Easing.InQuad } ScriptAction { script: picture.source = picture.next } }
+            NumberAnimation { id: grow; target: picture; property: "press"; to: 1; duration: Theme.t(700); easing.type: Easing.OutCubic }
             sourceSize: Qt.size(root.width / 3, 0)
             fillMode: Image.PreserveAspectCrop
             asynchronous: true

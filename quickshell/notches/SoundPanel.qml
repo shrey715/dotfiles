@@ -27,7 +27,7 @@ Column {
         height: inner.height + 24
         radius: Theme.round
         color: Theme.card; border { width: Theme.hair; color: Theme.line }
-        Behavior on height { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+        Glide on height {}
         Column { id: inner; x: 12; y: 12; width: parent.width - 24; spacing: 6 }
     }
     component Device: Item {
@@ -38,7 +38,7 @@ Column {
         width: parent?.width ?? 0
         height: 38
         Rectangle { anchors.fill: parent; radius: Theme.r(12); color: hover.hovered ? Theme.raised : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
-        Rectangle { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; radius: 7; color: "transparent"; border { width: 1.5; color: device.chosen ? Theme.second : Theme.soft } Rectangle { anchors.centerIn: parent; width: device.chosen ? 6 : 0; height: width; radius: 3; color: Theme.second; Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutBack } } } }
+        Rectangle { x: 10; anchors.verticalCenter: parent.verticalCenter; width: 14; height: 14; radius: 7; color: "transparent"; border { width: 1.5; color: device.chosen ? Theme.second : Theme.soft } Rectangle { anchors.centerIn: parent; width: device.chosen ? 6 : 0; height: width; radius: 3; color: Theme.second; Glide on width { bounce: 0.25 } } }
         Label { x: 36; width: parent.width - 48; anchors.verticalCenter: parent.verticalCenter; text: root.title(device.modelData); size: 13; strong: device.chosen }
         HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: device.picked() }

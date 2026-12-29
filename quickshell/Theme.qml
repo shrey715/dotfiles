@@ -41,6 +41,9 @@ Singleton {
     readonly property int panel: 372   // width of what is inside an open notch
     readonly property int round: r(20)
 
-    readonly property int fast: 140
-    readonly property int slow: 380
+    // How long a fade takes. What moves is a spring (parts/Glide.qml). Settings makes all of it slower or faster, or stops it.
+    readonly property real pace: Prefs.now.pace
+    function t(ms: real): int { return Math.round(ms * pace); }
+    readonly property int quick: t(90)
+    readonly property int fast: t(140)
 }

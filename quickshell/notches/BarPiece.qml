@@ -168,7 +168,7 @@ Loader {
             HoverHandler { id: cell; cursorShape: Qt.PointingHandCursor }
             TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.show("battery", 0) }
             opacity: cell.hovered ? 0.75 : 1
-            Behavior on opacity { NumberAnimation { duration: Theme.fast } }
+            Fade on opacity {}
             DotBar {
                 anchors.verticalCenter: parent.verticalCenter
                 columns: 9

@@ -24,7 +24,7 @@ Item {
     width: 520
     height: 62 + Math.max(found.length ? 0 : 50, Math.min(388, view.contentHeight)) + 12
     implicitHeight: height
-    Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    Glide on height {}
 
     TextInput {
         id: input
@@ -71,8 +71,8 @@ Item {
         highlightMoveDuration: 130
         highlightResizeDuration: 130
         highlight: Rectangle { radius: Theme.r(17); color: Theme.raised }
-        remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 120 } }
-        displaced: Transition { NumberAnimation { property: "y"; duration: 180; easing.type: Easing.OutCubic } }
+        remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.t(120) } }
+        displaced: Transition { NumberAnimation { property: "y"; duration: Theme.t(180); easing.type: Easing.OutCubic } }
 
         delegate: Item {
             id: clip

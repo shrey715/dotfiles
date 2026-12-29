@@ -53,7 +53,6 @@ Item {
         bodyWidth: Math.max(60, row.width + 20)
         bodyHeight: root.tall
         corner: 20
-        quick: true
         Row {
             id: row
             x: 10
@@ -70,7 +69,7 @@ Item {
                     readonly property int rank: { let n = 0; for (let i = 0; i < index; i++) if (side.list[i] !== root.carried) n++; return n; }
                     readonly property real own: mine ? 0 : piece.width + 6
                     property real room: !mine && side.hole === rank ? 58 : 0
-                    Behavior on room { enabled: root.carried !== ""; NumberAnimation { duration: 150; easing.type: Easing.OutCubic } }
+                    Glide on room { enabled: root.carried !== "" }
                     width: own + room
                     height: root.tall
                     Rectangle { visible: one.room > 20; x: 0; anchors.verticalCenter: parent.verticalCenter; width: one.room - 6; height: 32; radius: Theme.r(12); color: Qt.alpha(Theme.second, 0.16); border { width: 1; color: Theme.second } }

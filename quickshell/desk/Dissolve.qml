@@ -53,7 +53,7 @@ PanelWindow {
     SequentialAnimation {
         id: go
         NumberAnimation { target: shade; property: "progress"; from: 0; to: 1; duration: Paper.dots ? 1300 : 0; easing.type: Easing.InOutSine }
-        PauseAnimation { duration: 150 }     // until all of it is really on the screen
+        PauseAnimation { duration: Theme.t(150) }     // until all of it is really on the screen
         onFinished: root.hang()
     }
     Timer { id: after; interval: 1200; onTriggered: root.file = "" }

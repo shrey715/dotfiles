@@ -26,14 +26,14 @@ Rectangle {
     function reform(): void { shown = form; small = across === 1; broad = across > 2; tall = down > 1; }
     SequentialAnimation {
         id: swap
-        NumberAnimation { target: inside; property: "opacity"; to: 0; duration: 110; easing.type: Easing.OutQuad }
+        NumberAnimation { target: inside; property: "opacity"; to: 0; duration: Theme.t(110); easing.type: Easing.OutQuad }
         ScriptAction { script: root.reform() }
-        NumberAnimation { target: inside; property: "opacity"; to: 1; duration: 230; easing.type: Easing.InOutQuad }
+        NumberAnimation { target: inside; property: "opacity"; to: 1; duration: Theme.t(230); easing.type: Easing.InOutQuad }
     }
     readonly property bool disc: ["processor", "memory", "battery", "picture", "phone"].includes(kind) && small
     readonly property date now: clock.date
     radius: disc && Prefs.now.round >= 0.5 ? height / 2 : Theme.r(34)
-    Behavior on radius { enabled: root.moving; NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
+    Glide on radius { enabled: root.moving; time: 0.26 }
 
     // ---- its colors. They have the names of the theme, so whatever is drawn in it can take this as its `scheme`.
 
@@ -57,7 +57,7 @@ Rectangle {
     function mix(part: real): color { return Qt.rgba(ground.r + (ink.r - ground.r) * part, ground.g + (ink.g - ground.g) * part, ground.b + (ink.b - ground.b) * part, 1); }
 
     color: bare ? Qt.alpha(ground, 0) : Qt.alpha(base, quiet ? 0.9 : fill === "accent" || fill.startsWith("#") ? 1 : Prefs.now.deskGlass)
-    Behavior on color { ColorAnimation { duration: 220 } }
+    Behavior on color { ColorAnimation { duration: Theme.t(220) } }
     border { width: bare ? 0 : Theme.hair || 1; color: Theme.hair ? Theme.line : Qt.alpha(ink, 0.07) }
 
     // Under what is in it, which only takes the left button

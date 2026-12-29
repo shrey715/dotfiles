@@ -5,6 +5,7 @@ import QtQuick.Shapes
 import Quickshell.Services.SystemTray
 import Quickshell.Widgets
 import qs
+import qs.parts
 
 Rectangle {
     id: root
@@ -41,9 +42,9 @@ Rectangle {
                 opacity: out ? 1 : 0
                 scale: out ? 1 : 0.5
 
-                Behavior on width { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
-                Behavior on opacity { NumberAnimation { duration: 160 } }
-                Behavior on scale { NumberAnimation { duration: 220; easing.type: Easing.OutBack } }
+                Glide on width {}
+                Fade on opacity {}
+                Glide on scale { bounce: 0.25 }
 
                 Rectangle {
                     anchors.centerIn: parent
@@ -112,7 +113,7 @@ Rectangle {
                     joinStyle: ShapePath.RoundJoin
                     PathSvg { path: "M8 2L4 6L8 10" }
                 }
-                Behavior on rotation { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+                Glide on rotation {}
             }
             TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.open = !root.open }
         }

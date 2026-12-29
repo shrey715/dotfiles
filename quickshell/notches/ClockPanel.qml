@@ -56,7 +56,7 @@ Column {
                 width: parent?.width ?? 0
                 height: open ? 86 : 44
                 clip: true
-                Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                Glide on height {}
                 Item {
                     width: parent.width
                     height: 44

@@ -99,7 +99,7 @@ Item {
                     y: 62 - Math.cos(turn) * 59 - 2
                     width: 4; height: 4; radius: 2
                     color: root.wrong ? Theme.alert : root.busy ? Qt.alpha(Theme.ink, 1 - ((face.step - index + 36) % 36) / 40) : index < field.length * 3 ? Theme.ink : Qt.alpha(Theme.ink, 0.22)
-                    Behavior on color { ColorAnimation { duration: 90 } }
+                    Behavior on color { ColorAnimation { duration: Theme.t(90) } }
                 }
             }
             ClippingRectangle {
@@ -119,7 +119,7 @@ Item {
             radius: field.text ? 24 : 16
             color: Theme.raised
             border { width: 1.5; color: root.wrong ? Theme.alert : field.text ? Theme.ink : "transparent" }
-            Behavior on radius { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            Glide on radius {}
             Behavior on border.color { ColorAnimation { duration: Theme.fast } }
 
             TextInput {
@@ -181,7 +181,7 @@ Item {
                 radius: 19
                 clip: true
                 color: asking ? Theme.alert : over.hovered ? Theme.raised : Theme.card
-                Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                Glide on width {}
                 Behavior on color { ColorAnimation { duration: Theme.fast } }
                 Icon { anchors.centerIn: parent; path: key.modelData.icon; visible: !key.asking }
                 Label { id: words; anchors.centerIn: parent; visible: key.asking; text: key.modelData.name + "?"; size: 13; strong: true; color: Theme.ground }

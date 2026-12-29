@@ -37,7 +37,8 @@ PanelWindow {
     Item {
         anchors.fill: parent
         opacity: root.on ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 260; easing.type: Easing.InOutQuad; onRunningChanged: if (!running && !root.on) root.alive = false } }
+        Fade on opacity { come: 200; go: 120 }
+        onOpacityChanged: if (!root.on && !opacity) root.alive = false
         Rectangle { anchors.fill: parent; color: Theme.ground; opacity: 0.9 }
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onClicked: Ui.close() }
         Item {
@@ -59,7 +60,7 @@ PanelWindow {
             visible: shown
             anchors.centerIn: parent
             anchors.verticalCenterOffset: root.on ? 0 : 18
-            Behavior on anchors.verticalCenterOffset { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+            Glide on anchors.verticalCenterOffset { time: 0.26 }
             spacing: 18
             Repeater {
                 model: root.ways
@@ -75,8 +76,8 @@ PanelWindow {
                     color: on ? Theme.accent : Theme.card
                     scale: press.pressed ? 0.95 : 1
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
-                    Behavior on radius { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
-                    Behavior on scale { NumberAnimation { duration: 90 } }
+                    Glide on radius {}
+                    Glide on scale { time: 0.14 }
                     Column {
                         anchors.centerIn: parent
                         spacing: 14

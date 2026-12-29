@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell.Hyprland
 import qs
+import qs.parts
 import qs.services
 
 Rectangle {
@@ -37,8 +38,8 @@ Rectangle {
         height: 26
         radius: Theme.r(13)
         color: root.accent
-        Behavior on x { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
-        Behavior on width { NumberAnimation { duration: 170; easing.type: Easing.OutCubic } }
+        Glide on x {}
+        Glide on width {}
     }
 
     Row {
@@ -65,7 +66,7 @@ Rectangle {
                     opacity: space.modelData.focused || space.modelData.urgent || hover.hovered ? 1 : 0.6
                     font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
 
-                    Behavior on color { ColorAnimation { duration: 140 } }
+                    Behavior on color { ColorAnimation { duration: Theme.t(140) } }
                 }
                 HoverHandler { id: hover }
                 TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: space.modelData.activate() }

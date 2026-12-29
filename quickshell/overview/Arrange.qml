@@ -55,7 +55,7 @@ PanelWindow {
         focus: true
         Keys.onEscapePressed: Ui.close()
         opacity: root.on && root.ready ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 180 } }
+        Fade on opacity {}
         Rectangle { anchors.fill: parent; color: Theme.ground; opacity: 0.5 }
         MouseArea { anchors.fill: parent; onClicked: Ui.close() }
 

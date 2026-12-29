@@ -54,11 +54,10 @@ Item {
             width: spot.w * root.step - root.gap
             height: spot.h * root.step - root.gap
             z: drag.active || land.running ? 1 : 0
-            component Glide: NumberAnimation { duration: 300; easing.type: Easing.OutCubic }
-            Behavior on x { enabled: root.arranging && !tile.dropping; Glide {} }
-            Behavior on y { enabled: root.arranging && !tile.dropping; Glide {} }
-            Behavior on width { enabled: root.arranging; Glide {} }
-            Behavior on height { enabled: root.arranging; Glide {} }
+            Glide on x { enabled: root.arranging && !tile.dropping; time: 0.26 }
+            Glide on y { enabled: root.arranging && !tile.dropping; time: 0.26 }
+            Glide on width { enabled: root.arranging; time: 0.26 }
+            Glide on height { enabled: root.arranging; time: 0.26 }
 
             Tile {
                 id: tile
@@ -80,17 +79,17 @@ Item {
                 y: offY
                 ParallelAnimation {
                     id: land
-                    NumberAnimation { target: tile; property: "offX"; to: 0; duration: 260; easing.type: Easing.OutCubic }
-                    NumberAnimation { target: tile; property: "offY"; to: 0; duration: 260; easing.type: Easing.OutCubic }
+                    NumberAnimation { target: tile; property: "offX"; to: 0; duration: Theme.t(260); easing.type: Easing.OutCubic }
+                    NumberAnimation { target: tile; property: "offY"; to: 0; duration: Theme.t(260); easing.type: Easing.OutCubic }
                 }
                 scale: drag.active ? 1.03 : 1
-                Behavior on scale { NumberAnimation { duration: 140 } }
+                Glide on scale { time: 0.14 }
                 // One that is new comes in, and one that is taken away goes out.
                 Component.onCompleted: if (root.arranging && root.settled) enter.start()
-                ParallelAnimation { id: enter; NumberAnimation { target: tile; property: "opacity"; from: 0; to: 1; duration: 220 } NumberAnimation { target: tile; property: "scale"; from: 0.9; to: 1; duration: 260; easing.type: Easing.OutCubic } }
+                ParallelAnimation { id: enter; NumberAnimation { target: tile; property: "opacity"; from: 0; to: 1; duration: Theme.t(220) } NumberAnimation { target: tile; property: "scale"; from: 0.9; to: 1; duration: Theme.t(260); easing.type: Easing.OutCubic } }
                 SequentialAnimation {
                     id: leave
-                    ParallelAnimation { NumberAnimation { target: tile; property: "opacity"; to: 0; duration: 150 } NumberAnimation { target: tile; property: "scale"; to: 0.92; duration: 150; easing.type: Easing.InCubic } }
+                    ParallelAnimation { NumberAnimation { target: tile; property: "opacity"; to: 0; duration: Theme.t(150) } NumberAnimation { target: tile; property: "scale"; to: 0.92; duration: Theme.t(150); easing.type: Easing.InCubic } }
                     ScriptAction { script: Tiles.drop(place.kind) }
                 }
                 DragHandler {
@@ -125,9 +124,9 @@ Item {
                     width: 28; height: 28; radius: 14
                     opacity: root.arranging && !drag.active ? 1 : 0
                     visible: opacity > 0
-                    Behavior on opacity { NumberAnimation { duration: 120 } }
-                    Behavior on x { enabled: root.arranging; Glide {} }
-                    Behavior on y { enabled: root.arranging; Glide {} }
+                    Fade on opacity {}
+                    Glide on x { enabled: root.arranging; time: 0.26 }
+                    Glide on y { enabled: root.arranging; time: 0.26 }
                     Icon { id: sign; anchors.centerIn: parent; color: Theme.ground }
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: parent.tapped() }

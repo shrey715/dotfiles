@@ -26,7 +26,7 @@ Column {
             radius: Theme.round
             color: Theme.card; border { width: Theme.hair; color: Theme.line }
             clip: true
-            Behavior on height { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+            Glide on height {}
 
             Column {
                 id: inner

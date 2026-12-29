@@ -26,8 +26,8 @@ Rectangle {
         height: 32
         radius: Theme.r(16)
         color: Theme.accent
-        Behavior on a { NumberAnimation { duration: thumb.ahead ? 300 : 160; easing.type: Easing.OutCubic } }
-        Behavior on b { NumberAnimation { duration: thumb.ahead ? 160 : 300; easing.type: Easing.OutCubic } }
+        Glide on a { time: thumb.ahead ? 0.28 : 0.18 }
+        Glide on b { time: thumb.ahead ? 0.18 : 0.28 }
     }
     Repeater {
         model: root.names

@@ -17,7 +17,7 @@ Item {
     Item {
         width: parent.width
         y: -(Lyrics.at - 1) * root.line
-        Behavior on y { NumberAnimation { duration: 420; easing.type: Easing.OutCubic } }
+        Glide on y { time: 0.26 }
         Repeater {
             model: Lyrics.lines
             Loader {
@@ -35,7 +35,7 @@ Item {
                     color: root.color
                     strong: parent.index === Lyrics.at
                     opacity: parent.index === Lyrics.at ? 1 : 0.4
-                    Behavior on opacity { NumberAnimation { duration: 300 } }
+                    Fade on opacity { come: 300 }
                 }
             }
         }

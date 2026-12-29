@@ -137,9 +137,9 @@ Item {
 
     width: browsing ? 920 : 600
     height: browsing ? 646 : 66 + Math.min(most, list.count) * tall + (list.count ? 14 : 0)
-    Behavior on width { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    Glide on width { time: 0.16 }
     implicitHeight: height
-    Behavior on height { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+    Glide on height { time: 0.16 }
 
     TextInput {
         id: input
@@ -192,7 +192,7 @@ Item {
         active: root.browsing || opacity > 0
         opacity: root.browsing ? 1 : 0
         enabled: root.browsing
-        Behavior on opacity { NumberAnimation { duration: 120 } }
+        Fade on opacity {}
         sourceComponent: AppGrid { recent: root.latest; onOpened: entry => root.launch(entry) }
     }
 
@@ -206,12 +206,8 @@ Item {
         clip: true
         model: ScriptModel { values: root.results; objectProp: "key" }
         keyNavigationWraps: true
-        highlightMoveDuration: 130
+        highlightMoveDuration: 0
         highlight: Rectangle { radius: Theme.r(18); color: Theme.raised }
-        add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 140 } }
-        remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 80 } }
-        move: Transition { NumberAnimation { property: "y"; duration: 180; easing.type: Easing.OutCubic } }
-        displaced: Transition { NumberAnimation { property: "y"; duration: 180; easing.type: Easing.OutCubic } NumberAnimation { property: "opacity"; to: 1; duration: 80 } }
 
         delegate: Item {
             id: item

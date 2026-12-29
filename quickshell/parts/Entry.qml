@@ -20,7 +20,7 @@ Rectangle {
     radius: Theme.round
     clip: true
     color: hover.hovered && !dim ? Qt.lighter(Theme.card, 1.35) : Theme.card
-    Behavior on height { NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+    Glide on height {}
     Behavior on color { ColorAnimation { duration: Theme.fast } }
 
     HoverHandler { id: hover }
@@ -39,5 +39,5 @@ Rectangle {
         }
     }
     Row { id: side; anchors { right: parent.right; rightMargin: 14 } height: 56; spacing: 6 }
-    Item { id: more; x: 14; y: 56; width: parent.width - 28; height: childrenRect.height; opacity: root.open ? 1 : 0; visible: opacity > 0; Behavior on opacity { NumberAnimation { duration: 200 } } }
+    Item { id: more; x: 14; y: 56; width: parent.width - 28; height: childrenRect.height; opacity: root.open ? 1 : 0; visible: opacity > 0; Fade on opacity { come: 200 } }
 }

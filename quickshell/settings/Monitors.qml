@@ -48,8 +48,8 @@ Column {
                     radius: Theme.r(14)
                     color: on ? Theme.accent : Theme.raised
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
-                    Behavior on x { enabled: !drag.active; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
-                    Behavior on y { enabled: !drag.active; NumberAnimation { duration: 240; easing.type: Easing.OutCubic } }
+                    Glide on x { enabled: !drag.active }
+                    Glide on y { enabled: !drag.active }
                     Column {
                         anchors.centerIn: parent
                         width: parent.width - 16

@@ -56,7 +56,7 @@ Column {
                 color: hover.hovered && row.modelData.enabled ? Theme.raised : "transparent"
                 scale: press.pressed ? 0.97 : 1
                 Behavior on color { ColorAnimation { duration: Theme.fast } }
-                Behavior on scale { NumberAnimation { duration: 90 } }
+                Glide on scale { time: 0.14 }
 
                 IconImage { x: 12; anchors.verticalCenter: parent.verticalCenter; visible: row.modelData.icon !== ""; implicitSize: 17; source: row.modelData.icon }
                 Label { x: row.modelData.icon ? 42 : 14; width: parent.width - x - 40; anchors.verticalCenter: parent.verticalCenter; text: row.modelData.text.replace(/_(?=\S)/, "") }

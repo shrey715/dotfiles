@@ -61,12 +61,11 @@ PanelWindow {
         readonly property bool big: root.open === "window"
         x: Theme.edge
         y: !big && root.rests(left) && (root.tucked || !Prefs.sides.left.length) ? -Theme.bar - 6 : 0
-        Behavior on y { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
+        Glide on y { time: 0.26 }
         bodyWidth: big ? (view?.width ?? 300) + Theme.pad * 2 : start.width + 14
         bodyHeight: big ? (view?.height ?? 200) + Theme.bar + Theme.pad : Theme.bar
         corner: big ? 28 : 16
         glass: big ? 1 : Prefs.now.barGlass
-        quick: !big && height < Theme.bar + 2
 
         Row { id: start; x: 5; height: Theme.bar; spacing: 3; Repeater { model: Prefs.sides.left; BarPiece { required property string modelData; kind: modelData; monitor: root.monitor } } }
         View { id: windowMenu; x: Theme.pad; y: Theme.bar; shown: root.open === "window"; sourceComponent: WindowMenu {} }
@@ -86,7 +85,7 @@ PanelWindow {
         readonly property int around: ["hub", "keys", "clockMenu"].includes(now) ? Theme.pad : 0
         anchors.horizontalCenter: parent.horizontalCenter
         y: now === "clock" && root.rests(middle) && (root.tucked || !Prefs.sides.middle.length && !Record.on) ? -Theme.bar - 6 : 0
-        Behavior on y { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
+        Glide on y { time: 0.26 }
         bodyWidth: now === "clock" ? clock.width + 28 : (view?.width ?? 300) + around * 2
         bodyHeight: now === "clock" ? Theme.bar : (view?.height ?? Theme.bar) + around * 2
         glass: now === "clock" ? Prefs.now.barGlass : 1
@@ -101,7 +100,7 @@ PanelWindow {
             height: Theme.bar
             spacing: 3
             opacity: middle.now === "clock" ? 1 : 0
-            Behavior on opacity { id: tick; SequentialAnimation { PauseAnimation { duration: tick.targetValue ? 100 : 0 } NumberAnimation { duration: tick.targetValue ? Theme.fast : 80 } } }
+            Fade on opacity { wait: 70; come: 140; go: 70 }
             // While a video is made there is a way to end it, whatever you put in the bar.
             BarPiece { kind: "record"; monitor: root.monitor; visible: Record.on && ![...Prefs.sides.left, ...Prefs.sides.middle, ...Prefs.sides.right].includes("record") }
             Repeater { model: Prefs.sides.middle; BarPiece { required property string modelData; kind: modelData; monitor: root.monitor; sits: middle.now === "clock" } }
@@ -194,12 +193,11 @@ PanelWindow {
         readonly property Item view: ({ control, statusMenu, tray: trayMenu })[root.open]?.item ?? null
         anchors { right: parent.right; rightMargin: Theme.edge }
         y: !big && root.rests(right) && (root.tucked || !Prefs.sides.right.length) ? -Theme.bar - 6 : 0
-        Behavior on y { NumberAnimation { duration: 320; easing.type: Easing.OutQuint } }
+        Glide on y { time: 0.26 }
         bodyWidth: big ? Math.max(view?.width ?? 0, 272) + Theme.pad * 2 : status.width + 20
         bodyHeight: big ? (view?.implicitHeight ?? 200) + Theme.bar + Theme.pad : Theme.bar
         corner: big ? 28 : 16
         glass: big ? 1 : Prefs.now.barGlass
-        quick: !big && height < Theme.bar + 2
 
         MouseArea {
             width: parent.width

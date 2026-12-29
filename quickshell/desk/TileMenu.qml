@@ -72,12 +72,12 @@ Item {
                         radius: width / 2
                         color: one.modelData.color ?? "transparent"
                         border { width: 1; color: Qt.alpha(Theme.ink, 0.28) }
-                        Behavior on width { NumberAnimation { duration: 160; easing.type: Easing.OutCubic } }
+                        Glide on width {}
                         // Half and half goes by what is behind it, and a line through it is nothing at all.
                         Rectangle { visible: one.modelData.half ?? false; x: 1; y: 1; width: parent.width / 2 - 1; height: parent.height - 2; topLeftRadius: height / 2; bottomLeftRadius: height / 2; color: Theme.pale }
                         Rectangle { visible: one.modelData.none ?? false; anchors.centerIn: parent; width: parent.width - 6; height: 1.5; rotation: -45; color: Theme.soft }
                     }
-                    Rectangle { anchors.fill: parent; radius: 14; color: "transparent"; border { width: 2; color: Theme.ink } opacity: one.on ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.fast } } }
+                    Rectangle { anchors.fill: parent; radius: 14; color: "transparent"; border { width: 2; color: Theme.ink } opacity: one.on ? 1 : 0; Fade on opacity {} }
                     HoverHandler { cursorShape: Qt.PointingHandCursor }
                     TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: colors.chosen(one.modelData.value) }
                 }
@@ -98,8 +98,8 @@ Item {
         enabled: root.on
         scale: root.on ? 1 : 0.97
         transformOrigin: Item.TopLeft
-        Behavior on opacity { NumberAnimation { duration: 130 } }
-        Behavior on scale { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Fade on opacity {}
+        Glide on scale {}
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons }
 
         Column {

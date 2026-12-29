@@ -118,9 +118,9 @@ FloatingWindow {
                             y: parent.height - 41
                             width: parent.width
                             height: 40
-                            Rectangle { anchors.fill: parent; radius: Theme.r(14); color: tab.on ? Theme.accent : Theme.raised; opacity: tab.on || hover.hovered ? 1 : 0; Behavior on opacity { NumberAnimation { duration: Theme.fast } } Behavior on color { ColorAnimation { duration: 160 } } }
+                            Rectangle { anchors.fill: parent; radius: Theme.r(14); color: tab.on ? Theme.accent : Theme.raised; opacity: tab.on || hover.hovered ? 1 : 0; Fade on opacity {} Behavior on color { ColorAnimation { duration: Theme.t(160) } } }
                             Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; path: tab.modelData.icon; size: 17; color: name.color }
-                            Label { id: name; x: 42; anchors.verticalCenter: parent.verticalCenter; text: tab.modelData.name; strong: true; color: tab.on ? Theme.ground : Theme.ink; Behavior on color { ColorAnimation { duration: 160 } } }
+                            Label { id: name; x: 42; anchors.verticalCenter: parent.verticalCenter; text: tab.modelData.name; strong: true; color: tab.on ? Theme.ground : Theme.ink; Behavior on color { ColorAnimation { duration: Theme.t(160) } } }
                             Rectangle { visible: Prefs.changed(tab.modelData.keys); anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } width: 6; height: 6; radius: 3; color: Theme.second }
                             HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
                             TapHandler { onTapped: Prefs.part = tab.modelData.name }
@@ -151,8 +151,8 @@ FloatingWindow {
             onLoaded: { item.width = Qt.binding(() => page.width); view.contentY = 0; arrive.restart(); }
             ParallelAnimation {
                 id: arrive
-                NumberAnimation { target: page; property: "off"; from: 16; to: 0; duration: 300; easing.type: Easing.OutCubic }
-                NumberAnimation { target: page; property: "opacity"; from: 0; to: 1; duration: 220 }
+                NumberAnimation { target: page; property: "off"; from: 16; to: 0; duration: Theme.t(300); easing.type: Easing.OutCubic }
+                NumberAnimation { target: page; property: "opacity"; from: 0; to: 1; duration: Theme.t(220) }
             }
         }
         Pick {

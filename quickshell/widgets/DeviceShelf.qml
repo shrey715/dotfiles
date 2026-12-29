@@ -5,6 +5,7 @@ import QtQuick.Shapes
 import Quickshell
 import Quickshell.Bluetooth
 import qs
+import qs.parts
 
 Rectangle {
     id: root
@@ -44,8 +45,8 @@ Rectangle {
     Grid {
         id: shelf
         columns: 3
-        move: Transition { NumberAnimation { properties: "x,y"; duration: 300; easing.type: Easing.OutCubic } }
-        add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 240 } }
+        move: Transition { NumberAnimation { properties: "x,y"; duration: Theme.t(300); easing.type: Easing.OutCubic } }
+        add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.t(240) } }
         x: 12
         y: 12
         spacing: 8
@@ -66,8 +67,8 @@ Rectangle {
                 color: on ? root.accent : Qt.alpha(root.ink, hover.hovered ? 0.14 : 0.08)
                 scale: press.pressed ? 0.96 : 1
 
-                Behavior on color { ColorAnimation { duration: 200 } }
-                Behavior on scale { NumberAnimation { duration: 100 } }
+                Behavior on color { ColorAnimation { duration: Theme.t(200) } }
+                Glide on scale { time: 0.14 }
 
                 Shape {
                     x: 14

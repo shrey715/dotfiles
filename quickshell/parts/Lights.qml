@@ -18,12 +18,12 @@ Item {
     onWayChanged: { if (way) last = way; step = 0; }
     opacity: way ? 1 : 0
     visible: opacity > 0
-    Behavior on opacity { NumberAnimation { duration: 260 } }
+    Fade on opacity { come: 260 }
     Timer { interval: root.last === "ring" ? 110 : 60; repeat: true; running: root.visible && ["ring", "alert"].includes(root.last); onTriggered: root.step++ }
     property real shown: 0
     onValueChanged: shown = value
     Component.onCompleted: shown = value
-    Behavior on shown { NumberAnimation { duration: 900; easing.type: Easing.OutCubic } }
+    Behavior on shown { NumberAnimation { duration: Theme.t(900); easing.type: Easing.OutCubic } }
 
     // The way along the notch: down the left side, along the bottom and up the right side
     readonly property real r: Math.min(corner, height / 2) + gap
@@ -57,7 +57,7 @@ Item {
             radius: root.dot / 2
             color: root.last === "ring" || root.last === "alert" ? Theme.second : out === lit ? Theme.second : Theme.ink
             opacity: on ? 1 : 0.14
-            Behavior on opacity { NumberAnimation { duration: 120 } }
+            Fade on opacity {}
         }
     }
 }

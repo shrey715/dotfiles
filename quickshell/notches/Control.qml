@@ -28,8 +28,8 @@ Item {
         opacity: Ui.page ? 0 : 1
         visible: opacity > 0
         x: Ui.page ? -40 : 0
-        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.InOutQuad } }
-        Behavior on x { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+        Fade on opacity { come: 200 }
+        Glide on x { time: 0.26 }
 
         Grid {
             columns: 2
@@ -136,8 +136,8 @@ Item {
         opacity: Ui.page ? 1 : 0
         visible: opacity > 0
         x: Ui.page ? 0 : 40
-        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.InOutQuad } }
-        Behavior on x { NumberAnimation { duration: 320; easing.type: Easing.OutCubic } }
+        Fade on opacity { come: 200 }
+        Glide on x { time: 0.26 }
         property string page: ""      // the last one, which stays while it slides out
         Component.onCompleted: page = Ui.page
         Connections { target: Ui; function onPageChanged(): void { if (Ui.page) sub.page = Ui.page; } }
@@ -160,8 +160,8 @@ Item {
                 onLoaded: arrive.restart()
                 ParallelAnimation {
                     id: arrive
-                    NumberAnimation { target: view; property: "y"; from: 14; to: 0; duration: 300; easing.type: Easing.OutCubic }
-                    NumberAnimation { target: view; property: "opacity"; from: 0; to: 1; duration: 240 }
+                    NumberAnimation { target: view; property: "y"; from: 14; to: 0; duration: Theme.t(300); easing.type: Easing.OutCubic }
+                    NumberAnimation { target: view; property: "opacity"; from: 0; to: 1; duration: Theme.t(240) }
                 }
             }
         }

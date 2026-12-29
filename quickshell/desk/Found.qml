@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
+import qs.parts
 import qs.services
 
 // A large pointer in place of the real one while you shake it, so you can find it. hypr/shake.lua notices that.
@@ -41,6 +42,6 @@ PanelWindow {
         transform: Scale { origin.x: root.arrow?.x ?? 0; origin.y: root.arrow?.y ?? 0; xScale: image.grow; yScale: image.grow }
         readonly property real real: Prefs.now.cursorSize / 96
         property real grow: root.shaken ? 1 : real
-        Behavior on grow { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        Glide on grow {}
     }
 }

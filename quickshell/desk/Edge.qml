@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs
+import qs.parts
 
 // Where a window you drag to an edge would go, and the strip of ways to divide the screen. hypr/edges.lua says so: while
 // you drag, the pointer belongs to Hyprland, so it also knows which part you are over.
@@ -47,11 +48,11 @@ PanelWindow {
         color: Qt.alpha(Theme.ink, 0.13)
         border { width: 2; color: Theme.second }
         opacity: root.on ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 130 } }
-        Behavior on x { enabled: ghost.opacity > 0; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-        Behavior on y { enabled: ghost.opacity > 0; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-        Behavior on width { enabled: ghost.opacity > 0; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
-        Behavior on height { enabled: ghost.opacity > 0; NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
+        Fade on opacity {}
+        Glide on x { enabled: ghost.opacity > 0 }
+        Glide on y { enabled: ghost.opacity > 0 }
+        Glide on width { enabled: ghost.opacity > 0 }
+        Glide on height { enabled: ghost.opacity > 0 }
     }
     Rectangle {
         id: ways
@@ -63,8 +64,8 @@ PanelWindow {
         color: Theme.ground
         border { width: 1; color: Theme.raised }
         opacity: root.parting ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 150 } }
-        Behavior on y { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+        Fade on opacity {}
+        Glide on y {}
         Repeater {
             model: root.cells
             Rectangle {

@@ -46,6 +46,6 @@ Item {
     // The old one goes before the new one comes.
     Item { id: fade; opacity: 1 }
     Connections { target: Quotes; function onAtChanged(): void { appear.restart(); } }
-    NumberAnimation { id: appear; target: fade; property: "opacity"; from: 0; to: 1; duration: 420; easing.type: Easing.OutCubic }
+    NumberAnimation { id: appear; target: fade; property: "opacity"; from: 0; to: 1; duration: Theme.t(420); easing.type: Easing.OutCubic }
     Press { onClicked: if (Quotes.keyed) Quotes.next(true); else Prefs.visit("Widgets") }
 }

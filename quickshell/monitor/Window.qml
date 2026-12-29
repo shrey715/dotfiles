@@ -79,9 +79,9 @@ FloatingWindow {
         boundsBehavior: Flickable.StopAtBounds
         HoverHandler { id: over; onHoveredChanged: if (!hovered) root.sort(true) }
         model: ScriptModel { values: root.order }
-        move: Transition { NumberAnimation { property: "y"; duration: 260; easing.type: Easing.OutCubic } }
-        displaced: Transition { NumberAnimation { property: "y"; duration: 260; easing.type: Easing.OutCubic } }
-        remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 140 } }
+        move: Transition { NumberAnimation { property: "y"; duration: Theme.t(260); easing.type: Easing.OutCubic } }
+        displaced: Transition { NumberAnimation { property: "y"; duration: Theme.t(260); easing.type: Easing.OutCubic } }
+        remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.t(140) } }
         delegate: Rectangle {
             id: row
             required property string modelData
@@ -96,7 +96,7 @@ FloatingWindow {
             radius: Theme.r(16)
             clip: true
             color: open ? Theme.card : hover.hovered ? Theme.card : "transparent"
-            Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            Glide on height {}
             Item {
                 width: parent.width
                 height: 46

@@ -36,9 +36,9 @@ Item {
     // Another one while this is showing: the words change by fading.
     SequentialAnimation {
         id: swap
-        NumberAnimation { target: root; property: "opacity"; to: 0; duration: 110; easing.type: Easing.InQuad }
+        NumberAnimation { target: root; property: "opacity"; to: 0; duration: Theme.t(110); easing.type: Easing.InQuad }
         ScriptAction { script: if (root.it) root.remember() }
-        NumberAnimation { target: root; property: "opacity"; to: 1; duration: 220; easing.type: Easing.OutQuad }
+        NumberAnimation { target: root; property: "opacity"; to: 1; duration: Theme.t(220); easing.type: Easing.OutQuad }
     }
     Connections { target: root.it; function onSummaryChanged(): void { root.remember(); } function onBodyChanged(): void { root.remember(); } }
 
@@ -91,7 +91,7 @@ Item {
                     color: over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
                     scale: press.pressed ? 0.95 : 1
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
-                    Behavior on scale { NumberAnimation { duration: 90 } }
+                    Glide on scale { time: 0.14 }
                     Label { id: name; anchors.centerIn: parent; width: Math.min(implicitWidth, 110); text: button.modelData; size: 12; strong: true }
                     HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                     TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.choose(button.modelData) }

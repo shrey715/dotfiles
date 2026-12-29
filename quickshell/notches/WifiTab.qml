@@ -56,15 +56,15 @@ Column {
         width: parent.width
         height: Networking.wifiEnabled ? Math.min(root.code.length ? 560 : 334, contentHeight) : 0
         visible: height > 0
-        Behavior on height { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+        Glide on height { time: 0.26 }
         clip: true
         spacing: 2
         boundsBehavior: Flickable.StopAtBounds
         model: ScriptModel { values: root.networks }
-        add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 220 } }
-        remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 160 } }
-        move: Transition { NumberAnimation { property: "y"; duration: 300; easing.type: Easing.OutCubic } }
-        displaced: Transition { NumberAnimation { property: "y"; duration: 300; easing.type: Easing.OutCubic } NumberAnimation { property: "opacity"; to: 1; duration: 120 } }
+        add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.t(220) } }
+        remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.t(160) } }
+        move: Transition { NumberAnimation { property: "y"; duration: Theme.t(300); easing.type: Easing.OutCubic } }
+        displaced: Transition { NumberAnimation { property: "y"; duration: Theme.t(300); easing.type: Easing.OutCubic } NumberAnimation { property: "opacity"; to: 1; duration: Theme.t(120) } }
 
         delegate: Rectangle {
             id: row
@@ -78,7 +78,7 @@ Column {
             radius: Theme.r(16)
             clip: true
             color: modelData.connected ? Theme.raised : hover.hovered || typing || wide ? Theme.card : "transparent"
-            Behavior on height { NumberAnimation { duration: 220; easing.type: Easing.OutCubic } }
+            Glide on height {}
             Behavior on color { ColorAnimation { duration: Theme.fast } }
             Connections { target: row.modelData; function onConnectionFailed(): void { root.failed = row.modelData; if (row.locked) root.asking = row.modelData; } }
 

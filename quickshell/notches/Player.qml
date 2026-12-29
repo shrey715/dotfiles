@@ -20,7 +20,7 @@ Item {
         height: 68
         radius: Media.playing ? 16 : 34
         color: Theme.raised
-        Behavior on radius { NumberAnimation { duration: 260; easing.type: Easing.OutCubic } }
+        Glide on radius { time: 0.26 }
         Icon { anchors.centerIn: parent; path: Icons.note; size: 26; color: Theme.accent }
         Image { anchors.fill: parent; source: Media.cover; fillMode: Image.PreserveAspectCrop; asynchronous: true; sourceSize: Qt.size(136, 136) }
     }

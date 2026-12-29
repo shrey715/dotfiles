@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import qs.parts
 import qs.services
 
 // The wallpaper over everything, to take a color from it.
@@ -17,6 +18,6 @@ PanelWindow {
         fillMode: Image.PreserveAspectCrop
         asynchronous: true
         opacity: status === Image.Ready ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: 180 } }
+        Fade on opacity {}
     }
 }

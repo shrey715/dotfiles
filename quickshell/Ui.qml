@@ -10,6 +10,7 @@ Singleton {
     id: root
 
     property string open: ""      // overview, hub, launcher, control, leave
+    property bool keyed: false    // with the keyboard. Who does that knows what comes, so it is there at once
     property int way: 0           // which way to leave is chosen first
     property int tab: 0           // inside the network page
     property int side: 0          // of the hub: the calendar or the clocks
@@ -38,9 +39,12 @@ Singleton {
         if (open === name && screen === where) return close();
         page = "";
         screen = where;
+        keyed = pressed;
         open = name;
         toast = null;
     }
+    property bool pressed: false
+    function press(name: string): void { pressed = true; toggle(name, ""); pressed = false; }
     // Something new lies in the layer of the widgets, and they have to come to the front of it again.
     signal under()
     // The wallpapers, or with 1 the presets
@@ -48,14 +52,24 @@ Singleton {
     function browse(what: int): void { shelf = what; open = ""; toggle("walls", ""); }
     // The overview of all workspaces, or with "windows" of the one you are on. Asking for the other one goes there.
     function survey(what: string, on: string): void {
-        if (open !== "overview" || screen !== (on || here) || page === what) toggle("overview", on);
-        if (open === "overview") page = what;
+        const where = on || here;
+        if (open === "overview" && screen === where) { if (page === what) close(); else page = what; return; }
+        page = what;
+        screen = where;
+        keyed = pressed;
+        toast = null;
+        open = "overview";
     }
+    // While your fingers pull it (services/Swipe.qml): how far it is open, from 0 to 1. Without them this is -1.
+    property real pull: -1
+    property bool pulling: false
+    signal released(speed: real)
     function leave(first: int, on: string): void { way = first; toggle("leave", on); }
     // Straight to a page of the control panel. The page is known before the panel is made, so only that is seen.
     function visit(name: string, on: string): void {
         page = name;
         screen = on || here;
+        keyed = false;
         open = "control";
         toast = null;
     }

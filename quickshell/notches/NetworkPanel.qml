@@ -70,7 +70,7 @@ Column {
         property bool ahead: true
         width: parent.width
         height: view.item?.height ?? 0
-        Behavior on height { NumberAnimation { duration: 280; easing.type: Easing.OutCubic } }
+        Glide on height { time: 0.26 }
         Loader {
             id: view
             width: parent.width
@@ -78,8 +78,8 @@ Column {
             onLoaded: arrive.restart()
             ParallelAnimation {
                 id: arrive
-                NumberAnimation { target: view; property: "x"; from: body.ahead ? 36 : -36; to: 0; duration: 280; easing.type: Easing.OutCubic }
-                NumberAnimation { target: view; property: "opacity"; from: 0; to: 1; duration: 240 }
+                NumberAnimation { target: view; property: "x"; from: body.ahead ? 36 : -36; to: 0; duration: Theme.t(280); easing.type: Easing.OutCubic }
+                NumberAnimation { target: view; property: "opacity"; from: 0; to: 1; duration: Theme.t(240) }
             }
         }
     }

@@ -219,7 +219,7 @@ PanelWindow {
                     width: 40; height: 40; radius: Theme.r(on ? 20 : 13)
                     color: on ? Theme.accent : over.hovered ? Theme.raised : "transparent"
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
-                    Behavior on radius { NumberAnimation { duration: 180 } }
+                    Glide on radius {}
                     Icon { anchors.centerIn: parent; path: one.modelData[1]; size: 19; color: one.on ? Theme.ground : Theme.ink }
                     HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: { root.write(); root.tool = one.modelData[0]; } }

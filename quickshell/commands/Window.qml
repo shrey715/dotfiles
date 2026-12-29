@@ -72,9 +72,9 @@ FloatingWindow {
             spacing: 4
             boundsBehavior: Flickable.StopAtBounds
             model: ScriptModel { values: root.found; objectProp: "name" }
-            add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: 200 } }
-            remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: 140 } }
-            displaced: Transition { NumberAnimation { property: "y"; duration: 240; easing.type: Easing.OutCubic } NumberAnimation { property: "opacity"; to: 1; duration: 100 } }
+            add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.t(200) } }
+            remove: Transition { NumberAnimation { property: "opacity"; to: 0; duration: Theme.t(140) } }
+            displaced: Transition { NumberAnimation { property: "y"; duration: Theme.t(240); easing.type: Easing.OutCubic } NumberAnimation { property: "opacity"; to: 1; duration: Theme.t(100) } }
 
             delegate: Rectangle {
                 id: row
@@ -183,7 +183,7 @@ FloatingWindow {
                         radius: Theme.r(on ? 19 : 13)
                         color: on ? Theme.accent : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
                         Behavior on color { ColorAnimation { duration: Theme.fast } }
-                        Behavior on radius { NumberAnimation { duration: 200 } }
+                        Glide on radius {}
                         Label { id: label; anchors.centerIn: parent; text: way.modelData.text; size: 13; strong: true; color: way.on ? Theme.ground : Theme.ink }
                         HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: root.quiet = way.modelData.quiet }
@@ -205,7 +205,7 @@ FloatingWindow {
             radius: Theme.r(20)
             color: bad ? Theme.alert : main ? Theme.ink : on.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
             Behavior on color { ColorAnimation { duration: Theme.fast } }
-            Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+            Glide on width {}
             Label { id: said; anchors.centerIn: parent; text: does.text; strong: true; color: does.bad || does.main ? Theme.ground : Theme.ink }
             HoverHandler { id: on; cursorShape: Qt.PointingHandCursor }
             TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: does.tapped() }

@@ -12,7 +12,6 @@ Item {
     property real corner: 16
     property bool below: false          // hangs from the bottom edge instead
     property real glass: 1              // less than 1 lets the wallpaper through
-    property bool quick: false          // for small changes, such as a longer window name
     default property alias content: inside.data
 
     readonly property real ear: Theme.ear
@@ -21,22 +20,11 @@ Item {
     height: bodyHeight
 
     // A panel that closes is empty before it shrinks, so nothing sticks out of its corners.
-    Behavior on width {
-        id: broad
-        SequentialAnimation {
-            PauseAnimation { duration: broad.targetValue < root.width - 40 && root.height > Theme.bar + 40 ? 80 : 0 }
-            NumberAnimation { duration: root.quick ? 220 : Theme.slow; easing.type: Easing.OutQuint }
-        }
-    }
-    Behavior on height {
-        id: tall
-        SequentialAnimation {
-            PauseAnimation { duration: tall.targetValue < root.height - 40 ? 80 : 0 }
-            NumberAnimation { duration: root.quick ? 220 : Theme.slow; easing.type: Easing.OutQuint }
-        }
-    }
-    Behavior on glass { NumberAnimation { duration: 240 } }
-    Behavior on corner { NumberAnimation { duration: Theme.slow; easing.type: Easing.OutQuint } }
+    readonly property real pace: Ui.keyed ? 0.14 : 0.25
+    Glide on width { time: root.pace; shrink: Math.min(root.pace, 0.2); wait: root.height > Theme.bar + 40 ? 45 : 0 }
+    Glide on height { time: root.pace; shrink: Math.min(root.pace, 0.2); wait: root.height > Theme.bar + 40 ? 45 : 0 }
+    Fade on glass { come: 200; go: 200 }
+    Glide on corner { time: root.pace }
 
     Shape {
         width: root.width
