@@ -127,7 +127,35 @@ Loader {
             MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton; cursorShape: Qt.PointingHandCursor; onClicked: Ui.toggle("window", root.monitor) }
         }
     }
-    Component { id: bars; Item { readonly property bool wanted: Media.playing; width: 38; height: Theme.bar; Spectre { x: 4; anchors.verticalCenter: parent.verticalCenter; watching: Media.playing && root.sits; columns: 10; rows: 6; pitch: 3; dot: 2; unlit: 0.12 } Hall {} } }
+    Component {
+        id: bars
+        Item {
+            readonly property bool wanted: Media.playing || Media.fresh
+            width: keys.x + keys.width + 6
+            height: Theme.bar
+            Spectre { x: 4; anchors.verticalCenter: parent.verticalCenter; watching: Media.playing && root.sits; columns: 10; rows: 6; pitch: 3; dot: 2; unlit: 0.12 }
+            Hall {}
+            component Key: MouseArea {
+                id: key
+                property alias path: sign.path
+                width: 26
+                height: Theme.bar
+                hoverEnabled: true
+                cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
+                Rectangle { anchors.centerIn: parent; width: 26; height: 26; radius: Theme.r(10); color: key.containsMouse && key.enabled ? Theme.raised : "transparent"; scale: key.pressed ? 0.9 : 1; Behavior on color { ColorAnimation { duration: Theme.fast } } Glide on scale { time: 0.14 } }
+                Icon { id: sign; anchors.centerIn: parent; size: 14; filled: true; color: Theme.ink; opacity: key.enabled ? 1 : 0.35 }
+            }
+            Row {
+                id: keys
+                x: 40
+                Key { path: Icons.previous; enabled: Media.player?.canGoPrevious ?? false; onClicked: Media.player.previous() }
+                Key { path: Media.playing ? Icons.pause : Icons.play; enabled: Media.player?.canTogglePlaying ?? false; onClicked: Media.player.togglePlaying() }
+                Key { path: Icons.next; enabled: Media.player?.canGoNext ?? false; onClicked: Media.player.next() }
+                HoverHandler { onHoveredChanged: Media.held = hovered }
+                Component.onDestruction: Media.held = false
+            }
+        }
+    }
     Component { id: day; Item { width: words.implicitWidth + 8; height: Theme.bar; SystemClock { id: date; precision: SystemClock.Minutes } Label { id: words; x: 4; height: Theme.bar; verticalAlignment: Text.AlignVCenter; text: Qt.formatDateTime(date.date, Prefs.now.barDate || "ddd d"); size: 15; color: Theme.soft } Hall {} } }
     Component {
         id: time
