@@ -263,8 +263,36 @@ hl.on("config.reloaded", function() watch(hl.get_active_window()) end)
 
 -- Out of the way until the dock or Alt + Tab brings it back. Hyprland can't minimize, so this is a hidden workspace.
 local away = "special:minimized"
+-- The shell shows it on the way into its icon in the dock, and out again (quickshell/desk/Flight.qml). The window itself
+-- waits until its picture is there, but not for long: without the shell it just goes.
+local flying = {}
+local function moves() return (animation_options or {}).pace ~= 0 end
+local function fly(way, window)
+    local x, y = xy(window.at)
+    local w, h = xy(window.size)
+    hl.dispatch(hl.dsp.event(string.format("fly %s %s %.0f %.0f %.0f %.0f", way, window.address, x, y, w, h)))
+end
+-- While it carries this tag it can't be seen (rules.lua). Without an animation, or it would fade.
+local function hide(address, on)
+    local window = hl.get_window("address:" .. address)
+    if not window then return end
+    local function still(value) hl.dispatch(hl.dsp.window.set_prop({ prop = "no_anim", value = value, window = by(window) })) end
+    if on then still("1") end
+    tag(window, "flying", on)
+    if not on then hl.timer(function() if hl.get_window("address:" .. address) then still("unset") end end, { timeout = 60, type = "oneshot" }) end
+end
 function M.minimize(address)
     local window = address and hl.get_window("address:" .. address) or hl.get_active_window()
+    if not window or flying[window.address] then return end
+    if not moves() or not window.workspace or not window.workspace.active then return M.away(window.address) end
+    local id = window.address
+    flying[id] = true
+    fly("out", window)
+    hl.timer(function() if flying[id] then M.away(id) end end, { timeout = 180, type = "oneshot" })
+end
+function M.away(address)
+    flying[address] = nil
+    local window = hl.get_window("address:" .. address)
     if not window then return end
     -- One that is pinned is on every workspace, whatever it is moved to. Its tag stays, so it is pinned again later.
     if window.pinned then hl.dispatch(hl.dsp.window.pin({ action = "disable", window = by(window) })) end
@@ -274,10 +302,22 @@ function M.back(address, space)
     space = space or hl.get_active_workspace()
     if not space then return end
     local at = "address:" .. address
+    if moves() then hide(address, true) end
     hl.dispatch(hl.dsp.window.move({ workspace = space.id, window = at }))
     local window = hl.get_window(at)
     if window and tagged(window, "above") and not window.pinned then hl.dispatch(hl.dsp.window.pin({ action = "enable", window = at })) end
     hl.dispatch(hl.dsp.focus({ window = at }))
+    if not moves() then return end
+    -- It is in its place already, only not to be seen before its picture has landed there.
+    flying[address] = true
+    hl.timer(function()
+        window = hl.get_window(at)
+        if window then fly("in", window) end
+    end, { timeout = 1, type = "oneshot" })
+    hl.timer(function() M.landed(address) end, { timeout = 700, type = "oneshot" })
+end
+function M.landed(address)
+    if flying[address] then flying[address] = nil; hide(address, false) end
 end
 -- When something gives the focus to a minimized window, Hyprland shows that hidden workspace over everything, with all that
 -- is in it, and it would stay there wherever you go. So it is closed at once. A window that asked for you comes back by

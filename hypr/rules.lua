@@ -62,6 +62,8 @@ hl.window_rule({ name = "commands", match = { class = "^org.quickshell$", title 
 -- A maximized floating window has straight corners, like the edges of the screen it touches.
 hl.window_rule({ name = "maximized", match = { tag = "max" }, rounding = 0, border_size = 0, no_shadow = true })
 
+-- On its way out of the dock (windows.lua)
+hl.window_rule({ name = "flying", match = { tag = "flying" }, opacity = "0 override 0 override 0 override" })
 -- Thunar's small windows.
 hl.window_rule({ name = "float-files-dialogs", match = { class = "^(thunar|Thunar)$", title = "^(File Operation Progress|Rename.*|Confirm.*)$" }, float = true, center = true })
 hl.window_rule({ name = "discord-setup", match = { title = "^Discord Setup$" }, float = true, center = true, size = { 360, 420 } })

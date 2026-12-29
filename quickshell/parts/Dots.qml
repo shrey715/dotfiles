@@ -26,9 +26,11 @@ Row {
         visible: root.thin
         height: root.pitch * 7
         verticalAlignment: Text.AlignVCenter
-        text: root.text
+        // The colon can have a color of its own here too.
+        readonly property bool two: root.colon !== root.color && root.text.includes(":")
+        text: two ? root.text.split(":").join(`<font color="${root.colon}">:</font>`) : root.text
         color: root.color
-        textFormat: Text.PlainText
+        textFormat: two ? Text.StyledText : Text.PlainText
         font { family: Theme.font; pixelSize: Math.round(root.pitch * 8.6); weight: Font.Light; features: { "tnum": 1 } }
     }
     // A letter is one piece, drawn by letter.frag.

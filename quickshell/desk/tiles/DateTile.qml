@@ -25,7 +25,7 @@ Item {
         Repeater { model: 7; Rectangle { required property int index; width: 7; height: 7; radius: 3.5; readonly property color face: tile.ink; color: index === today.at ? tile.second : index < today.at ? face : Qt.alpha(face, 0.22) } }
     }
     // The month
-    Dots { color: tile.ink; visible: !tile.small; anchors { right: parent.right; rightMargin: 24 } y: 22; text: Qt.formatDate(tile.now, "dd"); pitch: 4; dot: 3; unlit: 0 }
+    Dots { color: tile.mark; visible: !tile.small; anchors { right: parent.right; rightMargin: 24 } y: 22; text: Qt.formatDate(tile.now, "dd"); pitch: 4; dot: 3; unlit: 0 }
     Grid {
         visible: !tile.small
         x: 18

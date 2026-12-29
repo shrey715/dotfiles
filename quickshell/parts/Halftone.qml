@@ -14,9 +14,10 @@ ShaderEffect {
     readonly property real wide: width
     readonly property real circle: round ? 1 : 0
     property real spin: 0
+    property color face: scheme.ink
     // On a light ground the dark parts are the ink.
-    property color color: scheme.light ? Qt.alpha(scheme.ink, 0.1) : scheme.ink
-    property color off: scheme.light ? scheme.ink : Qt.alpha(scheme.ink, 0.1)
+    property color color: scheme.light ? Qt.alpha(face, 0.1) : face
+    property color off: scheme.light ? face : Qt.alpha(face, 0.1)
     // The dots are few, so a dozen steps a second look the same as sixty and cost a fifth.
     Timer { interval: 80; repeat: true; running: root.spinning && root.visible; onTriggered: root.spin = (root.spin + 0.0057) % 1 }
     property var source: seen

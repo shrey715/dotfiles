@@ -41,10 +41,10 @@ Rectangle {
     readonly property string fill: spot.fill ?? (kind === "hero" ? "none" : Prefs.now.fillOn && kind === "date" && small ? "accent" : "")
     readonly property bool bare: fill === "none" && !quiet         // nothing behind it. While arranging there always is.
     readonly property color hue: spot.tint ?? Theme.second
-    readonly property color base: ({ dark: Theme.deep, light: Theme.pale, accent: hue })[fill] ?? (fill.startsWith("#") ? fill : Theme.ground)
+    readonly property color base: Tiles.behind(fill, hue)
     // The text you chose, unless it couldn't be read on this
     readonly property color wish: spot.ink === "dark" ? Theme.deep : Theme.pale
-    readonly property bool clear: spot.ink !== undefined && (bare || Math.abs(Theme.weight(wish) - Theme.weight(base)) > 0.25)
+    readonly property bool clear: spot.ink !== undefined && (bare || Tiles.apart(wish, base))
     readonly property color ink: clear ? wish : !bare ? fill === "" || fill === "none" ? Theme.ink : Theme.over(base)
         : Walls.inkAt((spot.x ?? 0) / Tiles.columns, (spot.y ?? 0) / Tiles.rows, across / Tiles.columns, down / Tiles.rows)
     readonly property color ground: bare ? ink === Theme.pale ? Theme.deep : Theme.pale : base
@@ -52,11 +52,13 @@ Rectangle {
     readonly property color alert: second
     readonly property color soft: bare ? Qt.alpha(ink, 0.76) : mix(0.64)
     readonly property color raised: bare ? Qt.alpha(ground, 0.5) : mix(0.155)
-    readonly property color accent: Prefs.now.fillOn && fill !== "accent" ? second : ink
+    readonly property color accent: (Prefs.now.fillOn || spot.tint) && fill !== "accent" ? second : ink
+    // For what only takes the accent when this widget was given one of its own
+    readonly property color mark: spot.tint && fill !== "accent" ? hue : ink
     readonly property bool light: Theme.weight(ground) > Theme.weight(ink)
     function mix(part: real): color { return Qt.rgba(ground.r + (ink.r - ground.r) * part, ground.g + (ink.g - ground.g) * part, ground.b + (ink.b - ground.b) * part, 1); }
 
-    color: bare ? Qt.alpha(ground, 0) : Qt.alpha(base, quiet ? 0.9 : fill === "accent" || fill.startsWith("#") ? 1 : Prefs.now.deskGlass)
+    color: bare ? Qt.alpha(ground, 0) : Qt.alpha(base, quiet ? 0.9 : fill === "" ? Prefs.now.deskGlass : 1)
     Behavior on color { ColorAnimation { duration: Theme.t(220) } }
     border { width: bare ? 0 : Theme.hair || 1; color: Theme.hair ? Theme.line : Qt.alpha(ink, 0.07) }
 

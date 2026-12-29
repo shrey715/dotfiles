@@ -28,6 +28,7 @@ ShellRoot {
             Dissolve { screen: one.modelData; monitor: one.modelData.name }
             Edge { screen: one.modelData; monitor: one.modelData.name }
             Assist { screen: one.modelData; monitor: one.modelData.name }
+            LazyLoader { active: Services.Flights.list.some(f => f.screen === one.modelData.name); Flight { screen: one.modelData; monitor: one.modelData.name } }
             WindowPopup { screen: one.modelData; monitor: one.modelData.name }
             Corners { screen: one.modelData }
             Found { screen: one.modelData }
@@ -98,7 +99,7 @@ ShellRoot {
         function lid(state: string): void { Services.Buttons.lid(state === "closed"); }
         function button(): void { Services.Buttons.button(); }
     }
-    Component.onCompleted: { Services.Buttons.start(); Services.Usage.start(); Services.Walls.start(); Services.Flavors.start(); Services.Idle.start(); Services.Session.start(); Services.Permit.start(); Services.Game.start(); Services.Clocks.start(); Services.Agenda.start(); Services.Tooth.start(); Services.Swipe.start(); Services.Record.look(); }
+    Component.onCompleted: { Services.Buttons.start(); Services.Usage.start(); Services.Walls.start(); Services.Flavors.start(); Services.Idle.start(); Services.Session.start(); Services.Permit.start(); Services.Game.start(); Services.Clocks.start(); Services.Agenda.start(); Services.Tooth.start(); Services.Swipe.start(); Services.Flights.start(); Services.Record.look(); }
     IpcHandler {
         target: "shot"
         function start(): void { Ui.close(); Services.Shot.start(); }

@@ -121,7 +121,8 @@ Item {
             Colors {
                 title: "Text"
                 now: root.it?.ink ?? ""
-                choices: [{ value: "", half: true, color: Theme.deep, name: "Automatic" }, { value: "light", color: Theme.pale, name: "Light" }, { value: "dark", color: Theme.deep, name: "Dark" }]
+                // Only what can be read on the background
+                choices: [{ value: "", half: true, color: Theme.deep, name: "Automatic" }, ...[{ value: "light", color: Theme.pale, name: "Light" }, { value: "dark", color: Theme.deep, name: "Dark" }].filter(c => Tiles.legible(root.it, c.value))]
                 onChosen: value => root.paint({ ink: value })
             }
             Colors {

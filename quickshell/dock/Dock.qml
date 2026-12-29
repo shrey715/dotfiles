@@ -57,6 +57,18 @@ PanelWindow {
     HyprlandFocusGrab { active: root.card === "menu" && !Ui.down; windows: [root]; onCleared: root.closeCard() }
     Shortcut { sequence: "Escape"; onActivated: { root.closeCard(); if (root.board) Ui.close(); } }
 
+    // Where the icon of a window is on the screen, for one that flies into it. Below the edge while the dock is hidden.
+    function place(window: var): var {
+        for (let i = 0; i < icons.count; i++) {
+            const it = icons.itemAt(i);
+            if (!it?.mine.includes(window)) continue;
+            const at = it.mapToItem(null, 0, 0);
+            return Qt.rect((screen.width - width) / 2 + at.x, screen.height - height + at.y, it.width, it.height);
+        }
+        return Qt.rect(screen.width / 2 - size / 2, screen.height, size, size);
+    }
+    Component.onCompleted: Flights.docks = Object.assign({}, Flights.docks, { [screen.name]: place })
+
     anchors.bottom: true
     exclusionMode: ExclusionMode.Ignore
     // Always with room for the dashboard and the cards. A window that grows upwards is shown for a moment with its old
@@ -158,6 +170,7 @@ PanelWindow {
             add: Transition { NumberAnimation { properties: "opacity,scale"; from: 0; to: 1; duration: Theme.t(260); easing.type: Easing.OutCubic } }
 
             Repeater {
+                id: icons
                 model: ScriptModel { values: [...root.pinned, ...(root.others.length ? ["line"] : []), ...root.others] }
 
                 Item {

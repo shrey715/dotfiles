@@ -12,8 +12,8 @@ Item {
     id: tune
     readonly property bool there: Media.player !== null
     component Cover: Item {
-        Halftone { scheme: tile; anchors.fill: parent; visible: Media.cover !== ""; cells: tile.tall ? 37 : 27; picture: Media.cover; spinning: Media.playing && tile.live }
-        DotRing { scheme: tile; visible: Media.cover === ""; anchors.fill: parent; count: 36; dot: 4; value: 0; Icon { anchors.centerIn: parent; path: Icons.note; size: 28; color: tile.soft } }
+        Halftone { scheme: tile; face: tile.mark; anchors.fill: parent; visible: Media.cover !== ""; cells: tile.tall ? 37 : 27; picture: Media.cover; spinning: Media.playing && tile.live }
+        DotRing { scheme: tile; visible: Media.cover === ""; anchors.fill: parent; count: 36; dot: 4; value: 0.01; Icon { anchors.centerIn: parent; path: Icons.note; size: 28; color: tile.soft } }
     }
     component Keys: Row {
         spacing: 6

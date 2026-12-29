@@ -47,6 +47,10 @@ Singleton {
         if (hex.test(t.tint)) out.tint = t.tint;
         return out;
     }
+    // What is behind one, and whether something can be read on it
+    function behind(fill: string, tint: color): color { return ({ dark: Theme.deep, light: Theme.pale, accent: tint })[fill] ?? (fill.startsWith("#") ? fill : Theme.ground); }
+    function apart(a: color, b: color): bool { return Math.abs(Theme.weight(a) - Theme.weight(b)) > 0.25; }
+    function legible(t: var, ink: string): bool { return !t || t.fill === "none" || apart(ink === "dark" ? Theme.deep : Theme.pale, behind(t.fill ?? "", t.tint ?? Theme.second)); }
     function paint(kind: string, what: var): void { Prefs.set("deskTiles", Prefs.now.deskTiles.map(o => o.kind !== kind ? o : Object.assign({ kind, x: o.x, y: o.y, w: o.w, h: o.h }, dress(Object.assign({}, o, what))))); }
     readonly property var spare: Object.keys(kinds).filter(k => !list.some(t => t.kind === k))
     function size(kind: string): var { const t = list.find(t => t.kind === kind); return t ? [t.w, t.h] : kinds[kind]?.sizes[0] ?? [1, 1]; }

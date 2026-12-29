@@ -8,6 +8,7 @@ import qs.services
 Item {
     id: root
     property color color: Theme.ink
+    property color now: color          // the line that is sung
     property real line: 26
     property real size: 15
     height: line * 3
@@ -32,7 +33,7 @@ Item {
                     horizontalAlignment: Text.AlignHCenter
                     text: parent.modelData.text || "·"
                     size: root.size
-                    color: root.color
+                    color: parent.index === Lyrics.at ? root.now : root.color
                     strong: parent.index === Lyrics.at
                     opacity: parent.index === Lyrics.at ? 1 : 0.4
                     Fade on opacity { come: 300 }

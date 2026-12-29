@@ -13,7 +13,7 @@ Item {
         visible: tile.small
         anchors.centerIn: parent
         spacing: 14
-        Repeater { model: Prefs.clock(tile.now).padStart(5, "0").split(":"); Dots { color: tile.ink; required property string modelData; text: modelData; pitch: 8; dot: 6.5; unlit: 0.08 } }
+        Repeater { model: Prefs.clock(tile.now).padStart(5, "0").split(":"); Dots { required property string modelData; required property int index; color: index ? tile.mark : tile.ink; text: modelData; pitch: 8; dot: 6.5; unlit: 0.08 } }
     }
     Dots { color: tile.ink; visible: !tile.small; anchors.horizontalCenter: parent.horizontalCenter; y: 26; text: Prefs.clock(tile.now); pitch: 12; dot: 10; unlit: 0.07; colon: Qt.alpha(tile.second, tile.now.getSeconds() % 2 ? 0.35 : 1) }
     Item {
