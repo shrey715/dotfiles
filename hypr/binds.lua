@@ -75,6 +75,7 @@ act(mod .. " + SHIFT + F", windows.maximize, "Maximize")
 act(mod .. " + T", require("free"), "Toggle floating workspace")
 act(mod .. " + SHIFT + T", windows.float, "Toggle floating")
 act(mod .. " + H", function() windows.minimize() end, "Minimize")
+act(mod .. " + SHIFT + H", windows.latest, "Restore minimized window")
 act(mod .. " + P", windows.above, "Pin on top")
 act(mod .. " + J", hl.dsp.layout("togglesplit"), "Toggle split direction")
 -- quickshell/services/Recent.qml keeps the order and shows the windows while Alt is held.

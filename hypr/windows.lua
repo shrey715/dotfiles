@@ -263,9 +263,11 @@ hl.on("config.reloaded", function() watch(hl.get_active_window()) end)
 
 -- Out of the way until the dock or Alt + Tab brings it back. Hyprland can't minimize, so this is a hidden workspace.
 local away = "special:minimized"
+local gone = {} -- the latest last
 function M.minimize(address)
     local window = address and hl.get_window("address:" .. address) or hl.get_active_window()
     if not window then return end
+    gone[#gone + 1] = window.address
     -- One that is pinned is on every workspace, whatever it is moved to. Its tag stays, so it is pinned again later.
     if window.pinned then hl.dispatch(hl.dsp.window.pin({ action = "disable", window = by(window) })) end
     hl.dispatch(hl.dsp.window.move({ workspace = away, window = by(window), silent = true, follow = false }))
@@ -301,6 +303,17 @@ function M.back(address, space)
     end
     hl.timer(show, { timeout = 30, type = "oneshot" })
     hl.timer(show, { timeout = 400, type = "oneshot" }) -- whatever happened, it can be seen
+end
+-- The one that was minimized last. After a reload of the settings nothing is known of that, and it is the one used last.
+function M.latest()
+    local function there(w) return w and w.workspace and w.workspace.name == away end
+    while #gone > 0 do
+        local address = table.remove(gone)
+        if there(hl.get_window("address:" .. address)) then return M.back(address) end
+    end
+    local best
+    for _, w in ipairs(hl.get_windows() or {}) do if there(w) and (not best or w.focus_history_id < best.focus_history_id) then best = w end end
+    if best then M.back(best.address) end
 end
 -- For the dock: to a window that is open
 function M.show(address)
