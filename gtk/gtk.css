@@ -135,9 +135,19 @@ check:disabled, radio:disabled { border-color: @dots_line; }
 check:checked, radio:checked, check:indeterminate, switch:checked { background-color: @dots_accent; border-color: @dots_accent; color: @dots_ground; }
 check:checked:disabled, radio:checked:disabled { background-color: @dots_line; border-color: @dots_line; }
 menu check, menu radio, .menu check, .menu radio { min-width: 14px; min-height: 14px; }
+*:link, button:link { color: @dots_ink; }
+*:link:hover, *:visited { color: @dots_soft; }
+scale trough, scale highlight { min-height: 4px; border: none; border-radius: 2px; }
+scale highlight { background-color: @dots_accent; }
+scale slider, scale.marks-before slider, scale.marks-after slider { min-width: 16px; min-height: 16px; margin: -7px; background-color: @dots_ink; background-image: none; border: none; border-radius: 8px; box-shadow: none; }
+scale:disabled slider, scale:disabled highlight { background-color: @dots_dim; }
 progressbar trough, progressbar progress { min-height: 6px; border: none; border-radius: 3px; }
 progressbar progress { background-color: @dots_accent; }
-infobar, infobar > revealer > box { background-color: @dots_card; background-image: none; border: none; color: @dots_ink; }
+infobar { background-color: transparent; background-image: none; border: none; padding: 0 12px; }
+infobar > revealer > box { background-color: @dots_card; background-image: none; border: none; border-radius: 16px; padding: 6px 8px; color: @dots_ink; }
+infobar button { min-height: 24px; padding: 4px 14px; border-radius: 12px; background-color: @dots_raised; }
+infobar button:hover { background-color: @dots_line; }
+infobar button:disabled { background-color: @dots_entry; color: @dots_dim; }
 menubar { padding: 6px 10px 0 10px; }
 menubar > menuitem { padding: 5px 10px; border-radius: 10px; }
 
