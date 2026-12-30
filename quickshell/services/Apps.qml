@@ -29,7 +29,7 @@ Singleton {
     FileView { path: Prefs.now.iconStyle === "dots" ? "" : own + "others.json"; printErrors: false; blockLoading: true; onLoaded: { try { others = JSON.parse(text()); } catch (e) {} } }
     // Empty when there is no such icon.
     function picture(name: string): string {
-        if (Prefs.now.iconStyle !== "dots" && others.includes(name)) return "file://" + own + Prefs.now.iconStyle + "/" + name + (Prefs.now.iconStyle === "fine" ? ".svg" : ".png");
+        if (Prefs.now.iconStyle !== "dots" && others.includes(name)) return "file://" + own + Prefs.now.iconStyle + "/" + name + ".png";
         return !name ? "" : name.startsWith("/") ? "file://" + name : Quickshell.iconPath(name, true) || Quickshell.iconPath("application-x-executable", true);
     }
 }
