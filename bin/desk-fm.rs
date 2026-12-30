@@ -6,7 +6,8 @@
 //!   desk-fm copy|move|link DIR  the files whose paths come first on stdin, each with 0 at the end, and an empty one after the last
 //!   desk-fm trash|delete|restore   likewise
 //!   desk-fm rename              likewise, in pairs: from, to
-//!   desk-fm mkdir|touch PATH | undo | redo | last | trashed | empty | about PATH...
+//!   desk-fm mkdir|touch PATH | undo | redo | last | trashed | empty | about PATH... | sizes DIR
+//!   desk-fm made LABEL PATH...   another program made these: Undo takes them away again
 //!
 //! A job tells how it goes in lines of JSON: {"at"}, {"ask"}, {"end"}. After the files, stdin takes pause, resume, cancel, and what
 //! to do with a file that is there already: replace, newer (only if ours is), skip or rename, with "all" for the rest. When nobody answers any more, it skips.
@@ -578,6 +579,31 @@ fn trashed() -> io::Result<()> {
     }
     out.flush()
 }
+/// How much is in each folder of this one, as soon as it is known: its size, a tab, its name and 0. Several are read at once, and
+/// it stays on this drive.
+fn sizes(dir: &Path) -> io::Result<()> {
+    let dev = fs::metadata(dir)?.dev();
+    let todo: VecDeque<PathBuf> = children(dir).into_iter().filter(|p| fs::symlink_metadata(p).is_ok_and(|m| m.is_dir())).collect();
+    let todo = std::sync::Arc::new(std::sync::Mutex::new(todo));
+    let threads = thread::available_parallelism().map_or(2, |n| n.get().clamp(1, 4));
+    let all: Vec<_> = (0..threads).map(|_| { let todo = todo.clone(); thread::spawn(move || loop {
+        let Some(p) = todo.lock().ok().and_then(|mut t| t.pop_front()) else { return };
+        let (mut sum, mut inner) = (0u64, vec![p.clone()]);
+        while let Some(d) = inner.pop() {
+            for e in fs::read_dir(&d).into_iter().flatten().flatten() {
+                let Ok(m) = e.metadata() else { continue };
+                if m.is_dir() { if m.dev() == dev { inner.push(e.path()); } } else { sum += m.len(); }
+            }
+        }
+        let mut out = io::stdout().lock();
+        let mut line = format!("{sum}\t").into_bytes();
+        line.extend(name(&p).as_bytes());
+        line.push(0);
+        if out.write_all(&line).and_then(|()| out.flush()).is_err() { exit(0); }
+    }) }).collect();
+    for t in all { let _ = t.join(); }
+    Ok(())
+}
 /// How large they are together, with everything in them
 fn about(paths: &[PathBuf]) {
     let (mut bytes, mut files, mut dirs, mut room) = (0u64, 0u64, 0u64, 0u64);
@@ -601,6 +627,8 @@ fn main() {
     let bad = |e: Error| -> ! { eprintln!("{}", why(&e)); exit(1) };
     match (what.as_str(), rest.as_slice()) {
         ("list", [dir]) => return list(dir).unwrap_or_else(|e| bad(e)),
+        ("sizes", [dir]) => return sizes(dir).unwrap_or_else(|e| bad(e)),
+        ("made", [label, paths @ ..]) if !paths.is_empty() => { let ops: Vec<Op> = paths.iter().filter(|p| p.is_absolute() && there(p)).cloned().map(Op::Make).collect(); if !ops.is_empty() { write_down("undo", &label.to_string_lossy(), &ops).unwrap_or_else(|e| bad(e)); let _ = fs::remove_dir_all(state().join("redo")); } return; }
         ("trashed", []) => return trashed().unwrap_or_else(|e| bad(e)),
         ("about", paths) if !paths.is_empty() => return about(paths),
         ("last", []) => { let of = |w: &str| stack(w).pop().and_then(|f| read_back(&f)).map_or(String::new(), |r| r.0); return say(&format!(r#"{{"undo":{},"redo":{}}}"#, quoted(OsStr::new(&of("undo"))), quoted(OsStr::new(&of("redo"))))); }
@@ -689,6 +717,6 @@ fn main() {
         }
         ("undo", []) => turn(&mut job, "undo", "redo"),
         ("redo", []) => turn(&mut job, "redo", "undo"),
-        _ => { eprintln!("desk-fm list DIR | copy|move|link DIR | trash|delete|restore|rename | mkdir|touch PATH | undo | redo | last | trashed | empty | about PATH..."); exit(2) }
+        _ => { eprintln!("desk-fm list DIR | copy|move|link DIR | trash|delete|restore|rename | mkdir|touch PATH | undo | redo | last | trashed | empty | about PATH... | sizes DIR | made LABEL PATH..."); exit(2) }
     }
 }
