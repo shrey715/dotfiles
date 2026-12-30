@@ -2,36 +2,69 @@
 
 My Hyprland setup on Ubuntu. Black, white, one red, and dots everywhere.
 
-![The desktop](screenshots/desktop.jpg)
+![The desktop, with widgets, the bar and the dock](screenshots/desktop.webp)
 
-| | |
+The bar, dock, launcher, widgets, settings and lock screen are one shell, written in QML for [Quickshell](https://quickshell.org). The apps around it have themes to match.
+
+![The launcher, the player and calendar, the dashboard, and changing presets](screenshots/clip.webp)
+
+[Presets](#presets) · [What's in it](#whats-in-it) · [Keys](#keys) · [Install](#install) · [Good to know](#good-to-know) · [Credits](#credits)
+
+## Presets
+
+A preset changes the colors, corners, outlines, numbers, widgets and wallpaper together. Six come with it, and you can save your own.
+
+| Dots | Paper |
 | --- | --- |
-| ![Windows and tabs](screenshots/windows.jpg) | ![Dashboard](screenshots/dashboard.jpg) |
-| ![Launcher](screenshots/launcher.jpg) | ![Emoji and symbols](screenshots/emoji.jpg) |
-| ![Control panel](screenshots/control.jpg) | ![Music, weather and calendar](screenshots/calendar.jpg) |
-| ![Arranging the top bar](screenshots/arrange-bar.jpg) | ![Arranging the desktop](screenshots/arrange-desktop.jpg) |
+| ![Dots](screenshots/desktop.webp) | ![Paper](screenshots/preset-paper.webp) |
+| **Survey** | **Halftone** |
+| ![Survey](screenshots/preset-survey.webp) | ![Halftone](screenshots/preset-halftone.webp) |
+| **Amber** | **Mist** |
+| ![Amber](screenshots/preset-amber.webp) | ![Mist](screenshots/preset-mist.webp) |
 
 ## What's in it
 
-- A top bar split into three notches and a dock, both of which can hide
-- A launcher for apps, files, maths, units, web searches and your own commands
-- Tiling or floating windows, set per workspace. Snapped windows resize together
-- Movement on springs that you can interrupt
-- One window to open and save files in every app, with search and paths in the same box
-- Space in Thunar shows a file without opening it: pictures, videos, music, PDFs, code, Markdown, archives, folders and fonts
+**The bar and what opens from it.** Three notches: workspaces, media and the clock, and the status icons. What's playing is in there with its buttons. Both the bar and the dock can hide.
+
+| Player, lyrics, calendar | Control panel |
+| --- | --- |
+| ![Player with lyrics, weather, calendar and events](screenshots/hub.webp) | ![Control panel](screenshots/control.webp) |
+
+- Notifications, timers, clipboard history, emoji, a color picker, and a do not disturb that ends by itself
 - Colored dots while an app uses your camera (green), microphone (orange), screen (violet) or location (blue)
-- A dock with notification badges and the progress of your browser downloads, which you can cancel there and, in Chrome, pause
-- Presets that change what the whole interface is made of, and a wallpaper gallery
-- Desktop widgets anywhere on the screen, each with its own colors (right click), and a bar and dashboard that you rearrange by dragging
-- A settings app, so you rarely have to open a config file
-- Notifications, calendar, timers, clipboard history, an emoji picker, a color picker
-- Lyrics, screen time, and a do not disturb that ends by itself
-- Screenshots and screen recording, with an editor
 - Your phone through KDE Connect
+
+**Launcher, dashboard and dock.** The launcher finds apps and files, does maths and units, searches the web and runs your own commands.
+
+| Launcher | Dashboard |
+| --- | --- |
+| ![Launcher](screenshots/launcher.webp) | ![Dashboard](screenshots/dashboard.webp) |
+| **Downloads in the dock** | **All workspaces** |
+| ![A download with its progress in the dock's menu](screenshots/download.webp) | ![Overview of all workspaces](screenshots/overview.webp) |
+
+- The dock counts notifications and shows how far browser downloads are. You can cancel them there and, in Chrome, pause them.
+
+**Windows and files.** Workspaces tile or float, each as you like. Everything moves on springs you can interrupt, and snapped windows resize together.
+
+| Neovim, Thunar and kitty | Space shows a file without opening it |
+| --- | --- |
+| ![Windows](screenshots/windows.webp) | ![Preview of a photo](screenshots/preview.webp) |
+| **One file window for every app** | |
+| ![The window to open files](screenshots/files.webp) | The box at the top searches and takes paths. The preview knows pictures, videos, music, PDFs, code, Markdown, archives, folders and fonts. |
+
+**Making it yours.** Drag widgets, bar pieces and dashboard cards where you want them. The settings app covers nearly everything, so you rarely have to open a config file.
+
+| Settings | Arranging the desktop |
+| --- | --- |
+| ![Settings, with the presets](screenshots/settings.webp) | ![Arranging the desktop](screenshots/arrange.webp) |
+
+**And also**
+
+- Screenshots and screen recording, with an editor
+- Screen time, sticky notes, a system monitor and encrypted folders
 - Lock screen, login screen, boot menu and shutdown screen that all match
 - Every app icon redrawn in dots
-
-Neovim, VS Code, Discord, Spotify, ZapFast (WhatsApp), kitty, Thunar, KCalc and btop have themes to go with it.
+- Themes for Neovim, VS Code, Discord, Spotify, ZapFast (WhatsApp), kitty, Thunar, KCalc and btop
 
 ## Keys
 
@@ -71,9 +104,9 @@ ln -s ~/Pictures/your-wallpaper.jpg ~/.config/wallpaper.jpg
 Your old configs are kept, with `.before-dotfiles` added to their names.
 
 <details>
-<summary>Presets</summary>
+<summary>More about presets and quotes</summary>
 
-Super + Shift + W, then Tab: Dots, Survey, Paper, Halftone, Amber and Mist. Change anything about one, such as its widgets, and you can save that, or save it as a new one. Yours are kept in `~/.config/desktop/looks.json`. A preset looks for its wallpaper by name in the folder your current one is in, and keeps yours if it isn't there.
+They are in Settings under Presets, and in the gallery (Super + Shift + W, then Tab). Change anything about one, such as its widgets, and you can save that, or save it as a new one. Yours are kept in `~/.config/desktop/looks.json`. A preset looks for its wallpaper by name in the folder your current one is in, and keeps yours if it isn't there.
 
 The quote widget needs a free key from [API Ninjas](https://api-ninjas.com). Paste it in Settings, under Widgets.
 
