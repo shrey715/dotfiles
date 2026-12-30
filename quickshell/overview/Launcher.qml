@@ -30,7 +30,11 @@ Item {
 
     // The same row for the same thing, so rows can move instead of being made again.
     property var made: ({})
-    function row(key: string, make: var): var { return made[key] ?? (made[key] = Object.assign(make(), { key })); }
+    function row(key: string, make: var): var { return made[key] ?? (made[key] = Object.assign(make(), { key, group: sections[key.split(":")[0]] ?? "" })); }
+    // What kind of thing it is. Results stand in sections, and the one with the best of them comes first.
+    readonly property var sections: ({ app: "Apps", image: "Apps", tool: "Actions", command: "Commands", settings: "Settings", setting: "Settings", run: "Web and terminal", web: "Web and terminal", file: "Files", folder: "Folders", sum: "Result", note: "Notes", clock: "Clock" })
+    readonly property int gap: 32               // the room of a section's name
+    function heads(rows: var): int { let n = 0, was = ""; for (const r of rows) if (r.group !== was) { n++; was = r.group; } return n; }
 
     function rank(name: string, more: string, words: string): int {
         const n = name.toLowerCase();
@@ -42,15 +46,15 @@ Item {
     }
     readonly property var results: {
         const text = typed.trim();
-        const line = { key: "run", title: text.replace(/^>\s*/, "") || "Command", note: "Terminal", glyph: Icons.prompt };
+        const line = { key: "run", group: sections.run, title: text.replace(/^>\s*/, "") || "Command", note: "Terminal", glyph: Icons.prompt };
         const site = /^(https?:\/\/\S+|[\w-]+(\.[\w-]+)*\.[a-z]{2,}(\/\S*)?)$/i.test(text) && !Seek.programs[text];
-        const web = { key: "web", title: text, note: site ? "Open" : "Web", glyph: site ? Icons.globe : Icons.search };
+        const web = { key: "web", group: sections.web, title: text, note: site ? "Open" : "Web", glyph: site ? Icons.globe : Icons.search };
         const sum = Seek.asSum(text);
         if (text.startsWith(">")) return [line];
         const jot = /^note\s+(.+)$/i.exec(text);
-        if (jot) return [{ key: "note", title: jot[1], note: "Note", glyph: Icons.page, text: jot[1] }, web];
+        if (jot) return [{ key: "note", group: sections.note, title: jot[1], note: "Note", glyph: Icons.page, text: jot[1] }, web];
         const said = /^(timer|alarm)\s+(.+)$/i.exec(text), when = !said ? null : said[1].toLowerCase() === "timer" ? Clocks.time(said[2]) : Clocks.clock(said[2]);
-        if (when) return [{ key: "clock", title: (when.name || (when.ms ? "Timer" : "Alarm")) + (when.ms ? ", " + Clocks.words(when.ms) : " at " + when.time), note: when.ms ? "Start" : "Set", glyph: when.ms ? Icons.hourglass : Icons.bell, when }, web];
+        if (when) return [{ key: "clock", group: sections.clock, title: (when.name || (when.ms ? "Timer" : "Alarm")) + (when.ms ? ", " + Clocks.words(when.ms) : " at " + when.time), note: when.ms ? "Start" : "Set", glyph: when.ms ? Icons.hourglass : Icons.bell, when }, web];
         const [first, ...rest] = text.split(/\s+/), found = [];
         const count = key => uses[key] ?? 0;
         for (const c of Commands.list) {
@@ -78,10 +82,15 @@ Item {
         for (const { r, at } of single) found.push({ at: Math.max(at, 1) + 0.5, row: row("setting:" + r.part + r.group + r.name, () => ({ title: r.name, note: r.part + (r.group ? ", " + r.group : ""), glyph: Icons.sliders, row: r })) });
         const rows = found.sort((a, b) => a.at - b.at || count(b.row.key) - count(a.row.key) || a.row.title.localeCompare(b.row.title)).map(f => f.row);
         if (!text) return rows;
-        if (sum) return [{ key: "sum", title: "", note: "Copy", glyph: Icons.sum }, ...rows, web];
+        // By section, in the order of their best. No section takes all the room.
+        const by = {}, order = [];
+        for (const r of rows) { if (!by[r.group]) { by[r.group] = []; order.push(r.group); } if (by[r.group].length < (r.group === "Apps" ? 6 : 4)) by[r.group].push(r); }
+        const best = g => Math.min(...found.filter(f => f.row.group === g).map(f => f.at)) - (g === "Apps" ? 0.6 : 0);
+        const sorted = [].concat(...order.sort((a, b) => best(a) - best(b)).map(g => by[g]));
+        if (sum) return [{ key: "sum", group: sections.sum, title: "", note: "Copy", glyph: Icons.sum }, ...sorted, web];
         // Files come last, so that nothing moves under your finger when they are found.
         const files = Seek.files.filter(f => !/\.appimage$/i.test(f)).map(f => row("file:" + f, () => ({ title: f.split("/").pop(), note: f.slice(Seek.home.length + 1).split("/").slice(0, -1).join("/") || "Home", glyph: /\.[^.\/]+$/.test(f) ? Icons.page : Icons.folder, file: f })));
-        return [...rows, ...(Seek.programs[first] && !site ? [line, web] : [web, line]), ...files];
+        return [...sorted, ...(Seek.programs[first] && !site ? [line, web] : [web, line]), ...files.slice(0, 40)];
     }
 
     readonly property var latest: uses.recent ?? Object.keys(uses).filter(k => k.startsWith("app:")).sort((a, b) => uses[b] - uses[a]).map(k => k.slice(4))
@@ -139,10 +148,10 @@ Item {
     onEnabledChanged: if (enabled) input.forceActiveFocus()
 
     width: browsing ? 920 : 600
-    height: browsing ? 646 : 66 + Math.min(most, list.count) * tall + (list.count ? 14 : 0)
-    Glide on width { time: 0.16 }
+    height: browsing ? 646 : 66 + Math.min(most * tall + 60, list.count * tall + heads(results) * gap) + (list.count ? 18 : 0)
+    Glide on width { time: 0.24 }
     implicitHeight: height
-    Glide on height { time: 0.16 }
+    Glide on height { time: 0.24 }
 
     TextInput {
         id: input
@@ -209,8 +218,21 @@ Item {
         clip: true
         model: ScriptModel { values: root.results; objectProp: "key" }
         keyNavigationWraps: true
-        highlightMoveDuration: 0
-        highlight: Rectangle { radius: Theme.row(18); color: Theme.raised }
+        // The mark glides from row to row. Kept in sight is the row with the name of its section.
+        highlightFollowsCurrentItem: false
+        highlight: Rectangle {
+            readonly property Item it: list.currentItem
+            width: list.width
+            y: it ? it.y + it.height - root.tall : 0
+            height: root.tall
+            radius: Theme.row(18)
+            color: Theme.raised
+            Glide on y { time: 0.16 }
+        }
+        onCurrentIndexChanged: Qt.callLater(() => { const it = list.currentItem; if (!it) return; const to = it.y < contentY ? it.y : it.y + it.height > contentY + height ? it.y + it.height - height : -1; if (to >= 0) { roll.to = to; roll.restart(); } })
+        NumberAnimation { id: roll; target: list; property: "contentY"; duration: Theme.t(200); easing.type: Easing.OutQuint }
+        add: Transition { NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.t(140) } }
+        displaced: Transition { NumberAnimation { property: "y"; duration: Theme.t(200); easing.type: Easing.OutQuint } NumberAnimation { property: "opacity"; to: 1; duration: Theme.t(80) } }
 
         delegate: Item {
             id: item
@@ -218,8 +240,16 @@ Item {
             required property int index
             readonly property bool current: ListView.isCurrentItem
             width: list.width
-            height: root.tall
+            readonly property bool first: index === 0 || (root.results[index - 1]?.group ?? "") !== modelData.group
+            readonly property int down: first ? root.gap : 0
+            height: root.tall + down
+            Rectangle { visible: item.first && item.index > 0; x: 8; y: 5; width: parent.width - 16; height: 1; color: Theme.raised }
+            Label { visible: item.first; x: 12; y: 12; text: item.modelData.group; size: 12; strong: true; color: Theme.soft }
 
+            Item {
+            y: item.down
+            width: parent.width
+            height: root.tall
             Rectangle {
                 x: 8
                 anchors.verticalCenter: parent.verticalCenter
@@ -235,6 +265,7 @@ Item {
             Label { id: note; anchors { left: title.right; leftMargin: 14; right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } horizontalAlignment: Text.AlignRight; text: item.modelData.note; size: 12; color: Theme.soft }
             HoverHandler { cursorShape: Qt.PointingHandCursor; onPointChanged: if (hovered && root.moved(point.scenePosition)) { root.steered = true; list.currentIndex = item.index; } }
             TapHandler { onTapped: root.open(item.modelData) }
+            }
         }
     }
 }

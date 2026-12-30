@@ -17,7 +17,11 @@ Item {
     property bool wantIcons: false
     // The list starts anew then: rows on their way out would stay among the icons.
     property bool fresh: true
-    onWantIconsChanged: { fresh = false; icons = wantIcons; fresh = true; }
+    onWantIconsChanged: { fresh = false; icons = wantIcons; fresh = true; turn.restart(); }
+    property real off: 0
+    property real rise: 0
+    NumberAnimation { id: come; target: root; property: "off"; to: 0; duration: Theme.t(340); easing.type: Easing.OutQuint }
+    NumberAnimation { id: turn; target: root; property: "rise"; from: 1; to: 0; duration: Theme.t(340); easing.type: Easing.OutQuint }
     Connections { target: root.folder; function onGroupedChanged(): void { root.fresh = false; root.fresh = true; } }
     Component.onCompleted: icons = wantIcons
     property bool icons: false
@@ -62,6 +66,7 @@ Item {
         target: root.folder
         function onMoved(): void { root.picked = {}; root.at = root.anchor = -1; root.renaming = ""; view.positionViewAtBeginning(); }
         function onRead_(same: bool): void {
+            if (!same && Theme.pace > 0) { root.off = root.folder.way * 0.99; come.restart(); }
             Qt.callLater(() => {
                 if (root.folder.want) { root.reveal([root.folder.want]); root.folder.want = ""; }
                 if (root.wanted.length) { const w = root.wanted, all = w.filter(p => root.places.has(p)); if (all.length) { root.reveal(all); root.wanted = []; } }
@@ -239,8 +244,9 @@ Item {
         reuseItems: true
         cacheBuffer: 200
         acceptedButtons: Qt.NoButton            // the mouse chooses and drags files, and its wheel scrolls
-        opacity: root.folder.late ? 0.4 : 1
-        Fade on opacity {}
+        opacity: (root.folder.late ? 0.4 : 1) * (1 - Math.abs(root.off))
+        // Another folder comes from the side you go to, and another way to show it from below.
+        transform: Translate { x: root.off * 46; y: root.rise * 16 }
         model: root.fresh ? shown : null
         ScriptModel { id: shown; values: root.lines; objectProp: "key" }
         readonly property bool glides: root.folder.glides && Theme.pace > 0 && root.rows.length < 300 && !root.icons
@@ -298,10 +304,12 @@ Item {
         readonly property real nameEnd: called.x + called.width + 8
         radius: Theme.row(12)
         color: root.target === f?.path ? Theme.raised : on ? root.active ? Theme.picked : Theme.raised : root.over === number ? Theme.card : "transparent"
+        // Not while the list scrolls: each row shows another file then.
+        Behavior on color { enabled: !view.moving && !edge.running; ColorAnimation { duration: Theme.t(110) } }
         border { width: root.target === f?.path ? 1.5 : root.at === number && root.keyed && root.active ? 1 : 0; color: root.target === f?.path ? Theme.second : Theme.soft }
         opacity: f && (f.name.startsWith(".") || Jobs.cutting.has(f.path)) ? 0.55 : 1
         readonly property int inset: 8 + (f?.deep ?? 0) * 22
-        Icon { visible: !!entry.f?.dir && root.managing && root.folder.real; x: entry.inset; anchors.verticalCenter: parent.verticalCenter; size: 12; path: entry.f?.path in root.folder.open ? Icons.down : Icons.more; color: Theme.soft }
+        Icon { visible: !!entry.f?.dir && root.managing && root.folder.real; x: entry.inset; anchors.verticalCenter: parent.verticalCenter; size: 12; path: Icons.more; rotation: entry.f?.path in root.folder.open ? 90 : 0; color: Theme.soft; Behavior on rotation { enabled: !view.moving; NumberAnimation { duration: Theme.t(220); easing.type: Easing.OutQuint } } }
         Picture { x: entry.inset + (root.managing ? 18 : 0); anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32; f: entry.f; behind: entry.color.a > 0 ? entry.color : Theme.ground }
         Label { id: called; visible: !name.active; x: entry.inset + (root.managing ? 60 : 42); width: Math.min(implicitWidth, parent.width - x - root.nameless - (entry.far ? 120 : 0)); anchors.verticalCenter: parent.verticalCenter; value: false; text: (entry.f?.name ?? "") + (entry.f?.link ? "  →" : ""); elide: Text.ElideMiddle; strong: entry.on; color: entry.f?.broken ? Theme.alert : Theme.ink }
         Loader { id: name; active: !!entry.f && root.renaming === entry.f.path; x: called.x - 8; anchors.verticalCenter: parent.verticalCenter; width: parent.width - x - root.nameless; height: 32; sourceComponent: Rename { f: entry.f } }

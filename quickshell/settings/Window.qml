@@ -106,7 +106,7 @@ FloatingWindow {
             blink.restart();
         }
     }
-    NumberAnimation { id: slip; target: view; property: "contentY"; duration: Theme.t(320); easing.type: Easing.OutCubic }
+    NumberAnimation { id: slip; target: view; property: "contentY"; duration: Theme.t(420); easing.type: Easing.OutQuint }
     Rectangle {
         id: lit
         z: -1
@@ -144,10 +144,23 @@ FloatingWindow {
             contentHeight: rows.height
             onContentHeightChanged: returnToBounds()
             function reveal(item: Item): void { if (item?.visible) contentY = Math.max(0, Math.min(contentHeight - height, Math.max(item.y + item.height - height, Math.min(item.y, contentY)))); }
+            // The mark of the page you are on glides to the next one.
+            Rectangle {
+                readonly property Item it: root.found.some(p => p.name === Prefs.part) ? list.itemAt(root.at) : null
+                y: it ? it.y + (it.first ? 33 : 0) : 0
+                width: nav.width
+                height: 34
+                radius: Theme.row(14)
+                color: Theme.picked
+                opacity: it?.visible ? 1 : 0
+                Glide on y { time: 0.26 }
+                Fade on opacity {}
+            }
             Column {
                 id: rows
                 width: parent.width
                 Repeater {
+                    id: list
                     model: root.parts
                     Item {
                         id: tab
@@ -166,7 +179,7 @@ FloatingWindow {
                             y: tab.first ? 33 : 0
                             width: parent.width
                             height: 34
-                            Rectangle { anchors.fill: parent; radius: Theme.row(14); color: tab.on ? Theme.picked : Theme.raised; opacity: tab.on || hover.hovered ? 1 : 0; Fade on opacity {} Behavior on color { ColorAnimation { duration: Theme.t(160) } } }
+                            Rectangle { anchors.fill: parent; radius: Theme.row(14); color: Theme.raised; opacity: hover.hovered && !tab.on ? 0.7 : 0; Fade on opacity {} }
                             Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; path: tab.modelData.icon; size: 17; lit: tab.on; color: tab.on ? Theme.second : Theme.soft }
                             Label { id: name; x: 40; anchors.verticalCenter: parent.verticalCenter; text: tab.modelData.name; strong: tab.on }
                             Rectangle { visible: Prefs.changed(tab.modelData.keys); anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } width: 5; height: 5; radius: 2.5; color: Theme.soft }
@@ -187,21 +200,23 @@ FloatingWindow {
         contentHeight: page.y + (page.item?.height ?? 0) + (reset.visible ? 64 : 26)
         clip: true
         rebound: Settle {}
-        Title { x: 32; y: 24; width: page.width; text: root.parts[root.at].name; size: 30; opacity: page.opacity }
+        Title { x: 32; y: 24; width: page.width; text: root.parts[root.at].name; size: 30; opacity: page.opacity; transform: Translate { x: page.off * 0.5 } }
         Loader {
             id: page
             property real off: 0
+            property int way: 1                 // where the next page comes from
+            property int was: 0
             x: 32
             y: 80 + off
             width: Math.min(760, parent.width - 72)
             active: root.visible
             sourceComponent: root.parts[root.at].view
-            onLoaded: { item.width = Qt.binding(() => page.width); slip.stop(); view.contentY = 0; arrive.restart(); if (Prefs.row) seek.restart(); }
+            onLoaded: { way = root.at < was ? -1 : 1; was = root.at; item.width = Qt.binding(() => page.width); slip.stop(); view.contentY = 0; arrive.restart(); if (Prefs.row) seek.restart(); }
             onSourceComponentChanged: { blink.stop(); lit.opacity = 0; lit.parent = nav; }
             ParallelAnimation {
                 id: arrive
-                NumberAnimation { target: page; property: "off"; from: 16; to: 0; duration: Theme.t(300); easing.type: Easing.OutCubic }
-                NumberAnimation { target: page; property: "opacity"; from: 0; to: 1; duration: Theme.t(220) }
+                NumberAnimation { target: page; property: "off"; from: 34 * page.way; to: 0; duration: Theme.t(420); easing.type: Easing.OutQuint }
+                NumberAnimation { target: page; property: "opacity"; from: 0; to: 1; duration: Theme.t(260); easing.type: Easing.OutQuad }
             }
         }
         Pick {

@@ -64,7 +64,7 @@ Singleton {
     function visit(name: string): void { if (name) part = name; shown = true; }
     readonly property var standard: ({
         ground: "#000000", ink: "#f4f4f2", tint: "#f2383c",
-        round: 0.75, roundButtons: 1, roundRows: 0.4, roundPictures: 0.3, hair: 0, lineTone: "", fillOn: true, digits: "dots", marks: "none", palette: "", depth: 1, titles: "plain", shellFont: "", deskFill: "", presetParts: ["colors", "style", "widgets", "bar", "windows", "wallpaper"],
+        round: 0.75, roundButtons: 1, roundRows: 0.4, roundPictures: 0.3, hair: 0, lineTone: "", fillOn: true, digits: "dots", marks: "none", palette: "", depth: 1, titles: "dots", shellFont: "", deskFill: "", presetParts: ["colors", "style", "widgets", "bar", "windows", "wallpaper"],
         cursor: "Bibata-Modern-Ice", cursorSize: 24, cursorHide: 5, cursorShake: true,
         mouseSpeed: 0, mouseSteady: false, mouseNatural: false, mouseScroll: 1, mouseLeft: false, middlePaste: true,
         padNatural: true, padTap: true, padTyping: true, padScroll: 1, padDrag: true, padLock: false, padFingers: true, padMiddle: false,
@@ -86,7 +86,7 @@ Singleton {
         tintFollows: true, screenTime: true, lyrics: true, wallFade: true, wallMode: "one", wallEvery: 30, wallMix: true, wallNight: "", wallScreens: {}, wallCrops: {}, wallWeather: "",
         rules: [], edgeSnap: true, snapStrip: true, snapAssist: true, snapLink: true, gestures: {}, buttons: {}, devices: {},
         spaceCount: 4, spaceNames: {}, appFolders: [], appsHidden: [], rgb: false, modes: [{ id: "focus", name: "Focus", icon: "bell", by: "", set: { quiet: true } }, { id: "films", name: "Films", icon: "film", by: "", set: { quiet: true, awake: true } }], spaceAround: false, spaceFixed: false, spaceSay: false, spaceLayouts: {}, hiddenApps: [{ id: "spotify", name: "Spotify" }],
-        animOpen: "popin", animClose: "popin", animSpaces: "slide", animWindowPace: 1, animSpacePace: 1, animOff: [], iconStyle: "color", appLooks: {},
+        animOpen: "popin", animClose: "popin", animSpaces: "slide", animWindowPace: 1, animSpacePace: 1, animOff: [], iconStyle: "dots", appLooks: {},
         dockSize: 44, dockHide: "room", dockHideFree: "room", dockStay: 0.5, dockGrow: true, dockOthers: true, dockPreviews: true, dockCount: true, dockFetch: true, dockCarry: true, dockClick: "minimize", dockMiddle: "new", dockHere: false,
         drivesOpen: true, place: null, monitors: [], colors: {},
         idleKeys: 0.5, idleDim: 4, idleLock: 8, idleOff: 9, idleSleep: 20, lid: "sleep", powerKey: "off", onBattery: "", onPower: "",

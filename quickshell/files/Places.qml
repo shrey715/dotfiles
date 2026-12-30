@@ -100,6 +100,22 @@ Item {
         Repeater { model: ScriptModel { values: root.full ? Jobs.list.filter(j => j.grown).slice(0, 3) : [] } Progress { required property var modelData; job: modelData; small: true; width: work.width } }
     }
     ListView {
+        id: list
+        // The mark of the place you are at glides to the next one.
+        Rectangle {
+            parent: list.contentItem
+            z: -1
+            readonly property int at: root.rows.findIndex(r => !r.head && r.path === root.place)
+            readonly property Item it: { list.count; list.contentHeight; return at >= 0 ? list.itemAtIndex(at) : null; }
+            y: it?.y ?? 0
+            width: list.width
+            height: 34
+            radius: Theme.row(13)
+            color: Theme.picked
+            opacity: it ? 1 : 0
+            Glide on y { time: 0.26 }
+            Fade on opacity {}
+        }
         anchors { fill: parent; margins: 14; topMargin: 16; bottomMargin: work.height > 0 ? work.height + 28 : 14 }
         clip: true
         spacing: 2
@@ -114,7 +130,7 @@ Item {
             width: ListView.view.width
             height: head ? 34 : 34
             radius: Theme.row(13)
-            color: head ? "transparent" : on ? Theme.picked : spot.hovered || into.containsDrag ? Theme.raised : "transparent"
+            color: head || on ? "transparent" : spot.hovered || into.containsDrag ? Theme.raised : "transparent"
             border { width: into.containsDrag ? 1.5 : 0; color: Theme.second }
             Behavior on color { ColorAnimation { duration: Theme.fast } }
             Label { visible: one.head; x: 12; anchors { bottom: parent.bottom; bottomMargin: 4 } text: one.modelData.head ?? ""; size: 12; color: Theme.soft }

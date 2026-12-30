@@ -46,6 +46,8 @@ FloatingWindow {
 
     property var tabs: []
     property int at: 0
+    property var before: null                   // the tab that was in front
+    onTabChanged: { const now = tabs.indexOf(tab), was = tabs.indexOf(before); if (tab && before && was >= 0) tab.enter(now < was ? -1 : 1); before = tab; }
     readonly property var tab: tabs[at] ?? null
     readonly property var pane: tab?.pane ?? null
     readonly property var folder: tab ? tab.folderOf(tab.side) : null
@@ -210,10 +212,14 @@ FloatingWindow {
 
             Row {
                 id: strip
-                y: visible ? 14 : 0
-                height: visible ? 34 : 0
+                y: 14 * grown
+                height: 34 * grown
                 width: parent.width
-                visible: root.tabs.length > 1
+                property real grown: root.tabs.length > 1 ? 1 : 0
+                Glide on grown { time: 0.26 }
+                visible: grown > 0.01
+                opacity: grown
+                clip: true
                 spacing: 4
                 Repeater {
                     model: ScriptModel { values: root.tabs }
@@ -222,7 +228,12 @@ FloatingWindow {
                         required property var modelData
                         required property int index
                         readonly property bool on: root.at === index
-                        width: Math.min(190, (strip.width - 40) / root.tabs.length - 4)
+                        property real here: 0           // a new one grows into its place
+                        Component.onCompleted: here = 1
+                        Glide on here { time: 0.26 }
+                        width: Math.min(190, (strip.width - 40) / root.tabs.length - 4) * here
+                        opacity: here
+                        clip: true
                         height: 34
                         radius: Theme.row(16)
                         color: on ? Theme.picked : tip.hovered || into.containsDrag ? Theme.card : "transparent"
@@ -244,7 +255,7 @@ FloatingWindow {
 
             Row {
                 id: ways
-                y: strip.y + strip.height + (strip.visible ? 8 : 16)
+                y: strip.y + strip.height + 16 - 8 * strip.grown
                 height: 48
                 spacing: 6
                 Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.back; enabledHere: (root.folder?.past.length ?? 0) > 0; onTapped: root.folder.back() }
@@ -299,7 +310,7 @@ FloatingWindow {
                 Connections { target: Jobs; function onChanged(): void { if (room.of) room.running = true; } }
             }
         }
-        InfoPanel { id: info; visible: Files.kept.info && root.width > 900; anchors { right: parent.right; top: parent.top; bottom: parent.bottom } width: visible ? 256 : 0; pane: root.pane }
+        InfoPanel { id: info; property real open: Files.kept.info && root.width > 900 ? 1 : 0; Glide on open { time: 0.3 } visible: open > 0.01; opacity: open; clip: true; anchors { right: parent.right; top: parent.top; bottom: parent.bottom } width: 256 * open; pane: root.pane }
     }
 
     // ---- over it: the menu, and what asks for something

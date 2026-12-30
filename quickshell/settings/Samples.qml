@@ -5,15 +5,21 @@ import qs
 import qs.parts
 
 // Choices that each show what they look like: [{ text, draw, on, run }], where `draw` is a Component for the middle of the picture.
-Row {
+Item {
     id: root
     property var values: []
     property real most: 176
     readonly property real each: Math.min(most, (width - spacing * (values.length - 1)) / Math.max(1, values.length))
     width: parent?.width ?? 0
-    spacing: 12
-    topPadding: 4
-    bottomPadding: 8
+    readonly property int spacing: 12
+    height: 4 + frameHigh + 28 + 8
+    readonly property real frameHigh: Math.round(Math.min(each, 176) * 0.5)
+    readonly property int at: values.findIndex(v => v.on)
+    // The ring glides to what is chosen next.
+    Rectangle { x: Math.max(0, root.at) * (root.each + root.spacing) - 3; y: 1; width: root.each + 6; height: root.frameHigh + 6; radius: Theme.pic(14) + 3; color: "transparent"; border { width: 2; color: Theme.second } opacity: root.at >= 0 ? 1 : 0; Glide on x { time: 0.28 } Fade on opacity {} }
+    Row {
+    y: 4
+    spacing: root.spacing
     Repeater {
         model: root.values
         Item {
@@ -32,10 +38,10 @@ Row {
                 Glide on scale { time: 0.14 }
                 Loader { anchors.centerIn: parent; sourceComponent: one.modelData.draw }
             }
-            Rectangle { anchors { fill: frame; margins: -3 } radius: Theme.pic(14) + 3; color: "transparent"; border { width: 2; color: Theme.second } opacity: one.modelData.on ? 1 : 0; Fade on opacity {} }
             Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } width: Math.min(implicitWidth, parent.width); text: one.modelData.text; size: 13; strong: one.modelData.on; color: one.modelData.on ? Theme.ink : Theme.soft }
             HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
             TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: one.modelData.run() }
         }
     }
+}
 }

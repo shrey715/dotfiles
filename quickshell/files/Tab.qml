@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import qs
+import qs.parts
 import qs.services
 
 // One tab: a folder, or two side by side
@@ -9,6 +10,12 @@ Item {
     id: one
     required property var root
     property bool split: false
+    // From the side of the tab it was called with
+    property real off: 0
+    transform: Translate { x: one.off * 60 }
+    opacity: 1 - Math.abs(off)
+    NumberAnimation { id: come; target: one; property: "off"; to: 0; duration: Theme.t(320); easing.type: Easing.OutQuint }
+    function enter(way: int): void { if (!Theme.pace) return; off = way * 0.99; come.restart(); }
     property int side: 0
     readonly property Pane pane: side ? b : a
     function folderOf(s: int): var { return s ? fb : fa; }
@@ -47,7 +54,11 @@ Item {
     }
     readonly property alias a: left_.view
     readonly property alias b: right_.view
-    Half { id: left_; which: 0; folder: fa; width: one.split ? parent.width / 2 - 6 : parent.width }
-    Rectangle { visible: one.split; x: parent.width / 2 - 0.5; y: 8; width: 1; height: parent.height - 16; color: Theme.raised }
-    Half { id: right_; which: 1; folder: fb; visible: one.split; x: parent.width / 2 + 6; width: parent.width / 2 - 6 }
+    // The second side comes in from the right, and the first one makes room.
+    property real wide: split ? 1 : 0
+    Glide on wide { time: 0.3 }
+    clip: true
+    Half { id: left_; which: 0; folder: fa; width: one.width - (one.width / 2 + 6) * one.wide }
+    Rectangle { visible: one.wide > 0; x: left_.width + 5.5; y: 8; width: 1; height: parent.height - 16; color: Theme.raised; opacity: one.wide }
+    Half { id: right_; which: 1; folder: fb; visible: one.wide > 0; x: left_.width + 12; width: one.width / 2 - 6; opacity: one.wide }
 }

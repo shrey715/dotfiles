@@ -11,6 +11,9 @@ Rectangle {
     property string said: Math.round(value * 100)   // what stands at the end
     property color ground: Theme.raised
     signal moved(value: real)
+    // While you drag it is there at once. Set by something else, the dots run to it.
+    property real shown: value
+    Behavior on shown { enabled: !hand.pressed; NumberAnimation { duration: Theme.t(260); easing.type: Easing.OutCubic } }
     signal iconTapped
 
     readonly property int start: icon ? 42 : bare ? 0 : 14
@@ -28,13 +31,14 @@ Rectangle {
         rows: root.bare ? 2 : 3
         pitch: 7
         dot: 4
-        value: root.value
+        value: root.shown
         color: root.dim ? Theme.soft : Theme.ink
         last: root.dim ? Theme.soft : Theme.second
     }
     Label { id: end; anchors { right: parent.right; rightMargin: root.bare ? 0 : 14; verticalCenter: parent.verticalCenter } text: root.said; size: 13; strong: !root.bare; color: root.bare ? Theme.soft : Theme.ink }
 
     MouseArea {
+        id: hand
         anchors.fill: parent
         property bool onIcon: false
         cursorShape: Qt.PointingHandCursor

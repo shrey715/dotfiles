@@ -36,7 +36,7 @@ Item {
     }
     Column {
         x: 16; y: 16
-        width: parent.width - 32
+        width: 224
         spacing: 14
         Rectangle {
             width: parent.width
@@ -54,7 +54,9 @@ Item {
                 asynchronous: true
                 cache: false
                 opacity: status === Image.Ready ? 1 : 0
-                Fade on opacity {}
+                Fade on opacity { come: 220 }
+                scale: status === Image.Ready ? 1 : 0.96
+                Behavior on scale { NumberAnimation { duration: Theme.t(260); easing.type: Easing.OutQuint } }
             }
             Picture { anchors.centerIn: parent; visible: shot.status !== Image.Ready; width: 130; height: 110; large: true; f: root.f ?? (root.many > 1 ? null : { path: root.pane?.folder.place ?? "", name: "", dir: true, size: root.pane?.folder.here.length ?? 0 }) }
             Icon { anchors.centerIn: parent; visible: root.many > 1; path: Icons.box; size: 64; line: 1; color: Theme.soft }

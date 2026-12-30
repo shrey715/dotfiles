@@ -6,14 +6,20 @@ import qs.parts
 
 // Choices drawn as a small screen with windows: [{ text, windows, gap, edge, corner, on, run }]. A window is [x, y, width, height]
 // in parts of the screen, and may reach past it. The first one is the one you are in.
-Row {
+Item {
     id: root
     property var values: []
     readonly property real each: (width - spacing * (values.length - 1)) / Math.max(1, values.length)
     width: parent?.width ?? 0
-    spacing: 10
-    topPadding: 4
-    bottomPadding: 8
+    readonly property int spacing: 10
+    height: 4 + frameHigh + 28 + 8
+    readonly property real frameHigh: Math.round(each * 0.58)
+    readonly property int at: values.findIndex(v => v.on)
+    // The ring glides to what is chosen next.
+    Rectangle { x: Math.max(0, root.at) * (root.each + root.spacing) - 3; y: 1; width: root.each + 6; height: root.frameHigh + 6; radius: Theme.pic(14) + 3; color: "transparent"; border { width: 2; color: Theme.second } opacity: root.at >= 0 ? 1 : 0; Glide on x { time: 0.28 } Fade on opacity {} }
+    Row {
+    y: 4
+    spacing: root.spacing
     Repeater {
         model: root.values
         Item {
@@ -56,10 +62,10 @@ Row {
                     }
                 }
             }
-            Rectangle { anchors { fill: screen; margins: -3 } radius: Theme.pic(14) + 3; color: "transparent"; border { width: 2; color: Theme.second } opacity: one.on ? 1 : 0; Fade on opacity {} }
             Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } width: Math.min(implicitWidth, parent.width); text: one.modelData.text; size: 13; strong: one.on; color: one.on ? Theme.ink : Theme.soft }
             HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
             TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: one.modelData.run() }
         }
     }
+}
 }
