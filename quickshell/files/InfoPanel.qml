@@ -47,7 +47,7 @@ Item {
                 id: shot
                 anchors.fill: parent
                 readonly property string end: root.f ? root.pane.folder.end(root.f) : ""
-                source: root.f ? Files.pictures.includes(end) && root.f.path.startsWith("/") && root.f.size < 4e7 ? Files.address(root.f.path) : (Files.thumbs, Files.thumb(root.f, end, true)) : ""
+                source: root.f ? Files.direct.includes(end) && root.f.path.startsWith("/") && root.f.size < 4e7 ? Files.address(root.f.path) : (Files.thumbs, Files.thumb(root.f, end, true)) : ""
                 sourceSize: Qt.size(560, 440)
                 autoTransform: true
                 fillMode: Image.PreserveAspectFit

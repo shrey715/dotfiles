@@ -15,8 +15,10 @@ Item {
     required property Folder folder
     property bool active: true
     property bool wantIcons: false
-    // Rows that glide away would stay among the icons, so gliding is off first.
-    onWantIconsChanged: { folder.glides = false; icons = wantIcons; }
+    // The list starts anew then: rows on their way out would stay among the icons.
+    property bool fresh: true
+    onWantIconsChanged: { fresh = false; icons = wantIcons; fresh = true; }
+    Connections { target: root.folder; function onGroupedChanged(): void { root.fresh = false; root.fresh = true; } }
     Component.onCompleted: icons = wantIcons
     property bool icons: false
     property real zoom: 1                       // of the icons
@@ -239,7 +241,8 @@ Item {
         acceptedButtons: Qt.NoButton            // the mouse chooses and drags files, and its wheel scrolls
         opacity: root.folder.late ? 0.4 : 1
         Fade on opacity {}
-        model: ScriptModel { values: root.lines; objectProp: "key" }
+        model: root.fresh ? shown : null
+        ScriptModel { id: shown; values: root.lines; objectProp: "key" }
         readonly property bool glides: root.folder.glides && Theme.pace > 0 && root.rows.length < 300 && !root.icons
         add: Transition { enabled: view.glides; NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.t(160) } }
         remove: Transition { enabled: view.glides; NumberAnimation { property: "opacity"; to: 0; duration: Theme.t(100) } }

@@ -53,10 +53,11 @@ Singleton {
     function lookThumbs(): void { thumbList.running = true; }
     Process { id: thumbList; command: ["sh", "-c", 'cd "$1" && ls large normal 2> /dev/null', "thumbs", root.small]; stdout: StdioCollector { onStreamFinished: { const out = new Set(); let at = ""; for (const l of text.split("\n")) if (l.endsWith(":")) at = l.slice(0, -1); else if (l) out.add(at + "/" + l); root.thumbs = out; } } }
     readonly property var pictures: ["png", "jpg", "jpeg", "webp", "gif", "svg", "bmp", "avif", "ico"]
-    readonly property var others: ["mp4", "mkv", "webm", "mov", "avi", "m4v", "pdf", "epub", "odt", "docx", "ttf", "otf", "raw", "heic", "tif", "tiff", "psd"]
+    readonly property var direct: ["png", "jpg", "jpeg", "gif", "svg", "bmp", "ico"]      // what can be shown without the thumbnailer
+    readonly property var others: ["webp", "avif", "mp4", "mkv", "webm", "mov", "avi", "m4v", "pdf", "epub", "odt", "docx", "ttf", "otf", "raw", "heic", "tif", "tiff", "psd"]
     // What to show for a file, or nothing. `large` is for icons.
     function thumb(f: var, end: string, large: bool): string {
-        const image = pictures.includes(end);
+        const image = direct.includes(end);
         if (f.dir || !f.path.startsWith("/") || !image && !others.includes(end)) return "";
         const whole = address(f.path), name = Qt.md5(whole) + ".png", size = large && thumbs.has("large/" + name) ? "large/" : thumbs.has("normal/" + name) ? "normal/" : thumbs.has("large/" + name) ? "large/" : "";
         if (size) return "file://" + small + size + name;
@@ -73,7 +74,7 @@ Singleton {
     Process {
         id: peeker
         property var of: []
-        command: ["sh", "-c", 'for d; do echo "/$d"; timeout 1 find "$d" -mindepth 1 -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \\) ! -name ".*" -size -12M 2> /dev/null | head -3; done', "peek", ...of]
+        command: ["sh", "-c", 'for d; do echo "/$d"; timeout 1 find "$d" -mindepth 1 -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" \\) ! -name ".*" -size -12M 2> /dev/null | head -3; done', "peek", ...of]
         stdout: StdioCollector {
             onStreamFinished: {
                 const next = Object.assign({}, root.peeks);
@@ -87,7 +88,7 @@ Singleton {
     property var wished: ({})
     property var wishes: []
     function wish(uri: string, end: string): void { if (uri in wished) return; wished[uri] = true; wishes.push([uri, end]); soon.restart(); }
-    readonly property var mimes: ({ mp4: "video/mp4", mkv: "video/x-matroska", webm: "video/webm", mov: "video/quicktime", avi: "video/x-msvideo", m4v: "video/mp4", pdf: "application/pdf", epub: "application/epub+zip", odt: "application/vnd.oasis.opendocument.text", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ttf: "font/ttf", otf: "font/otf", tif: "image/tiff", tiff: "image/tiff", heic: "image/heif", psd: "image/vnd.adobe.photoshop", raw: "image/x-dcraw" })
+    readonly property var mimes: ({ mp4: "video/mp4", mkv: "video/x-matroska", webm: "video/webm", mov: "video/quicktime", avi: "video/x-msvideo", m4v: "video/mp4", webp: "image/webp", avif: "image/avif", pdf: "application/pdf", epub: "application/epub+zip", odt: "application/vnd.oasis.opendocument.text", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ttf: "font/ttf", otf: "font/otf", tif: "image/tiff", tiff: "image/tiff", heic: "image/heif", psd: "image/vnd.adobe.photoshop", raw: "image/x-dcraw" })
     Timer {
         id: soon
         interval: 300
