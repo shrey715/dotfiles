@@ -1,4 +1,4 @@
-"""Makes the Dots icon theme: installed apps redrawn as dots, plus folders and files drawn here, and the shell's own lines
+"""Makes the Dots icon theme: installed apps as round boards of dots, drawn by hand in glyphs.txt or made out of their icons, plus folders and files drawn here, and the shell's own lines
 (Icons.qml) for the buttons of GTK apps. theme/apply gives folders and files the colors from Settings.
 
     ~/.config/quickshell/icons/make            all icons
@@ -19,9 +19,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QRectF, QSize, Qt
 from PySide6.QtGui import QColor, QGuiApplication, QIcon, QImage, QPainter, QPainterPath, QPainterPathStroker
 
-OUT = Path.home() / ".local/share/icons/Dots"
+OUT = Path(os.environ.get("DOTS_OUT") or Path.home() / ".local/share/icons/Dots")
 WHITE, RED, TILE = "#f4f4f2", "#f2383c", "#171717"
-GRID = 19
+GRID = 19         # of the one-colored icons
+BOARD = 15       # dots across the round board of an app
 
 
 def svg(dots, tile):
@@ -33,6 +34,44 @@ def svg(dots, tile):
 
 
 # ---- apps
+
+def board(rows):
+    """An app as a round board of dots, of which some are on: glyphs.txt says which. The others can just be seen."""
+    pitch, edge = 60 / BOARD, (BOARD - len(rows)) // 2
+    groups = {".": [], "+": [], "#": [], "o": []}
+    for j in range(BOARD):
+        for i in range(BOARD):
+            if math.hypot(i - BOARD // 2, j - BOARD // 2) > BOARD / 2:
+                continue
+            y, x = j - edge, i - edge
+            c = rows[y][x] if 0 <= y < len(rows) and 0 <= x < len(rows[y]) else "."
+            groups[c].append(f'<circle cx="{2 + (i + .5) * pitch:.2f}" cy="{2 + (j + .5) * pitch:.2f}" r="{pitch * (0.3 if c == "." else 0.45):.2f}"/>')
+    look = {".": f'fill="{WHITE}" opacity=".11"', "+": f'fill="{WHITE}" opacity=".42"', "#": f'id="ink" fill="{WHITE}"', "o": f'id="tint" fill="{RED}"'}
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="31.5" fill="#0c0c0c"/>' + "".join(f"<g {look[c]}>{''.join(some)}</g>" for c, some in groups.items() if some) + "</svg>\n"
+
+
+def glyphs():
+    """name -> its rows"""
+    out = {}
+    for part in (Path(__file__).resolve().parent / "glyphs.txt").read_text().split("\n\n")[1:]:
+        names, *rows = part.strip().split("\n")
+        if len(rows) != 11 or any(len(r) != 11 for r in rows):
+            sys.exit(f"glyphs.txt: {names} isn't 11 by 11")
+        out |= dict.fromkeys(names.split(), rows)
+    return out
+
+
+def reduced(image):
+    """An app without a drawing of its own: its icon on the same board, with dots that are on, half on or off."""
+    dots = app(image, 11)
+    if not dots:
+        return None
+    pitch, rows = 44 / 11, [["."] * 11 for _ in range(11)]
+    for x, y, r, _ in dots:
+        v = (r / pitch - 0.13) / 0.35
+        rows[int((y - 10) / pitch)][int((x - 10) / pitch)] = "#" if v > 0.62 else "+" if v > 0.3 else "."
+    return ["".join(row) for row in rows]
+
 
 def app(image, n=GRID):
     """Brightness becomes the size of a dot. On an icon with a background, what counts is the difference to it."""
@@ -311,7 +350,7 @@ def main():
         write("devices", names, draw(rows))
         write("places", names, draw(rows))
 
-    done, failed = {}, []
+    done, failed, drawn = {}, [], glyphs()
     folders = [Path.home() / ".local/share/applications", Path("/usr/local/share/applications"), Path("/usr/share/applications"), Path.home() / ".local/share/flatpak/exports/share/applications", Path("/var/lib/flatpak/exports/share/applications")]
     for file in (f for d in folders if d.is_dir() for f in sorted(d.glob("*.desktop"))):
         entry = configparser.ConfigParser(interpolation=None, strict=False)
@@ -334,10 +373,10 @@ def main():
             image = QImage(str(file))
             if not image.isNull():
                 break
-        dots = None if image.isNull() else app(image)
-        if dots:
-            done[name] = write("apps", name, dots, True)
-            if "/" not in name:
+        rows = drawn.get(name) or (None if image.isNull() else reduced(image))
+        if rows:
+            done[name] = (OUT / "scalable/apps" / f"{name}.svg").write_text(board(rows))
+            if "/" not in name and not image.isNull():
                 color(image).save(str(OUT / "color" / f"{name}.png"))
                 mono(image).save(str(OUT / "mono" / f"{name}.png"))
         else:

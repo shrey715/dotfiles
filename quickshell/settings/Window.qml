@@ -146,7 +146,7 @@ FloatingWindow {
             function reveal(item: Item): void { if (item?.visible) contentY = Math.max(0, Math.min(contentHeight - height, Math.max(item.y + item.height - height, Math.min(item.y, contentY)))); }
             // The mark of the page you are on glides to the next one.
             Rectangle {
-                readonly property Item it: root.found.some(p => p.name === Prefs.part) ? list.itemAt(root.at) : null
+                readonly property Item it: list.count > root.at && root.found.some(p => p.name === Prefs.part) ? list.itemAt(root.at) : null
                 y: it ? it.y + (it.first ? 33 : 0) : 0
                 width: nav.width
                 height: 34
