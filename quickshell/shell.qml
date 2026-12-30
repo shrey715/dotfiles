@@ -14,6 +14,7 @@ import qs.notches
 import qs.overview
 import qs.services as Services
 import qs.settings as Settings
+import qs.store as Shop
 import qs.shot
 
 ShellRoot {
@@ -75,6 +76,10 @@ ShellRoot {
     LazyLoader { active: Services.Jobs.asking !== null && !Services.Jobs.inside; Files.QuestionWindow {} }
     Kept { wanted: Services.Commands.shown; Commands.Window {} }
     Kept { wanted: Services.Prefs.shown; Settings.Window {} }
+    // Apps to get, and what a file is that somebody wants to install
+    Kept { wanted: Services.Store.shown; Shop.StoreWindow {} }
+    LazyLoader { active: Services.Store.file !== ""; Shop.Install {} }
+    IpcHandler { target: "store"; function open(): void { Ui.close(); Services.Store.open(); } function page(name: string): void { Services.Store.open(); Services.Store.go(name); } function find(words: string): void { Services.Store.open(); Services.Store.words = words; } function look(file: string): void { Services.Store.look(file); } }
     Kept { wanted: Services.Load.shown; Monitor.Window {} }
     IpcHandler { target: "monitor"; function toggle(): void { Ui.close(); Services.Load.shown = !Services.Load.shown; } }
     IpcHandler {

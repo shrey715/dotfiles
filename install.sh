@@ -70,12 +70,15 @@ link bin/desk-archive "$HOME/.local/bin/desk-archive"
 # AppImages, which no app opens by itself: xdg-open would give them to the browser
 apps=${XDG_DATA_HOME:-$HOME/.local/share}/applications
 mkdir -p "$apps"
+printf '[Desktop Entry]\nType=Application\nName=App store\nGenericName=Software\nKeywords=install;software;flathub;flatpak;apt;package;\nCategories=System;PackageManager;\nIcon=system-software-install\nExec=qs ipc call store open\n' > "$apps/store.desktop"
+printf '[Desktop Entry]\nType=Application\nName=Install\nNoDisplay=true\nExec=%s %%f\nMimeType=application/vnd.debian.binary-package;application/x-deb;application/vnd.flatpak;application/vnd.flatpak.ref;\n' "$HOME/.local/bin/open-file" > "$apps/install-file.desktop"
 printf '[Desktop Entry]\nType=Application\nName=AppImage\nNoDisplay=true\nExec=%s %%f\nMimeType=application/vnd.appimage;application/x-iso9660-appimage;\n' "$HOME/.local/bin/open-file" > "$apps/appimage.desktop"
 # The file manager, for folders and for archives if you choose it (quickshell/files). Programs that show a file in its folder ask bin/desk-jobs.rs.
 link quickshell/icons/desk-files.svg "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps/desk-files.svg"
 printf '[Desktop Entry]\nType=Application\nName=Files\nGenericName=File manager\nKeywords=folder;explorer;thunar;dolphin;\nCategories=System;FileManager;Utility;\nIcon=desk-files\nExec=%s %%U\nMimeType=inode/directory;application/zip;application/x-7z-compressed;application/x-tar;application/x-compressed-tar;application/x-xz-compressed-tar;application/x-zstd-compressed-tar;application/x-bzip2-compressed-tar;application/vnd.rar;application/vnd.ms-cab-compressed;\nActions=new;\n\n[Desktop Action new]\nName=New window\nExec=qs ipc call files window ""\n' "$HOME/.local/bin/files" > "$apps/files.desktop"
 update-desktop-database -q "$apps" 2>/dev/null || true
 xdg-mime default files.desktop inode/directory 2>/dev/null || true
+xdg-mime default install-file.desktop application/vnd.debian.binary-package application/x-deb application/vnd.flatpak application/vnd.flatpak.ref 2>/dev/null || true
 xdg-mime default appimage.desktop application/vnd.appimage application/x-iso9660-appimage 2>/dev/null || true
 link cava/config "$c/cava/config"
 link fastfetch/config.jsonc "$c/fastfetch/config.jsonc"
@@ -113,7 +116,7 @@ for setting in "cursor-theme Bibata-Modern-Ice" "cursor-size 24" "icon-theme Dot
 [ -e "$HOME/.face" ] && "$here/fastfetch/logo"
 # Settings and the dock need these, so without rustc this stops here.
 mkdir -p "$HOME/.local/bin"
-for tool in desk-ask desk-jobs desk-fm; do
+for tool in desk-ask desk-jobs desk-fm desk-store; do
     [ "$HOME/.local/bin/$tool" -nt "$here/bin/$tool.rs" ] || rustc --edition 2024 -O -C panic=abort -C strip=symbols -C overflow-checks=on "$here/bin/$tool.rs" -o "$HOME/.local/bin/$tool"
 done
 echo "Done. Log out and into Hyprland. For the login screen: ./sddm/install.sh."

@@ -420,11 +420,23 @@ fn permissions(meta: &str) -> String {
 // ---- what is installed
 
 fn installed() {
-    let flat = said("flatpak", &["list", "--app", "--columns=application,version,installation"]);
-    let flat = flat.lines().filter_map(|l| { let mut f = l.split('\t'); Some(format!("{}:{}", quoted(f.next().filter(|i| i.contains('.'))?), quoted(f.next().unwrap_or("")))) }).collect::<Vec<_>>();
-    let mine: HashSet<String> = apps().into_iter().filter(|a| a.kind == "apt").map(|a| a.id).collect();
+    let all: HashMap<(String, String), App> = apps().into_iter().map(|a| ((a.kind.clone(), a.id.clone()), a)).collect();
+    let one = |kind: &str, id: &str, version: &str| {
+        let a = all.get(&(kind.to_owned(), id.to_owned()))?;
+        Some(format!(r#"{}:{{"version":{},"name":{},"icon":{},"desk":{}}}"#, quoted(id), quoted(version), quoted(&a.name), quoted(&a.icon), quoted(&a.desk)))
+    };
+    let flat = said("flatpak", &["list", "--app", "--columns=application,version,name"]);
+    let flat = flat
+        .lines()
+        .filter_map(|l| {
+            let mut f = l.split('\t');
+            let (id, version, name) = (f.next().filter(|i| i.contains('.'))?, f.next().unwrap_or(""), f.next().unwrap_or(""));
+            // One that isn't from Flathub is known by its own words only.
+            Some(one("flatpak", id, version).unwrap_or_else(|| format!(r#"{}:{{"version":{},"name":{},"icon":"","desk":{}}}"#, quoted(id), quoted(version), quoted(if name.is_empty() { id } else { name }), quoted(id))))
+        })
+        .collect::<Vec<_>>();
     let deb = said("dpkg-query", &["-W", "-f", "${db:Status-Abbrev}\t${Package}\t${Version}\n"]);
-    let deb = deb.lines().filter_map(|l| l.strip_prefix("ii \t")).filter_map(|l| l.split_once('\t')).filter(|(n, _)| mine.contains(*n)).map(|(n, v)| format!("{}:{}", quoted(n), quoted(v))).collect::<Vec<_>>();
+    let deb = deb.lines().filter_map(|l| l.strip_prefix("ii \t")).filter_map(|l| l.split_once('\t')).filter_map(|(n, v)| one("apt", n, v)).collect::<Vec<_>>();
     println!(r#"{{"flatpak":{{{}}},"apt":{{{}}},"images":{}}}"#, flat.join(","), deb.join(","), list(images().iter().map(|i| i.json())));
 }
 

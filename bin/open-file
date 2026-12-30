@@ -1,9 +1,12 @@
 #!/bin/sh
-# open-file: opens a file with its app. An AppImage is started, and what no app knows is shown in its folder.
+# open-file: opens a file with its app. What no app knows is shown in its folder. An AppImage that is in AppImages or was started
+# before starts. Any other one, and packages, are shown first: what they are, and whether to install them (quickshell/store).
 # xdg-open would hand both to the browser, which downloads them once more.
 file=$(realpath -- "$1") || exit 1
 case $file in
+    *.[Dd][Ee][Bb] | *.flatpak | *.flatpakref) qs ipc call store look "$file" > /dev/null 2>&1 && exit ;;
     *.[Aa][Pp][Pp][Ii][Mm][Aa][Gg][Ee])
+        case $file in "$HOME"/AppImages/*) ;; *) [ -x "$file" ] || { qs ipc call store look "$file" > /dev/null 2>&1 && exit; } ;; esac
         [ -x "$file" ] || chmod u+x -- "$file"
         # GTK 3 inside it then asks for files with the desktop's own window (desk-files), as Chrome does
         GTK_USE_PORTAL=1 exec "$file" ;;

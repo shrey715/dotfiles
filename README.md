@@ -50,13 +50,23 @@ The colors can also come from the wallpaper: eight sets of background, text and 
 
 **Windows and files.** Workspaces tile or float, each as you like. Everything moves on springs you can interrupt, and snapped windows resize together.
 
-| Neovim, Thunar and kitty | Space shows a file without opening it |
+| Tiled windows | Space shows a file without opening it |
 | --- | --- |
 | ![Windows](screenshots/windows.webp) | ![Preview of a photo](screenshots/preview.webp) |
 | **One file window for every app** | |
 | ![The window to open files](screenshots/files.webp) | The box at the top searches and takes paths. The preview knows pictures, videos, music, PDFs, code, Markdown, archives, folders and fonts. |
 
-**Making it yours.** Drag widgets, bar pieces and dashboard cards where you want them. The settings app covers nearly everything, so you rarely have to open a config file.
+**Files.** A file manager of its own, in Rust and QML, with the things I missed from Dolphin and none of KDE's libraries. The windows to open and save files in other apps are made of the same parts.
+
+- Tabs, two folders side by side, folders that fold out in the list, group headings, real folder sizes, and a panel with details
+- Archives open like folders, and other computers over SSH are in the sidebar
+- Undo for copying, moving, renaming and the trash. What is there already is asked about with both pictures side by side
+- Convert and shrink pictures, videos and music, rename many files at once, and do single things as administrator
+- When saving, a click on another file takes its name, and one button brings the suggested one back
+
+**App store.** Apps from Flathub and Ubuntu in one list, searched on your computer. A `.deb`, a Flatpak or an AppImage shows what it is before anything of it runs. New versions of AppImages are only kept when their checksum is right.
+
+**Making it yours.** Drag widgets, bar pieces and dashboard cards where you want them. Panels, buttons, lists and pictures can each be as round or as square as you like, and presets remember it. The settings app covers nearly everything, so you rarely have to open a config file.
 
 | Settings | Arranging the desktop |
 | --- | --- |
@@ -68,7 +78,7 @@ The colors can also come from the wallpaper: eight sets of background, text and 
 - Screen time, sticky notes, a system monitor and encrypted folders
 - Lock screen, login screen, boot menu and shutdown screen that all match
 - Every app icon redrawn in dots
-- Themes for Neovim, VS Code, Discord, Spotify, ZapFast (WhatsApp), kitty, Thunar, KCalc and btop
+- Themes for Neovim, VS Code, Discord, Spotify, ZapFast (WhatsApp), kitty, KCalc and btop
 
 ## Keys
 
@@ -91,7 +101,7 @@ The colors can also come from the wallpaper: eight sets of background, text and 
 | Super + M | Spotify, on its own hidden workspace |
 | Super + Shift + B | Hide the bar |
 | Super + I | Settings |
-| Space, in Thunar | Preview |
+| Super + E | Files. Space there shows a preview |
 | Super + / | Everything else |
 
 ## Install
@@ -123,7 +133,7 @@ The quote widget needs a free key from [API Ninjas](https://api-ninjas.com). Pas
 <details>
 <summary>Packages</summary>
 
-hyprland, quickshell, hyprpaper, hypridle, hyprlock, hyprsunset, hyprpicker, kitty, thunar, starship, cava, grim, slurp, wl-clipboard, playerctl, jq, imagemagick, bubblewrap, libnotify, cliphist, qalc, wf-recorder, kdeconnect, python3-gi, xdg-user-dirs, gocryptfs, qrencode, sound-theme-freedesktop, rustc, python3-dateutil, fd-find, uv, poppler-utils, 7zip, bat, qml6-module-qtmultimedia, [Bibata](https://github.com/ful1e5/Bibata_Cursor) cursors (`bibata-cursor-theme`) and the JetBrainsMono Nerd Font.
+hyprland, quickshell, hyprpaper, hypridle, hyprlock, hyprsunset, hyprpicker, kitty, starship, cava, grim, slurp, wl-clipboard, playerctl, jq, imagemagick, bubblewrap, sshfs, tumbler, ffmpeg, flatpak, fonts-ibm-plex, libnotify, cliphist, qalc, wf-recorder, kdeconnect, python3-gi, xdg-user-dirs, gocryptfs, qrencode, sound-theme-freedesktop, rustc, python3-dateutil, fd-find, uv, poppler-utils, 7zip, bat, qml6-module-qtmultimedia, [Bibata](https://github.com/ful1e5/Bibata_Cursor) cursors (`bibata-cursor-theme`) and the JetBrainsMono Nerd Font.
 
 Optional: `hyprland-plugin-hyprbars` for title bars, `hyprshutdown` so apps get asked before a logout or restart, `ddcutil` for the brightness of external monitors.
 
@@ -205,7 +215,8 @@ To undo it, restore the two backups, run `sudo update-alternatives --remove defa
 - Installed a new app? Run `~/.config/quickshell/icons/make` to give it a dotted icon. Settings, Colors has the icons in color or in one color too.
 - Wallpapers are shown from a copy of just the size of your screen, in `~/.cache/desktop/wallpapers`. It uses less memory, and it is how you choose the part that shows.
 - Rain and snow on the wallpaper are off by default. They cost 6 to 8% of one processor core while the desktop is visible, and stop on battery, behind windows, and when nobody is there.
-- "Extract here" in Thunar unpacks archives in a sandbox, without network and without access to your files.
+- Archives and AppImages are read in a sandbox, without network and without access to your files.
+- Files deletes for good only after asking. Everything else can be undone, also after a restart.
 - A mistake in `~/.config/desktop/settings.json` doesn't lose anything: the last working settings are used until you fix it.
 - `updates` in a terminal updates apt and Flatpak together.
 - Titles use Doto. If you have `Ndot 57` installed, they use that.
@@ -223,11 +234,12 @@ Ideas and methods:
 - [glyph-rice](https://github.com/Nebelung-cloud/glyph-rice) for the ideas behind the tiles, the dashboard and the capture tools
 - [Caelestia](https://github.com/caelestia-dots/shell), [end-4's dots-hyprland](https://github.com/end-4/dots-hyprland), [Noctalia](https://github.com/noctalia-dev/noctalia-shell) and [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell), whose feature lists helped me decide what to build
 - [KDE Plasma](https://kde.org/plasma-desktop/) for much of what the settings app covers, and with [Tiling Assistant](https://github.com/Leleat/Tiling-Assistant) by Leleat for snapped windows that resize together
+- [Dolphin](https://apps.kde.org/dolphin/) and [KIO](https://invent.kde.org/frameworks/kio) by the KDE community, whose features and care with files the file manager is measured by. None of their code is used.
 - Apple's talk [Designing Fluid Interfaces](https://developer.apple.com/videos/play/wwdc2018/803/) for springs you can interrupt and throw, and Quick Look on the Mac for the preview
 - [fluid-interfaces](https://github.com/nathangitter/fluid-interfaces) by Nathan Gitter, where I learned how those gestures are calculated
 - [Invisible Details of Interaction Design](https://rauno.me/craft/interaction-design) by Rauno Freiberg and [Nielsen Norman Group on animation](https://www.nngroup.com/articles/animation-duration/) for what should not be animated, and for closing faster than opening
 - The [Hyprland wiki](https://wiki.hypr.land/configuring/code-snippets/) and [this discussion](https://github.com/hyprwm/Hyprland/discussions/8281) for minimizing into a hidden workspace
-- [digit](https://github.com/altugcetin/digit) by altugcetin for the ideas of the file shelf, dragging apps out of the dock, the drawn choices in Settings, scripts on events, color sets from the wallpaper, icon styles, app folders, rain and snow, the spotlight and frames for screenshots, and several details of how things move and save power. None of its code is used.
+- [digit](https://github.com/altugcetin/digit) by altugcetin for the ideas of the file shelf, dragging apps out of the dock, the drawn choices in Settings, scripts on events, color sets from the wallpaper, icon styles, app folders, rain and snow, the spotlight and frames for screenshots, the folders with pictures in them, the app store and the sheet before an app is installed, how settings are laid out, and several details of how things move and save power. None of its code is used.
 - [remote-nvim.nvim](https://github.com/amitds1997/remote-nvim.nvim) by amitds1997 for the idea behind the Neovim plugin for SSH
 
 Software, pictures and data:
