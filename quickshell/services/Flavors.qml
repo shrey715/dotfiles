@@ -23,7 +23,7 @@ Singleton {
     readonly property var keys: [].concat(...parts.filter(p => has(p.id)).map(p => p.keys))
     readonly property var all: [].concat(...parts.map(p => p.keys))
     // These are only changed by a preset that names them. The ones that come with the shell leave your bar alone.
-    readonly property var loose: ["barHeight", "barSides", "dockSize", "gapIn", "blur", "shadow", "tintFollows"]
+    readonly property var loose: ["barHeight", "barSides", "dockSize", "gapIn", "blur", "shadow"]
     // Its size, and its place: below 0 is from the right or from the bottom.
     function at(kind: string, w: int, h: int, x: int, y: int): var { return { kind, x, y, w, h }; }
     // `wallpaper` is a file, or its name in the folder of wallpapers.
