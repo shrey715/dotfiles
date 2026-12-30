@@ -18,9 +18,10 @@ Singleton {
 
     Process {
         id: listen
-        command: ["sh", "-c", 'conf=$(mktemp); trap "rm -f $conf" EXIT; sed "s/^source.*/source = $2/" "$1" > "$conf"; { sleep 1; rm -f "$conf"; } & exec cava -p "$conf"', "listen", Quickshell.shellPath("services/spectrum.conf"), root.output ? root.output + ".monitor" : "auto"]
+        command: ["sh", "-c", 'conf=$(mktemp); trap "rm -f $conf" EXIT; sed "s/^source.*/source = $2/; s/^framerate.*/framerate = $3/" "$1" > "$conf"; { sleep 1; rm -f "$conf"; } & exec cava -p "$conf"', "listen", Quickshell.shellPath("services/spectrum.conf"), root.output ? root.output + ".monitor" : "auto", Saver.on ? "10" : "24"]
         stdout: SplitParser { onRead: line => { if (root.live) root.bars = line.split(";").filter(v => v !== "").map(v => Number(v) / 100); } }
         onExited: if (root.live) again.start()
     }
+    Connections { target: Saver; function onOnChanged(): void { listen.running = false; } }   // `onExited` starts it again
     Timer { id: again; interval: 400; onTriggered: listen.running = root.live }
 }

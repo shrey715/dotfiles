@@ -1,0 +1,7 @@
+#!/bin/sh
+# on-event NAME [words]: runs your scripts in ~/.config/desktop/NAME.d, and gives them the words. Settings, Startup & session
+# puts them there. Each is a service of its own, so none can hold up the desktop, and what it says is in the journal.
+for script in "${XDG_CONFIG_HOME:-$HOME/.config}/desktop/$1.d/"*; do
+    [ -f "$script" ] && [ -x "$script" ] && what=$1 && (shift; systemd-run --user --collect --quiet --slice=app.slice --description="$what: ${script##*/}" -- "$script" "$@") < /dev/null > /dev/null 2>&1
+done
+true

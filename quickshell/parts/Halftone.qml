@@ -1,5 +1,6 @@
 import QtQuick
 import qs
+import qs.services
 
 // A picture drawn as dots, moving ones as well. `round` makes it a disc, and `spinning` turns the picture under the dots.
 ShaderEffect {
@@ -19,7 +20,7 @@ ShaderEffect {
     property color color: scheme.light ? Qt.alpha(face, 0.1) : face
     property color off: scheme.light ? face : Qt.alpha(face, 0.1)
     // The dots are few, so a dozen steps a second look the same as sixty and cost a fifth.
-    Timer { interval: 80; repeat: true; running: root.spinning && root.visible; onTriggered: root.spin = (root.spin + 0.0057) % 1 }
+    Timer { interval: 80; repeat: true; running: root.spinning && root.visible && !Saver.on; onTriggered: root.spin = (root.spin + 0.0057) % 1 }
     property var source: seen
     ShaderEffectSource {
         id: seen

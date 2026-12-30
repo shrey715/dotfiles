@@ -3,4 +3,7 @@
 pgrep -x hyprlock > /dev/null && exit 0
 exec 9> "$XDG_RUNTIME_DIR/shell-lock"
 flock -n 9 || exit 0
+event=$(dirname "$(readlink -f "$0")")/../../bin/on-event
+"$event" lock 9>&- &
 QS_ICON_THEME=Dots /usr/bin/quickshell --no-color -p "$HOME/.config/quickshell/lock.qml" 9>&- || hyprlock
+"$event" unlock

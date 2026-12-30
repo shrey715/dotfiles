@@ -104,7 +104,7 @@ ShellRoot {
         function lid(state: string): void { Services.Buttons.lid(state === "closed"); }
         function button(): void { Services.Buttons.button(); }
     }
-    Component.onCompleted: { Services.Buttons.start(); Services.Usage.start(); Services.Walls.start(); Services.Flavors.start(); Services.Idle.start(); Services.Session.start(); Services.Permit.start(); Services.Game.start(); Services.Clocks.start(); Services.Uses.start(); Services.Agenda.start(); Services.Tooth.start(); Services.Record.look(); }
+    Component.onCompleted: { Services.Buttons.start(); Services.Usage.start(); Services.Walls.start(); Services.Flavors.start(); Services.Idle.start(); Services.Session.start(); Services.Permit.start(); Services.Game.start(); Services.Saver.start(); Services.Events.start(); Services.Clocks.start(); Services.Uses.start(); Services.Agenda.start(); Services.Tooth.start(); Services.Record.look(); }
     IpcHandler {
         target: "shot"
         function start(): void { Ui.close(); Services.Shot.start(); }

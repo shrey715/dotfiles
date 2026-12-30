@@ -43,7 +43,7 @@ Singleton {
         { name: "Shortcuts", group: "Controls", words: "keys binds" },
         { name: "Gestures", group: "Controls", words: "swipe fingers mouse buttons back forward", keys: ["gestures", "buttons"] },
         { name: "Hot corners", group: "Controls", words: "edge overview", keys: ["corners"] },
-        { name: "Power", group: "System", words: "lock and sleep dim screen timeout suspend lid button battery charge game mode", keys: ["idleDim", "idleLock", "idleOff", "idleSleep", "lid", "powerKey", "onBattery", "onPower", "powerSplit", "acDim", "acLock", "acOff", "acSleep", "lowWarn", "lowAt", "lowDo", "pauseMusic", "gameAuto"] },
+        { name: "Power", group: "System", words: "lock and sleep dim screen timeout suspend lid button battery charge game mode", keys: ["idleDim", "idleLock", "idleOff", "idleSleep", "lid", "powerKey", "onBattery", "onPower", "powerSplit", "acDim", "acLock", "acOff", "acSleep", "lowWarn", "lowAt", "lowDo", "pauseMusic", "saveEffects", "gameAuto"] },
         { name: "Screen time", group: "System", words: "usage apps hours day week", keys: ["screenTime"] },
         { name: "Startup & session", group: "System", words: "startup autostart session restore script", keys: ["leaveAsk", "restoreApps"] },
         { name: "Default apps", group: "System", words: "browser open with" },
@@ -88,7 +88,7 @@ Singleton {
         nightOn: true, nightMode: "times", nightFrom: "19:00", nightTo: "06:30", nightWarmth: 5000, nightDay: 6500, nightFade: 0,
         soundNotice: false, soundVolume: false, soundPlug: false, soundStep: 5, soundMost: 100, talkKey: "",
         powerSplit: false, acDim: 10, acLock: 15, acOff: 20, acSleep: 0, lowWarn: 20, lowAt: 5, lowDo: "none", pauseMusic: true,
-        leaveAsk: true, restoreApps: false, keepClips: true, askRecord: false, gameAuto: true, alarms: [], clocks: [], remind: 10, vaultIdle: 0,
+        leaveAsk: true, restoreApps: false, keepClips: true, askRecord: false, gameAuto: true, saveEffects: true, alarms: [], clocks: [], remind: 10, vaultIdle: 0,
         clock24: true, weekStart: -1, filter: ""
     })
     property var saved: ({})
@@ -145,7 +145,7 @@ Singleton {
     }
     function pick(names: var, from: var): var { const out = {}; for (const n of names) out[n] = from[n]; return out; }
     // The colors of everything that isn't this shell: GTK and KDE apps, and the terminal.
-    Timer { id: paint; interval: 400; onTriggered: Quickshell.execDetached(["sh", "-c", 'exec "$(readlink -f ~/.config/quickshell)/../theme/apply"']) }
+    Timer { id: paint; interval: 400; onTriggered: Quickshell.execDetached(["sh", "-c", 'd=$(readlink -f ~/.config/quickshell)/..; "$d/theme/apply"; exec "$d/bin/on-event" colors "$@"', "paint", now.ground, now.ink, now.tint]) }
 
     // The time, the way you read it.
     function clock(date: var): string { return now.clock24 ? Qt.formatDateTime(date, "HH:mm") : (date.getHours() + 11) % 12 + 1 + ":" + Qt.formatDateTime(date, "mm"); }

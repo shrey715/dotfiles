@@ -41,6 +41,7 @@ Column {
         visible: Power.present
         Line { name: "Power mode on battery"; Choice { setting: "onBattery"; values: root.modes } }
         Line { name: "Power mode when plugged in"; Choice { setting: "onPower"; values: root.modes } }
+        Line { name: "Fewer effects in power saver"; Flip { setting: "saveEffects" } }
         Line { name: "Low battery warning"; Choice { setting: "lowWarn"; values: [10, 15, 20, 30].map(v => ({ text: v + "%", value: v })) } }
         Line { name: "Critical level"; Choice { setting: "lowAt"; values: [3, 5, 8, 10].map(v => ({ text: v + "%", value: v })) } }
         Line { name: "At critical level"; Choice { setting: "lowDo"; values: [{ text: "Do nothing", value: "none" }, { text: "Sleep", value: "sleep" }, { text: "Power off", value: "off" }] } }

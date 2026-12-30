@@ -36,11 +36,14 @@ Column {
             Line { id: app; required property var modelData; name: modelData.name; picture: Apps.picture(modelData.icon); Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.plus; onTapped: root.run("add", app.modelData.id) } }
         }
     }
-    // Links to your scripts, in ~/.config/desktop/login.d and logout.d
+    // Links to your scripts, in ~/.config/desktop/login.d, logout.d and so on
     component Scripts: Group {
         id: scripts
         property string folder
         property var files: []
+        property alias head: top.data
+        Column { id: top; width: parent.width; spacing: 4 }
+        onFolderChanged: Qt.callLater(() => see.running = true)
         Process { id: see; running: true; command: ["sh", "-c", 'mkdir -p "$1" && ls -1 "$1"', "see", Quickshell.env("HOME") + "/.config/desktop/" + scripts.folder]; stdout: StdioCollector { onStreamFinished: scripts.files = text.split("\n").filter(Boolean) } }
         Process { id: change; onExited: see.running = true }
         Repeater {
@@ -51,6 +54,13 @@ Column {
     }
     Scripts { title: "Login scripts"; folder: "login.d" }
     Scripts { title: "Logout scripts"; folder: "logout.d" }
+    Scripts {
+        id: events
+        property var kind: Events.kinds[0]
+        title: "Scripts on events"
+        folder: kind.folder + ".d"
+        head: [Flow { width: parent.width; spacing: 6; bottomPadding: 6; Repeater { model: Events.kinds; Pick { required property var modelData; text: modelData.name; on: events.kind.folder === modelData.folder; onTapped: events.kind = modelData } } }, Label { x: 10; visible: text !== ""; text: events.kind.gives ? "Your script gets: " + events.kind.gives.toLowerCase() : ""; size: 12; color: Theme.soft; bottomPadding: 4 }]
+    }
     Group {
         title: "Session"
         Line { name: "Confirm logout"; Flip { setting: "leaveAsk" } }
