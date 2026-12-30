@@ -21,7 +21,7 @@ FloatingWindow {
     readonly property var looks: ({
         "Displays": [Icons.screen, monitors], "Brightness": [Icons.sun, bright], "Sound": [Icons.sound, sound], "Mouse & touchpad": [Icons.arrow, pointer], "Keyboard": [Icons.keyboard, keyboard], "Gestures": [Icons.hand, gestures], "Window rules": [Icons.pin, rules], "Printers": [Icons.printer, printers],
         "Network": [Icons.wifi, network], "Bluetooth": [Icons.bluetooth, bluetooth], "Phone": [Icons.phone, phone],
-        "Personalization": [Icons.picture, look], "Colors": [Icons.drop, colors], "Widgets": [Icons.grid, widgets], "Windows": [Icons.window, windows], "Title bars": [Icons.even, titles], "Top bar": [Icons.window, topbar], "Animations": [Icons.next, movement], "Workspaces": [Icons.grid, spaces], "Fonts": [Icons.letter, texts], "Night light": [Icons.warm, evening],
+        "Presets": [Icons.sliders, presets], "Personalization": [Icons.picture, look], "Colors": [Icons.drop, colors], "Widgets": [Icons.grid, widgets], "Windows": [Icons.window, windows], "Title bars": [Icons.even, titles], "Top bar": [Icons.window, topbar], "Animations": [Icons.next, movement], "Workspaces": [Icons.grid, spaces], "Fonts": [Icons.letter, texts], "Night light": [Icons.warm, evening],
         "Notifications": [Icons.bell, notices], "Hot corners": [Icons.corner, corners], "Shortcuts": [Icons.keyboard, shortcuts], "Dock": [Icons.dock, dock], "Default apps": [Icons.grid, defaults], "Startup & session": [Icons.leave, startup], "Encrypted folders": [Icons.lock, vaulted], "Firewall": [Icons.wall, firewall], "Files and privacy": [Icons.folder, privacy], "Weather": [Icons.partly, weather], "Calendars": [Icons.page, calendars],
         "Power": [Icons.bolt, power], "Screen time": [Icons.hourglass, usage], "Region & language": [Icons.globe, region], "Accessibility": [Icons.access, access], "Backup": [Icons.box, backup], "Account": [Icons.person, you], "About": [Icons.info, about]
     })
@@ -46,6 +46,7 @@ FloatingWindow {
     Component { id: phone; Panel { PhonePanel {} } }
     Component { id: usage; TimePage {} }
     Component { id: widgets; WidgetsPage {} }
+    Component { id: presets; PresetsPage {} }
     Component { id: look; Look {} }
     Component { id: colors; ColorsPage {} }
     Component { id: backup; Backup {} }

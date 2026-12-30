@@ -91,9 +91,4 @@ Column {
         Line { name: "Numbers"; Choice { setting: "digits"; values: [{ text: "Dots", value: "dots" }, { text: "Thin", value: "thin" }] } }
         Line { name: "Wallpaper overlay"; Choice { setting: "marks"; values: [{ text: "None", value: "none" }, { text: "Marks", value: "survey" }, { text: "Grid", value: "grid" }, { text: "Halftone", value: "print" }] } }
     }
-    Group {
-        title: "Presets"
-        Line { name: Flavors.active ? Flavors.active + (Flavors.edited ? ", edited" : "") : "Custom"; Pick { visible: Flavors.edited; anchors.verticalCenter: parent.verticalCenter; text: "Save changes"; on: true; onTapped: Flavors.save() } Pick { anchors.verticalCenter: parent.verticalCenter; text: "Browse"; icon: Icons.picture; onTapped: { Prefs.shown = false; Ui.browse(1); } } }
-        Line { name: "Presets that came with the desktop"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Restore"; icon: Icons.again; onTapped: Flavors.restore() } }
-    }
 }
