@@ -15,6 +15,7 @@ Item {
     property bool busy: false
     property string wrong: ""
     signal entered(password: string)
+    property alias time: time        // on its way from the desktop and back, lock.qml draws it
 
     readonly property string person: Quickshell.env("USER") ?? ""
     readonly property string network: Networking.devices.values.find(d => d.type === DeviceType.Wifi)?.networks.values.find(n => n.connected)?.name ?? ""
@@ -41,6 +42,7 @@ Item {
             y: Media.player ? 32 : 78
             spacing: 16
             Dots {
+                id: time
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Prefs.clock(clock.date)
                 pitch: 13

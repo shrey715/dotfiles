@@ -18,7 +18,7 @@ Item {
     width: Tiles.columns * step - gap
     height: Tiles.rows * step - gap
     anchors { centerIn: parent; verticalCenterOffset: 6 }
-    scale: Math.min((parent.width - 112) / width, (parent.height - 144) / height, Prefs.now.deskSize * 1.12)
+    scale: Tiles.fit(parent.width, parent.height)
 
     // The cell under a point, for a tile that is held in its middle
     function under(x: real, y: real, kind: string): point { const [w, h] = Tiles.size(kind); return Qt.point(Math.round((x - (w * step - gap) / 2) / step), Math.round((y - (h * step - gap) / 2) / step)); }

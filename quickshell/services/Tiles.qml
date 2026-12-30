@@ -64,6 +64,16 @@ Singleton {
     function apart(a: color, b: color): bool { return Math.abs(Theme.weight(a) - Theme.weight(b)) > 0.25; }
     function legible(t: var, ink: string): bool { return !t || bed(t) === "none" || apart(ink === "dark" ? Theme.deep : Theme.pale, base(t)); }
     function paint(kind: string, what: var): void { Prefs.set("deskTiles", Prefs.now.deskTiles.map(o => o.kind !== kind ? o : Object.assign({ kind, x: o.x, y: o.y, w: o.w, h: o.h }, dress(Object.assign({}, o, what))))); }
+    // How large the grid is drawn on a screen, and where the time is on it: its middle, and how far its dots are apart. The lock
+    // screen begins and ends there. `long` is how wide the time is with its dots 1 apart.
+    function fit(wide: real, high: real): real { return Math.min((wide - 112) / (columns * step - gap), (high - 144) / (rows * step - gap), Prefs.now.deskSize * 1.12); }
+    function time(wide: real, high: real, span: real): var {
+        const t = list.find(t => t.kind === "hero") ?? list.find(t => t.kind === "clock" && t.w === 2);
+        if (!t) return null;
+        const k = fit(wide, high), bare = bed(t) === "none", pitch = t.kind === "clock" ? 12 : t.w > 2 ? bare ? 20 : 19 : bare ? 13 : 12;
+        const x = t.x * step + (t.kind === "clock" ? (t.w * step - gap) / 2 : (bare ? 0 : 24) + span * pitch / 2), y = t.y * step + (t.kind === "clock" ? 26 + pitch * 3.5 : (t.h * step - gap) / 2);
+        return { x: wide / 2 + (x - (columns * step - gap) / 2) * k, y: high / 2 + 6 + (y - (rows * step - gap) / 2) * k, pitch: pitch * k };
+    }
     readonly property var spare: Object.keys(kinds).filter(k => !list.some(t => t.kind === k))
     function size(kind: string): var { const t = list.find(t => t.kind === kind); return t ? [t.w, t.h] : kinds[kind]?.sizes[0] ?? [1, 1]; }
 
