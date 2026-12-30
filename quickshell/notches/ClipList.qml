@@ -17,6 +17,8 @@ Item {
     }
     function take(clip: var): void { if (!clip) return; closed(); Clips.take(clip); Ui.show({ kind: "words", icon: Icons.clip, text: "Copied" }, 1200); }
 
+    function write(text: string): void { closed(); Quickshell.execDetached(["wl-copy", "--", text]); Ui.show({ kind: "words", icon: Icons.drop, text: text + " copied" }, 1600); }
+
     Component.onCompleted: { Clips.refresh(); Qt.callLater(() => input.forceActiveFocus()); }
     onEnabledChanged: if (enabled) input.forceActiveFocus()
 
@@ -79,7 +81,8 @@ Item {
             readonly property bool current: ListView.isCurrentItem
             readonly property string file: (modelData.pin ? Clips.pinned : Clips.folder) + "/" + modelData.id
             width: view.width
-            height: modelData.picture ? 96 : Math.min(3, words.lineCount) * 19 + 24
+            readonly property var tint: modelData.picture ? null : Clips.tint(modelData.text)
+            height: modelData.picture ? 96 : tint ? 54 : Math.min(3, words.lineCount) * 19 + 24
 
             Process {
                 running: clip.modelData.picture
@@ -87,10 +90,17 @@ Item {
                 onExited: shot.source = "file://" + clip.file
             }
             Rectangle { visible: clip.modelData.picture; x: 10; y: 8; width: 142; height: 80; radius: Theme.r(12); color: Theme.card; border { width: Theme.hair; color: Theme.line } clip: true; Image { id: shot; anchors { fill: parent; margins: 4 } sourceSize: Qt.size(284, 160); fillMode: Image.PreserveAspectFit; asynchronous: true } }
-            Label { id: words; visible: !clip.modelData.picture; x: 14; y: 12; width: parent.width - 98; text: clip.modelData.text; wrapMode: Text.Wrap; maximumLineCount: 3; lineHeight: 19; lineHeightMode: Text.FixedHeight }
+            Rectangle { visible: clip.tint !== null; x: 12; anchors.verticalCenter: parent.verticalCenter; width: 34; height: 34; radius: Theme.r(11); color: clip.tint?.color ?? "transparent"; border { width: 1; color: Qt.alpha(Theme.ink, 0.25) } }
+            Label { id: words; visible: !clip.modelData.picture; x: clip.tint ? 60 : 14; y: clip.tint ? 18 : 12; width: parent.width - (clip.tint ? 300 : 98); text: clip.modelData.text; wrapMode: Text.Wrap; maximumLineCount: 3; lineHeight: 19; lineHeightMode: Text.FixedHeight }
             Label { visible: clip.modelData.picture; x: 168; anchors.verticalCenter: parent.verticalCenter; text: clip.modelData.note; size: 12; color: Theme.soft }
             HoverHandler { id: over; cursorShape: Qt.PointingHandCursor; onPointChanged: if (hovered) view.currentIndex = clip.index }
             TapHandler { onTapped: root.take(clip.modelData) }
+            Row {
+                visible: clip.tint !== null && clip.current
+                anchors { right: parent.right; rightMargin: 80; verticalCenter: parent.verticalCenter }
+                spacing: 5
+                Repeater { model: clip.tint?.forms ?? []; Pick { required property var modelData; text: modelData.name; color: hovered ? Theme.mix(0.34) : Theme.mix(0.24); onTapped: root.write(modelData.text) } }
+            }
             Button { anchors { right: parent.right; rightMargin: 42; verticalCenter: parent.verticalCenter } size: 28; icon: Icons.pin; on: clip.modelData.pin ?? false; opacity: clip.current || on ? 1 : 0; onTapped: Clips.pin(clip.modelData) }
             Button { anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } size: 28; icon: Icons.close; opacity: clip.current ? 1 : 0; onTapped: Clips.drop(clip.modelData) }
         }

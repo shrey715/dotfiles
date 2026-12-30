@@ -23,6 +23,16 @@ Singleton {
         keep([Object.assign({}, clip, { id, pin: true }), ...pins]);
     }
     readonly property string folder: Quickshell.env("XDG_RUNTIME_DIR") + "/clips"
+    // A copied color, in the ways it can be written: { color, forms: [{ name, text }] }
+    function tint(text: string): var {
+        const t = text.trim(), hex = t.match(/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i), call = t.match(/^(rgb|hsl)a?\(\s*([\d.]+)(?:deg)?[\s,]+([\d.]+)%?[\s,]+([\d.]+)%?(?:[\s,\/]+([\d.]+)(%?))?\s*\)$/i);
+        if (!hex && !call) return null;
+        let c;
+        if (hex) { const h = hex[1].length === 3 ? [...hex[1]].map(x => x + x).join("") : hex[1], at = i => parseInt(h.slice(i, i + 2), 16) / 255; c = Qt.rgba(at(0), at(2), at(4), h.length === 8 ? at(6) : 1); }
+        else { const [x, y, z] = [2, 3, 4].map(i => Number(call[i])), a = call[5] === undefined ? 1 : Number(call[5]) / (call[6] ? 100 : 1); c = call[1].toLowerCase() === "rgb" ? Qt.rgba(x / 255, y / 255, z / 255, a) : Qt.hsla(x % 360 / 360, y / 100, z / 100, a); }
+        const n = v => Math.round(v * 255), two = v => n(v).toString(16).padStart(2, "0"), clear = c.a < 1, end = clear ? `, ${Math.round(c.a * 100) / 100})` : ")", hue = Math.round(Math.max(0, c.hslHue) * 360) % 360;
+        return { color: c, forms: [{ name: "HEX", text: "#" + two(c.r) + two(c.g) + two(c.b) + (clear ? two(c.a) : "") }, { name: "RGB", text: `rgb${clear ? "a" : ""}(${n(c.r)}, ${n(c.g)}, ${n(c.b)}${end}` }, { name: "HSL", text: `hsl${clear ? "a" : ""}(${hue}, ${Math.round(c.hslSaturation * 100)}%, ${Math.round(c.hslLightness * 100)}%${end}` }] };
+    }
 
     function refresh(): void { look.running = true; }
     function take(clip: var): void {

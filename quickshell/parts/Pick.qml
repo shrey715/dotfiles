@@ -9,6 +9,7 @@ Rectangle {
     property bool on: false
     property bool bad: false
     signal tapped
+    readonly property alias hovered: hover.hovered
     width: words.implicitWidth + (icon ? 48 : 26)
     height: 32
     radius: Theme.r(on ? 16 : 11)
