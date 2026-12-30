@@ -21,7 +21,12 @@ PanelWindow {
     property string inside: ""             // the workspace whose windows are spread out
     property int at: 0                     // chosen with the keys
 
-    readonly property var spaces: Hyprland.workspaces.values.filter(w => !w.name.startsWith("special") && w.monitor?.name === monitor)
+    readonly property var live: Hyprland.workspaces.values.filter(w => !w.name.startsWith("special") && w.monitor?.name === monitor)
+    // While this is open every workspace stays where it is: Hyprland drops one whose last window left, and all after it would
+    // slide away under the pointer. New ones go to the end.
+    property var places: []
+    onLiveChanged: if (alive && live.some(w => !places.includes(w.name))) places = [...places, ...live.map(w => w.name).filter(n => !places.includes(n))]
+    readonly property var spaces: alive ? places.map(name => live.find(w => w.name === name) ?? { name, gone: true, active: false, focused: false, toplevels: { values: [] } }) : live
     readonly property var space: spaces.find(w => w.name === inside) ?? null
     property string typed: ""
     readonly property bool deep: inside !== "" || typed !== ""       // the second level, with windows
@@ -33,7 +38,7 @@ PanelWindow {
         return Hyprland.toplevels.values.filter(w => w.lastIpcObject?.size && w.wayland && (!w.workspace?.name.startsWith("special") || w.workspace.name === "special:minimized") && words.every(x => says(w).includes(x))).slice(0, 12);
     }
     // The first number that no workspace has
-    readonly property string fresh: { const all = Hyprland.workspaces.values.map(w => w.id); let n = 1; while (all.includes(n)) n++; return String(n); }
+    readonly property string fresh: { const all = [...Hyprland.workspaces.values.map(w => w.id), ...places.map(Number)]; let n = 1; while (all.includes(n)) n++; return String(n); }
     // The way they lie on the screen, row by row, so that none has to cross another when they spread out
     function ordered(space: var): var {
         const all = (space?.toplevels.values ?? []).filter(w => w.lastIpcObject?.size), across = Math.max(1, Math.ceil(Math.sqrt(all.length)));
@@ -61,7 +66,8 @@ PanelWindow {
     property bool direct: false
     function start(): void {
         if (!on) return;
-        const here = spaces.find(w => w.active);
+        if (!alive) places = live.map(w => w.name);
+        const here = live.find(w => w.active);
         direct = Ui.page === "windows" && here !== undefined && here.toplevels.values.length > 0;
         inside = "";
         shownInside = "";
@@ -159,7 +165,7 @@ PanelWindow {
 
                 Item {
                     id: cell
-                    required property HyprlandWorkspace modelData
+                    required property var modelData
                     required property int index
                     readonly property bool chosen: root.at === index
                     width: level.wide
@@ -185,7 +191,7 @@ PanelWindow {
                     TapHandler { onTapped: cell.modelData.toplevels.values.length ? root.inside = cell.modelData.name : root.goIn(cell.modelData.name) }
 
                     Repeater {
-                        model: cell.modelData.toplevels
+                        model: cell.modelData.gone ? 0 : cell.modelData.toplevels
 
                         Item {
                             id: win
