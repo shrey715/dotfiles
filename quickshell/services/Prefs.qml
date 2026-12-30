@@ -75,7 +75,7 @@ Singleton {
         quietTimes: [30, 60, 180], quietMorning: "08:00", quietPlan: false, quietFrom: "22:00", quietTo: "07:00",
         corners: {},
         barHeight: 36, barGlass: 1, barTitle: true, barMusic: true, barDate: "ddd d", barSeconds: false, barAway: "never", barAwayFree: "never", barStay: 0.6,
-        barOrder: ["privacy", "tray", "awake", "drives", "phone", "bluetooth", "vpn", "network", "layout", "brightness", "sound", "timer", "battery", "power"], barHide: [], barSides: null,
+        barOrder: ["privacy", "tray", "shelf", "awake", "drives", "phone", "bluetooth", "vpn", "network", "layout", "brightness", "sound", "timer", "battery", "power"], barHide: [], barSides: null,
         glowCall: true, glowCharge: true, glowTimer: true, glowNotice: false, dotCamera: true, dotMic: true, dotScreen: true, dotPlace: true,
         tbHeight: 38, tbTitle: true, tbAlign: "center", tbSize: 11, tbSide: "right", tbDouble: "maximize", tbButtons: ["close", "maximize", "minimize", "above", "menu"],
         tintFollows: false, screenTime: true, lyrics: true, wallFade: true, wallMode: "one", wallEvery: 30, wallMix: true, wallNight: "", wallScreens: {},

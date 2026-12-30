@@ -92,6 +92,8 @@ ShellRoot {
     IpcHandler { target: "session"; function menu(): void { Ui.leave(0, ""); } function leave(): void { if (Services.Prefs.now.leaveAsk) Ui.leave(2, ""); else Services.Session.leave("logout"); } }
     // The keys for the light of the screen and of the keyboard
     IpcHandler { target: "light"; function keys(by: int): void { Services.Brightness.step(by); } function screen(by: int): void { Services.Brightness.nudge(by); } }
+    // qs ipc call shelf add file:///home/you/a.pdf
+    IpcHandler { target: "shelf"; function add(files: string): void { Services.Shelf.add(files.split(/\s+/)); } function toggle(): void { Ui.toggle("shelf", ""); } }
     // From the menu of Thunar
     IpcHandler { target: "phone"; function send(files: string): void { Services.Phones.give(files); } }
     IpcHandler {

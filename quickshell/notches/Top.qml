@@ -25,7 +25,8 @@ PanelWindow {
     color: "transparent"
     WlrLayershell.namespace: "notches"
     // Not while a button is down: Hyprland would take the pointer away in the middle of the movement.
-    WlrLayershell.keyboardFocus: busy && !Ui.down ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    // The shelf stays the same all the time: files are dragged out of it, and any change ends that.
+    WlrLayershell.keyboardFocus: open === "shelf" ? WlrKeyboardFocus.OnDemand : busy && !Ui.down ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     // The bar can hide, and the pointer at the top edge brings it out. A panel that opens by a key only brings its own
     // notch, and one that closes shrinks into the bar before that slides away. While a panel is open, the other notches
@@ -44,9 +45,23 @@ PanelWindow {
     }
     Item { id: strip; width: parent.width; height: 3 }
 
+    // Files held over the notch in the middle open the shelf. Hyprland says at first that they are in the middle of the screen,
+    // wherever they are, and Qt tells nothing more unless something there wants them. So all of this window does, and only
+    // what moves over the notch counts.
+    DropArea {
+        anchors.fill: parent
+        enabled: !Shelf.leaving
+        keys: ["text/uri-list"]
+        onPositionChanged: drag => {
+            if (Ui.open === "shelf" || drag.y > middle.height || Math.abs(drag.x - middle.x - middle.width / 2) > middle.width / 2) return;
+            Shelf.pulled = Shelf.coming = true;
+            Ui.toggle("shelf", root.monitor);
+        }
+        onDropped: drop => drop.accepted = false
+    }
     MouseArea { id: beside; anchors.fill: parent; enabled: root.busy; acceptedButtons: Qt.AllButtons; onPressed: Ui.close() }
     mask: Region {
-        Region { item: root.busy ? beside : null }
+        Region { item: root.busy && !Shelf.leaving ? beside : null }
         Region { item: root.hides ? strip : null }
         Region { item: left }
         Region { item: middle }
@@ -104,9 +119,9 @@ PanelWindow {
     }
     Notch {
         id: middle
-        readonly property string now: ["hub", "clips", "symbols", "keys", "clockMenu"].includes(root.open) ? root.open : Clocks.ringing.length ? "ring" : root.toast?.kind ?? "clock"
-        readonly property Item view: ({ hub, clips, symbols, keys, clockMenu, level, words, gauge, track, ring, notification: notice })[now]?.item ?? null
-        readonly property int around: ["hub", "keys", "clockMenu"].includes(now) ? Theme.pad : 0
+        readonly property string now: ["hub", "clips", "symbols", "keys", "clockMenu", "shelf"].includes(root.open) ? root.open : Clocks.ringing.length ? "ring" : root.toast?.kind ?? "clock"
+        readonly property Item view: ({ hub, clips, symbols, keys, clockMenu, shelf, level, words, gauge, track, ring, notification: notice })[now]?.item ?? null
+        readonly property int around: ["hub", "keys", "clockMenu", "shelf"].includes(now) ? Theme.pad : 0
         anchors.horizontalCenter: parent.horizontalCenter
         y: now === "clock" && root.rests(middle) && (root.tucked || !Prefs.sides.middle.length && !Record.on) ? -Theme.bar - 6 : 0
         Glide on y { time: 0.26 }
@@ -130,6 +145,7 @@ PanelWindow {
             BarSide { model: Prefs.sides.middle; monitor: root.monitor; sits: middle.now === "clock" }
         }
 
+        View { id: shelf; x: Theme.pad; y: Theme.pad; shown: middle.now === "shelf"; sourceComponent: ShelfPanel {} }
         View { id: hub; from: Ui.spot.x - middle.x - x; x: Theme.pad; y: Theme.pad; shown: middle.now === "hub"; sourceComponent: Hub {} }
         View {
             id: clockMenu

@@ -22,7 +22,7 @@ Loader {
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property var pieces: ({
         workspaces: spaces, title: named, music: bars, date: day, clock: time, notices: news, weather: sky, processor: busy, record: film,
-        tray: aTray, awake: anEye, drives: aDrive, phone: aPhone, bluetooth: aTooth, vpn: aShield, network: aNetwork, layout: aLayout, brightness: aSun, sound: aSpeaker, battery: aBattery, timer: aTimer, power: aPower, privacy: dots
+        tray: aTray, shelf: aShelf, awake: anEye, drives: aDrive, phone: aPhone, bluetooth: aTooth, vpn: aShield, network: aNetwork, layout: aLayout, brightness: aSun, sound: aSpeaker, battery: aBattery, timer: aTimer, power: aPower, privacy: dots
     })
     height: Theme.bar
     visible: item?.wanted ?? true
@@ -43,13 +43,14 @@ Loader {
         property bool faint: false
         property bool wanted: true
         property alias tip: hint.text
+        property var opens: () => root.show(lamp.page, lamp.tab)
         Tip { id: hint }
         width: size + 10
         height: Theme.bar
         Rectangle { anchors.centerIn: parent; width: 30; height: 28; radius: Theme.r(11); color: over.hovered || root.open === "control" && Ui.page === lamp.page && (lamp.page !== "network" || Ui.tab === lamp.tab) ? Theme.raised : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
         Icon { id: sign; anchors.centerIn: parent; size: lamp.size; color: lamp.faint ? Theme.soft : Theme.ink }
         HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
-        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.show(lamp.page, lamp.tab) }
+        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: lamp.opens() }
     }
     // What uses the camera, the microphone, the screen or your location: a dot in a color of its own, which tells more when it
     // comes and under the pointer. A click goes to the app, a right click on the microphone mutes it.
@@ -232,6 +233,16 @@ Loader {
             readonly property bool wanted: SystemTray.items.values.length > 0
             height: Theme.bar
             onMenuRequested: item => { const same = root.open === "tray" && Ui.tray === item; Ui.close(); if (!same) { Ui.tray = item; Ui.toggle("tray", root.monitor); } }
+        }
+    }
+    Component {
+        id: aShelf
+        Lamp {
+            tip: "File shelf · " + (Shelf.files.length === 1 ? "1 file" : Shelf.files.length + " files")
+            wanted: Shelf.files.length > 0
+            path: Icons.folder
+            size: 17
+            opens: () => Ui.toggle("shelf", root.monitor)
         }
     }
     Component { id: anEye; Lamp { page: "battery"; tip: ["Keep awake", Awake.words].filter(Boolean).join(" · "); wanted: Awake.on; path: Icons.eye } }

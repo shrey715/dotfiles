@@ -33,9 +33,11 @@ Singleton {
     function give(files: string): void {
         const all = files.split(/\s+/).filter(f => f.startsWith("file://"));
         if (!phone) return Ui.show({ kind: "words", icon: Icons.phone, text: "No device connected", alert: true }, 3000);
-        if (!all.length) return;
-        part(phone, "share", "shareUrls", "as", String(all.length), ...all);
-        Ui.show({ kind: "words", icon: Icons.send, text: "Sending " + (all.length > 1 ? all.length + " files" : decodeURIComponent(all[0].split("/").pop())) + " to " + phone.name }, 2600);
+        if (all.length) hand(all, phone);
+    }
+    function hand(all: var, device: var): void {
+        part(device, "share", "shareUrls", "as", String(all.length), ...all);
+        Ui.show({ kind: "words", icon: Icons.send, text: "Sending " + (all.length > 1 ? all.length + " files" : decodeURIComponent(all[0].split("/").pop())) + " to " + device.name }, 2600);
     }
     function browse(device: var): void {
         const path = "/modules/kdeconnect/devices/" + device.id + "/sftp";

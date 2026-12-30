@@ -12,7 +12,7 @@ Rectangle {
     readonly property var kinds: ({
         workspaces: { name: "Workspaces", icon: "" }, title: { name: "Window title", icon: "" }, music: { name: "Media", icon: "" }, date: { name: "Date", icon: "" }, clock: { name: "Clock", icon: "" },
         notices: { name: "Notifications", icon: Icons.bell }, weather: { name: "Weather", icon: Icons.partly }, processor: { name: "Processor", icon: Icons.pulse }, record: { name: "Record", icon: Icons.film },
-        tray: { name: "System tray", icon: Icons.box }, awake: { name: "Keep awake", icon: Icons.eye }, drives: { name: "USB drives", icon: Icons.usb }, phone: { name: "Phone", icon: Icons.phone }, bluetooth: { name: "Bluetooth", icon: Icons.bluetooth },
+        tray: { name: "System tray", icon: Icons.box }, shelf: { name: "File shelf", icon: Icons.folder }, awake: { name: "Keep awake", icon: Icons.eye }, drives: { name: "USB drives", icon: Icons.usb }, phone: { name: "Phone", icon: Icons.phone }, bluetooth: { name: "Bluetooth", icon: Icons.bluetooth },
         vpn: { name: "VPN", icon: Icons.shield }, network: { name: "Network", icon: Icons.wifi }, layout: { name: "Keyboard layout", icon: Icons.keyboard }, brightness: { name: "Brightness", icon: Icons.sun }, sound: { name: "Sound", icon: Icons.sound },
         privacy: { name: "Privacy", icon: Icons.camera }, timer: { name: "Timer", icon: Icons.hourglass }, battery: { name: "Battery", icon: "" }, power: { name: "Power", icon: Icons.power }
     })

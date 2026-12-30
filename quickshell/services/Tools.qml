@@ -12,6 +12,7 @@ Singleton {
         { name: "Arrange desktop and top bar", words: "widgets tiles customize edit layout move", icon: Icons.sliders, run: () => Ui.arrange("desktop", "") },
         { name: "Auto-hide top bar", words: "show hide notch", icon: Icons.up, note: Hide.on ? "On" : "", run: () => Hide.flip() },
         { name: "System monitor", words: "task manager processes apps kill end processor memory temperature", icon: Icons.pulse, run: () => Load.shown = true },
+        { name: "File shelf", words: "drop keep files drag tray send phone", icon: Icons.folder, run: () => Ui.toggle("shelf", "") },
         { name: "Emoji and symbols", words: "smiley emoticon kaomoji character sign arrow", icon: Icons.face, run: () => Ui.toggle("symbols", "") },
         { name: "Timers and alarms", words: "clock countdown stopwatch world time zone", icon: Icons.hourglass, run: () => { Ui.side = 1; Ui.toggle("hub", ""); } },
         { name: "Screenshot", words: "capture picture area window snip annotate draw", icon: Icons.picture, run: () => Shot.start() },
