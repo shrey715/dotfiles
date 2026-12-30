@@ -1,0 +1,10 @@
+# shellcheck shell=bash
+# boxed [more of bwrap] PROGRAM...: what reads an archive is locked in. It sees /usr, what it is given, and nothing of yours.
+# There is no network either. bin/desk-unpack and bin/desk-archive read this file.
+boxed() { bwrap --unshare-all --die-with-parent --new-session --cap-drop ALL --clearenv --setenv PATH /usr/bin --setenv LANG C.UTF-8 --ro-bind /usr /usr --ro-bind-try "$(realpath /etc/localtime)" /etc/localtime --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 --proc /proc --dev /dev --tmpfs /tmp "$@"; }
+is_tar() { case ${1,,} in *.tar|*.tar.*|*.tgz|*.txz|*.tbz2|*.tzst) return 0 ;; esac; return 1; }
+# Links that lead out of the folder, and rights that nothing from an archive should have
+tame() {
+    find "${1:?}" -type l -print0 | while IFS= read -r -d '' link; do case $(realpath -m -- "$link") in "$1"/*) ;; *) rm -f -- "$link" ;; esac; done
+    chmod -R u+rwX,go-w,ug-s -- "$1"
+}

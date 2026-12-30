@@ -1,0 +1,23 @@
+#!/bin/bash
+# Folders of other computers over SSH, for the file manager.
+#   desk-net hosts          those in your ~/.ssh/config
+#   desk-net open HOST[:FOLDER]   mounts it, and says where. It uses your keys. Where a password is needed, a terminal asks for it.
+#   desk-net close HOST | list
+at=$XDG_RUNTIME_DIR/desk-net
+case $1 in
+    hosts) awk 'tolower($1) == "host" { for (i = 2; i <= NF; i++) if ($i !~ /[*?!]/) print $i }' ~/.ssh/config 2> /dev/null ;;
+    list) awk -v at="$at/" 'index($2, at) == 1 { print substr($2, length(at) + 1) }' /proc/self/mounts ;;
+    open)
+        host=${2%%:*} folder=; [[ $2 == *:* ]] && folder=${2#*:}
+        case $host in ''|-*|*/*) exit 2 ;; esac
+        dir=$at/$host; mkdir -p "$dir"; chmod 700 "$at"
+        mountpoint -q "$dir" && { echo "$dir"; exit; }
+        # What is lost comes back by itself, and one that is gone doesn't hold up everything that looks at it.
+        opts=(-o reconnect,ServerAliveInterval=15,ServerAliveCountMax=3,ConnectTimeout=8,follow_symlinks)
+        if said=$(sshfs "$host:$folder" "$dir" "${opts[@]}" -o BatchMode=yes 2>&1); then echo "$dir"; exit; fi
+        case $said in
+            *"ermission denied"*|*"Host key"*|*"read: Connection reset"*) kitty --title "Connect to $host" sh -c 'sshfs "$@" || { echo; read -r _; }' connect "$host:$folder" "$dir" "${opts[@]}"; mountpoint -q "$dir" && { echo "$dir"; exit; } ;;
+        esac
+        echo "${said##*: }" >&2; exit 1 ;;
+    close) case $2 in ''|*/*) exit 2 ;; esac; fusermount3 -u "$at/$2" ;;
+esac

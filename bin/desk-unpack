@@ -3,8 +3,7 @@
 # The program that reads the archive is locked in (bwrap): it sees that one file, and an empty folder to write to. It has no
 # network and none of your files, so an archive made to attack it gets nowhere. What is there already is never replaced.
 say() { notify-send -a Files -i package-x-generic "$1" "$2"; }
-# What to run in there. /usr holds the programs, and nothing of yours is there.
-boxed() { bwrap --unshare-all --die-with-parent --new-session --cap-drop ALL --clearenv --setenv PATH /usr/bin --setenv LANG C.UTF-8 --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 --proc /proc --dev /dev --tmpfs /tmp "$@"; }
+. "$(dirname "$(readlink -f "$0")")/boxed"
 
 unpack() {
     local file dir name new inside only to n=2 size free
@@ -17,29 +16,28 @@ unpack() {
     size=$(boxed --ro-bind "$file" /archive 7z l -ba -slt -pnone /archive 2> /dev/null | awk '/^Size = /{s += $3} END {printf "%.0f", s}')
     if [ "${size:-0}" -gt $((free - 200000000)) ]; then rmdir "$new"; say "Not enough room" "$name needs $((size / 1000000000 + 1)) GB"; return 1; fi
     inside=(--ro-bind "$file" "/${file##*/}" --bind "$new" /out --chdir /out)
-    case ${file,,} in
-        *.tar|*.tar.*|*.tgz|*.txz|*.tbz2|*.tzst) boxed "${inside[@]}" prlimit --fsize=$((free > 0 ? free : 1)) tar --no-same-owner --no-same-permissions -xaf "/${file##*/}" ;;
-        *) boxed "${inside[@]}" prlimit --fsize=$((free > 0 ? free : 1)) 7z x -y -bd -pnone "/${file##*/}" ;;
-    esac > "$new.log" 2>&1
+    if is_tar "$file"; then boxed "${inside[@]}" prlimit --fsize=$((free > 0 ? free : 1)) tar --no-same-owner --no-same-permissions -xaf "/${file##*/}"
+    else boxed "${inside[@]}" prlimit --fsize=$((free > 0 ? free : 1)) 7z x -y -bd -pnone "/${file##*/}"
+    fi > "$new.log" 2>&1
     local code=$?
     if [ $code != 0 ]; then
-        rm -rf -- "$new"
+        rm -rf -- "${new:?}"
         # Ark asks for the password.
         if grep -qiE "wrong password|encrypted" "$new.log"; then rm -f "$new.log"; setsid -f ark -- "$file" > /dev/null 2>&1; return; fi
         rm -f "$new.log"; say "Can't extract ${file##*/}" "It may be damaged"; return 1
     fi
     rm -f "$new.log"
-    # Links that lead out of the folder, and rights that no download should have
-    find "$new" -type l -print0 | while IFS= read -r -d '' link; do case $(realpath -m -- "$link") in "$new"/*) ;; *) rm -f -- "$link" ;; esac; done
-    chmod -R u+rwX,go-w,ug-s -- "$new"
+    tame "$new"
     # One folder or file alone doesn't need another folder around it.
     mapfile -d '' -t only < <(find "$new" -mindepth 1 -maxdepth 1 -print0)
     if [ ${#only[@]} = 1 ]; then name=${only[0]##*/}; fi
     to=$dir/$name; while [ -e "$to" ] || [ -L "$to" ]; do to=$dir/$name\ $((n++)); done
     if [ ${#only[@]} = 1 ]; then mv -nT -- "${only[0]}" "$to" && rmdir "$new"; else mv -nT -- "$new" "$to"; fi
-    done=$to
+    done=$to made+=("$to")
 }
+made=()
 for f; do unpack "$f"; done
+[ ${#made[@]} = 0 ] || ~/.local/bin/desk-fm made "Extract ${made[0]##*/}" "${made[@]}" # for Undo in the file manager
 # A long one says when it is done.
 [ -n "$done" ] && [ $SECONDS -ge 4 ] && say "Extracted" "${done##*/}"
 exit 0

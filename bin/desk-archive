@@ -1,0 +1,44 @@
+#!/bin/bash
+# Archives as folders, for the file manager (quickshell/files).
+#   desk-archive list ARCHIVE              what is in it, in the way of desk-fm list, but with whole paths
+#   desk-archive get ARCHIVE FOLDER PATH...   takes these out, and says where they are
+#   desk-archive make ARCHIVE FILE...      puts files into a new one: .zip, .7z, .tar.gz, .tar.xz or .tar.zst
+. "$(dirname "$(readlink -f "$0")")/boxed"
+what=$1 file=$(realpath -m -- "$2"); shift 2
+case $what in
+    list)
+        if is_tar "$file"; then
+            boxed --ro-bind "$file" "/${file##*/}" tar --quoting-style=literal --full-time -tvf "/${file##*/}" | head -n 50000 | awk '{ d = substr($1, 1, 1); k = d == "d" ? "-d" : d == "l" ? "lf" : "-f"; s = $3; t = $4 " " $5; sub(/^([^ ]+ +){5}/, ""); sub(/ -> .*$/, ""); sub(/^\.\//, ""); sub(/\/$/, ""); if ($0 != "" && $0 != ".") printf "%s\t%s\t%s\t644\t%s%c", k, s, substr(t, 1, 19), $0, 0 }'
+        else
+            boxed --ro-bind "$file" "/${file##*/}" 7z l -ba -slt -pnone "/${file##*/}" | head -n 600000 | awk -F' = ' 'function put() { if (p != "") printf "%s\t%s\t%s\t644\t%s%c", d, s, t, p, 0; p = ""; s = 0; d = "-f"; t = "" } /^Path = /{ put(); p = substr($0, 8) } /^Size = /{ s = $2 + 0 } /^Folder = \+/{ d = "-d" } /^Attributes = D/{ d = "-d" } /^Modified = /{ t = substr($2, 1, 19) } END { put() }'
+        fi ;;
+    get)
+        folder=$(realpath -- "$1"); shift
+        new=$(mktemp -d "$folder/.unpack-XXXXXX") && list=$(mktemp) || exit 1
+        inside=(--ro-bind "$file" "/${file##*/}" --bind "$new" /out --chdir /out)
+        # What is asked for goes by a list, so a name is never taken for an option or a pattern.
+        if is_tar "$file"; then
+            for p; do printf '%s\0' "$p" "./$p"; done > "$list"
+            boxed "${inside[@]}" --ro-bind "$list" /list tar --no-same-owner --no-same-permissions --no-wildcards --null --verbatim-files-from -xf "/${file##*/}" -T /list > /dev/null 2>&1
+        else
+            printf '%s\n' "$@" > "$list"
+            boxed "${inside[@]}" --ro-bind "$list" /list 7z x -y -bd -spd -pnone "/${file##*/}" -i@/list > /dev/null 2>&1
+        fi
+        rm -f -- "$list"
+        tame "$new"
+        for p; do
+            [ -e "$new/$p" ] || [ -L "$new/$p" ] || continue
+            to=$folder/${p##*/} n=2
+            while [ -e "$to" ] || [ -L "$to" ]; do to="$folder/${p##*/} ($n)"; n=$((n + 1)); done
+            mv -nT -- "$new/$p" "$to" && printf '%s\0' "$to"
+        done
+        rm -rf -- "${new:?}" ;;
+    make)
+        [ -e "$file" ] && exit 1
+        part=$(dirname "$file")/.new-$$-${file##*/}
+        at=$(dirname "$(realpath -s -- "$1")"); names=()
+        for f; do names+=("./$(realpath -s --relative-to="$at" -- "$f")"); done
+        cd "$at" || exit 1
+        case $file in *.tar.*) tar -caf "$part" -- "${names[@]}" ;; *) 7z a -bd -y -snl -- "$part" "${names[@]}" > /dev/null ;; esac && mv -nT -- "$part" "$file" && printf '%s\0' "$file" && exit
+        rm -f -- "$part"; exit 1 ;;
+esac
