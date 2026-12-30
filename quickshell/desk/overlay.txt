@@ -1,0 +1,19 @@
+import QtQuick
+import qs
+import qs.services
+
+// NAME: drawn on the wallpaper, under the widgets. Saved changes show at once. It can't be clicked.
+Item {
+    Repeater {
+        model: 5
+        Rectangle {
+            required property int index
+            anchors.centerIn: parent
+            width: 240 + index * 220
+            height: width
+            radius: width / 2
+            color: "transparent"
+            border { width: 1; color: Qt.alpha(Theme.ink, 0.22 - index * 0.035) }
+        }
+    }
+}

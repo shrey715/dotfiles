@@ -143,6 +143,8 @@ Item {
                     (Tiles.kinds[root.kind]?.sizes.length ?? 0) > 1 && { icon: Icons.corner, text: "Change size", run: () => Tiles.resize(root.kind) },
                     Object.keys(Tiles.dress(root.it ?? {})).length > 0 && { icon: Icons.again, text: "Reset colors", run: () => root.paint({ fill: "", ink: "", tint: "" }) },
                     !root.arranging && { icon: Icons.sliders, text: "Arrange widgets", run: () => Ui.arrange("desktop", root.monitor) },
+                    { icon: Icons.pen, text: "Edit QML", run: () => Own.take(root.kind) },
+                    root.kind in Tiles.stock && Own.text(root.kind) !== undefined && { icon: Icons.undo, text: "Use the original", run: () => Own.drop(Own.file(root.kind)) },
                     { icon: Icons.close, text: "Remove", bad: true, run: () => Tiles.drop(root.kind) }
                 ]
             }

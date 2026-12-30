@@ -55,7 +55,7 @@ Rectangle {
     readonly property bool light: Theme.weight(ground) > Theme.weight(ink)
     function mix(part: real): color { return Qt.rgba(ground.r + (ink.r - ground.r) * part, ground.g + (ink.g - ground.g) * part, ground.b + (ink.b - ground.b) * part, 1); }
 
-    color: bare ? Qt.alpha(ground, 0) : Qt.alpha(base, quiet ? 0.9 : fill === "" ? Prefs.now.deskGlass : 1)
+    color: bare ? Qt.alpha(ground, 0) : Qt.alpha(base, quiet ? 0.9 : fill === "" || !spot.fill && fill === Prefs.now.deskFill ? Prefs.now.deskGlass : 1)
     Behavior on color { ColorAnimation { duration: Theme.t(220) } }
     border { width: bare ? 0 : Theme.hair || 1; color: Theme.hair ? Theme.line : Qt.alpha(ink, 0.07) }
 
@@ -63,16 +63,18 @@ Rectangle {
     signal asked(x: real, y: real)
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.RightButton; onPressed: mouse => { const p = mapToItem(null, mouse.x, mouse.y); root.asked(p.x, p.y); } }
 
-    SystemClock { id: clock; enabled: root.live; precision: root.kind === "clock" ? SystemClock.Seconds : SystemClock.Minutes }
+    SystemClock { id: clock; enabled: root.live; precision: root.kind === "clock" || (Own.text(root.kind) ?? "").includes("Seconds") ? SystemClock.Seconds : SystemClock.Minutes }
 
-    // What is in it, by the name of its file
-    readonly property string file: ({ processor: "Ring", memory: "Ring", battery: "Ring", phone: "Ring" })[kind] ?? kind.charAt(0).toUpperCase() + kind.slice(1)
+    // What is in it, by the name of its file, or from yours (services/Own.qml)
+    readonly property bool written: Own.text(kind) !== undefined
+    readonly property string file: written || kind.startsWith("my/") ? "" : Tiles.source(kind)
     onFileChanged: inside.fill()
+    Loader { anchors.fill: parent; active: root.written; enabled: !root.quiet; sourceComponent: Written { path: Own.file(root.kind); tile: root; beside: Qt.resolvedUrl("tiles/Written.qml") } }
     Loader {
         id: inside
         anchors.fill: parent
         enabled: !root.quiet
-        function fill(): void { if (root.kind) setSource(Qt.resolvedUrl("tiles/" + root.file + "Tile.qml"), { tile: root }); }
+        function fill(): void { if (root.file) setSource(Qt.resolvedUrl("tiles/" + root.file), { tile: root }); else source = ""; }
         Component.onCompleted: fill()
     }
 }

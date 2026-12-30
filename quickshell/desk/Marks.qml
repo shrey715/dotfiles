@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs
+import qs.parts
 import qs.services
 
 // What a preset draws on the wallpaper: measuring marks, a grid of points, or the picture itself printed in dots. It is
@@ -47,6 +48,7 @@ PanelWindow {
             }
         }
     }
+    Loader { anchors.fill: parent; active: root.kind.startsWith("my/"); sourceComponent: Written { path: Own.path("overlays", root.kind.slice(3)); beside: Qt.resolvedUrl("Written.qml"); plain: true } }
     Canvas {
         id: sheet
         anchors.fill: parent

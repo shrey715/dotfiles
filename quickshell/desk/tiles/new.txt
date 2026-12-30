@@ -1,0 +1,20 @@
+// name: NAME
+// icon: note
+// sizes: 2x1, 1x1
+import QtQuick
+import qs
+import qs.parts
+import qs.services
+
+// Saved changes show at once. `tile` has the colors (ink, soft, second), the size (small, broad, tall) and the time (now).
+// More to build with: parts/ and services/ of the shell, and the widgets in desk/tiles/.
+Item {
+    required property Item tile
+
+    Column {
+        anchors.centerIn: parent
+        spacing: 12
+        Dots { anchors.horizontalCenter: parent.horizontalCenter; text: Qt.formatDate(tile.now, "dd"); pitch: 8; dot: 6.5; color: tile.ink }
+        Label { anchors.horizontalCenter: parent.horizontalCenter; text: "NAME"; color: tile.soft }
+    }
+}

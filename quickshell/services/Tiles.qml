@@ -16,7 +16,10 @@ Singleton {
     readonly property int columns: count(s => s.width - 112)
     readonly property int rows: count(s => s.height - 144)
     function count(room: var): int { return Math.max(4, Math.floor((Math.min(...Quickshell.screens.map(room), 1e5) / Prefs.now.deskSize + gap) / step)); }
-    readonly property var kinds: ({
+    readonly property var kinds: Object.assign({}, stock, Own.kinds)     // and yours
+    // The file of one that comes with the shell
+    function source(kind: string): string { const f = ({ processor: "Ring", memory: "Ring", battery: "Ring", phone: "Ring" })[kind] ?? kind.charAt(0).toUpperCase() + kind.slice(1); return f + "Tile.qml"; }
+    readonly property var stock: ({
         hero: { name: "Large clock", icon: Icons.hourglass, sizes: [[4, 1], [2, 1]] },
         clock: { name: "Clock", icon: Icons.hourglass, sizes: [[2, 1], [1, 1]] }, date: { name: "Date", icon: Icons.grid, sizes: [[1, 1], [2, 2]] },
         weather: { name: "Weather", icon: Icons.partly, sizes: [[2, 1], [1, 1], [2, 2]] }, agenda: { name: "Events", icon: Icons.list, sizes: [[2, 1], [2, 2]] },
@@ -48,7 +51,7 @@ Singleton {
         return out;
     }
     // What one looks like, by what you chose for it and what it is without that. The tile and its menu both ask here.
-    function bed(t: var): string { return t.fill ?? (t.kind === "hero" ? "none" : Prefs.now.fillOn && t.kind === "date" && t.w === 1 ? "accent" : ""); }
+    function bed(t: var): string { return t.fill ?? (t.kind === "hero" ? "none" : Prefs.now.fillOn && t.kind === "date" && t.w === 1 ? "accent" : Prefs.now.deskFill); }
     function base(t: var): color { return behind(bed(t), t.tint ?? Theme.second); }
     // The text you chose, unless it couldn't be read there. `bare` is without anything behind it.
     function ink(t: var, bare: bool): color {

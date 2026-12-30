@@ -12,7 +12,9 @@ The bar, dock, launcher, widgets, settings and lock screen are one shell, writte
 
 ## Presets
 
-A preset changes the colors, corners, outlines, numbers, widgets and wallpaper together. Six come with it, and you can save your own.
+A preset changes the colors, corners, outlines, numbers, widgets and wallpaper together. Six come with it, and you can save your own. You choose which parts to take from presets, so one can change the colors and leave your widgets where they are.
+
+The colors can also come from the wallpaper: eight sets of background, text and accent, made so that the text stays readable. They can follow it when it changes.
 
 | Dots | Paper |
 | --- | --- |
@@ -109,6 +111,10 @@ Your old configs are kept, with `.before-dotfiles` added to their names.
 <summary>More about presets and quotes</summary>
 
 They are in Settings under Presets, and in the gallery (Super + Shift + W, then Tab). Change anything about one, such as its widgets, and you can save that, or save it as a new one. Yours are kept in `~/.config/desktop/looks.json`. A preset looks for its wallpaper by name in the folder your current one is in, and keeps yours if it isn't there.
+
+You can also edit that file by hand, and what you save shows at once.
+
+**Your own widgets.** A right click on a widget has Edit QML. It makes a copy in `~/.config/desktop/widgets`, opens it, and shows every change as you save it. A mistake is shown in the widget, with its line. Settings, Widgets makes new ones, and also drawings for the wallpaper, which are in `~/.config/desktop/overlays`. They are programs like the rest of the shell, so only use files you trust.
 
 The quote widget needs a free key from [API Ninjas](https://api-ninjas.com). Paste it in Settings, under Widgets.
 
@@ -217,7 +223,7 @@ Ideas and methods:
 - [fluid-interfaces](https://github.com/nathangitter/fluid-interfaces) by Nathan Gitter, where I learned how those gestures are calculated
 - [Invisible Details of Interaction Design](https://rauno.me/craft/interaction-design) by Rauno Freiberg and [Nielsen Norman Group on animation](https://www.nngroup.com/articles/animation-duration/) for what should not be animated, and for closing faster than opening
 - The [Hyprland wiki](https://wiki.hypr.land/configuring/code-snippets/) and [this discussion](https://github.com/hyprwm/Hyprland/discussions/8281) for minimizing into a hidden workspace
-- [digit](https://github.com/altugcetin/digit) by altugcetin for the ideas of the file shelf, dragging apps out of the dock, the drawn choices in Settings and scripts on events. None of its code is used.
+- [digit](https://github.com/altugcetin/digit) by altugcetin for the ideas of the file shelf, dragging apps out of the dock, the drawn choices in Settings, scripts on events, color sets from the wallpaper and several details of how things move. None of its code is used.
 - [remote-nvim.nvim](https://github.com/amitds1997/remote-nvim.nvim) by amitds1997 for the idea behind the Neovim plugin for SSH
 
 Software, pictures and data:
