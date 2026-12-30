@@ -91,6 +91,20 @@ Column {
         }
     }
     Group {
+        title: "Apply from presets"
+        Flow {
+            x: 6
+            width: parent.width - 12
+            height: implicitHeight + 6
+            spacing: 6
+            Repeater {
+                model: Flavors.parts
+                Pick { required property var modelData; text: modelData.name; on: Flavors.has(modelData.id); onTapped: Prefs.set("presetParts", Flavors.parts.map(p => p.id).filter(p => p === modelData.id ? !on : Flavors.has(p))) }
+            }
+        }
+    }
+    Group {
+        Line { name: "Presets file"; note: Flavors.broken; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Edit"; icon: Icons.pen; onTapped: Flavors.edit() } }
         Line { name: "Built-in presets"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Restore"; icon: Icons.again; onTapped: Flavors.restore() } }
     }
 }

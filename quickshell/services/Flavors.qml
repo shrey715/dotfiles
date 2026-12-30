@@ -10,7 +10,20 @@ import qs
 // yours, in ~/.config/desktop/looks.json. What a preset doesn't name is the usual.
 Singleton {
     id: root
-    readonly property var keys: ["ground", "ink", "tint", "round", "hair", "lineTone", "fillOn", "digits", "marks", "deskTiles", "deskSize", "deskGlass", "barGlass", "corner", "border", "gapOut"]
+    readonly property var parts: [
+        { id: "colors", name: "Colors", keys: ["ground", "ink", "tint", "lineTone", "fillOn", "palette", "tintFollows"] },
+        { id: "style", name: "Style", keys: ["round", "hair", "depth", "digits", "titles", "shellFont", "marks"] },
+        { id: "widgets", name: "Widgets", keys: ["deskTiles", "deskSize", "deskGlass", "deskFill"] },
+        { id: "bar", name: "Bar and dock", keys: ["barGlass", "barHeight", "barSides", "dockSize"] },
+        { id: "windows", name: "Windows", keys: ["corner", "border", "gapOut", "gapIn", "blur", "shadow"] },
+        { id: "wallpaper", name: "Wallpaper", keys: [] }
+    ]
+    // Those of the parts you want from presets (Settings). The others stay as they are, whichever you use.
+    function has(part: string): bool { return Prefs.now.presetParts.includes(part); }
+    readonly property var keys: [].concat(...parts.filter(p => has(p.id)).map(p => p.keys))
+    readonly property var all: [].concat(...parts.map(p => p.keys))
+    // These are only changed by a preset that names them. The ones that come with the shell leave your bar alone.
+    readonly property var loose: ["barHeight", "barSides", "dockSize", "gapIn", "blur", "shadow"]
     // Its size, and its place: below 0 is from the right or from the bottom.
     function at(kind: string, w: int, h: int, x: int, y: int): var { return { kind, x, y, w, h }; }
     // `wallpaper` is a file, or its name in the folder of wallpapers.
@@ -33,14 +46,19 @@ Singleton {
     property var drafts: ({})        // by name: what you changed and haven't saved, while another one is in use
     function find(name: string): var { return list.find(p => p.name === name) ?? null; }
 
-    function full(values: var): var { return Object.assign(Prefs.pick(keys, Prefs.standard), Prefs.pick(keys.filter(k => k in values), values)); }
-    function lean(values: var): var { return Prefs.pick(keys.filter(k => JSON.stringify(values[k]) !== JSON.stringify(Prefs.standard[k])), values); }
-    function same(a: var, b: var): bool { return keys.every(k => JSON.stringify(a[k]) === JSON.stringify(b[k])); }
+    function full(values: var): var { return Object.assign(Prefs.pick(all.filter(k => !loose.includes(k)), Prefs.standard), Prefs.pick(all.filter(k => k in values), values)); }
+    function lean(values: var): var { return Prefs.pick(all.filter(k => k in values && (loose.includes(k) || JSON.stringify(values[k]) !== JSON.stringify(Prefs.standard[k]))), values); }
+    // Whether `now` is what a preset asks for
+    function same(preset: var, now: var): bool { return keys.every(k => !(k in preset) || JSON.stringify(preset[k]) === JSON.stringify(now[k])); }
     function picture(preset: var): string { const w = preset.wallpaper ?? ""; return w.includes("/") ? w : w ? Walls.files.find(f => f.split("/").pop().startsWith(w + ".")) ?? "" : ""; }
-    readonly property var current: ({ values: lean(Prefs.now), wallpaper: Paper.now })
+    // As it is now. What you don't take from presets stays in them as it was.
+    readonly property var current: {
+        const p = find(active), old = p?.values ?? {}, now = lean(Prefs.now);
+        return { values: Prefs.pick(all.filter(k => k in (keys.includes(k) || !p ? now : old)), Object.assign({}, now, p ? Prefs.pick(all.filter(k => !keys.includes(k) && k in old), old) : {})), wallpaper: has("wallpaper") || !p ? Paper.now : p.wallpaper ?? "" };
+    }
     readonly property bool edited: {
         const p = find(active), wall = p ? picture(p) : "";
-        return p !== null && (!same(full(p.values), Prefs.now) || wall !== "" && Prefs.now.wallMode === "one" && Paper.now !== "" && wall !== Paper.now);
+        return p !== null && (!same(full(p.values), Prefs.now) || has("wallpaper") && wall !== "" && Prefs.now.wallMode === "one" && Paper.now !== "" && wall !== Paper.now);
     }
     // How one looks, with what you changed about it
     function look(preset: var): var { return preset.name === active ? current : drafts[preset.name] ?? preset; }
@@ -52,8 +70,9 @@ Singleton {
     Timer { id: after; interval: Math.max(90, Theme.t(320)); onTriggered: root.turning = false }
     function wear(look: var): void {
         const wall = picture(look);
-        Prefs.change(full(look.values));
-        if (wall && wall !== Paper.now) Paper.hang(wall);
+        const values = full(look.values);
+        Prefs.change(Prefs.pick(keys.filter(k => k in values), values));
+        if (has("wallpaper") && wall && wall !== Paper.now) Paper.hang(wall);
     }
     function turn(run: var): void { next = run; turning = true; soon.restart(); }
 
@@ -111,16 +130,27 @@ Singleton {
 
     // After something was changed on the desktop itself
     function offer(): void { if (active && edited) Ui.show({ kind: "words", icon: Icons.grid, text: active + " edited", choice: "Save", run: () => save() }, 7000); }
-    function store(): void { file.setText(JSON.stringify({ active, presets: own, drafts }, null, 2) + "\n"); }
+    // The file can be changed by hand, and what you save there shows at once. While it can't be read it is left alone.
+    property string broken: ""
+    property string mine: ""         // what this wrote
+    property bool known: false       // it was read once
+    function store(): void { if (broken) return Ui.show({ kind: "words", icon: Icons.sliders, text: "Presets file has an error", choice: "Edit", run: () => root.edit() }, 6000); known = true; mine = JSON.stringify({ active, presets: own, drafts }, null, 2) + "\n"; file.setText(mine); }
+    function edit(): void { if (!own) { own = stock; store(); } Own.edit(file.path); }
     function start(): void { if (!active) active = list.find(p => same(full(p.values), Prefs.now))?.name ?? ""; }
     FileView {
         id: file
         path: Prefs.home + "/.config/desktop/looks.json"
         printErrors: false
         blockLoading: true
+        watchChanges: true
+        onFileChanged: reload()
         onLoaded: {
             let all;
-            try { all = JSON.parse(text()); } catch (e) { return; }
+            if (root.mine && text() === root.mine) return;
+            const changed = root.known, plain = changed && !root.edited;
+            root.known = true;
+            try { all = JSON.parse(text()); root.broken = ""; } catch (e) { if (text().trim()) root.broken = e.message; return; }
+            if (changed && plain) Qt.callLater(() => { const p = root.find(root.active); if (p) root.wear(p); });
             // It was a list of only yours before 2026-12-29.
             if (Array.isArray(all)) { root.own = [...root.stock.filter(s => !all.some(l => l.name === s.name)), ...all.map(l => ({ name: l.name, values: root.lean(root.full(l.values ?? {})), wallpaper: l.wallpaper ?? "" }))]; return; }
             root.own = Array.isArray(all?.presets) && all.presets.length ? all.presets : null;

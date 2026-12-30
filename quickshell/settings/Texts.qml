@@ -13,10 +13,10 @@ Column {
     spacing: 22
     property var now: ({})           // key -> value
     property string open: ""
-    readonly property var kinds: [{ key: "font-name", name: "Interface" }, { key: "document-font-name", name: "Documents" }, { key: "monospace-font-name", name: "Monospace" }]
-    function family(key: string): string { return (now[key] ?? "").replace(/,?\s+[\d.]+$/, ""); }
+    readonly property var kinds: [{ key: "shell", name: "Bar, dock and Settings" }, { key: "font-name", name: "Interface" }, { key: "document-font-name", name: "Documents" }, { key: "monospace-font-name", name: "Monospace" }]
+    function family(key: string): string { return key === "shell" ? Theme.font : (now[key] ?? "").replace(/,?\s+[\d.]+$/, ""); }
     function size(key: string): int { return Number((now[key] ?? "").match(/([\d.]+)$/)?.[1] ?? 10); }
-    function put(key: string, value: string): void { now = Object.assign({}, now, { [key]: value }); Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", key, value]); }
+    function put(key: string, value: string): void { if (key === "shell") return Prefs.set("shellFont", value.replace(/ \d+$/, "")); now = Object.assign({}, now, { [key]: value }); Quickshell.execDetached(["gsettings", "set", "org.gnome.desktop.interface", key, value]); }
 
     Process {
         running: true
@@ -44,12 +44,12 @@ Column {
             width: root.width
             icon: Icons.letter
             name: modelData.name
-            note: root.now[modelData.key] ?? ""
+            note: modelData.key === "shell" ? Theme.font : root.now[modelData.key] ?? ""
             open: root.open === modelData.key
             onTapped: root.open = open ? "" : modelData.key
             side: [
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.minus; onTapped: root.put(kind.modelData.key, root.family(kind.modelData.key) + " " + Math.max(6, root.size(kind.modelData.key) - 1)) },
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.plus; onTapped: root.put(kind.modelData.key, root.family(kind.modelData.key) + " " + Math.min(24, root.size(kind.modelData.key) + 1)) }
+                Button { visible: kind.modelData.key !== "shell"; anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.minus; onTapped: root.put(kind.modelData.key, root.family(kind.modelData.key) + " " + Math.max(6, root.size(kind.modelData.key) - 1)) },
+                Button { visible: kind.modelData.key !== "shell"; anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.plus; onTapped: root.put(kind.modelData.key, root.family(kind.modelData.key) + " " + Math.min(24, root.size(kind.modelData.key) + 1)) }
             ]
             Column {
                 width: parent.width

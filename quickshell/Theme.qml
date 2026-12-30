@@ -15,8 +15,8 @@ Singleton {
     Turn on ground {}
     Turn on ink {}
     Turn on second {}
-    readonly property color card: mix(0.078)           // panels inside them
-    readonly property color raised: mix(0.155)         // buttons and tracks
+    readonly property color card: mix(0.078 * Prefs.now.depth)           // panels inside them
+    readonly property color raised: mix(0.155 * (0.4 + 0.6 * Prefs.now.depth))         // buttons and tracks
     readonly property color soft: mix(0.64)            // second line of text
     readonly property color accent: Prefs.now.fillOn ? second : ink    // whatever is on
     // What gives a preset its character, besides the colors (services/Flavors.qml)
@@ -33,7 +33,7 @@ Singleton {
     function mix(part: real): color { return Qt.rgba(ground.r + (ink.r - ground.r) * part, ground.g + (ink.g - ground.g) * part, ground.b + (ink.b - ground.b) * part, 1); }
 
     // The first of each that is installed. Ndot's dots are a tenth of its size, so it is sharp at 20 and 30.
-    readonly property string font: pick(["Inter", "Inter Variable", "JetBrainsMono Nerd Font"])
+    readonly property string font: pick([Prefs.now.shellFont, "Inter", "Inter Variable", "JetBrainsMono Nerd Font"])
     readonly property string mono: "JetBrainsMono Nerd Font"       // values, keys and code
     readonly property string dots: pick(["Ndot 57", "Doto"])       // titles
     function pick(names: list<string>): string { const all = Qt.fontFamilies(); return names.find(n => all.includes(n)) ?? names[names.length - 1]; }

@@ -37,25 +37,65 @@ Column {
                 Glide on scale { time: 0.14 }
                 Rectangle { anchors { fill: parent; margins: -5 } radius: Theme.r(27); color: "transparent"; border { width: 2; color: Theme.ink } visible: one.on }
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
-                TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Prefs.set(swatches.setting, one.modelData.toLowerCase()) }
+                TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Prefs.change({ [swatches.setting]: one.modelData.toLowerCase(), palette: "" }) }
             }
         }
     }
-    component Own: Line {
+    component Custom: Line {
         id: own
         property string setting
-        Button { anchors.verticalCenter: parent.verticalCenter; size: 32; icon: Icons.drop; onTapped: Dropper.pick(c => Prefs.set(own.setting, c)) }
+        Button { anchors.verticalCenter: parent.verticalCenter; size: 32; icon: Icons.drop; onTapped: Dropper.pick(c => Prefs.change({ [own.setting]: c, palette: "" })) }
         Field {
             code: true
             id: field
             anchors.verticalCenter: parent.verticalCenter
             width: 130
             text: Prefs.now[own.setting]
-            input.onTextChanged: if (/^#[0-9a-f]{6}$/i.test(text)) Prefs.set(own.setting, text.toLowerCase())
+            input.onTextChanged: if (field.input.activeFocus && /^#[0-9a-f]{6}$/i.test(text)) Prefs.change({ [own.setting]: text.toLowerCase(), palette: "" })
             Connections { target: Prefs; function onNowChanged(): void { if (!field.input.activeFocus) field.text = Prefs.now[own.setting]; } }
         }
     }
 
+    Group {
+        title: "From wallpaper"
+        gap: 12
+        Grid {
+            id: sets
+            width: parent.width
+            columns: 4
+            spacing: 10
+            Repeater {
+                model: Tones.styles
+                Rectangle {
+                    id: one
+                    required property var modelData
+                    readonly property var tones: Tones.set(modelData.id, root.found)
+                    readonly property bool on: Prefs.now.palette === modelData.id && ["ground", "ink", "tint"].every(k => Prefs.now[k] === tones[k])
+                    width: (sets.width - 30) / 4
+                    height: 84
+                    radius: Theme.r(18)
+                    color: tones.ground
+                    border { width: 1; color: Theme.raised }
+                    Behavior on color { ColorAnimation { duration: Theme.t(260) } }
+                    Rectangle { anchors { fill: parent; margins: -4 } radius: Theme.r(22); color: "transparent"; border { width: 2; color: Theme.second } opacity: one.on ? 1 : 0; Fade on opacity {} }
+                    Label { x: 14; y: 13; width: parent.width - 28; text: one.modelData.name; strong: true; color: one.tones.ink }
+                    Row {
+                        x: 14
+                        anchors { bottom: parent.bottom; bottomMargin: 14 }
+                        spacing: 6
+                        Rectangle { width: 34; height: 16; radius: 8; color: one.tones.tint }
+                        Rectangle { width: 16; height: 16; radius: 8; color: one.tones.ink }
+                        Rectangle { width: 16; height: 16; radius: 8; color: Qt.alpha(one.tones.ink, 0.25) }
+                    }
+                    scale: press.pressed ? 0.97 : 1
+                    Glide on scale { time: 0.14 }
+                    HoverHandler { cursorShape: Qt.PointingHandCursor }
+                    TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Prefs.change(Object.assign({ palette: one.modelData.id }, one.tones)) }
+                }
+            }
+        }
+        Line { name: "Follow wallpaper"; note: Prefs.now.palette ? "All colors change with it" : "The accent changes with it"; Flip { setting: "tintFollows" } }
+    }
     Group {
         title: "Accent"
         gap: 14
@@ -63,32 +103,34 @@ Column {
         Swatches { setting: "tint"; values: ["#f2383c", "#ff7a3d", "#f5c542", "#7ed957", "#3ddbc0", "#4ea1ff", "#9d7bff", "#ff6fb1", "#f4f4f2"] }
         Label { visible: root.found.length > 0; x: 10; text: "From wallpaper"; size: 12; color: Theme.soft }
         Swatches { visible: root.found.length > 0; setting: "tint"; values: root.found }
-        Line { name: "Pick from wallpaper"; Button { anchors.verticalCenter: parent.verticalCenter; size: 32; icon: Icons.picture; onTapped: Dropper.wall(c => Prefs.set("tint", c)) } }
-        Line { name: "Follow wallpaper"; Flip { setting: "tintFollows" } }
-        Own { name: "Custom"; setting: "tint"; note: Prefs.now.tintFollows ? "Changes with the wallpaper" : "" }
+        Line { name: "Pick from wallpaper"; Button { anchors.verticalCenter: parent.verticalCenter; size: 32; icon: Icons.picture; onTapped: Dropper.wall(c => Prefs.change({ tint: c, palette: "" })) } }
+        Custom { name: "Custom"; setting: "tint"; note: Prefs.now.tintFollows ? "Changes with the wallpaper" : "" }
     }
     Group {
         title: "Background"
         gap: 14
         Item { width: 1; height: 1 }
         Swatches { setting: "ground"; values: ["#000000", "#0b0b0c", "#121212", "#0a0d14", "#0c1210", "#140d0c", "#120d16"] }
-        Own { name: "Custom"; setting: "ground" }
+        Custom { name: "Custom"; setting: "ground" }
     }
     Group {
         title: "Text"
         gap: 14
         Item { width: 1; height: 1 }
         Swatches { setting: "ink"; values: ["#f4f4f2", "#ffffff", "#d9d9d6", "#f3e9d8", "#dfe7f2"] }
-        Own { name: "Custom"; setting: "ink" }
+        Custom { name: "Custom"; setting: "ink" }
+        Line { visible: Tones.contrast(Prefs.now.ink, Prefs.now.ground) < 60; name: "Hard to read on this background"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Increase contrast"; on: true; onTapped: Prefs.set("ink", String(Tones.readable(Prefs.now.ink, Prefs.now.ground, 75))) } }
     }
 
     Group {
         title: "Style"
         Level { name: "Roundness"; setting: "round"; low: 0; high: 1.4; step: 0.05 }
         Level { name: "Outline"; setting: "hair"; low: 0; high: 2; step: 0.25 }
-        Own { visible: Prefs.now.hair > 0; name: "Outline color"; setting: "lineTone" }
+        Level { name: "Surface contrast"; setting: "depth"; low: 0; high: 2; step: 0.1 }
+        Custom { visible: Prefs.now.hair > 0; name: "Outline color"; setting: "lineTone" }
         Line { name: "Fill with accent"; Flip { setting: "fillOn" } }
         Line { name: "Numbers"; Choice { setting: "digits"; values: [{ text: "Dots", value: "dots" }, { text: "Thin", value: "thin" }] } }
-        Line { name: "Wallpaper overlay"; Choice { setting: "marks"; values: [{ text: "None", value: "none" }, { text: "Marks", value: "survey" }, { text: "Grid", value: "grid" }, { text: "Halftone", value: "print" }] } }
+        Line { name: "Titles"; Choice { setting: "titles"; values: [{ text: "Dots", value: "dots" }, { text: "Plain", value: "plain" }] } }
+        Line { name: "Wallpaper overlay"; Choice { setting: "marks"; values: [{ text: "None", value: "none" }, { text: "Marks", value: "survey" }, { text: "Grid", value: "grid" }, { text: "Halftone", value: "print" }, ...Own.overlays.map(n => ({ text: n, value: "my/" + n }))] } }
     }
 }

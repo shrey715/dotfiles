@@ -94,7 +94,7 @@ EOF
                 for (const c of all.sort((a, b) => b.hsvSaturation * b.hsvValue - a.hsvSaturation * a.hsvValue))
                     if (!out.some(o => Math.min(Math.abs(o.hsvHue - c.hsvHue), 1 - Math.abs(o.hsvHue - c.hsvHue)) < 0.06)) out.push(Qt.hsva(c.hsvHue, Math.min(0.78, c.hsvSaturation), 0.95, 1));
                 root.colors = out.slice(0, 6).map(c => String(c));
-                if (root.follow && Prefs.now.tintFollows) Prefs.set("tint", root.colors[0] ?? Prefs.now.ink);
+                if (root.follow && Prefs.now.tintFollows) Prefs.change(Prefs.now.palette ? Tones.set(Prefs.now.palette, root.colors) : { tint: root.colors[0] ?? Prefs.now.ink });
                 root.follow = false;
             }
         }

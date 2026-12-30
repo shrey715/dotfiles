@@ -25,12 +25,12 @@ Singleton {
         { name: "Network", group: "Connections", words: "wifi vpn wired hotspot airplane" },
         { name: "Bluetooth", group: "Connections", words: "headphones pair" },
         { name: "Phone", group: "Connections", words: "kde connect tablet" },
-        { name: "Presets", group: "Appearance", words: "preset theme look style dots survey paper halftone amber mist save" },
+        { name: "Presets", group: "Appearance", words: "preset theme look style dots survey paper halftone amber mist save", keys: ["presetParts"] },
         { name: "Personalization", group: "Appearance", words: "wallpaper background cursor pointer look theme slideshow", keys: ["boardCards", "wallFade", "wallMode", "wallEvery", "wallMix", "wallNight", "wallScreens", "cursor", "cursorSize", "cursorHide", "cursorShake"] },
-        { name: "Colors", group: "Appearance", words: "accent theme look black red background text", keys: ["ground", "ink", "tint", "tintFollows", "round", "hair", "lineTone", "fillOn", "digits", "marks"] },
-        { name: "Fonts", group: "Appearance", words: "font text size scale" },
+        { name: "Colors", group: "Appearance", words: "accent theme look black red background text", keys: ["ground", "ink", "tint", "palette", "tintFollows", "round", "hair", "lineTone", "depth", "fillOn", "digits", "titles", "marks"] },
+        { name: "Fonts", group: "Appearance", words: "font text size scale", keys: ["shellFont"] },
         { name: "Animations", group: "Appearance", words: "animation movement speed slide fade", keys: ["pace", "animOpen", "animClose", "animSpaces", "animWindowPace", "animSpacePace"] },
-        { name: "Widgets", group: "Desktop", words: "tiles desktop arrange grid quote clock columns rows corner", keys: ["quoteEvery", "quoteKind", "deskTiles", "deskSize", "deskGlass", "deskPicture"] },
+        { name: "Widgets", group: "Desktop", words: "tiles desktop arrange grid quote clock columns rows corner", keys: ["quoteEvery", "quoteKind", "deskTiles", "deskSize", "deskGlass", "deskFill", "deskPicture"] },
         { name: "Top bar", group: "Desktop", words: "clock tray status height order hide auto floating tiled dots lights glow", keys: ["barHeight", "barGlass", "barTitle", "barMusic", "barDate", "barSeconds", "barAway", "barAwayFree", "barStay", "barSides", "glowCall", "glowCharge", "glowTimer", "glowNotice"] },
         { name: "Dock", group: "Desktop", words: "taskbar pin icons size hide auto floating tiled", keys: ["dockSize", "dockHide", "dockHideFree", "dockStay", "dockGrow", "dockOthers", "dockPreviews", "dockCarry", "dockClick", "dockMiddle", "dockHere"] },
         { name: "Notifications", group: "Desktop", words: "quiet mute do not disturb", keys: ["noticeTime", "noticeFull", "noticeMuted", "noticeAlways", "quietTimes", "quietMorning", "quietPlan", "quietFrom", "quietTo"] },
@@ -61,7 +61,7 @@ Singleton {
     function visit(name: string): void { if (name) part = name; shown = true; }
     readonly property var standard: ({
         ground: "#000000", ink: "#f4f4f2", tint: "#f2383c",
-        round: 1, hair: 0, lineTone: "", fillOn: false, digits: "dots", marks: "none",
+        round: 1, hair: 0, lineTone: "", fillOn: false, digits: "dots", marks: "none", palette: "", depth: 1, titles: "dots", shellFont: "", deskFill: "", presetParts: ["colors", "style", "widgets", "bar", "windows", "wallpaper"],
         cursor: "Bibata-Modern-Ice", cursorSize: 24, cursorHide: 5, cursorShake: true,
         mouseSpeed: 0, mouseSteady: false, mouseNatural: false, mouseScroll: 1, mouseLeft: false, middlePaste: true,
         padNatural: true, padTap: true, padTyping: true, padScroll: 1, padDrag: true, padLock: false, padFingers: true, padMiddle: false,
@@ -118,7 +118,7 @@ Singleton {
     }
     // "padNatural" as words: "Touchpad natural"
     function title(name: string): string {
-        const whole = ({ ground: "Background", ink: "Text color", tint: "Accent color", place: "Location", idleOff: "Idle screen off", acOff: "Plugged in, screen off", colors: "Display profiles", monitors: "Displays", dockHere: "Dock, current workspace only", barAway: "Top bar, auto-hide", barAwayFree: "Top bar, auto-hide when floating", barStay: "Top bar, auto-hide delay", dockStay: "Dock, auto-hide delay", dockHide: "Dock, auto-hide", dockHideFree: "Dock, auto-hide when floating", gapIn: "Inner gaps", gapOut: "Outer gaps", keepClips: "Clipboard history",
+        const whole = ({ depth: "Surface contrast", shellFont: "Interface font", deskFill: "Desktop widgets, background", presetParts: "Parts of a preset", palette: "Color set", ground: "Background", ink: "Text color", tint: "Accent color", place: "Location", idleOff: "Idle screen off", acOff: "Plugged in, screen off", colors: "Display profiles", monitors: "Displays", dockHere: "Dock, current workspace only", barAway: "Top bar, auto-hide", barAwayFree: "Top bar, auto-hide when floating", barStay: "Top bar, auto-hide delay", dockStay: "Dock, auto-hide delay", dockHide: "Dock, auto-hide", dockHideFree: "Dock, auto-hide when floating", gapIn: "Inner gaps", gapOut: "Outer gaps", keepClips: "Clipboard history",
             fade: "Inactive opacity", follow: "Focus", layout: "Tiling layout", rules: "Window rules", remind: "Calendar reminder", clocks: "World clocks", pace: "Animation speed", askRecord: "Ask before screen recording", spaceSay: "Show workspace name", gameAuto: "Automatic game mode", vaultIdle: "Encrypted folders, auto-lock", powerSplit: "Separate settings when plugged in", devices: "Per-device settings", powerKey: "Power button", lid: "Lid close", onBattery: "Power mode on battery", onPower: "Power mode when plugged in", lowWarn: "Low battery warning", lowAt: "Critical level", lowDo: "At critical level", leaveAsk: "Confirm logout", restoreApps: "Restore previous session", filter: "Color filter", clock24: "24-hour clock", weekStart: "First day of week", talkKey: "Push to talk", alarms: "Alarms", snap: "Magnetic edges", edges: "Resize by border", edgeSnap: "Snap to screen edges" })[name];
         if (whole) return whole;
         const start = { pad: "Touchpad", tb: "Title bar", bar: "Top bar", ac: "Plugged in", idle: "Idle", wall: "Wallpaper", desk: "Desktop widgets,", anim: "Animation", dock: "Dock", night: "Night light", space: "Workspace", sound: "Sound", notice: "Notification", quiet: "Do not disturb," }, m = /^([a-z]+)([A-Z].*)$/.exec(name);
