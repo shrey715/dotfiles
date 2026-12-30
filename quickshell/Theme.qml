@@ -7,9 +7,14 @@ import qs.services
 // Every color, size and font of the shell. Black, white and one red, unless you chose others.
 Singleton {
     // Three colors make all the others. The Colors page of Settings changes them.
-    readonly property color ground: Prefs.now.ground   // notches and dock
-    readonly property color ink: Prefs.now.ink
-    readonly property color second: Prefs.now.tint     // what is new, or today
+    property color ground: Prefs.now.ground   // notches and dock
+    property color ink: Prefs.now.ink
+    property color second: Prefs.now.tint     // what is new, or today
+    // Other colors come in with a fade, and everything made of these three with them. Not at the start.
+    component Turn: Behavior { enabled: Ui.settled && Theme.pace > 0; ColorAnimation { duration: Theme.t(340); easing.type: Easing.InOutCubic } }
+    Turn on ground {}
+    Turn on ink {}
+    Turn on second {}
     readonly property color card: mix(0.078)           // panels inside them
     readonly property color raised: mix(0.155)         // buttons and tracks
     readonly property color soft: mix(0.64)            // second line of text
@@ -24,7 +29,7 @@ Singleton {
     readonly property real hair: Prefs.now.hair                        // the outline of cards, tiles and notches
     readonly property color line: Prefs.now.lineTone ? Qt.alpha(Prefs.now.lineTone, 0.75) : mix(0.24)
     function r(n: real): real { return Math.round(n * Prefs.now.round); }
-    readonly property color alert: Prefs.now.tint
+    readonly property color alert: second
     function mix(part: real): color { return Qt.rgba(ground.r + (ink.r - ground.r) * part, ground.g + (ink.g - ground.g) * part, ground.b + (ink.b - ground.b) * part, 1); }
 
     // The first of each that is installed. Ndot's dots are a tenth of its size, so it is sharp at 20 and 30.

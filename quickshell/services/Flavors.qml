@@ -45,11 +45,11 @@ Singleton {
     // How one looks, with what you changed about it
     function look(preset: var): var { return preset.name === active ? current : drafts[preset.name] ?? preset; }
 
-    // The widgets fade before they are somewhere else.
+    // The widgets fade before they are somewhere else, and come back once the colors have changed (Theme.qml).
     property bool turning: false
     property var next: null
     Timer { id: soon; interval: 190; onTriggered: { root.next(); after.restart(); } }
-    Timer { id: after; interval: 90; onTriggered: root.turning = false }
+    Timer { id: after; interval: Math.max(90, Theme.t(320)); onTriggered: root.turning = false }
     function wear(look: var): void {
         const wall = picture(look);
         Prefs.change(full(look.values));
@@ -65,6 +65,7 @@ Singleton {
             active = preset.name;
             wear(drafts[preset.name] ?? preset);
             store();
+            Events.tell("preset", active);
         });
     }
     function save(): void {
