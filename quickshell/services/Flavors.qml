@@ -12,7 +12,7 @@ Singleton {
     id: root
     readonly property var parts: [
         { id: "colors", name: "Colors", keys: ["ground", "ink", "tint", "lineTone", "fillOn", "palette", "tintFollows"] },
-        { id: "style", name: "Style", keys: ["round", "hair", "depth", "digits", "titles", "shellFont", "marks"] },
+        { id: "style", name: "Style", keys: ["round", "hair", "depth", "digits", "titles", "shellFont", "iconStyle", "marks"] },
         { id: "widgets", name: "Widgets", keys: ["deskTiles", "deskSize", "deskGlass", "deskFill"] },
         { id: "bar", name: "Bar and dock", keys: ["barGlass", "barHeight", "barSides", "dockSize"] },
         { id: "windows", name: "Windows", keys: ["corner", "border", "gapOut", "gapIn", "blur", "shadow"] },

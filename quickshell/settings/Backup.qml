@@ -25,7 +25,7 @@ Column {
         stdout: StdioCollector { onStreamFinished: { const said = text.trim(); if (said === "wrong") Ui.show({ kind: "words", icon: Icons.box, text: "Not a settings file", alert: true }, 3000); else if (said) Prefs.reread(); } }
     }
     Group {
-        Line { name: "Settings file"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Export"; onTapped: out.running = true } Pick { anchors.verticalCenter: parent.verticalCenter; text: "Import"; onTapped: back.running = true } }
+        Line { name: "Settings file"; note: Prefs.broken; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Edit"; icon: Icons.pen; onTapped: Prefs.edit() } Pick { anchors.verticalCenter: parent.verticalCenter; text: "Export"; onTapped: out.running = true } Pick { anchors.verticalCenter: parent.verticalCenter; text: "Import"; onTapped: back.running = true } }
         Line { name: "Import commands, startup apps and your QML"; Switch { anchors.verticalCenter: parent.verticalCenter; on: root.all; onToggled: root.all = !on } }
     }
     Repeater {

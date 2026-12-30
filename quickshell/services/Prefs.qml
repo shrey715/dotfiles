@@ -3,6 +3,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import qs
 
 // Your settings. What you changed is in ~/.config/desktop/settings.json, and only that: everything else stays as
 // these dotfiles have it. The part Hyprland needs is written to ~/.config/hypr/settings.lua.
@@ -27,9 +28,9 @@ Singleton {
         { name: "Phone", group: "Connections", words: "kde connect tablet" },
         { name: "Presets", group: "Appearance", words: "preset theme look style dots survey paper halftone amber mist save", keys: ["presetParts"] },
         { name: "Personalization", group: "Appearance", words: "wallpaper background cursor pointer look theme slideshow", keys: ["boardCards", "wallFade", "wallMode", "wallEvery", "wallMix", "wallNight", "wallScreens", "cursor", "cursorSize", "cursorHide", "cursorShake"] },
-        { name: "Colors", group: "Appearance", words: "accent theme look black red background text", keys: ["ground", "ink", "tint", "palette", "tintFollows", "round", "hair", "lineTone", "depth", "fillOn", "digits", "titles", "marks"] },
+        { name: "Colors", group: "Appearance", words: "accent theme look black red background text", keys: ["ground", "ink", "tint", "palette", "tintFollows", "round", "hair", "lineTone", "depth", "fillOn", "digits", "titles", "iconStyle", "marks"] },
         { name: "Fonts", group: "Appearance", words: "font text size scale", keys: ["shellFont"] },
-        { name: "Animations", group: "Appearance", words: "animation movement speed slide fade", keys: ["pace", "animOpen", "animClose", "animSpaces", "animWindowPace", "animSpacePace"] },
+        { name: "Animations", group: "Appearance", words: "animation movement speed slide fade", keys: ["pace", "animOpen", "animClose", "animSpaces", "animWindowPace", "animSpacePace", "animOff"] },
         { name: "Widgets", group: "Desktop", words: "tiles desktop arrange grid quote clock columns rows corner", keys: ["quoteEvery", "quoteKind", "deskTiles", "deskSize", "deskGlass", "deskFill", "deskPicture"] },
         { name: "Top bar", group: "Desktop", words: "clock tray status height order hide auto floating tiled dots lights glow", keys: ["barHeight", "barGlass", "barTitle", "barMusic", "barDate", "barSeconds", "barAway", "barAwayFree", "barStay", "barSides", "glowCall", "glowCharge", "glowTimer", "glowNotice"] },
         { name: "Dock", group: "Desktop", words: "taskbar pin icons size hide auto floating tiled", keys: ["dockSize", "dockHide", "dockHideFree", "dockStay", "dockGrow", "dockOthers", "dockPreviews", "dockCarry", "dockClick", "dockMiddle", "dockHere"] },
@@ -83,7 +84,7 @@ Singleton {
         tintFollows: false, screenTime: true, lyrics: true, wallFade: true, wallMode: "one", wallEvery: 30, wallMix: true, wallNight: "", wallScreens: {},
         rules: [], edgeSnap: true, snapStrip: true, snapAssist: true, snapLink: true, gestures: {}, buttons: {}, devices: {},
         spaceCount: 4, spaceNames: {}, spaceAround: false, spaceFixed: false, spaceSay: false, hiddenApps: [{ id: "spotify", name: "Spotify" }],
-        animOpen: "popin", animClose: "popin", animSpaces: "slide", animWindowPace: 1, animSpacePace: 1,
+        animOpen: "popin", animClose: "popin", animSpaces: "slide", animWindowPace: 1, animSpacePace: 1, animOff: [], iconStyle: "dots",
         dockSize: 44, dockHide: "room", dockHideFree: "room", dockStay: 0.5, dockGrow: true, dockOthers: true, dockPreviews: true, dockCount: true, dockFetch: true, dockCarry: true, dockClick: "minimize", dockMiddle: "new", dockHere: false,
         drivesOpen: true, place: null, monitors: [], colors: {},
         idleDim: 4, idleLock: 8, idleOff: 9, idleSleep: 20, lid: "sleep", powerKey: "off", onBattery: "", onPower: "",
@@ -118,7 +119,7 @@ Singleton {
     }
     // "padNatural" as words: "Touchpad natural"
     function title(name: string): string {
-        const whole = ({ depth: "Surface contrast", shellFont: "Interface font", deskFill: "Desktop widgets, background", presetParts: "Parts of a preset", palette: "Color set", ground: "Background", ink: "Text color", tint: "Accent color", place: "Location", idleOff: "Idle screen off", acOff: "Plugged in, screen off", colors: "Display profiles", monitors: "Displays", dockHere: "Dock, current workspace only", barAway: "Top bar, auto-hide", barAwayFree: "Top bar, auto-hide when floating", barStay: "Top bar, auto-hide delay", dockStay: "Dock, auto-hide delay", dockHide: "Dock, auto-hide", dockHideFree: "Dock, auto-hide when floating", gapIn: "Inner gaps", gapOut: "Outer gaps", keepClips: "Clipboard history",
+        const whole = ({ depth: "Surface contrast", shellFont: "Interface font", deskFill: "Desktop widgets, background", presetParts: "Parts of a preset", animOff: "Animations turned off", iconStyle: "App icons", palette: "Color set", ground: "Background", ink: "Text color", tint: "Accent color", place: "Location", idleOff: "Idle screen off", acOff: "Plugged in, screen off", colors: "Display profiles", monitors: "Displays", dockHere: "Dock, current workspace only", barAway: "Top bar, auto-hide", barAwayFree: "Top bar, auto-hide when floating", barStay: "Top bar, auto-hide delay", dockStay: "Dock, auto-hide delay", dockHide: "Dock, auto-hide", dockHideFree: "Dock, auto-hide when floating", gapIn: "Inner gaps", gapOut: "Outer gaps", keepClips: "Clipboard history",
             fade: "Inactive opacity", follow: "Focus", layout: "Tiling layout", rules: "Window rules", remind: "Calendar reminder", clocks: "World clocks", pace: "Animation speed", askRecord: "Ask before screen recording", spaceSay: "Show workspace name", gameAuto: "Automatic game mode", vaultIdle: "Encrypted folders, auto-lock", powerSplit: "Separate settings when plugged in", devices: "Per-device settings", powerKey: "Power button", lid: "Lid close", onBattery: "Power mode on battery", onPower: "Power mode when plugged in", lowWarn: "Low battery warning", lowAt: "Critical level", lowDo: "At critical level", leaveAsk: "Confirm logout", restoreApps: "Restore previous session", filter: "Color filter", clock24: "24-hour clock", weekStart: "First day of week", talkKey: "Push to talk", alarms: "Alarms", snap: "Magnetic edges", edges: "Resize by border", edgeSnap: "Snap to screen edges" })[name];
         if (whole) return whole;
         const start = { pad: "Touchpad", tb: "Title bar", bar: "Top bar", ac: "Plugged in", idle: "Idle", wall: "Wallpaper", desk: "Desktop widgets,", anim: "Animation", dock: "Dock", night: "Night light", space: "Workspace", sound: "Sound", notice: "Notification", quiet: "Do not disturb," }, m = /^([a-z]+)([A-Z].*)$/.exec(name);
@@ -142,8 +143,19 @@ Singleton {
         const next = Object.assign({}, saved);
         for (const n of names) if (JSON.stringify(what[n]) === JSON.stringify(standard[n])) delete next[n]; else next[n] = what[n];
         saved = next;
-        file.setText(JSON.stringify(saved, null, 2) + "\n");
+        keep.restart();
         for (const w of writers) if (names.some(w.of)) w.run();
+    }
+    // Written once a slider rests, and not for each of its steps. What theme/apply reads has to be there before `paint`.
+    Timer { id: keep; interval: 150; onTriggered: root.store() }
+    property string mine: ""         // what this wrote
+    function store(): void {
+        // One with a mistake isn't lost: it goes aside, as settings.broken.json.
+        if (broken) Quickshell.execDetached(["sh", "-c", 'printf %s "$2" > "$1/settings.broken.json"', "aside", home + "/.config/desktop", file.text()]);
+        broken = "";
+        mine = JSON.stringify(saved, null, 2) + "\n";
+        file.setText(mine);
+        good.setText(mine);
     }
     function pick(names: var, from: var): var { const out = {}; for (const n of names) out[n] = from[n]; return out; }
     // The colors of everything that isn't this shell: GTK and KDE apps, and the terminal.
@@ -157,20 +169,40 @@ Singleton {
         path: root.home + "/.config/desktop/settings.json"
         printErrors: false
         blockLoading: true
+        watchChanges: true
+        onFileChanged: reload()
         onLoaded: root.load()
     }
+    // The last one that could be read
+    FileView { id: good; path: Quickshell.statePath("settings.json"); printErrors: false; blockLoading: true }
     // After a backup was loaded, or these dotfiles changed how they write them, the files are behind.
-    Component.onCompleted: { load(); Qt.callLater(() => { if (readable && Compositor.behind()) for (const w of writers) w.run(); }); }
-    // A file that can't be read is left alone, and so is what was made from it.
-    property bool readable: true
+    Component.onCompleted: { load(); Qt.callLater(() => { if (!broken && Compositor.behind()) for (const w of writers) w.run(); }); }
+    // One that can't be read is left alone, and the last good one is used. Changed by hand, it counts as soon as you save it.
+    property string broken: ""       // what is wrong with it
+    property bool known: false       // it was read once
+    function sound(text: string): var {
+        const all = JSON.parse(text), kept = {}, kind = v => Array.isArray(v) ? "list" : v === null ? "object" : typeof v;
+        for (const k of Object.keys(all && typeof all === "object" && !Array.isArray(all) ? all : {})) if (k in standard && kind(all[k]) === kind(standard[k])) kept[k] = all[k];
+        return kept;
+    }
+    function edit(): void { if (!file.text()) store(); Launch.file(file.path); }
     function load(): void {
         const text = file.text();
-        if (!text.trim()) return;
+        if (!text.trim() || known && text === mine) return;
+        const was = saved, first = !known;
+        known = true;
         try {
-            const all = JSON.parse(text), kept = {}, kind = v => Array.isArray(v) ? "list" : v === null ? "object" : typeof v;
-            for (const k of Object.keys(all && typeof all === "object" && !Array.isArray(all) ? all : {})) if (k in standard && kind(all[k]) === kind(standard[k])) kept[k] = all[k];
-            saved = kept;
-            readable = true;
-        } catch (e) { readable = false; console.warn("Can't read settings.json:", e.message); }
+            saved = sound(text);
+            broken = "";
+            if (good.text() !== text) good.setText(text);
+        } catch (e) {
+            broken = e.message;
+            console.warn("Can't read settings.json:", e.message);
+            if (first) try { saved = sound(good.text()); } catch (e) {}
+            Qt.callLater(() => Ui.show({ kind: "words", icon: Icons.cog, text: "Settings file has an error, last working settings used", alert: true, choice: "Edit", run: () => root.edit() }, 9000));
+        }
+        if (first) return;
+        const names = [...new Set([...Object.keys(was), ...Object.keys(saved)])].filter(n => JSON.stringify(was[n]) !== JSON.stringify(saved[n]));
+        for (const w of writers) if (names.some(w.of)) w.run();
     }
 }

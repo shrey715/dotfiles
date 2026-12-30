@@ -58,7 +58,7 @@ ShellRoot {
             color: Theme.ground
 
             // On an empty desktop the time comes from its place there, while the wallpaper blurs, and goes back in the end.
-            readonly property var place: Hyprland.monitorFor(surface.screen)?.activeWorkspace?.toplevels.values.length === 0 ? Tiles.time(width, height, card.time.implicitWidth / 13) : null
+            readonly property var place: Hyprland.monitorFor(surface.screen)?.activeWorkspace?.toplevels.values.length === 0 && Theme.moves("lock") ? Tiles.time(width, height, card.time.implicitWidth / 13) : null
             property real away: 1            // from the lock screen: 0 is here
             NumberAnimation on away { from: 1; to: 0; duration: Theme.t(420); easing.type: Easing.InOutCubic }
             NumberAnimation { running: root.open; target: surface; property: "away"; to: 1; duration: Theme.t(300); easing.type: Easing.InOutCubic }

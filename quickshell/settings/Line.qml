@@ -12,6 +12,11 @@ Item {
     default property alias control: side.data
     width: parent?.width ?? 0
     height: 46
+    // With only a switch in it, all of the row switches it.
+    readonly property Item flip: { const all = [...side.children].filter(c => c.visible); return all.length === 1 && all[0] instanceof Switch ? all[0] : null; }
+    Rectangle { anchors { fill: parent; margins: 1 } radius: Theme.r(14); color: Theme.raised; opacity: over.hovered && root.flip && !root.idle ? 0.45 : 0; visible: opacity > 0; Fade on opacity {} }
+    HoverHandler { id: over; enabled: root.flip !== null; cursorShape: Qt.PointingHandCursor }
+    TapHandler { enabled: root.flip !== null && !root.idle; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.flip.toggled() }
     Image { id: image; x: 8; anchors.verticalCenter: parent.verticalCenter; visible: root.picture !== ""; width: visible ? 24 : 0; height: 24; source: root.picture; sourceSize: Qt.size(48, 48) }
     Column {
         x: root.picture ? 44 : 10

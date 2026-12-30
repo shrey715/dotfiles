@@ -7,6 +7,7 @@ Run it again after installing an app.
 import bisect
 import configparser
 import glob
+import json
 import math
 import os
 import re
@@ -16,7 +17,7 @@ from pathlib import Path
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtCore import QRectF, QSize, Qt
-from PySide6.QtGui import QGuiApplication, QIcon, QImage, QPainterPath, QPainterPathStroker
+from PySide6.QtGui import QColor, QGuiApplication, QIcon, QImage, QPainter, QPainterPath, QPainterPathStroker
 
 OUT = Path.home() / ".local/share/icons/Dots"
 WHITE, RED, TILE = "#f4f4f2", "#f2383c", "#171717"
@@ -33,7 +34,7 @@ def svg(dots, tile):
 
 # ---- apps
 
-def app(image):
+def app(image, n=GRID):
     """Brightness becomes the size of a dot. On an icon with a background, what counts is the difference to it."""
     image = image.convertToFormat(QImage.Format.Format_RGBA8888)
     w, h = image.width(), image.height()
@@ -50,14 +51,14 @@ def app(image):
         found = []
         for a in range(3):
             for b in range(3):
-                x, y = int(x0 + (i + (a + .5) / 3) * side / GRID), int(y0 + (j + (b + .5) / 3) * side / GRID)
+                x, y = int(x0 + (i + (a + .5) / 3) * side / n), int(y0 + (j + (b + .5) / 3) * side / n)
                 found.append(px[y][x] if 0 <= x < w and 0 <= y < h else (0, 0, 0, 0))
         alpha = sum(c[3] for c in found) / 9
         return tuple(sum(c[k] * c[3] for c in found) / 9 / max(alpha, 1e-6) for k in range(3)) + (alpha,)
 
-    cells = [[cell(i, j) for i in range(GRID)] for j in range(GRID)]
+    cells = [[cell(i, j) for i in range(n)] for j in range(n)]
     # A ring a little inside the edge: if it is filled, the icon has a background.
-    ring = [cells[j][i] for j in range(GRID) for i in range(GRID) if 0.80 < ((i - GRID // 2) ** 2 + (j - GRID // 2) ** 2) ** .5 / (GRID / 2) < 0.93]
+    ring = [cells[j][i] for j in range(n) for i in range(n) if 0.80 < ((i - n // 2) ** 2 + (j - n // 2) ** 2) ** .5 / (n / 2) < 0.93]
     filled = [c for c in ring if c[3] > 0.7]
     luma = lambda c: 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2]
     backed = len(filled) > 0.85 * len(ring)
@@ -67,7 +68,7 @@ def app(image):
         backed = sum(near(c) < 0.25 for c in filled) > 0.8 * len(filled)  # several colors are the logo itself
     if backed:
         values = [[near(c) * c[3] for c in row] for row in cells]
-        top = sorted(v for row in values for v in row)[int(GRID * GRID * 0.97)] or 1
+        top = sorted(v for row in values for v in row)[int(n * n * 0.97)] or 1
         values = [[min(1, v / top) for v in row] for row in values]
     else:
         # The brightest quarter gets full dots and the darkest nearly none, however close they are.
@@ -75,13 +76,39 @@ def app(image):
         flat = shades[-1] - shades[0] < 0.08
         rank = lambda c: 1 if flat else bisect.bisect_left(shades, luma(c)) / len(shades)
         values = [[(0.1 + 0.9 * rank(c) ** 1.3) * c[3] for c in row] for row in cells]
-    pitch = 44 / GRID
+    pitch = 44 / n
     dots = []
     for j, row in enumerate(values):
         for i, v in enumerate(row):
             if v > 0.14:
                 dots.append((10 + (i + .5) * pitch, 10 + (j + .5) * pitch, pitch * (0.13 + 0.35 * v), WHITE))
     return dots
+
+
+def color(image):
+    """The app's own icon, for those who like it better: quickshell/services/Apps.qml, iconStyle."""
+    return image.convertToFormat(QImage.Format.Format_ARGB32).scaled(128, 128, Qt.AspectRatioMode.KeepAspectRatio, Qt.TransformationMode.SmoothTransformation)
+
+
+def mono(image):
+    """The same drawing without its colors, on the tile: a much finer board of dots, so close that they are a picture."""
+    n = 60
+    dots = app(image, n)
+    out = QImage(128, 128, QImage.Format.Format_ARGB32_Premultiplied)
+    out.fill(Qt.GlobalColor.transparent)
+    p = QPainter(out)
+    p.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
+    p.setPen(Qt.PenStyle.NoPen)
+    p.setBrush(QColor(TILE))
+    p.drawRoundedRect(QRectF(4, 4, 120, 120), 38, 38)
+    small = QImage(n, n, QImage.Format.Format_ARGB32_Premultiplied)
+    small.fill(Qt.GlobalColor.transparent)
+    pitch = 44 / n
+    for x, y, r, _ in dots:
+        small.setPixelColor(int((x - 10) / pitch), int((y - 10) / pitch), QColor(244, 244, 242, round(255 * max(0, min(1, (r / pitch - 0.13) / 0.35)))))
+    p.drawImage(QRectF(26, 26, 76, 76), small)
+    p.end()
+    return out
 
 
 # ---- folders and files: x is a white dot, o a red one
@@ -266,7 +293,10 @@ def main():
     base = os.environ.get("BASE", "Papirus-Dark")
     QIcon.setThemeSearchPaths([str(Path.home() / ".local/share/icons"), "/usr/local/share/icons", "/usr/share/icons", "/usr/share/pixmaps", str(Path.home() / ".local/share/flatpak/exports/share/icons"), "/var/lib/flatpak/exports/share/icons"])
     QIcon.setThemeName(base)
-    shutil.rmtree(OUT / "scalable", ignore_errors=True)
+    for old in ("scalable", "color", "mono"):
+        shutil.rmtree(OUT / old, ignore_errors=True)
+    for style in ("color", "mono"):
+        (OUT / style).mkdir(parents=True, exist_ok=True)
     parts = {"apps": "Applications", "places": "Places", "mimetypes": "MimeTypes", "devices": "Devices", "actions": "Actions", "status": "Status"}
     for part in parts:
         (OUT / "scalable" / part).mkdir(parents=True, exist_ok=True)
@@ -307,8 +337,12 @@ def main():
         dots = None if image.isNull() else app(image)
         if dots:
             done[name] = write("apps", name, dots, True)
+            if "/" not in name:
+                color(image).save(str(OUT / "color" / f"{name}.png"))
+                mono(image).save(str(OUT / "mono" / f"{name}.png"))
         else:
             failed.append(name)
+    (OUT / "others.json").write_text(json.dumps(sorted(f.stem for f in (OUT / "color").glob("*.png"))))
     print(f"{len(done)} apps, {len(list(OUT.rglob('*.svg'))) - len(done)} others. No picture found for: {' '.join(sorted(set(failed))) or 'none'}")
 
 

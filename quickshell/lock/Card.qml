@@ -43,6 +43,7 @@ Item {
             spacing: 16
             Dots {
                 id: time
+                rolls: true
                 anchors.horizontalCenter: parent.horizontalCenter
                 text: Prefs.clock(clock.date)
                 pitch: 13

@@ -68,6 +68,7 @@ local function spring(name, time, bounce)
 end
 -- How things move. A pace of 1 is the usual one, and 2 takes twice as long.
 --   windows: popin, slide, gnomed or fade     spaces: slide, slidevert, slidefade or fade
+--   off: the ones that don't move at all, by name
 function animate(o)
     if o.pace == 0 then return hl.config({ ["animations.enabled"] = false }) end
     local all, open, space = o.pace or 1, o.window_pace or 1, o.space_pace or 1
@@ -87,4 +88,7 @@ function animate(o)
     set("fadeOut",    1.5 * open,  "out")
     set("layers",     3,           "out", "fade")
     set("workspaces", 1,           "space", ({ slidefade = "slidefade 30%" })[o.spaces] or o.spaces or "slide")
+    for name, leaves in pairs({ open = { "windowsIn", "fadeIn" }, close = { "windowsOut", "fadeOut" }, move = { "windowsMove" }, spaces = { "workspaces" } }) do
+        if (o.off or {})[name] then for _, leaf in ipairs(leaves) do hl.animation({ leaf = leaf, enabled = false }) end end
+    end
 end

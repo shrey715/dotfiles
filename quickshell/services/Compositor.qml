@@ -43,7 +43,7 @@ Singleton {
         superAlone: v => `super_alone = ${b(v)}`,
         mouseSteady: v => `hl.config({ ["input.accel_profile"] = ${v === true ? '"flat"' : '"adaptive"'} })`,
         layouts: v => `hl.config({ ["input.kb_layout"] = ${q(rows(v).map(l => l.layout).join(","))}, ["input.kb_variant"] = ${q(rows(v).map(l => l.variant ?? "").join(","))} })`,
-        pace: v => moves(), animOpen: v => moves(), animClose: v => moves(), animSpaces: v => moves(), animWindowPace: v => moves(), animSpacePace: v => moves(),
+        pace: v => moves(), animOpen: v => moves(), animClose: v => moves(), animSpaces: v => moves(), animWindowPace: v => moves(), animSpacePace: v => moves(), animOff: v => moves(),
         tbHeight: v => bars(), tbTitle: v => bars(), tbAlign: v => bars(), tbSize: v => bars(), tbSide: v => bars(), tbDouble: v => bars(), tbButtons: v => bars(),
         talkKey: v => /^(Control_R|Pause|F9|F10|Menu)$/.test(v) ? `talk_key = "${v}"` : "",
         askRecord: v => `hl.config({ ["ecosystem.enforce_permissions"] = ${b(v)} })`,
@@ -101,7 +101,7 @@ Singleton {
         const g = Qt.color(Prefs.now.ground), i = Qt.color(Prefs.now.ink), mid = (a, b) => Math.round((a + (b - a) * 0.155) * 255).toString(16).padStart(2, "0");
         return `bar_options = { ground = ${hex(Prefs.now.ground)}, ink = ${hex(Prefs.now.ink)}, tint = ${hex(Prefs.now.tint)}, raised = "rgb(${mid(g.r, i.r)}${mid(g.g, i.g)}${mid(g.b, i.b)})", height = ${n(Prefs.now.tbHeight)}, title = ${b(Prefs.now.tbTitle)}, align = ${q(Prefs.now.tbAlign)}, size = ${n(Prefs.now.tbSize)}, side = ${q(Prefs.now.tbSide)}, double = ${q(Prefs.now.tbDouble)}, buttons = { ${(Array.isArray(Prefs.now.tbButtons) ? Prefs.now.tbButtons : []).map(k => q(k)).join(", ")} } }`;
     }
-    function moves(): string { return `animation_options = { pace = ${n(Prefs.now.pace)}, open = ${q(Prefs.now.animOpen)}, close = ${q(Prefs.now.animClose)}, spaces = ${q(Prefs.now.animSpaces)}, window_pace = ${n(Prefs.now.animWindowPace)}, space_pace = ${n(Prefs.now.animSpacePace)} }`; }
+    function moves(): string { return `animation_options = { pace = ${n(Prefs.now.pace)}, open = ${q(Prefs.now.animOpen)}, close = ${q(Prefs.now.animClose)}, spaces = ${q(Prefs.now.animSpaces)}, window_pace = ${n(Prefs.now.animWindowPace)}, space_pace = ${n(Prefs.now.animSpacePace)}, off = { ${(Array.isArray(Prefs.now.animOff) ? Prefs.now.animOff : []).map(k => `[${q(k)}] = true`).join(", ")} } }`; }
     function rooms(): string { return `space_options = { count = ${n(Prefs.now.spaceCount)}, around = ${b(Prefs.now.spaceAround)}, fixed = ${b(Prefs.now.spaceFixed)} }`; }
     function lua(): string {
         const lines = Object.keys(Prefs.saved).map(k => options[k] ? `hl.config({ ["${options[k]}"] = ${lit(k, Prefs.saved[k])} })` : special[k] ? special[k](Prefs.saved[k]) : "");

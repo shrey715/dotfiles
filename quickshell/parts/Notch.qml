@@ -21,10 +21,10 @@ Item {
 
     // A panel that closes is empty before it shrinks, so nothing sticks out of its corners.
     readonly property real pace: Ui.keyed ? 0.14 : 0.25
-    Glide on width { time: root.pace; shrink: Math.min(root.pace, 0.2); wait: root.height > Theme.bar + 40 ? 45 : 0 }
-    Glide on height { time: root.pace; shrink: Math.min(root.pace, 0.2); wait: root.height > Theme.bar + 40 ? 45 : 0 }
+    Glide on width { named: "panels"; time: root.pace; shrink: Math.min(root.pace, 0.2); wait: root.height > Theme.bar + 40 ? 45 : 0 }
+    Glide on height { named: "panels"; time: root.pace; shrink: Math.min(root.pace, 0.2); wait: root.height > Theme.bar + 40 ? 45 : 0 }
     Fade on glass { come: 200; go: 200 }
-    Glide on corner { time: root.pace }
+    Glide on corner { named: "panels"; time: root.pace }
 
     Shape {
         width: root.width

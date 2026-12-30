@@ -1,6 +1,9 @@
 pragma Singleton
 
+import QtQuick
 import Quickshell
+import Quickshell.Io
+import qs
 
 // From a window to its app, and from an app to its icon.
 Singleton {
@@ -15,8 +18,13 @@ Singleton {
     function icon(id: string): string {
         return picture(entry(id)?.icon || id);
     }
+    // In their own colors, or in one: those are files as well, made by icons/make.py, so they cost no more than the dots.
+    readonly property string own: Prefs.home + "/.local/share/icons/Dots/"
+    property var others: []          // which apps have them
+    FileView { path: Prefs.now.iconStyle === "dots" ? "" : own + "others.json"; printErrors: false; blockLoading: true; onLoaded: { try { others = JSON.parse(text()); } catch (e) {} } }
     // Empty when there is no such icon.
     function picture(name: string): string {
+        if (Prefs.now.iconStyle !== "dots" && others.includes(name)) return "file://" + own + Prefs.now.iconStyle + "/" + name + ".png";
         return !name ? "" : name.startsWith("/") ? "file://" + name : Quickshell.iconPath(name, true) || Quickshell.iconPath("application-x-executable", true);
     }
 }

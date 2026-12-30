@@ -130,6 +130,7 @@ Column {
         Custom { visible: Prefs.now.hair > 0; name: "Outline color"; setting: "lineTone" }
         Line { name: "Fill with accent"; Flip { setting: "fillOn" } }
         Line { name: "Numbers"; Choice { setting: "digits"; values: [{ text: "Dots", value: "dots" }, { text: "Thin", value: "thin" }] } }
+        Line { name: "App icons"; Choice { setting: "iconStyle"; values: [{ text: "Dots", value: "dots" }, { text: "Color", value: "color" }, { text: "One color", value: "mono" }] } }
         Line { name: "Titles"; Choice { setting: "titles"; values: [{ text: "Dots", value: "dots" }, { text: "Plain", value: "plain" }] } }
         Line { name: "Wallpaper overlay"; Choice { setting: "marks"; values: [{ text: "None", value: "none" }, { text: "Marks", value: "survey" }, { text: "Grid", value: "grid" }, { text: "Halftone", value: "print" }, ...Own.overlays.map(n => ({ text: n, value: "my/" + n }))] } }
     }

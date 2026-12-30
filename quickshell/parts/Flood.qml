@@ -17,7 +17,7 @@ ShaderEffect {
     readonly property real corner: Math.min(parent.radius, Math.min(width, height) / 2)
     readonly property real cell: 5
     function arm(at: point): void {
-        if (!Theme.pace || run.running) return;
+        if (!Theme.moves("fill") || run.running) return;
         was = parent.color;
         fromX = at.x;
         fromY = at.y;

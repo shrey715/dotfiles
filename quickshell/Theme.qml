@@ -48,6 +48,8 @@ Singleton {
 
     // How long a fade takes. What moves is a spring (parts/Glide.qml). Settings makes all of it slower or faster, or stops it.
     readonly property real pace: Prefs.now.pace
+    // Whether one of them may move: the list in Settings, Animations
+    function moves(what: string): bool { return pace > 0 && !Prefs.now.animOff.includes(what); }
     function t(ms: real): int { return Math.round(ms * pace); }
     readonly property int quick: t(90)
     readonly property int fast: t(140)

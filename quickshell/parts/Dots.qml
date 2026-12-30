@@ -14,6 +14,7 @@ Row {
     property real unlit: 0.12          // how much of the dots that are off can be seen
     property color color: Theme.ink
     property color colon: color
+    property bool rolls: false         // hours and minutes roll to the next. Not the seconds: something that never rests costs power.
 
     readonly property var letters: ({
         A: "EHHVHHH", B: "UHHUHHU", C: "EHGGGHE", D: "SIHHHIS", E: "VGGUGGV", F: "VGGUGGG", G: "EHGNHHF", H: "HHHVHHH", I: "E44444E", J: "72222IC", K: "HIKOKIH", L: "GGGGGGV", M: "HRLLHHH",
@@ -47,6 +48,18 @@ Row {
             readonly property real wide: root.dot
             readonly property real upper: narrow ? 2 : parseInt(board.slice(0, 4), 32)
             readonly property real lower: narrow ? 4 : parseInt(board.slice(4), 32)
+            property real upperWas: upper
+            property real lowerWas: lower
+            property real roll: 1
+            property string shown: letter
+            onLetterChanged: {
+                const was = root.letters[shown];
+                shown = letter;
+                if (!root.rolls || index > 4 || !was || !root.letters[letter] || !root.visible || !Theme.moves("digits")) return;
+                [upperWas, lowerWas] = [parseInt(was.slice(0, 4), 32), parseInt(was.slice(4), 32)];
+                turn.restart();
+            }
+            NumberAnimation on roll { id: turn; running: false; from: 0; to: 1; duration: Theme.t(520); easing.type: Easing.InOutCubic }
             readonly property color color: narrow ? root.colon : root.color
             readonly property color off: Qt.alpha(root.color, root.unlit)
             width: columns * pitch

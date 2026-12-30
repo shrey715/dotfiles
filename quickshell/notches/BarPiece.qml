@@ -175,7 +175,7 @@ Loader {
             width: digits.width + 8
             height: Theme.bar
             SystemClock { id: clock; precision: Prefs.now.barSeconds ? SystemClock.Seconds : SystemClock.Minutes }
-            Dots { id: digits; x: 4; anchors.verticalCenter: parent.verticalCenter; text: Prefs.clock(clock.date) + (Prefs.now.barSeconds ? ":" + Qt.formatDateTime(clock.date, "ss") : ""); pitch: 2; dot: 1.5; unlit: 0; colon: Theme.second }
+            Dots { id: digits; rolls: true; x: 4; anchors.verticalCenter: parent.verticalCenter; text: Prefs.clock(clock.date) + (Prefs.now.barSeconds ? ":" + Qt.formatDateTime(clock.date, "ss") : ""); pitch: 2; dot: 1.5; unlit: 0; colon: Theme.second }
             Hall {}
         }
     }

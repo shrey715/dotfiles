@@ -78,10 +78,10 @@ PanelWindow {
             width = none ? 0 : to.width;
             height = none ? 0 : to.height;
         }
-        Glide on x { enabled: hole.soft }
-        Glide on y { enabled: hole.soft }
-        Glide on width { enabled: hole.soft }
-        Glide on height { enabled: hole.soft }
+        Glide on x { enabled: hole.soft; named: "shot" }
+        Glide on y { enabled: hole.soft; named: "shot" }
+        Glide on width { enabled: hole.soft; named: "shot" }
+        Glide on height { enabled: hole.soft; named: "shot" }
     }
     readonly property rect bright: hole.width < 1 || hole.height < 1 ? Qt.rect(0, 0, 0, 0) : Qt.rect(Math.round(hole.x), Math.round(hole.y), Math.round(hole.width), Math.round(hole.height))
     Shade { width: parent.width; height: root.bright.height ? root.bright.y : parent.height }
