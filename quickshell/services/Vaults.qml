@@ -53,7 +53,7 @@ Singleton {
     function open(name: string, password: string): void {
         const idle = Number(Prefs.now.vaultIdle) || 0;
         work(name, 'umask 077; mkdir -p "$2"; shift 2; exec systemd-run --user --scope --quiet --collect --slice=app.slice -- gocryptfs -q "$@"', [...(idle ? ["-idle", idle + "m"] : []), "--", kept + "/" + name, shown + "/" + name], password,
-            (code, said) => { if (code) note("problem", name, code === 12 ? "Incorrect password" : said.trim().split("\n").pop().slice(0, 90) || "Unlock failed"); else Launch.app(["thunar", shown + "/" + name], "", ""); });
+            (code, said) => { if (code) note("problem", name, code === 12 ? "Incorrect password" : said.trim().split("\n").pop().slice(0, 90) || "Unlock failed"); else Files.show(shown + "/" + name, []); });
     }
     function shut(name: string): void {
         work(name, 'fusermount3 -u -- "$2" 2> /dev/null && rmdir -- "$2" && exit 0; fuser -m "$2" 2> /dev/null | tr -s " " "\\n" | grep . | sort -u | head -3 | xargs -r ps -o comm= -p | sort -u | paste -sd, ; exit 1', [], "",

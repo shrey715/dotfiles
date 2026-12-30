@@ -28,6 +28,7 @@ Singleton {
             onRead: line => {
                 const said = JSON.parse(line);
                 for (const f of [...root.told, ...(said.jobs ?? []), ...(said.end ? [said.end] : [])]) root.heard[f.app] = Date.now();
+                if (said.show) return Files.asked(said.show, said.files);
                 if (said.jobs) root.told = said.jobs.map(f => Object.assign(f, { name: f.path.split("/").pop() }));
                 if (said.end && !said.end.code) root.finished(said.end.app, said.end.path);
             }

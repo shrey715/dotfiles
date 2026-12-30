@@ -26,6 +26,13 @@ Singleton {
         if (front && at) return front.come(at, reveal ?? []);
         windows = [...windows, { id: ++count, folder: at, reveal: reveal ?? [] }];
     }
+    // Another program wants to show something (bin/desk-jobs.rs).
+    function asked(what: string, uris: var): void {
+        const paths = uris.map(plain).map(p => p.replace(/(.)\/+$/, "$1")).filter(p => p.startsWith("/"));
+        if (what === "ShowFolders") for (const p of paths.slice(0, 10)) show(p, []); else reveal(paths);
+        if (what === "ShowItemProperties") facts = Date.now();
+    }
+    property real facts: 0                      // since when the details of what is shown next are wanted
     function another(folder: string): void { windows = [...windows, { id: ++count, folder, reveal: [] }]; }
     function gone(id: int): void { windows = windows.filter(w => w.id !== id); }
     function plain(uri: string): string { return uri.startsWith("file://") ? decodeURIComponent(uri.slice(7)) : uri; }
@@ -67,9 +74,9 @@ Singleton {
     }
     // Up to three pictures of a folder, for its icon. Each folder is looked into once.
     property var peeks: ({})                    // path -> what to show
-    property var asked: ({})
+    property var peeked: ({})
     property var waiting: []
-    function peek(path: string): void { if (path in asked || !path.startsWith("/")) return; asked[path] = true; waiting.push(path); Qt.callLater(peekNext); }
+    function peek(path: string): void { if (path in peeked || !path.startsWith("/")) return; peeked[path] = true; waiting.push(path); Qt.callLater(peekNext); }
     function peekNext(): void { if (peeker.running || !waiting.length) return; peeker.of = waiting.splice(0, 40); peeker.running = true; }
     Process {
         id: peeker

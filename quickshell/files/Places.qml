@@ -66,7 +66,7 @@ Item {
     }
     function choose(it: var, tab: bool): void {
         const go = p => tab ? another(p) : chosen(p);
-        if (it.part && !it.part.mount) return Drives.mount(it.part, false);
+        if (it.part && !it.part.mount) return it.part.locked ? Drives.unlock(it.part) : Drives.mount(it.part, true);
         if (!it.host || it.on) return go(it.path);
         joining = it.host;
         join.tab = tab;

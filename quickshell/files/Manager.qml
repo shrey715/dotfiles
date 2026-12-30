@@ -29,6 +29,8 @@ FloatingWindow {
         if (asked.reveal.length) tab.pane.wanted = asked.reveal;
         Qt.callLater(() => pane?.focusHere());
     }
+    // For another program that wants to see the details of a file
+    Connections { target: root.pane; enabled: Files.facts > 0; function onPointed(): void { if (Files.front !== root || !root.pane.count) return; if (Date.now() - Files.facts < 4000) props.open(root.pane.chosen); Files.facts = 0; } }
     readonly property bool used: tab?.pane?.Window.active ?? false
     onUsedChanged: if (used) Files.front = root
     // From another program: a tab for it, or the one that is there already

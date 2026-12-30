@@ -43,7 +43,7 @@ Singleton {
         const path = "/modules/kdeconnect/devices/" + device.id + "/sftp";
         Launch.app(["sh", "-c", `
             ask() { busctl --user call org.kde.kdeconnect "$1" org.kde.kdeconnect.device.sftp "$2"; }
-            if [ "$(ask "$1" mountAndWait)" = "b true" ]; then thunar "$(ask "$1" mountPoint | sed 's/^s "//; s/"$//')"
+            if [ "$(ask "$1" mountAndWait)" = "b true" ]; then ~/.local/bin/files "$(ask "$1" mountPoint | sed 's/^s "//; s/"$//')"
             else notify-send -a "$2" "Can't open files" "$(ask "$1" getMountError | sed 's/^s "//; s/"$//')"; fi
         `, "browse", path, device.name], "phone", "");
     }

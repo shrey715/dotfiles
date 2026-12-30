@@ -67,7 +67,7 @@ Singleton {
         onExited: code => {
             if (code) return root.failed();
             const file = root.file;
-            Ui.show({ kind: "words", icon: Icons.film, text: "Recording saved", choice: "Show", run: () => Launch.app(["thunar", file], "", "") }, 6000);
+            Ui.show({ kind: "words", icon: Icons.film, text: "Recording saved", choice: "Show", run: () => Files.reveal([file]) }, 6000);
         }
     }
 }

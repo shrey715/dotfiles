@@ -21,10 +21,7 @@ link gtk/colors.css "$c/gtk-3.0/colors.css"
 link gtk/colors.css "$c/gtk-4.0/colors.css"
 link gtk/settings.ini "$c/gtk-3.0/settings.ini"
 link gtk/settings.ini "$c/gtk-4.0/settings.ini"
-link thunar/uca.xml "$c/Thunar/uca.xml"
-link thunar/helpers.rc "$c/xfce4/helpers.rc"
-link thunar/xdg-terminals.list "$c/xdg-terminals.list"
-link thunar/kitty.desktop "${XDG_DATA_HOME:-$HOME/.local/share}/xfce4/helpers/kitty.desktop"
+link kitty/xdg-terminals.list "$c/xdg-terminals.list"
 if [ -x /usr/bin/zapfast ]; then
     link zapfast/Dots.json "$c/zapfast/themes/Dots.json"
     link zapfast/zapfast "$HOME/.local/bin/zapfast"
@@ -64,20 +61,21 @@ link bin/updates "$HOME/.local/bin/updates"
 link bin/agenda "$HOME/.local/bin/agenda"
 link bin/desk-update "$HOME/.local/bin/desk-update"
 link bin/open-file "$HOME/.local/bin/open-file"
+link bin/files "$HOME/.local/bin/files"
 link bin/desk-preview "$HOME/.local/bin/desk-preview"
 link bin/desk-unpack "$HOME/.local/bin/desk-unpack"
 link bin/desk-net "$HOME/.local/bin/desk-net"
 link bin/desk-convert "$HOME/.local/bin/desk-convert"
 link bin/desk-archive "$HOME/.local/bin/desk-archive"
-# Space in Thunar shows a preview (thunar/uca.xml). Thunar writes this file when it ends, so close it first.
-keys=$c/Thunar/accels.scm action='"<Actions>/ThunarActions/uca-action-1798265893143831-5"'
-mkdir -p "$c/Thunar" && touch "$keys"
-grep -qF "(gtk_accel_path $action \"space\")" "$keys" || { sed -i "\#uca-action-1798265893143831-5#d" "$keys"; echo "(gtk_accel_path $action \"space\")" >> "$keys"; }
 # AppImages, which no app opens by itself: xdg-open would give them to the browser
 apps=${XDG_DATA_HOME:-$HOME/.local/share}/applications
 mkdir -p "$apps"
 printf '[Desktop Entry]\nType=Application\nName=AppImage\nNoDisplay=true\nExec=%s %%f\nMimeType=application/vnd.appimage;application/x-iso9660-appimage;\n' "$HOME/.local/bin/open-file" > "$apps/appimage.desktop"
+# The file manager, for folders and for archives if you choose it (quickshell/files). Programs that show a file in its folder ask bin/desk-jobs.rs.
+link quickshell/icons/desk-files.svg "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps/desk-files.svg"
+printf '[Desktop Entry]\nType=Application\nName=Files\nGenericName=File manager\nKeywords=folder;explorer;thunar;dolphin;\nCategories=System;FileManager;Utility;\nIcon=desk-files\nExec=%s %%U\nMimeType=inode/directory;application/zip;application/x-7z-compressed;application/x-tar;application/x-compressed-tar;application/x-xz-compressed-tar;application/x-zstd-compressed-tar;application/x-bzip2-compressed-tar;application/vnd.rar;application/vnd.ms-cab-compressed;\nActions=new;\n\n[Desktop Action new]\nName=New window\nExec=qs ipc call files window ""\n' "$HOME/.local/bin/files" > "$apps/files.desktop"
 update-desktop-database -q "$apps" 2>/dev/null || true
+xdg-mime default files.desktop inode/directory 2>/dev/null || true
 xdg-mime default appimage.desktop application/vnd.appimage application/x-iso9660-appimage 2>/dev/null || true
 link cava/config "$c/cava/config"
 link fastfetch/config.jsonc "$c/fastfetch/config.jsonc"
@@ -112,11 +110,6 @@ systemctl --user mask --now hyprpolkitagent.service 2>/dev/null || true
 "$here/quickshell/icons/make"
 for setting in "cursor-theme Bibata-Modern-Ice" "cursor-size 24" "icon-theme Dots"; do gsettings set org.gnome.desktop.interface $setting; done
 "$here/theme/apply"
-# Thunar: the location bar as buttons, line icons in the sidebar, and rows with room
-for setting in "last-location-bar string ThunarLocationButtons" "misc-symbolic-icons-in-sidepane bool true" "misc-small-toolbar-icons bool true" "shortcuts-icon-size string THUNAR_ICON_SIZE_16" \
-    "tree-icon-size string THUNAR_ICON_SIZE_16" "last-details-view-zoom-level string THUNAR_ZOOM_LEVEL_50_PERCENT" "last-compact-view-zoom-level string THUNAR_ZOOM_LEVEL_50_PERCENT" "last-separator-position int 208"; do
-    set -- $setting; xfconf-query -c thunar -p "/$1" -n -t "$2" -s "$3" 2> /dev/null || true
-done
 [ -e "$HOME/.face" ] && "$here/fastfetch/logo"
 # Settings and the dock need these, so without rustc this stops here.
 mkdir -p "$HOME/.local/bin"

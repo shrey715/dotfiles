@@ -15,13 +15,15 @@ Singleton {
 
     function note(what: string, disk: string, value: var): void { root[what] = Object.assign({}, root[what], { [disk]: value }); }
     function refresh(): void { if (look.running) look.again = true; else look.running = true; }
-    function open(part: var): void { if (part.mount) Launch.app(["thunar", part.mount], "", ""); else mount(part, true); }
+    function open(part: var): void { if (part.mount) Files.show(part.mount, []); else mount(part, true); }
     function mount(part: var, show: bool): void {
         Launch.app(["sh", "-c", `
             said=$(udisksctl mount -b "$1" 2>&1) || { notify-send -a "$3" "Mount failed" "\${said##*: }"; exit; }
-            [ -n "$2" ] && thunar "$(lsblk -no MOUNTPOINT "$1" | head -1)"
+            [ -n "$2" ] && ~/.local/bin/files "$(lsblk -no MOUNTPOINT "$1" | head -1)"
         `, "mount", part.path, show ? "1" : "", part.name], "drive", "");
     }
+    // An encrypted one asks for its password in a terminal, and opens after that.
+    function unlock(part: var): void { Launch.app(["kitty", "--title", "Unlock " + part.name, "sh", "-c", 'said=$(udisksctl unlock -b "$1") || { sleep 3; exit 1; }; at=${said##* as }; udisksctl mount -b "${at%.}" > /dev/null; ~/.local/bin/files "$(lsblk -no MOUNTPOINT "${at%.}" | head -1)"', "unlock", part.path], "kitty", ""); }
     function eject(drive: var): void {
         if (busy[drive.disk]) return;
         note("busy", drive.disk, true);

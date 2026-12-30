@@ -127,7 +127,7 @@ Item {
                 Services.Notes.gone !== null && { icon: Icons.again, text: "Restore note", run: () => Services.Notes.back() },
                 "line",
                 { icon: Icons.prompt, text: "Terminal", key: "Super Q", run: () => Services.Launch.app(["kitty"], "kitty", "") },
-                { icon: Icons.folder, text: "Files", key: "Super E", run: () => Services.Launch.app(["thunar"], "", "") },
+                { icon: Icons.folder, text: "Files", key: "Super E", run: () => Services.Files.show("", []) },
                 "line",
                 { icon: Icons.sliders, text: "Arrange desktop", run: () => Ui.arrange("desktop", root.monitor) },
                 { icon: Icons.picture, text: "Wallpaper", run: () => Services.Prefs.visit("Personalization") },

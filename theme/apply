@@ -149,14 +149,6 @@ if shutil.which("kcalc"):
     if not own.exists() or "[Font]" not in own.read_text():
         change(own, {"Font": {f"{part}Font": f"Inter Variable,{size},-1,5,{weight},0,0,0,0,0,0,0,0,0,0,1" for part, size, weight in (("Button", 12, 400), ("Display", 30, 300), ("History", 11, 400))}})
 
-# Thunar stays in the background and keeps the look it started with. Without a window it can stop: it starts again when you open it.
-try:
-    windows = json.loads(subprocess.run(["hyprctl", "clients", "-j"], capture_output=True, text=True).stdout)
-    if not any(w["class"].lower() == "thunar" for w in windows):
-        subprocess.run(["thunar", "-q"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
-except (OSError, ValueError, KeyError, subprocess.TimeoutExpired):
-    pass
-
 # Apps and websites that have a light and a dark side follow. Your own choice of the two stays while the ground is dark.
 use("gtk")
 light = sum(ground) > sum(face)

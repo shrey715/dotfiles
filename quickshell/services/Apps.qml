@@ -17,7 +17,7 @@ Singleton {
         return DesktopEntries.byId(names[id] ?? id) ?? DesktopEntries.heuristicLookup(id);
     }
     // Discord's window for updates doesn't say which app it is of, so that one goes by its title.
-    function owner(window: var): var { return entry(window.appId || (window.title in names ? window.title : "")); }
+    function owner(window: var): var { if (window.appId === "org.quickshell") return / - Files$/.test(window.title) ? entry("files") : null; return entry(window.appId || (window.title in names ? window.title : "")); }
     function icon(id: string): string {
         return picture(entry(id)?.icon || id);
     }

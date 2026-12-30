@@ -1,0 +1,15 @@
+#!/bin/sh
+# files [FOLDER|FILE|ARCHIVE...]: the file manager of the shell (quickshell/files). A folder opens as a tab, a file is shown in its
+# folder, and an archive opens like a folder. With nothing it goes on where it was.
+tell() { qs ipc call files "$@" > /dev/null 2>&1 || { notify-send -a Files "The shell isn't running" 2> /dev/null; exit 1; }; }
+[ $# -gt 0 ] || { tell folder ""; exit; }
+for it; do
+    case $it in file://*) it=$(printf '%b' "$(printf %s "${it#file://}" | sed 's/\\/\\\\/g; s/%\([0-9A-Fa-f][0-9A-Fa-f]\)/\\x\1/g')") ;; esac
+    case $it in trash:*) tell folder trash; continue ;; esac
+    it=$(realpath -s -- "$it") && [ -e "$it" ] || continue
+    if [ -d "$it" ]; then tell folder "$it"; continue; fi
+    case $it in
+        *.zip | *.7z | *.rar | *.tar | *.tar.* | *.tgz | *.txz | *.tzst | *.tbz2 | *.cab) tell folder "arc:$it|" ;;
+        *) tell reveal "$it" ;;
+    esac
+done

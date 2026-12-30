@@ -32,7 +32,7 @@ PanelWindow {
 
     Process {
         running: root.given.length === 1
-        // In the order Thunar has them: folders first
+        // Folders first, as in the file manager
         command: ["sh", "-c", 'cd -- "$(dirname -- "$1")" && find "$PWD" -mindepth 1 -maxdepth 1 ! -name ".*" -printf "%Y\\t%p\\n"', "beside", root.given[0] ?? ""]
         stdout: StdioCollector {
             onStreamFinished: {

@@ -36,7 +36,7 @@ bind(mod .. " + " .. mod .. "_L", function() if alone and super_alone ~= false t
 
 -- Apps
 bind(mod .. " + Q", run("kitty"), "Terminal")
-bind(mod .. " + E", run("thunar"), "Files")
+bind(mod .. " + E", run("~/.local/bin/files"), "Files")
 bind(mod .. " + B", run("gtk-launch google-chrome"), "Browser")
 bind(mod .. " + Space", run("qs ipc call notch toggle launcher"), "Search")
 

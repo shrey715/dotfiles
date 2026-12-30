@@ -27,7 +27,7 @@ Column {
                 Line {
                     name: one.it.name
                     Label { anchors.verticalCenter: parent.verticalCenter; text: Vaults.busy[one.it.name] ? "Working" : one.wrong || (one.it.open ? "Unlocked" : ""); size: 13; color: one.wrong ? Theme.alert : Theme.soft }
-                    Pick { visible: one.it.open; anchors.verticalCenter: parent.verticalCenter; text: "Open"; icon: Icons.folder; onTapped: Launch.app(["thunar", Vaults.shown + "/" + one.it.name], "", "") }
+                    Pick { visible: one.it.open; anchors.verticalCenter: parent.verticalCenter; text: "Open"; icon: Icons.folder; onTapped: Files.show(Vaults.shown + "/" + one.it.name, []) }
                     Pick { anchors.verticalCenter: parent.verticalCenter; text: one.it.open ? "Lock" : "Unlock"; icon: Icons.lock; on: root.asking === one.it.name; onTapped: if (one.it.open) Vaults.shut(one.it.name); else { root.asking = root.asking === one.it.name ? "" : one.it.name; if (root.asking) word.focusIt(); } }
                 }
                 Secret { id: word; visible: root.asking === one.it.name && !one.it.open; width: parent.width; hint: "Password"; onVisibleChanged: if (visible) focusIt(); onAccepted: text => Vaults.open(one.it.name, text) }

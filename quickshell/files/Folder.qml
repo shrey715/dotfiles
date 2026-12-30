@@ -137,7 +137,7 @@ Item {
             if (!f.path.startsWith(start) || f.path === inner) continue;
             const rest = f.path.slice(start.length), name = rest.split("/")[0];
             if (rest === name) out[name] = Object.assign({}, f, { name, path: "arc:" + inside.file + "|" + f.path, inner: f.path, size: f.dir ? out[name]?.size ?? 0 : f.size });
-            else { const d = out[name] ?? (out[name] = { path: "arc:" + inside.file + "|" + start + name, inner: start + name, name, dir: true, size: 0, time: f.time, mode: "", link: false, broken: false }); d.size++; }
+            else { const d = out[name] ?? (out[name] = { path: "arc:" + inside.file + "|" + start + name, inner: start + name, name, dir: true, size: 0, time: f.time, mode: "", link: false, broken: false }); if (!rest.slice(name.length + 1).includes("/")) d.size++; }
         }
         return Object.values(out);
     }

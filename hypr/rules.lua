@@ -67,10 +67,6 @@ hl.window_rule({ name = "maximized", match = { tag = "max" }, rounding = 0, bord
 
 -- Coming back from being minimized (windows.lua)
 hl.window_rule({ name = "unseen", match = { tag = "unseen" }, opacity = "0 override 0 override 0 override" })
--- Thunar's small windows. Those without a parent would be tiled.
-hl.window_rule({ name = "float-files-dialogs", match = { class = "^(thunar|Thunar)$", title = "^(Rename.*|Confirm.*|Bulk Rename.*|.* - Properties|Properties|Open With.*|Error|Warning|Question|Attention)$" }, float = true, center = true })
--- How a copy is going stays in the corner, out of the way of what Thunar asks about it.
-hl.window_rule({ name = "copying", match = { class = "^(thunar|Thunar)$", title = "^File Operation Progress$" }, float = true, move = { "monitor_w - window_w - 24", "monitor_h - window_h - 24" } })
 hl.window_rule({ name = "discord-setup", match = { title = "^Discord Setup$" }, float = true, center = true, size = { 360, 420 } })
 
 -- Spotify paints a solid ground behind its page, so the glass has to come from here. Solid in full screen.

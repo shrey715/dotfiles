@@ -3,6 +3,8 @@
 //! writes pause, resume or cancel with the number of a download. It has to run before a download starts: KDE's side doesn't
 //! expect the name to turn up later.
 //!
+//! It also answers programs that want a file shown in its folder: https://www.freedesktop.org/wiki/Specifications/file-manager-interface/
+//!
 //! It speaks D-Bus itself, only as much as is needed: https://dbus.freedesktop.org/doc/dbus-specification.html
 //!
 //! Build: rustc -O -C panic=abort -C strip=symbols -C overflow-checks=on desk-jobs.rs
@@ -22,6 +24,7 @@ use std::time::{Duration, Instant};
 const NAME: &str = "org.kde.JobViewServer";
 const SERVER: &str = "/JobViewServer";
 const VIEW: &str = "org.kde.JobViewV3";
+const SHOWS: &str = "org.freedesktop.FileManager1";
 const BUS: &str = "org.freedesktop.DBus";
 
 // ---- reading what others send
@@ -32,6 +35,7 @@ enum Value {
     Text(String),
     Truth(bool),
     Map(Vec<(String, Value)>),
+    List(Vec<String>),
     Other,
 }
 impl Value {
@@ -108,6 +112,13 @@ impl Reader<'_> {
                 let long = self.bits(4)? as usize;
                 self.align(if matches!(rest.as_bytes()[0], b'x' | b't' | b'd' | b'(' | b'{') { 8 } else { 1 })?;
                 let end = self.at.checked_add(long).filter(|e| *e <= self.data.len())?;
+                if rest.starts_with('s') {
+                    let mut list = Vec::new();
+                    while self.at < end {
+                        list.push(self.word(false)?);
+                    }
+                    return Some((Value::List(list), after));
+                }
                 let mut map = Vec::new();
                 if rest.starts_with("{s") {
                     while self.at < end {
@@ -375,7 +386,10 @@ fn view(n: u32) -> String {
     format!("{SERVER}/JobView_{n}")
 }
 fn describe(path: &str) -> String {
-    let inside = if path == SERVER {
+    let inside = if path == "/org/freedesktop/FileManager1" {
+        let one = |name| format!(r#"<method name="{name}"><arg type="as" direction="in"/><arg type="s" direction="in"/></method>"#);
+        format!(r#"<interface name="{SHOWS}">{}{}{}</interface>"#, one("ShowFolders"), one("ShowItems"), one("ShowItemProperties"))
+    } else if path == SERVER {
         r#"<interface name="org.kde.JobViewServerV2"><method name="requestView"><arg type="s" direction="in"/><arg type="i" direction="in"/><arg type="a{sv}" direction="in"/><arg type="o" direction="out"/></method></interface>"#.to_owned()
     } else {
         format!(r#"<interface name="{VIEW}"><method name="terminate"><arg type="u" direction="in"/><arg type="s" direction="in"/><arg type="a{{sv}}" direction="in"/></method><method name="update"><arg type="a{{sv}}" direction="in"/></method><signal name="updateRequested"/><signal name="suspendRequested"/><signal name="resumeRequested"/><signal name="cancelRequested"/></interface>"#)
@@ -419,6 +433,8 @@ fn main() {
     out.bus("Hello", "", None);
     // With a real Plasma running, it keeps the name, and this one waits for it.
     out.bus("RequestName", NAME, Some(0));
+    // 2: take it from another file manager that lets go of it
+    out.bus("RequestName", SHOWS, Some(2));
 
     let mut jobs: BTreeMap<u32, Job> = BTreeMap::new();
     let mut count = 0;
@@ -483,6 +499,11 @@ fn called(m: &Message, jobs: &mut BTreeMap<u32, Job>, count: &mut u32, out: &mut
     match (m.member.as_str(), m.args.as_slice()) {
         ("Introspect", _) => out.answer(m, &[('s', &describe(&m.path))]),
         ("Ping", _) => out.answer(m, &[]),
+        (what @ ("ShowFolders" | "ShowItems" | "ShowItemProperties"), [Value::List(files), ..]) if m.interface.is_empty() || m.interface == SHOWS => {
+            let all: Vec<String> = files.iter().take(200).map(|f| quoted(f)).collect();
+            say(&format!(r#"{{"show":"{what}","files":[{}]}}"#, all.join(",")));
+            out.answer(m, &[]);
+        }
         ("requestView", [app, can, Value::Map(hints)]) if m.path == SERVER => {
             *count += 1;
             let app = app.text();

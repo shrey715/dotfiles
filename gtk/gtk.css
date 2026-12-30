@@ -1,4 +1,4 @@
-/* For GTK 3 and 4 apps, such as Thunar. The colors are in colors.css, and yours from Settings come after them. */
+/* For GTK 3 and 4 apps. The colors are in colors.css, and yours from Settings come after them. */
 @import url("colors.css");
 @import url("../desktop/gtk-colors.css");
 @define-color theme_bg_color @dots_ground;
@@ -48,10 +48,6 @@ entry:focus { border-color: @dots_ink; }
 
 .view:selected, iconview:selected, treeview.view:selected, row:selected, .sidebar .view:selected { background-color: @dots_line; color: @dots_ink; border-radius: 12px; }
 .view:selected:backdrop, iconview:selected:backdrop, treeview.view:selected:backdrop, row:selected:backdrop { background-color: @dots_raised; color: @dots_ink; }
-/* In Thunar's icon view the name of what is selected is a white pill, and Thunar multiplies the picture by the same color. */
-.standard-view .view:selected, .standard-view .view:selected:focus { background-color: @dots_accent; color: @dots_ground; border-radius: 10px; }
-.standard-view .view:selected:backdrop { background-color: @dots_soft; color: @dots_ground; }
-.standard-view treeview.view:selected, .standard-view treeview.view:selected:focus, .standard-view treeview.view:selected:backdrop { background-color: @dots_raised; color: @dots_ink; border-radius: 0; }
 selection { background-color: @dots_ink; color: @dots_ground; }
 
 menu, .menu, .context-menu, popover, popover > contents { background-color: @dots_card; border: 1px solid @dots_raised; border-radius: 14px; padding: 6px; color: @dots_ink; }
@@ -84,20 +80,16 @@ progressbar progress, scale highlight { background-color: @dots_ink; background-
 progressbar trough, scale trough { background-color: @dots_raised; background-image: none; }
 tooltip, tooltip.background { background-color: @dots_card; border: 1px solid @dots_raised; border-radius: 10px; color: @dots_ink; }
 
-/* ---- Thunar, with the measures of the shell's own window for files (quickshell/files/Window.qml) */
+/* ---- Windows with a toolbar and a sidebar */
 
 button, entry, tab, menuitem, scrollbar slider { transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out; }
 
-/* Toolbar and location bar */
+/* Toolbar */
 toolbar { padding: 10px 12px 8px 12px; }
 toolbar button { min-width: 34px; min-height: 34px; padding: 0 2px; border-radius: 13px; color: @dots_soft; }
 toolbar button:hover { color: @dots_ink; }
 toolbar button:disabled { color: @dots_line; background-color: transparent; }
 toolbar entry { min-height: 34px; border-radius: 13px; padding: 0 12px; background-color: @dots_card; border: 1px solid @dots_raised; }
-.location-button { min-height: 28px; padding: 0 9px; margin: 3px 1px; border-radius: 10px; color: @dots_soft; }
-.location-button:checked { background-color: transparent; color: @dots_ink; font-weight: 600; }
-.location-button:checked:hover { background-color: @dots_raised; }
-.location-button:checked image { color: @dots_ink; }
 
 /* Sidebar */
 .sidebar, .sidebar .view { background-color: @dots_ground; }
@@ -107,10 +99,6 @@ toolbar entry { min-height: 34px; border-radius: 13px; padding: 0 12px; backgrou
 .sidebar .view:selected, .sidebar .view:selected:focus, .sidebar .view:selected:backdrop { background-color: @dots_accent; color: @dots_ground; border-radius: 13px; }
 paned > separator { background-color: transparent; min-width: 1px; }
 
-/* File list */
-.standard-view { border: none; padding: 0 12px; }
-.standard-view treeview.view { -GtkTreeView-vertical-separator: 8; -GtkTreeView-horizontal-separator: 12; }
-.standard-view treeview.view:hover { background-color: @dots_card; }
 treeview.view header button { background-color: @dots_ground; border-radius: 10px; padding: 6px 8px; font-weight: 500; font-size: 0.92em; color: @dots_soft; }
 treeview.view header button:hover { background-color: @dots_card; color: @dots_ink; }
 
