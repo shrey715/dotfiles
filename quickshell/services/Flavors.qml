@@ -23,7 +23,7 @@ Singleton {
     readonly property var keys: [].concat(...parts.filter(p => has(p.id)).map(p => p.keys))
     readonly property var all: [].concat(...parts.map(p => p.keys))
     // These are only changed by a preset that names them. The ones that come with the shell leave your bar alone.
-    readonly property var loose: ["barHeight", "barSides", "dockSize", "gapIn", "blur", "shadow"]
+    readonly property var loose: ["barHeight", "barSides", "dockSize", "gapIn", "blur", "shadow", "tintFollows"]
     // Its size, and its place: below 0 is from the right or from the bottom.
     function at(kind: string, w: int, h: int, x: int, y: int): var { return { kind, x, y, w, h }; }
     // `wallpaper` is a file, or its name in the folder of wallpapers.
@@ -53,8 +53,12 @@ Singleton {
     function picture(preset: var): string { const w = preset.wallpaper ?? ""; return w.includes("/") ? w : w ? Walls.files.find(f => f.split("/").pop().startsWith(w + ".")) ?? "" : ""; }
     // As it is now. What you don't take from presets stays in them as it was.
     readonly property var current: {
-        const p = find(active), old = p?.values ?? {}, now = lean(Prefs.now);
-        return { values: Prefs.pick(all.filter(k => k in (keys.includes(k) || !p ? now : old)), Object.assign({}, now, p ? Prefs.pick(all.filter(k => !keys.includes(k) && k in old), old) : {})), wallpaper: has("wallpaper") || !p ? Paper.now : p.wallpaper ?? "" };
+        const p = find(active), old = p?.values ?? {}, now = lean(Prefs.now), out = {};
+        for (const k of all) {
+            const from = !p || keys.includes(k) && (!loose.includes(k) || k in old) ? now : old;
+            if (k in from) out[k] = from[k];
+        }
+        return { values: out, wallpaper: has("wallpaper") || !p ? Paper.now : p.wallpaper ?? "" };
     }
     readonly property bool edited: {
         const p = find(active), wall = p ? picture(p) : "";
@@ -96,7 +100,7 @@ Singleton {
     function vacant(name: string): string { let n = name.trim(), i = 2; while (find(n)) n = name.trim() + " " + i++; return n; }
     function saveAs(name: string): string {
         const as = vacant(name), at = list.findIndex(p => p.name === active);
-        own = [...list.slice(0, at + 1), Object.assign({ name: as }, current), ...list.slice(at + 1)];
+        own = [...list.slice(0, at + 1), { name: as, values: lean(Prefs.now), wallpaper: Paper.now }, ...list.slice(at + 1)];     // with your bar and all
         keep(active, null);
         active = as;
         store();
