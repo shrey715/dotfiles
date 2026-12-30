@@ -10,6 +10,7 @@ require("look")
 require("rules")
 require("windows")
 require("asking")
+require("opening")
 require("binds")
 require("carry")
 pcall(require, "settings") -- what you changed in the Settings window
