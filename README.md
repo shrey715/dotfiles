@@ -32,6 +32,7 @@ A preset changes the colors, corners, outlines, numbers, widgets and wallpaper t
 
 - Notifications, timers, clipboard history, emoji, a color picker, and a do not disturb that ends by itself
 - Colored dots while an app uses your camera (green), microphone (orange), screen (violet) or location (blue)
+- A file shelf in the middle notch: drop files on it, drag them out again later, or drop them on your phone to send them
 - Your phone through KDE Connect
 
 **Launcher, dashboard and dock.** The launcher finds apps and files, does maths and units, searches the web and runs your own commands.
@@ -43,6 +44,7 @@ A preset changes the colors, corners, outlines, numbers, widgets and wallpaper t
 | ![A download with its progress in the dock's menu](screenshots/download.webp) | ![Overview of all workspaces](screenshots/overview.webp) |
 
 - The dock counts notifications and shows how far browser downloads are. You can cancel them there and, in Chrome, pause them.
+- Drag an app out of the dock to where its window should open.
 
 **Windows and files.** Workspaces tile or float, each as you like. Everything moves on springs you can interrupt, and snapped windows resize together.
 
@@ -191,6 +193,8 @@ To undo it, restore the two backups, run `sudo update-alternatives --remove defa
 
 ## Good to know
 
+- Your own scripts can run when the preset, wallpaper, colors, power or network change, and when you lock or unlock: Settings, Startup & session.
+- In power saver there is no blur or shadow, and the music bars are slower. Settings, Power turns that off.
 - Colors, sizes and fonts are in `quickshell/Theme.qml`.
 - Installed a new app? Run `~/.config/quickshell/icons/make` to give it a dotted icon.
 - `updates` in a terminal updates apt and Flatpak together.
@@ -213,6 +217,7 @@ Ideas and methods:
 - [fluid-interfaces](https://github.com/nathangitter/fluid-interfaces) by Nathan Gitter, where I learned how those gestures are calculated
 - [Invisible Details of Interaction Design](https://rauno.me/craft/interaction-design) by Rauno Freiberg and [Nielsen Norman Group on animation](https://www.nngroup.com/articles/animation-duration/) for what should not be animated, and for closing faster than opening
 - The [Hyprland wiki](https://wiki.hypr.land/configuring/code-snippets/) and [this discussion](https://github.com/hyprwm/Hyprland/discussions/8281) for minimizing into a hidden workspace
+- [digit](https://github.com/altugcetin/digit) by Altuğ Çetin for the ideas of the file shelf, dragging apps out of the dock, the drawn choices in Settings and scripts on events. None of its code is used.
 - [remote-nvim.nvim](https://github.com/amitds1997/remote-nvim.nvim) by amitds1997 for the idea behind the Neovim plugin for SSH
 
 Software, pictures and data:
