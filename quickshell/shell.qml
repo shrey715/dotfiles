@@ -27,6 +27,7 @@ ShellRoot {
             Dock { screen: one.modelData }
             Desk { screen: one.modelData; monitor: one.modelData.name }
             LazyLoader { active: Services.Prefs.now.marks !== "none"; Marks { screen: one.modelData } }
+            LazyLoader { active: Services.Prefs.now.wallWeather !== ""; Falling { screen: one.modelData; monitor: one.modelData.name } }
             Dissolve { screen: one.modelData; monitor: one.modelData.name }
             Edge { screen: one.modelData; monitor: one.modelData.name }
             Assist { screen: one.modelData; monitor: one.modelData.name }

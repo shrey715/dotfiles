@@ -166,10 +166,10 @@ Item {
         Keys.onPressed: event => {
             if (event.key !== Qt.Key_Return && event.key !== Qt.Key_Enter) return;
             event.accepted = true;
-            if (root.browsing) return root.launch(grid.item.chosen);
+            if (root.browsing) return grid.item.go(grid.item.chosen);
             root.open(event.modifiers & Qt.ControlModifier ? { key: "run" } : root.results[list.currentIndex]);
         }
-        Keys.onEscapePressed: text ? clear() : root.closed()
+        Keys.onEscapePressed: if (text) clear(); else if (!grid.item?.back()) root.closed()
 
         Label { anchors.verticalCenter: parent.verticalCenter; visible: !input.text; text: "Search"; size: 19; color: Qt.alpha(Theme.ink, 0.55) }
         // What a command still wants to know
@@ -197,7 +197,7 @@ Item {
         opacity: root.browsing ? 1 : 0
         enabled: root.browsing
         Fade on opacity {}
-        sourceComponent: AppGrid { recent: root.latest; onOpened: entry => root.launch(entry) }
+        sourceComponent: AppGrid { recent: root.latest; onOpened: entry => root.launch(entry); onRenamed: input.forceActiveFocus() }
     }
 
     ListView {

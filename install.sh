@@ -98,6 +98,7 @@ touch "$c/desktop/gtk-colors.css" "$c/desktop/kitty-colors.conf"
 [ -e "$c/commands/commands.json" ] || cp "$here/commands.example.json" "$c/commands/commands.json"
 [ -e "$c/desktop/idle.conf" ] || touch "$c/desktop/idle.conf"
 [ -e "$c/hypr/hyprsunset.conf" ] || printf 'profile {\n    time = 6:30\n    identity = true\n}\n\nprofile {\n    time = 19:00\n    temperature = 5000\n}\n' > "$c/hypr/hyprsunset.conf"
+[ -e "$c/desktop/wallpaper.jpg" ] || ln -sfn ../wallpaper.jpg "$c/desktop/wallpaper.jpg" # the shell links one of the right size
 [ -e "$c/wallpaper.jpg" ] || echo "Next: link a picture to $c/wallpaper.jpg"
 [ -e "$HOME/.face" ] || echo "Next: put your picture at ~/.face"
 systemctl --user daemon-reload

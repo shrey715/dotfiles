@@ -65,11 +65,11 @@ EOF
     property var map: []             // from 0 to 255, row by row
     Process {
         id: shade
-        command: ["sh", "-c", 'convert "$1[0]" -resize "$2^" -gravity center -extent "$2" -colorspace gray -depth 8 gray:- | od -An -v -tu1', "map", Paper.now, root.across + "x" + root.down]
+        command: ["sh", "-c", 'convert "$1[0]" -resize "$2^" -gravity center -extent "$2" -colorspace gray -depth 8 gray:- | od -An -v -tu1', "map", Paper.fitted, root.across + "x" + root.down]
         stdout: StdioCollector { onStreamFinished: root.map = text.trim().split(/\s+/).map(Number) }
     }
     Timer { id: settle; interval: 120; onTriggered: if (shade.running) restart(); else shade.running = true }
-    Connections { target: Paper; function onNowChanged(): void { if (Paper.now) settle.restart(); } }
+    Connections { target: Paper; function onFittedChanged(): void { if (Paper.fitted) settle.restart(); } }
     // Of the two colors of the theme, the one that can be read there. The place is in parts of the screen.
     function inkAt(x: real, y: real, w: real, h: real): color {
         if (Prefs.now.marks === "print" || map.length < across * down) return Theme.ink;

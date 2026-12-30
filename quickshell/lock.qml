@@ -66,7 +66,8 @@ ShellRoot {
             Image {
                 id: picture
                 anchors.fill: parent
-                source: "file://" + Quickshell.env("HOME") + "/.config/wallpaper.jpg"
+                source: "file://" + Quickshell.env("HOME") + "/.config/desktop/wallpaper.jpg"
+                onStatusChanged: if (status === Image.Error) source = "file://" + Quickshell.env("HOME") + "/.config/wallpaper.jpg"
                 sourceSize: Qt.size(surface.width * Screen.devicePixelRatio, 0)
                 fillMode: Image.PreserveAspectCrop
                 asynchronous: true
