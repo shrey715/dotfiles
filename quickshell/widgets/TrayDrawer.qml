@@ -70,6 +70,7 @@ Rectangle {
                 }
 
                 HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+                Tip { text: slot.modelData.tooltipTitle || slot.modelData.title || slot.modelData.id }
                 WheelHandler { onWheel: event => slot.modelData.scroll(event.angleDelta.y / 120, false) }
                 TapHandler {
                     acceptedButtons: Qt.MiddleButton
@@ -115,6 +116,7 @@ Rectangle {
                 }
                 Glide on rotation {}
             }
+            Tip { text: root.open ? "Hide tray icons" : "Show tray icons" }
             TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.open = !root.open }
         }
     }

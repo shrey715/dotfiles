@@ -42,6 +42,8 @@ Loader {
         property real size: 18
         property bool faint: false
         property bool wanted: true
+        property alias tip: hint.text
+        Tip { id: hint }
         width: size + 10
         height: Theme.bar
         Rectangle { anchors.centerIn: parent; width: 30; height: 28; radius: Theme.r(11); color: over.hovered || root.open === "control" && Ui.page === lamp.page && (lamp.page !== "network" || Ui.tab === lamp.tab) ? Theme.raised : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
@@ -120,6 +122,7 @@ Loader {
         Item {
             readonly property var window: ToplevelManager.activeToplevel
             readonly property bool wanted: app.text !== ""
+            Tip { text: parent.window?.title ?? "" }
             width: app.width + 16
             height: Theme.bar
             Rectangle { y: 4; width: parent.width; height: Theme.bar - 8; radius: Theme.r(11); color: over.containsMouse || root.open === "window" ? Theme.raised : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
@@ -134,6 +137,8 @@ Loader {
             width: keys.x + keys.width
             height: Theme.bar
             Spectre { id: wave; x: 4; anchors.verticalCenter: parent.verticalCenter; watching: Media.playing && root.sits; columns: 10; rows: 6; pitch: 3; dot: 2; unlit: 0.12 }
+            // The whole name
+            Item { width: keys.x; height: parent.height; Tip { text: [Media.title, Media.player?.trackArtist].filter(Boolean).join(" · ") } }
             // It keeps its width while the pointer is on the buttons, so they stay where they are from song to song.
             Binding { target: called; property: "width"; value: called.implicitWidth; when: !Media.held; restoreMode: Binding.RestoreNone }
             Slide { id: called; x: wave.x + 40; anchors.verticalCenter: parent.verticalCenter; words: Media.title; color: Media.playing ? Theme.ink : Theme.soft; moving: Media.playing && root.sits; led: Spectrum.bars.length > 0 }
@@ -142,6 +147,8 @@ Loader {
             component Key: MouseArea {
                 id: key
                 property alias path: sign.path
+                property alias tip: hint.text
+                Tip { id: hint }
                 width: 26
                 height: Theme.bar
                 hoverEnabled: true
@@ -152,15 +159,15 @@ Loader {
             Row {
                 id: keys
                 x: called.x + (called.width ? called.width + 8 : -4)
-                Key { path: Icons.previous; enabled: Media.player?.canGoPrevious ?? false; onClicked: Media.player.previous() }
-                Key { path: Media.playing ? Icons.pause : Icons.play; enabled: Media.player?.canTogglePlaying ?? false; onClicked: Media.player.togglePlaying() }
-                Key { path: Icons.next; enabled: Media.player?.canGoNext ?? false; onClicked: Media.player.next() }
+                Key { tip: "Previous"; path: Icons.previous; enabled: Media.player?.canGoPrevious ?? false; onClicked: Media.player.previous() }
+                Key { tip: Media.playing ? "Pause" : "Play"; path: Media.playing ? Icons.pause : Icons.play; enabled: Media.player?.canTogglePlaying ?? false; onClicked: Media.player.togglePlaying() }
+                Key { tip: "Next"; path: Icons.next; enabled: Media.player?.canGoNext ?? false; onClicked: Media.player.next() }
                 HoverHandler { onHoveredChanged: Media.held = hovered }
                 Component.onDestruction: Media.held = false
             }
         }
     }
-    Component { id: day; Item { width: words.implicitWidth + 8; height: Theme.bar; SystemClock { id: date; precision: SystemClock.Minutes } Label { id: words; x: 4; height: Theme.bar; verticalAlignment: Text.AlignVCenter; text: Qt.formatDateTime(date.date, Prefs.now.barDate || "ddd d"); size: 15; color: Theme.soft } Hall {} } }
+    Component { id: day; Item { width: words.implicitWidth + 8; height: Theme.bar; SystemClock { id: date; precision: SystemClock.Minutes } Tip { text: Qt.formatDateTime(date.date, "dddd, d MMMM yyyy") } Label { id: words; x: 4; height: Theme.bar; verticalAlignment: Text.AlignVCenter; text: Qt.formatDateTime(date.date, Prefs.now.barDate || "ddd d"); size: 15; color: Theme.soft } Hall {} } }
     Component {
         id: time
         Item {
@@ -171,11 +178,12 @@ Loader {
             Hall {}
         }
     }
-    Component { id: news; Item { readonly property bool wanted: Notifs.list.length > 0; width: 16; height: Theme.bar; Rectangle { anchors.centerIn: parent; width: 8; height: 8; radius: 4; color: Notifs.quiet ? Theme.soft : Theme.second } Hall {} } }
+    Component { id: news; Item { readonly property bool wanted: Notifs.list.length > 0; Tip { text: Notifs.list.length + (Notifs.list.length === 1 ? " notification" : " notifications") } width: 16; height: Theme.bar; Rectangle { anchors.centerIn: parent; width: 8; height: 8; radius: 4; color: Notifs.quiet ? Theme.soft : Theme.second } Hall {} } }
     Component {
         id: sky
         Item {
             readonly property bool wanted: Weather.now !== null
+            Tip { text: [Weather.now?.word, Weather.place?.name].filter(Boolean).join(" · ") }
             width: warm.x + warm.width + 10
             height: Theme.bar
             Icon { x: 5; anchors.verticalCenter: parent.verticalCenter; path: Weather.now?.icon ?? Icons.cloud; size: 17 }
@@ -189,6 +197,7 @@ Loader {
         Item {
             width: 54
             height: Theme.bar
+            Tip { text: "Processor " + Math.round(Machine.processor * 100) + "%" }
             Component.onCompleted: Machine.watchers++
             Component.onDestruction: Machine.watchers--
             Icon { x: 5; anchors.verticalCenter: parent.verticalCenter; path: Icons.pulse; size: 16 }
@@ -202,6 +211,7 @@ Loader {
         id: film
         Item {
             width: Record.on ? going.width + 10 : 28
+            Tip { text: Record.on ? "Stop recording" : "Record screen" }
             height: Theme.bar
             Rectangle { anchors.centerIn: parent; width: parent.width; height: 28; radius: Theme.r(11); color: over.containsMouse ? Theme.raised : "transparent" }
             Icon { visible: !Record.on; anchors.centerIn: parent; path: Icons.film; size: 17 }
@@ -224,18 +234,19 @@ Loader {
             onMenuRequested: item => { const same = root.open === "tray" && Ui.tray === item; Ui.close(); if (!same) { Ui.tray = item; Ui.toggle("tray", root.monitor); } }
         }
     }
-    Component { id: anEye; Lamp { page: "battery"; wanted: Awake.on; path: Icons.eye } }
-    Component { id: aDrive; Lamp { page: "drives"; wanted: Drives.list.length > 0; path: Icons.usb; size: 16 } }
-    Component { id: aPhone; Lamp { page: "phone"; wanted: Phones.near.length > 0; path: Phones.icon(Phones.phone); size: 16 } }
-    Component { id: aTooth; Lamp { page: "bluetooth"; wanted: Bluetooth.devices.values.some(d => d.connected); path: Icons.bluetooth; size: 16 } }
-    Component { id: aShield; Lamp { page: "network"; tab: 2; wanted: Net.vpnOn; path: Icons.shield; size: 16 } }
-    Component { id: aNetwork; Lamp { page: "network"; tab: Net.cable ? 1 : 0; path: Net.cable ? Icons.cable : Net.airplane ? Icons.plane : root.wifi?.connected ? Icons.wifi : Icons.wifiOff; faint: !Net.cable && !root.wifi?.connected } }
-    Component { id: aSun; Lamp { page: "bright"; path: Icons.sun; WheelHandler { onWheel: event => Brightness.set(Math.max(0.01, Math.min(1, Brightness.value + Math.sign(event.angleDelta.y) * 0.05))) } } }
-    Component { id: aSpeaker; Lamp { page: "sound"; path: Audio.muted ? Icons.muted : Icons.sound; faint: Audio.muted } }
+    Component { id: anEye; Lamp { page: "battery"; tip: ["Keep awake", Awake.words].filter(Boolean).join(" · "); wanted: Awake.on; path: Icons.eye } }
+    Component { id: aDrive; Lamp { page: "drives"; tip: Drives.list.map(d => d.name).join(", "); wanted: Drives.list.length > 0; path: Icons.usb; size: 16 } }
+    Component { id: aPhone; Lamp { page: "phone"; tip: [Phones.near.length > 1 ? "" : Phones.phone?.name, Phones.about].filter(Boolean).join(" · "); wanted: Phones.near.length > 0; path: Phones.icon(Phones.phone); size: 16 } }
+    Component { id: aTooth; Lamp { page: "bluetooth"; tip: Bluetooth.devices.values.filter(d => d.connected).map(d => d.name + (d.batteryAvailable ? " " + Math.round(d.battery * 100) + "%" : "")).join(", "); wanted: Bluetooth.devices.values.some(d => d.connected); path: Icons.bluetooth; size: 16 } }
+    Component { id: aShield; Lamp { page: "network"; tab: 2; tip: ["VPN", Net.vpnName].filter(Boolean).join(" · "); wanted: Net.vpnOn; path: Icons.shield; size: 16 } }
+    Component { id: aNetwork; Lamp { page: "network"; tab: Net.cable ? 1 : 0; tip: Net.cable ? "Ethernet" : Net.airplane ? "Airplane mode" : root.wifi?.networks.values.find(n => n.connected)?.name || "Not connected"; path: Net.cable ? Icons.cable : Net.airplane ? Icons.plane : root.wifi?.connected ? Icons.wifi : Icons.wifiOff; faint: !Net.cable && !root.wifi?.connected } }
+    Component { id: aSun; Lamp { page: "bright"; tip: "Brightness " + Math.round(Brightness.value * 100) + "%"; path: Icons.sun; WheelHandler { onWheel: event => Brightness.set(Math.max(0.01, Math.min(1, Brightness.value + Math.sign(event.angleDelta.y) * 0.05))) } } }
+    Component { id: aSpeaker; Lamp { page: "sound"; tip: Audio.muted ? "Muted" : "Volume " + Math.round(Audio.volume * 100) + "%"; path: Audio.muted ? Icons.muted : Icons.sound; faint: Audio.muted } }
     Component {
         id: aLayout
         Item {
             readonly property bool wanted: Layouts.several
+            Tip { text: Layouts.now || "Keyboard layout" }
             width: tag.width + 14
             height: Theme.bar
             Label { id: tag; anchors.centerIn: parent; text: Layouts.tag; size: 12; strong: true }
@@ -247,6 +258,7 @@ Loader {
         id: aBattery
         Row {
             readonly property bool wanted: Power.present
+            Tip { text: Power.percent + "% · " + Power.words }
             height: Theme.bar
             spacing: 7
             leftPadding: 4
@@ -271,6 +283,7 @@ Loader {
         id: aTimer
         Item {
             id: glass
+            Tip { text: Clocks.next?.name || "Timer" }
             readonly property bool wanted: Clocks.next !== null
             property bool counted: false
             onWantedChanged: count(wanted)
@@ -290,6 +303,7 @@ Loader {
             readonly property bool wanted: true
             width: 30
             height: Theme.bar
+            Tip { text: "Power menu" }
             Rectangle { anchors.centerIn: parent; width: 30; height: 28; radius: Theme.r(11); color: off.hovered ? Theme.raised : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
             Icon { anchors.centerIn: parent; path: Icons.power; size: 16 }
             HoverHandler { id: off; cursorShape: Qt.PointingHandCursor }

@@ -54,6 +54,29 @@ PanelWindow {
     }
     Shortcut { sequence: "Escape"; enabled: root.busy; onActivated: Ui.page ? Ui.page = "" : Ui.close() }
 
+    // What the icon under the pointer is
+    Rectangle {
+        id: tip
+        readonly property var of: Ui.tip && !root.open && !Ui.down && Ui.tip.parent?.Window.window === Window.window ? Ui.tip : null
+        property real center
+        property string said
+        function follow(): void { if (!of) return; said = of.text; center = of.parent.mapToItem(null, of.parent.width / 2, 0).x; }
+        onOfChanged: follow()
+        Connections { target: tip.of; function onTextChanged(): void { tip.follow(); } }
+        x: Math.round(Math.max(8, Math.min(parent.width - width - 8, center - width / 2)))
+        y: Theme.bar + 8
+        width: Math.ceil(Math.min(spelled.implicitWidth, 420)) + 22
+        height: 28
+        radius: Theme.r(10)
+        color: Theme.ground
+        border { width: 1; color: Theme.raised }
+        opacity: of ? 1 : 0
+        visible: opacity > 0
+        Fade on opacity {}
+        Glide on x { enabled: tip.opacity > 0.5 }
+        Label { id: spelled; anchors.centerIn: parent; width: parent.width - 22; text: tip.said; size: 13; value: false }
+    }
+
     // ---- left: workspaces
 
     Notch {

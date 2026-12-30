@@ -34,6 +34,8 @@ Singleton {
     readonly property bool held: open === "arrange" || Shot.on || Shot.editing !== "" || Dropper.backdrop
     readonly property string here: Hyprland.focusedMonitor?.name ?? ""
 
+    property var tip: null           // the parts/Tip.qml under the pointer
+
     function toggle(name: string, on: string): void {
         const where = on || here;
         if (open === name && screen === where) return close();
