@@ -22,10 +22,13 @@ Rectangle {
     scale: press.pressed ? 0.92 : 1
 
     Glide on radius {}
-    Behavior on color { ColorAnimation { duration: Theme.fast } }
+    Behavior on color { enabled: !flood.busy; ColorAnimation { duration: Theme.fast } }
     Glide on scale { time: 0.14 }
 
-    Icon { id: icon; anchors.centerIn: parent; size: root.size * 0.5; color: root.on ? root.scheme.ground : root.tone }
+    onOnChanged: swell.restart()
+    Swell { id: swell; of: icon }
+    Flood { id: flood; on: root.on }
+    Icon { id: icon; anchors.centerIn: parent; size: root.size * 0.5; color: root.on ? root.scheme.ground : root.tone; Behavior on color { ColorAnimation { duration: Theme.t(200) } } }
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-    TapHandler { id: press; enabled: root.enabledHere; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.tapped() }
+    TapHandler { id: press; enabled: root.enabledHere; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: point => { flood.arm(point.position); root.tapped(); } }
 }

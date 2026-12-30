@@ -12,7 +12,8 @@ Rectangle {
     property bool opens: false
     signal tapped
     signal opened
-    readonly property color face: on ? Theme.ground : Theme.ink
+    property color face: on ? Theme.ground : Theme.ink
+    Behavior on face { ColorAnimation { duration: Theme.t(200) } }
 
     width: (Theme.panel - Theme.gap) / 2
     height: 60
@@ -21,9 +22,12 @@ Rectangle {
     opacity: available ? 1 : 0.45
     scale: press.pressed ? 0.97 : 1
     Glide on radius {}
-    Behavior on color { ColorAnimation { duration: Theme.fast } }
+    Behavior on color { enabled: !flood.busy; ColorAnimation { duration: Theme.fast } }
     Glide on scale { time: 0.14 }
 
+    onOnChanged: swell.restart()
+    Swell { id: swell; of: icon }
+    Flood { id: flood; on: root.on }
     Icon { id: icon; x: 16; anchors.verticalCenter: parent.verticalCenter; size: 20; color: root.face }
     Column {
         x: 46
@@ -34,7 +38,7 @@ Rectangle {
         Swap { id: note; width: parent.width; visible: words !== ""; words: root.note; size: 12; color: Qt.alpha(root.face, 0.78) }
     }
     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-    TapHandler { id: press; enabled: root.available; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.tapped() }
+    TapHandler { id: press; enabled: root.available; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: point => { flood.arm(point.position); root.tapped(); } }
 
     Item {
         visible: root.opens && root.available
