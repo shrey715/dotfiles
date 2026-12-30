@@ -24,9 +24,13 @@ PanelWindow {
     readonly property bool busy: !["", "overview", "leave", "launcher", "board", "arrange", "walls"].includes(open)
     color: "transparent"
     WlrLayershell.namespace: "notches"
-    // Not while a button is down: Hyprland would take the pointer away in the middle of the movement.
+    // Hyprland takes the pointer away whenever this changes. So the keyboard is taken once the button that opened a panel is up
+    // again, and kept until it closes: a slider could be clicked but not dragged when every press gave it back.
+    property bool taken: false
+    function take(): void { taken = busy && (taken || !Ui.down); }
+    Connections { target: Ui; function onDownChanged(): void { root.take(); } }
     // The shelf stays the same all the time: files are dragged out of it, and any change ends that.
-    WlrLayershell.keyboardFocus: open === "shelf" ? WlrKeyboardFocus.OnDemand : busy && !Ui.down ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    WlrLayershell.keyboardFocus: open === "shelf" ? WlrKeyboardFocus.OnDemand : taken ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
 
     // The bar can hide, and the pointer at the top edge brings it out. A panel that opens by a key only brings its own
     // notch, and one that closes shrinks into the bar before that slides away. While a panel is open, the other notches
@@ -35,7 +39,7 @@ PanelWindow {
     property bool out: false
     readonly property bool tucked: open === "arrange" || hides && !out
     function rests(notch: Item): bool { return notch.height < Theme.bar + 2; }
-    onBusyChanged: if (!busy) late.restart()
+    onBusyChanged: { take(); if (!busy) late.restart(); }
     onHidesChanged: out = hides && touch.hovered
     Item {
         width: parent.width
