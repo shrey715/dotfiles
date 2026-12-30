@@ -26,8 +26,9 @@ PanelWindow {
     property string naming: ""        // new or rename, while a name is typed
     onAtChanged: naming = ""
     readonly property var walls: Walls.files
-    readonly property var list: tab ? Flavors.list.map(p => { const look = Flavors.look(p); return { name: p.name, file: Flavors.picture(look), look: Flavors.full(look.values), preset: p }; })
-        : walls.map(f => ({ name: f.split("/").pop().replace(/\.\w+$/, "").replace(/[-_]+/g, " "), file: f, look: null, preset: null }))
+    // `id` differs between the two tabs, or a preset would take over the card of its wallpaper, which has no tile on it.
+    readonly property var list: tab ? Flavors.list.map(p => { const look = Flavors.look(p); return { id: "preset " + p.name, name: p.name, file: Flavors.picture(look), look: Flavors.full(look.values), preset: p }; })
+        : walls.map(f => ({ id: f, name: f.split("/").pop().replace(/\.\w+$/, "").replace(/[-_]+/g, " "), file: f, look: null, preset: null }))
     readonly property var chosen: list[at] ?? null
     readonly property bool inUse: chosen?.preset ? chosen.name === Flavors.active : false
 
@@ -136,7 +137,7 @@ PanelWindow {
             }
             Label { anchors.centerIn: parent; visible: !root.list.length; text: root.tab ? "No presets" : "No wallpapers"; size: 16; color: Theme.soft }
             Repeater {
-                model: ScriptModel { values: root.list; objectProp: root.tab ? "name" : "file" }
+                model: ScriptModel { values: root.list; objectProp: "id" }
                 Item {
                     id: card
                     required property var modelData
