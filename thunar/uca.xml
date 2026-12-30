@@ -39,6 +39,17 @@
 	<video-files/>
 </action>
 <action>
+	<icon>package-x-generic-symbolic</icon>
+	<name>Extract here</name>
+	<submenu></submenu>
+	<unique-id>1798265893143831-6</unique-id>
+	<command>sh -c 'exec "$HOME/.local/bin/desk-unpack" "$@"' unpack %F</command>
+	<description></description>
+	<range>*</range>
+	<patterns>*.zip;*.7z;*.rar;*.tar;*.tgz;*.gz;*.xz;*.bz2;*.zst;*.tbz2;*.txz;*.tzst;*.jar;*.iso;*.cab</patterns>
+	<other-files/>
+</action>
+<action>
 	<icon>preferences-desktop-wallpaper</icon>
 	<name>Use as wallpaper</name>
 	<submenu></submenu>

@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
 import qs
@@ -71,6 +72,13 @@ FloatingWindow {
 
     // ---- what is there: { path, name, dir, size, time }
 
+    // The folder you come from stays until the next one is read. Only one that takes its time makes it pale.
+    property string listed: ""                  // the folder `here` is of
+    property bool late: false
+    Timer { id: slow; interval: 150; onTriggered: root.late = true }
+    // Rows glide when the same folder changes, or while you type. A new folder is there at once.
+    property bool glides: false
+    Timer { id: still; interval: 260; onTriggered: root.glides = true }
     property var here: []
     property var found: []                      // in the folders below
     readonly property string shape: "%y%Y\\t%s\\t%T@\\t%p\\0"
@@ -86,14 +94,18 @@ FloatingWindow {
             ? ["sh", "-c", 'shape=$1; shift; fdfind -0 -t f --max-depth 4 --changed-within 3weeks -E node_modules . "$@" 2>/dev/null | xargs -0 -r sh -c \'shape=$1; shift; find "$@" -maxdepth 0 -printf "$shape"\' _ "$shape"', "recent", shape, ...places.slice(1).map(p => p.path).filter(p => p !== Prefs.home)]
             : ["find", shown === "/" ? "/" : shown + "/", "-mindepth", "1", "-maxdepth", "1", "-printf", shape.replace("%p", "%f")];
         list.of = shown;
+        if (shown !== listed) { glides = false; slow.restart(); }
         list.running = false;
         list.running = true;
     }
     Process {
         id: list
         property string of
-        stdout: StdioCollector { onStreamFinished: { const base = list.of === "recent" ? "" : list.of === "/" ? "/" : list.of + "/"; if (list.of === root.shown) { root.here = root.read(text).map(f => Object.assign(f, { path: base + f.path })); root.found = []; root.at = root.isPath || root.typed ? 0 : -1; root.hunt(); } } }
+        stdout: StdioCollector { onStreamFinished: { const base = list.of === "recent" ? "" : list.of === "/" ? "/" : list.of + "/"; if (list.of === root.shown) { slow.stop(); root.late = false; still.restart(); root.listed = list.of; root.here = root.read(text).map(f => Object.assign(f, { path: base + f.path })); root.found = []; root.at = root.isPath || root.typed ? 0 : -1; root.hunt(); } } }
     }
+    // Files that come and go while it is open
+    FolderListModel { id: watch; folder: root.ask && root.shown && root.shown !== "recent" ? "file://" + encodeURI(root.shown).replace(/#/g, "%23").replace(/\?/g, "%3F") : ""; showDotAndDotDot: false; onCountChanged: if (root.listed === root.shown && !list.running) again.restart() }
+    Timer { id: again; interval: 200; onTriggered: root.look() }
     onTypedChanged: { at = typed ? 0 : -1; found = []; if (!isPath && typed.trim().length > 1 && folder !== "recent") later.restart(); else later.stop(); }
     Timer { id: later; interval: 130; onTriggered: root.hunt() }
     function hunt(): void {
@@ -117,7 +129,7 @@ FloatingWindow {
     readonly property var rows: {
         const words = isPath ? [] : typed.trim().toLowerCase().split(/\s+/).filter(Boolean), start = isPath ? typed.split("/").pop().toLowerCase() : "";
         const ok = f => (Files.kept.hidden || start.startsWith(".") || !f.name.startsWith(".")) && (f.dir || mode !== "folder" && (!fits || fits.test(f.name)));
-        const by = Files.kept.newest || shown === "recent" ? (a, b) => b.time - a.time : (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
+        const by = Files.kept.newest || shown === "recent" ? (a, b) => b.time - a.time || a.name.localeCompare(b.name, undefined, { numeric: true }) : (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
         const first = f => words.length && f.name.toLowerCase().startsWith(words[0]) ? 0 : 1;
         const near = here.filter(f => ok(f) && (isPath ? f.name.toLowerCase().startsWith(start) : words.every(w => f.name.toLowerCase().includes(w))));
         near.sort((a, b) => first(a) - first(b) || b.dir - a.dir || (a.dir ? a.name.localeCompare(b.name, undefined, { numeric: true }) : by(a, b)));
@@ -311,6 +323,13 @@ FloatingWindow {
             clip: true
             rebound: Settle {}
             reuseItems: true
+            opacity: root.late ? 0.4 : 1
+            Fade on opacity {}
+            readonly property bool glides: root.glides && Theme.pace > 0 && root.rows.length < 200
+            add: Transition { enabled: view.glides; NumberAnimation { property: "opacity"; from: 0; to: 1; duration: Theme.t(160) } }
+            remove: Transition { enabled: view.glides; NumberAnimation { property: "opacity"; to: 0; duration: Theme.t(100) } }
+            displaced: Transition { enabled: view.glides; NumberAnimation { property: "y"; duration: Theme.t(200); easing.type: Easing.OutCubic } NumberAnimation { property: "opacity"; to: 1; duration: Theme.t(100) } }
+            move: Transition { enabled: view.glides; NumberAnimation { property: "y"; duration: Theme.t(200); easing.type: Easing.OutCubic } NumberAnimation { property: "opacity"; to: 1; duration: Theme.t(100) } }
             model: ScriptModel { values: root.rows; objectProp: "path" }
             delegate: Rectangle {
                 id: row
@@ -318,9 +337,17 @@ FloatingWindow {
                 required property int index
                 readonly property bool on: root.picked.length ? root.picked.includes(modelData.path) : root.at === index
                 readonly property string end: modelData.dir ? "" : modelData.name.split(".").pop().toLowerCase()
-                readonly property bool seen: ["png", "jpg", "jpeg", "webp", "gif", "svg", "bmp"].includes(end) && modelData.size < 3e7
+                readonly property bool image: ["png", "jpg", "jpeg", "webp", "gif", "svg", "bmp"].includes(end) && modelData.size < 3e7
+                readonly property bool seen: image || /^(mp4|mkv|webm|mov|avi|pdf|epub|odt|docx)$/.test(end)
+                // The small picture the file manager made of it, in the folder all desktops share. A photo itself is only read when
+                // there is none: that takes a hundred times as long.
+                readonly property string whole: seen ? "file://" + encodeURI(modelData.path).replace(/#/g, "%23").replace(/\?/g, "%3F") : ""
+                readonly property string small: seen ? "file://" + Prefs.home + "/.cache/thumbnails/normal/" + Qt.md5(whole) + ".png" : ""
+                onSmallChanged: shot.source = small
+                Component.onCompleted: shot.source = small
                 width: ListView.view.width
                 height: 46
+                ListView.onReused: opacity = 1
                 radius: Theme.r(14)
                 color: on ? Theme.raised : over.hovered ? Theme.card : "transparent"
                 Item {
@@ -328,12 +355,12 @@ FloatingWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 34
                     height: 34
-                    Icon { anchors.centerIn: parent; visible: !row.seen || shot.status !== Image.Ready; size: 18; color: row.modelData.dir ? Theme.ink : Theme.soft; path: row.modelData.dir ? Icons.folder : row.seen ? Icons.picture : /^(mp3|flac|ogg|wav|m4a|opus)$/.test(row.end) ? Icons.note : /^(mp4|mkv|webm|mov|avi)$/.test(row.end) ? Icons.film : /^(zip|gz|xz|zst|7z|rar|tar|deb|appimage|iso)$/.test(row.end) ? Icons.box : Icons.page }
-                    Image { id: shot; anchors.fill: parent; visible: row.seen; source: row.seen ? "file://" + encodeURI(row.modelData.path).replace(/#/g, "%23").replace(/\?/g, "%3F") : ""; sourceSize: Qt.size(68, 68); fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false }
+                    Icon { anchors.centerIn: parent; visible: !shot.source.toString() || shot.status !== Image.Ready; size: 18; color: row.modelData.dir ? Theme.ink : Theme.soft; path: row.modelData.dir ? Icons.folder : row.seen ? Icons.picture : /^(mp3|flac|ogg|wav|m4a|opus)$/.test(row.end) ? Icons.note : /^(mp4|mkv|webm|mov|avi)$/.test(row.end) ? Icons.film : /^(zip|gz|xz|zst|7z|rar|tar|deb|appimage|iso)$/.test(row.end) ? Icons.box : Icons.page }
+                    Image { id: shot; anchors.fill: parent; visible: row.seen; onStatusChanged: if (status === Image.Error && row.image && source != row.whole) source = row.whole; sourceSize: Qt.size(68, 68); fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false }
                 }
                 Label { id: called; x: 54; width: Math.min(implicitWidth, parent.width - x - (place.visible ? 330 : 190)); anchors.verticalCenter: parent.verticalCenter; text: row.modelData.name; elide: Text.ElideMiddle; strong: row.on }
                 // Where it is, when it was found further down
-                Label { id: place; readonly property string dir: row.modelData.path.slice(0, -row.modelData.name.length - 1); visible: dir !== root.shown; anchors { left: called.right; leftMargin: 12; right: weight.left; rightMargin: 10; verticalCenter: parent.verticalCenter } text: root.folder !== "recent" && dir.startsWith(root.folder + "/") ? dir.slice(root.folder.length + 1) : dir.replace(Prefs.home, "~"); elide: Text.ElideLeft; size: 12; color: Theme.soft }
+                Label { id: place; readonly property string dir: row.modelData.path.slice(0, -row.modelData.name.length - 1); visible: dir !== root.listed; anchors { left: called.right; leftMargin: 12; right: weight.left; rightMargin: 10; verticalCenter: parent.verticalCenter } text: root.folder !== "recent" && dir.startsWith(root.folder + "/") ? dir.slice(root.folder.length + 1) : dir.replace(Prefs.home, "~"); elide: Text.ElideLeft; size: 12; color: Theme.soft }
                 Label { id: weight; anchors { right: parent.right; rightMargin: 108; verticalCenter: parent.verticalCenter } text: row.modelData.dir ? "" : row.modelData.size >= 1e6 ? Disks.words(row.modelData.size) : Math.ceil(row.modelData.size / 1000) + " KB"; size: 12; color: Theme.soft }
                 Label { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: { const d = new Date(row.modelData.time), now = new Date(); return d.toDateString() === now.toDateString() ? Prefs.clock(d) : Qt.formatDate(d, d.getFullYear() === now.getFullYear() ? "d MMM" : "d MMM yyyy"); } size: 12; color: Theme.soft }
                 HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
@@ -409,5 +436,5 @@ FloatingWindow {
             }
         }
     }
-    Shortcut { sequence: "Escape"; onActivated: root.answer([]) }
+    Shortcut { sequence: "Escape"; enabled: root.typed === ""; onActivated: root.answer([]) }
 }

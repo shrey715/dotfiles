@@ -65,6 +65,7 @@ link bin/agenda "$HOME/.local/bin/agenda"
 link bin/desk-update "$HOME/.local/bin/desk-update"
 link bin/open-file "$HOME/.local/bin/open-file"
 link bin/desk-preview "$HOME/.local/bin/desk-preview"
+link bin/desk-unpack "$HOME/.local/bin/desk-unpack"
 # Space in Thunar shows a preview (thunar/uca.xml). Thunar writes this file when it ends, so close it first.
 keys=$c/Thunar/accels.scm action='"<Actions>/ThunarActions/uca-action-1798265893143831-5"'
 mkdir -p "$c/Thunar" && touch "$keys"

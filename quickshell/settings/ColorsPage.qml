@@ -134,4 +134,20 @@ Column {
         Line { name: "Titles"; Choice { setting: "titles"; values: [{ text: "Dots", value: "dots" }, { text: "Plain", value: "plain" }] } }
         Line { name: "Wallpaper overlay"; Choice { setting: "marks"; values: [{ text: "None", value: "none" }, { text: "Marks", value: "survey" }, { text: "Grid", value: "grid" }, { text: "Halftone", value: "print" }, ...Own.overlays.map(n => ({ text: n, value: "my/" + n }))] } }
     }
+    // Whether other programs go along. What theme/apply overwrites in their files was put aside before the first time.
+    Group {
+        title: "Colors of apps"
+        Repeater {
+            model: [{ id: "gtk", name: "GTK apps" }, { id: "kde", name: "KDE apps", own: true }, { id: "kitty", name: "Terminal" }, { id: "kcalc", name: "Calculator" }]
+            Line {
+                id: app
+                required property var modelData
+                name: modelData.name
+                Repeater {
+                    model: [{ text: "Follow", value: "" }, { text: "Black and white", value: "plain" }, ...(app.modelData.own ? [{ text: "Untouched", value: "own" }] : [])]
+                    Pick { required property var modelData; anchors.verticalCenter: parent?.verticalCenter; text: modelData.text; on: (Prefs.now.appLooks[app.modelData.id] ?? "") === modelData.value; onTapped: { const next = Object.assign({}, Prefs.now.appLooks); if (modelData.value) next[app.modelData.id] = modelData.value; else delete next[app.modelData.id]; Prefs.set("appLooks", next); } }
+                }
+            }
+        }
+    }
 }
