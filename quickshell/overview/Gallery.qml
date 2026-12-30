@@ -198,7 +198,7 @@ PanelWindow {
                     visible: !root.naming
                     spacing: 8
                     Pick { visible: !root.tab; text: "Add"; icon: Icons.plus; onTapped: root.add() }
-                    Pick { visible: root.inUse && Flavors.edited; text: "Save changes"; on: true; onTapped: Flavors.save() }
+                    Pick { visible: root.inUse && Flavors.edited; text: "Save changes"; main: true; onTapped: Flavors.save() }
                     Pick { visible: root.inUse && Flavors.edited; text: "Undo changes"; icon: Icons.undo; onTapped: Flavors.undo() }
                     Pick { visible: root.tab === 1 && (root.inUse || !Flavors.active); text: "Save as new"; icon: Icons.plus; onTapped: root.name("new") }
                     Pick { visible: root.tab === 1; text: "Rename"; icon: Icons.pen; onTapped: root.name("rename") }

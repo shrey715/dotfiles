@@ -21,7 +21,7 @@ FloatingWindow {
     readonly property var looks: ({
         "Displays": [Icons.screen, monitors], "Brightness": [Icons.sun, bright], "Sound": [Icons.sound, sound], "Mouse & touchpad": [Icons.arrow, pointer], "Keyboard": [Icons.keyboard, keyboard], "Gestures": [Icons.hand, gestures], "Modes": [Icons.sliders, modes], "Window rules": [Icons.pin, rules], "Printers": [Icons.printer, printers],
         "Network": [Icons.wifi, network], "Bluetooth": [Icons.bluetooth, bluetooth], "Phone": [Icons.phone, phone],
-        "Presets": [Icons.sliders, presets], "Personalization": [Icons.picture, look], "Colors": [Icons.drop, colors], "Widgets": [Icons.grid, widgets], "Windows": [Icons.window, windows], "Title bars": [Icons.even, titles], "Top bar": [Icons.window, topbar], "Animations": [Icons.next, movement], "Workspaces": [Icons.grid, spaces], "Fonts": [Icons.letter, texts], "Night light": [Icons.warm, evening],
+        "Presets": [Icons.sliders, presets], "Personalization": [Icons.picture, look], "Colors": [Icons.drop, colors], "Shape": [Icons.corner, shape], "Widgets": [Icons.grid, widgets], "Windows": [Icons.window, windows], "Title bars": [Icons.even, titles], "Top bar": [Icons.window, topbar], "Animations": [Icons.next, movement], "Workspaces": [Icons.grid, spaces], "Fonts": [Icons.letter, texts], "Night light": [Icons.warm, evening],
         "Notifications": [Icons.bell, notices], "Hot corners": [Icons.corner, corners], "Shortcuts": [Icons.keyboard, shortcuts], "Dock": [Icons.dock, dock], "Default apps": [Icons.grid, defaults], "Startup & session": [Icons.leave, startup], "Encrypted folders": [Icons.lock, vaulted], "Firewall": [Icons.wall, firewall], "Files and privacy": [Icons.folder, privacy], "Weather": [Icons.partly, weather], "Calendars": [Icons.page, calendars],
         "Power": [Icons.bolt, power], "Screen time": [Icons.hourglass, usage], "Region & language": [Icons.globe, region], "Accessibility": [Icons.access, access], "Backup": [Icons.box, backup], "Account": [Icons.person, you], "About": [Icons.info, about]
     })
@@ -50,6 +50,7 @@ FloatingWindow {
     Component { id: presets; PresetsPage {} }
     Component { id: look; Look {} }
     Component { id: colors; ColorsPage {} }
+    Component { id: shape; ShapePage {} }
     Component { id: backup; Backup {} }
     Component { id: windows; WindowsPage {} }
     Component { id: titles; TitleBars {} }
@@ -111,7 +112,7 @@ FloatingWindow {
         z: -1
         width: parent?.width ?? 0
         height: Math.min(parent?.height ?? 0, 46)
-        radius: Theme.r(14)
+        radius: Theme.row(14)
         color: Qt.alpha(Theme.ink, 0.08)
         border { width: 1.5; color: Theme.second }
         opacity: 0
@@ -125,18 +126,19 @@ FloatingWindow {
     Shortcut { sequences: ["Ctrl+Tab", "Ctrl+PgDown"]; onActivated: root.step(1) }
     Shortcut { sequences: ["Ctrl+Shift+Tab", "Ctrl+PgUp"]; onActivated: root.step(-1) }
 
-    Item {
-        width: 232
+    Rectangle {
+        width: 224
         height: parent.height
-        Field { id: search; x: 16; y: 20; width: parent.width - 30; hint: "Search"; onAccepted: if (root.found[0]) root.go(root.found[0].name) }
+        color: Theme.card
+        Field { id: search; x: 14; y: 18; width: parent.width - 28; hint: "Search"; onAccepted: if (root.found[0]) root.go(root.found[0].name) }
         // Every page has its row, and a search only hides some. Rows that come and go while the list scrolls end up on
         // top of each other in a ListView.
         Flickable {
             id: nav
-            x: 16
-            y: 72
-            width: parent.width - 30
-            height: parent.height - y - 12
+            x: 14
+            y: 68
+            width: parent.width - 28
+            height: parent.height - y
             clip: true
             rebound: Settle {}
             contentHeight: rows.height
@@ -158,16 +160,16 @@ FloatingWindow {
                         onOnChanged: if (on) Qt.callLater(nav.reveal, tab)
                         Component.onCompleted: if (on) Qt.callLater(nav.reveal, tab)
                         width: nav.width
-                        height: first ? 72 : 41
-                        Label { visible: tab.first; x: 6; y: 10; text: tab.modelData.group; size: 12; color: Theme.soft }
+                        height: (first ? 68 : 35) + (index === root.parts.length - 1 ? 14 : 0)
+                        Label { visible: tab.first; x: 12; y: 12; text: tab.modelData.group; size: 12; color: Theme.soft }
                         Item {
-                            y: parent.height - 41
+                            y: tab.first ? 33 : 0
                             width: parent.width
-                            height: 40
-                            Rectangle { anchors.fill: parent; radius: Theme.r(14); color: tab.on ? Theme.accent : Theme.raised; opacity: tab.on || hover.hovered ? 1 : 0; Fade on opacity {} Behavior on color { ColorAnimation { duration: Theme.t(160) } } }
-                            Icon { x: 13; anchors.verticalCenter: parent.verticalCenter; path: tab.modelData.icon; size: 17; color: name.color }
-                            Label { id: name; x: 42; anchors.verticalCenter: parent.verticalCenter; text: tab.modelData.name; strong: true; color: tab.on ? Theme.ground : Theme.ink; Behavior on color { ColorAnimation { duration: Theme.t(160) } } }
-                            Rectangle { visible: Prefs.changed(tab.modelData.keys); anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } width: 6; height: 6; radius: 3; color: Theme.second }
+                            height: 34
+                            Rectangle { anchors.fill: parent; radius: Theme.row(14); color: tab.on ? Theme.picked : Theme.raised; opacity: tab.on || hover.hovered ? 1 : 0; Fade on opacity {} Behavior on color { ColorAnimation { duration: Theme.t(160) } } }
+                            Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; path: tab.modelData.icon; size: 17; lit: tab.on; color: tab.on ? Theme.second : Theme.soft }
+                            Label { id: name; x: 40; anchors.verticalCenter: parent.verticalCenter; text: tab.modelData.name; strong: tab.on }
+                            Rectangle { visible: Prefs.changed(tab.modelData.keys); anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } width: 5; height: 5; radius: 2.5; color: Theme.soft }
                             HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
                             TapHandler { onTapped: root.go(tab.modelData.name) }
                         }
@@ -179,19 +181,19 @@ FloatingWindow {
 
     Flickable {
         id: view
-        x: 232
+        x: 224
         width: parent.width - x
         height: parent.height
         contentHeight: page.y + (page.item?.height ?? 0) + (reset.visible ? 64 : 26)
         clip: true
         rebound: Settle {}
-        Title { x: 18; y: 22; width: page.width; text: root.parts[root.at].name; size: 30; opacity: page.opacity }
+        Title { x: 32; y: 24; width: page.width; text: root.parts[root.at].name; size: 30; opacity: page.opacity }
         Loader {
             id: page
             property real off: 0
-            x: 14
-            y: 78 + off
-            width: parent.width - 40
+            x: 32
+            y: 80 + off
+            width: Math.min(760, parent.width - 72)
             active: root.visible
             sourceComponent: root.parts[root.at].view
             onLoaded: { item.width = Qt.binding(() => page.width); slip.stop(); view.contentY = 0; arrive.restart(); if (Prefs.row) seek.restart(); }
@@ -206,7 +208,7 @@ FloatingWindow {
             id: reset
             readonly property var keys: root.parts[root.at].keys ?? []
             visible: root.parts[root.at].name !== "Backup" && Prefs.changed(keys)
-            x: 14
+            x: 32
             y: page.y + (page.item?.height ?? 0) + 16
             text: "Reset to defaults"
             icon: Icons.again

@@ -200,10 +200,9 @@ FloatingWindow {
             onDropped: (urls, path) => root.pane.land(urls, path, root.pointer.x, root.pointer.y)
             onMenu: (rows, x, y) => menu.show(rows, x, y)
         }
-        Rectangle { x: side.width; width: 1; height: parent.height; color: Theme.raised }
-        Item {
+                Item {
             id: body
-            anchors { left: side.right; leftMargin: 12; right: info.visible ? info.left : parent.right; top: parent.top; bottom: parent.bottom; rightMargin: 12 }
+            anchors { left: side.right; leftMargin: 14; right: info.visible ? info.left : parent.right; top: parent.top; bottom: parent.bottom; rightMargin: 12 }
 
             // ---- the tabs
 
@@ -223,8 +222,8 @@ FloatingWindow {
                         readonly property bool on: root.at === index
                         width: Math.min(190, (strip.width - 40) / root.tabs.length - 4)
                         height: 34
-                        radius: Theme.r(on ? 17 : 12)
-                        color: on ? Theme.raised : tip.hovered || into.containsDrag ? Theme.card : "transparent"
+                        radius: Theme.row(16)
+                        color: on ? Theme.picked : tip.hovered || into.containsDrag ? Theme.card : "transparent"
                         Glide on radius {}
                         Behavior on color { ColorAnimation { duration: Theme.fast } }
                         Label { x: 14; width: parent.width - 42; anchors.verticalCenter: parent.verticalCenter; text: label.modelData.folderOf(0).title(label.modelData.folderOf(0).place) + (label.modelData.split ? "  |  " + label.modelData.folderOf(1).title(label.modelData.folderOf(1).place) : ""); strong: label.on; size: 13; color: label.on ? Theme.ink : Theme.soft }
@@ -246,9 +245,9 @@ FloatingWindow {
                 y: strip.y + strip.height + (strip.visible ? 8 : 16)
                 height: 48
                 spacing: 6
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; icon: Icons.back; enabledHere: (root.folder?.past.length ?? 0) > 0; onTapped: root.folder.back() }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; icon: Icons.more; enabledHere: (root.folder?.future.length ?? 0) > 0; onTapped: root.folder.forward() }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; icon: Icons.up; enabledHere: root.folder?.place !== "/"; onTapped: root.folder.up() }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.back; enabledHere: (root.folder?.past.length ?? 0) > 0; onTapped: root.folder.back() }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.more; enabledHere: (root.folder?.future.length ?? 0) > 0; onTapped: root.folder.forward() }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.up; enabledHere: root.folder?.place !== "/"; onTapped: root.folder.up() }
             }
             Box {
                 id: box
@@ -263,10 +262,10 @@ FloatingWindow {
                 anchors { right: parent.right; top: ways.top }
                 height: 48
                 spacing: 6
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; icon: Files.kept.icons ? Icons.list : Icons.grid; onTapped: Files.keep({ icons: !Files.kept.icons }) }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; icon: Icons.tiled; on: root.tab?.split ?? false; onTapped: root.tab.two() }
-                Button { id: sorter; anchors.verticalCenter: parent.verticalCenter; size: 36; icon: Icons.sliders; onTapped: { const p = sorter.mapToItem(null, 0, sorter.height + 6); menu.show(root.sorting(), p.x, p.y); } }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; icon: Icons.info; on: Files.kept.info; onTapped: Files.keep({ info: !Files.kept.info }) }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Files.kept.icons ? Icons.list : Icons.grid; onTapped: Files.keep({ icons: !Files.kept.icons }) }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.tiled; on: root.tab?.split ?? false; onTapped: root.tab.two() }
+                Button { id: sorter; anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.sliders; onTapped: { const p = sorter.mapToItem(null, 0, sorter.height + 6); menu.show(root.sorting(), p.x, p.y); } }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.info; on: Files.kept.info; onTapped: Files.keep({ info: !Files.kept.info }) }
             }
             Item { id: stage; anchors { left: parent.left; right: parent.right; top: ways.bottom; topMargin: 8; bottom: foot.top; bottomMargin: 4 } }
 
@@ -298,7 +297,6 @@ FloatingWindow {
                 Connections { target: Jobs; function onChanged(): void { if (room.of) room.running = true; } }
             }
         }
-        Rectangle { visible: info.visible; x: info.x; width: 1; height: parent.height; color: Theme.raised }
         InfoPanel { id: info; visible: Files.kept.info && root.width > 900; anchors { right: parent.right; top: parent.top; bottom: parent.bottom } width: visible ? 256 : 0; pane: root.pane }
     }
 
@@ -312,7 +310,6 @@ FloatingWindow {
         on: Jobs.sure !== null && Files.front === root
         property var what: null
         Connections { target: Jobs; function onSureChanged(): void { if (Jobs.sure) sure.what = Jobs.sure; } }
-        icon: Icons.bin
         bad: true
         title: what?.text ?? ""
         note: what?.more ?? ""
@@ -339,8 +336,8 @@ FloatingWindow {
             width: Math.min(500, parent.width - 40)
             height: asked.height
             radius: Theme.r(22)
-            color: Theme.ground
-            border { width: Theme.hair || 1; color: Theme.hair ? Theme.line : Theme.raised }
+            color: Theme.card
+            border { width: Theme.hair; color: Theme.line }
             opacity: question.on ? 1 : 0
             enabled: question.on
             Fade on opacity {}

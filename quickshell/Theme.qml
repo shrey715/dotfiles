@@ -19,6 +19,9 @@ Singleton {
     readonly property color raised: mix(0.155 * (0.4 + 0.6 * Prefs.now.depth))         // buttons and tracks
     readonly property color soft: mix(0.64)            // second line of text
     readonly property color accent: Prefs.now.fillOn ? second : ink    // whatever is on
+    readonly property color upon: over(accent)                     // what is written on that
+    readonly property color chosen: Qt.tint(raised, Qt.alpha(second, 0.3))       // one of a few choices
+    readonly property color picked: Qt.tint(raised, Qt.alpha(second, 0.13))      // what is chosen in a list, or where you are
     // What gives a preset its character, besides the colors (services/Flavors.qml)
     readonly property bool light: ground.hslLightness > ink.hslLightness
     readonly property color pale: light ? ground : ink                 // the lighter of the two, and the darker
@@ -28,13 +31,17 @@ Singleton {
     readonly property bool thin: Prefs.now.digits === "thin"           // numbers in thin letters, not in dots
     readonly property real hair: Prefs.now.hair                        // the outline of cards, tiles and notches
     readonly property color line: Prefs.now.lineTone ? Qt.alpha(Prefs.now.lineTone, 0.75) : mix(0.24)
+    // Shape says what a thing is: panels, what you press, rows of a list and pictures. Each can be rounder or squarer (settings/Shape.qml).
     function r(n: real): real { return Math.round(n * Prefs.now.round); }
-    readonly property color alert: second
+    function knob(high: real): real { return Math.round(high / 2 * Math.min(1, Prefs.now.roundButtons)); }
+    function row(n: real): real { return Math.round(n * Prefs.now.roundRows); }
+    function pic(n: real): real { return Math.round(n * Prefs.now.roundPictures); }
+    readonly property color alert: light ? "#cf2a24" : "#ff5148"        // only for what went wrong or can't be undone
     function mix(part: real): color { return Qt.rgba(ground.r + (ink.r - ground.r) * part, ground.g + (ink.g - ground.g) * part, ground.b + (ink.b - ground.b) * part, 1); }
 
     // The first of each that is installed. Ndot's dots are a tenth of its size, so it is sharp at 20 and 30.
-    readonly property string font: pick([Prefs.now.shellFont, "Inter", "Inter Variable", "JetBrainsMono Nerd Font"])
-    readonly property string mono: "JetBrainsMono Nerd Font"       // values, keys and code
+    readonly property string font: pick([Prefs.now.shellFont, "IBM Plex Sans", "Inter", "Inter Variable", "JetBrainsMono Nerd Font"])
+    readonly property string mono: "JetBrainsMono Nerd Font"       // keys and code
     readonly property string dots: pick(["Ndot 57", "Doto"])       // titles
     function pick(names: list<string>): string { const all = Qt.fontFamilies(); return names.find(n => all.includes(n)) ?? names[names.length - 1]; }
 

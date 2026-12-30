@@ -67,13 +67,13 @@ Item {
         id: cell
         property string what
         property bool on: false
-        radius: Theme.r(13)
-        color: on ? Theme.accent : over.hovered ? Theme.raised : "transparent"
+        radius: Theme.row(13)
+        color: on ? Theme.chosen : over.hovered ? Theme.raised : "transparent"
         Text {
             anchors.centerIn: parent
             text: cell.what
             textFormat: Text.PlainText
-            color: cell.on ? Theme.ground : Theme.ink
+            color: Theme.ink
             font { family: root.kind === "emoji" ? "Noto Color Emoji" : Theme.font; pixelSize: root.kind === "emoji" ? 25 : root.kind === "faces" ? 14 : 20 }
         }
         HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }

@@ -64,6 +64,26 @@ Singleton {
         wish(whole, end);
         return "";
     }
+    // Up to three pictures of a folder, for its icon. Each folder is looked into once.
+    property var peeks: ({})                    // path -> what to show
+    property var asked: ({})
+    property var waiting: []
+    function peek(path: string): void { if (path in asked || !path.startsWith("/")) return; asked[path] = true; waiting.push(path); Qt.callLater(peekNext); }
+    function peekNext(): void { if (peeker.running || !waiting.length) return; peeker.of = waiting.splice(0, 40); peeker.running = true; }
+    Process {
+        id: peeker
+        property var of: []
+        command: ["sh", "-c", 'for d; do echo "/$d"; timeout 1 find "$d" -mindepth 1 -maxdepth 1 -type f \\( -iname "*.jpg" -o -iname "*.jpeg" -o -iname "*.png" -o -iname "*.webp" \\) ! -name ".*" -size -12M 2> /dev/null | head -3; done', "peek", ...of]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const next = Object.assign({}, root.peeks);
+                let at = "";
+                for (const l of text.split("\n").filter(Boolean)) if (l.startsWith("//")) next[at = l.slice(1)] = []; else next[at].push(root.thumb({ path: l, dir: false, size: 1 }, l.split(".").pop().toLowerCase(), false));
+                root.peeks = next;
+                Qt.callLater(root.peekNext);
+            }
+        }
+    }
     property var wished: ({})
     property var wishes: []
     function wish(uri: string, end: string): void { if (uri in wished) return; wished[uri] = true; wishes.push([uri, end]); soon.restart(); }

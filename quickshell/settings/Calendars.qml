@@ -9,7 +9,7 @@ import qs.services
 // Calendars to follow, by the link that Google, Apple, Outlook and others give (iCal).
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     Group {
         visible: Agenda.links.length > 0
         Repeater {
@@ -30,7 +30,7 @@ Column {
         gap: 8
         Field { id: name; width: parent.width; hint: "Name"; onAccepted: link.focusIt() }
         Secret { id: link; width: parent.width; hint: "iCal URL"; onAccepted: text => Agenda.follow(name.text.trim(), text) }
-        Label { visible: text !== ""; x: 10; text: Agenda.busy ? "Connecting" : Agenda.problem; size: 13; color: Agenda.problem ? Theme.alert : Theme.soft }
+        Label { visible: text !== ""; x: 0; text: Agenda.busy ? "Connecting" : Agenda.problem; size: 13; color: Agenda.problem ? Theme.alert : Theme.soft }
     }
     Connections { target: Agenda; function onLinksChanged(): void { name.text = ""; } }
     Group { Line { name: "Reminder"; Choice { setting: "remind"; values: [{ text: "Never", value: -1 }, { text: "At start", value: 0 }, { text: "5 min", value: 5 }, { text: "10 min", value: 10 }, { text: "30 min", value: 30 }] } } }

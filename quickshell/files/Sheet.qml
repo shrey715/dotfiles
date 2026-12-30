@@ -9,7 +9,6 @@ Item {
     property real wide: 440
     property alias body: body
     property alias f: body.f
-    property alias icon: body.icon
     property alias title: body.title
     property alias note: body.note
     property alias yes: body.yes
@@ -38,8 +37,8 @@ Item {
         width: Math.min(root.wide, parent.width - 40)
         height: body.height
         radius: Theme.r(22)
-        color: Theme.ground
-        border { width: Theme.hair || 1; color: Theme.hair ? Theme.line : Theme.raised }
+        color: Theme.card
+        border { width: Theme.hair; color: Theme.line }
         opacity: root.on ? 1 : 0
         enabled: root.on
         Fade on opacity {}

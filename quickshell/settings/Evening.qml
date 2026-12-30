@@ -7,7 +7,7 @@ import qs.services
 
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     readonly property bool sun: Prefs.now.nightMode === "sun"
     Group {
         Line { name: "Night light"; Flip { setting: "nightOn" } }

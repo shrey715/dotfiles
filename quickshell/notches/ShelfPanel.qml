@@ -64,7 +64,7 @@ Item {
                 readonly property string name: modelData.split("/").pop()
                 width: 92
                 height: view.height
-                radius: Theme.r(15)
+                radius: Theme.row(15)
                 color: over.hovered ? Theme.raised : "transparent"
                 opacity: hold.active ? 0.4 : 1
                 Item {
@@ -73,7 +73,7 @@ Item {
                     y: 10
                     width: 64
                     height: 64
-                    ClippingRectangle { opacity: shot.status === Image.Ready ? 1 : 0; anchors.fill: parent; radius: Theme.r(11); color: "transparent"; Image { id: shot; anchors.fill: parent; source: Shelf.photo(one.modelData) ? Shelf.address(one.modelData) : ""; sourceSize: Qt.size(128, 128); fillMode: Image.PreserveAspectCrop; asynchronous: true } }
+                    ClippingRectangle { opacity: shot.status === Image.Ready ? 1 : 0; anchors.fill: parent; radius: Theme.pic(11); color: "transparent"; Image { id: shot; anchors.fill: parent; source: Shelf.photo(one.modelData) ? Shelf.address(one.modelData) : ""; sourceSize: Qt.size(128, 128); fillMode: Image.PreserveAspectCrop; asynchronous: true } }
                     IconImage { visible: shot.status !== Image.Ready; anchors.centerIn: parent; implicitSize: 52; source: Shelf.sign(one.modelData) }
                 }
                 Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 10 } width: Math.min(implicitWidth, parent.width - 10); text: one.name; elide: Text.ElideMiddle; size: 12 }

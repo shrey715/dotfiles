@@ -137,17 +137,16 @@ FloatingWindow {
             saving: root.saving
             onChosen: path => { folder.go(path); root.ready(); }
         }
-        Rectangle { x: side.width; width: 1; height: parent.height; color: Theme.raised }
-        Item {
+                Item {
             id: body
-            anchors { left: side.right; leftMargin: 12; right: parent.right; rightMargin: 12; top: parent.top; bottom: parent.bottom }
+            anchors { left: side.right; leftMargin: 14; right: parent.right; rightMargin: 12; top: parent.top; bottom: parent.bottom }
             Row {
                 id: ways
                 y: 16
                 height: 48
                 spacing: 6
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; icon: Icons.back; enabledHere: folder.past.length > 0; onTapped: folder.back() }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; icon: Icons.up; enabledHere: folder.place !== "/"; onTapped: folder.up() }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.back; enabledHere: folder.past.length > 0; onTapped: folder.back() }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.up; enabledHere: folder.place !== "/"; onTapped: folder.up() }
             }
             Box {
                 id: box
@@ -170,9 +169,9 @@ FloatingWindow {
                 anchors { right: parent.right; top: ways.top }
                 height: 48
                 spacing: 6
-                Button { visible: root.mode !== "open"; anchors.verticalCenter: parent.verticalCenter; size: 36; icon: Icons.plus; enabledHere: folder.real; onTapped: view.create("folder") }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; icon: Files.kept.pickIcons ? Icons.list : Icons.grid; onTapped: Files.keep({ pickIcons: !Files.kept.pickIcons }) }
-                Button { id: sorter; anchors.verticalCenter: parent.verticalCenter; size: 36; icon: Icons.sliders; onTapped: { const p = sorter.mapToItem(null, 0, sorter.height + 6); menu.show(root.sorting(), p.x, p.y); } }
+                Button { visible: root.mode !== "open"; anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.plus; enabledHere: folder.real; onTapped: view.create("folder") }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Files.kept.pickIcons ? Icons.list : Icons.grid; onTapped: Files.keep({ pickIcons: !Files.kept.pickIcons }) }
+                Button { id: sorter; anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.sliders; onTapped: { const p = sorter.mapToItem(null, 0, sorter.height + 6); menu.show(root.sorting(), p.x, p.y); } }
             }
             Crumbs { id: way; x: 4; y: 72; width: parent.width - 8; place: folder.shown; onChosen: path => folder.go(path) }
             Pane {
@@ -181,7 +180,7 @@ FloatingWindow {
                 folder: folder
                 managing: false
                 many: root.ask?.multiple ?? false
-                icons: Files.kept.pickIcons
+                wantIcons: Files.kept.pickIcons
                 zoom: Files.kept.zoom
                 first: root.key
                 onSorted: (by, down) => Files.keep({ pickBy: by, pickDown: down })
@@ -203,7 +202,6 @@ FloatingWindow {
                 id: foot
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; bottomMargin: 14 }
                 spacing: 10
-                Rectangle { x: -12; width: parent.width + 24; height: 1; color: Theme.raised }
                 Item {
                     visible: root.saving
                     width: parent.width
@@ -244,11 +242,11 @@ FloatingWindow {
                             signal tapped
                             width: Math.max(92, said.implicitWidth + 32)
                             height: 36
-                            radius: Theme.r(13)
+                            radius: Theme.knob(36)
                             color: main ? Theme.accent : on.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
                             opacity: enabled ? 1 : 0.4
                             Behavior on color { ColorAnimation { duration: Theme.fast } }
-                            Label { id: said; anchors.centerIn: parent; text: act.text; size: 13; strong: true; color: act.main ? Theme.ground : Theme.ink }
+                            Label { id: said; anchors.centerIn: parent; text: act.text; size: 13; strong: true; color: act.main ? Theme.upon : Theme.ink }
                             HoverHandler { id: on; cursorShape: Qt.PointingHandCursor }
                             TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: act.tapped() }
                         }

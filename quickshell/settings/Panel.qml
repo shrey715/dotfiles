@@ -5,5 +5,5 @@ import qs
 Item {
     default property alias page: holder.data
     height: holder.childrenRect.height
-    Item { id: holder; width: Theme.panel; height: childrenRect.height; anchors.horizontalCenter: parent.horizontalCenter }
+    Item { id: holder; width: Theme.panel; height: childrenRect.height }
 }

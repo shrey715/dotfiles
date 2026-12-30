@@ -245,7 +245,7 @@ PanelWindow {
                         scale: hover.hovered ? root.grown / root.size : 1
                         transformOrigin: Item.Bottom
                         source: app.entry ? Apps.picture(app.entry.icon) : ""
-                        Glide on scale { bounce: 0.25 }
+                        Glide on scale {}
                     }
                     SequentialAnimation {
                         id: hop
@@ -266,7 +266,7 @@ PanelWindow {
                         border { width: 2; color: Theme.ground }
                         scale: count ? 1 : 0
                         visible: scale > 0
-                        Glide on scale { bounce: 0.25 }
+                        Glide on scale {}
                         Label { id: said; anchors.centerIn: parent; text: badge.last > 9 ? "9+" : badge.last; size: 10; strong: true; color: Theme.over(Theme.second) }
                     }
                     Rectangle {

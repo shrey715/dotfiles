@@ -26,7 +26,7 @@ Column {
             Rectangle {
                 visible: !row.line
                 anchors.fill: parent
-                radius: Theme.r(13)
+                radius: Theme.row(13)
                 color: touch.over ? row.bad ? Theme.alert : Theme.raised : "transparent"
                 scale: touch.held ? 0.97 : 1
                 Behavior on color { ColorAnimation { duration: Theme.fast } }

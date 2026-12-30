@@ -91,6 +91,7 @@ Item {
     }
     Timer { id: later; interval: 700; onTriggered: read.running = true }
 
+    Rectangle { anchors.fill: parent; color: Theme.card }
     // How far copying is, in the file manager
     Column {
         id: work
@@ -111,15 +112,15 @@ Item {
             readonly property bool head: !!modelData.head
             readonly property bool on: !head && root.place === modelData.path
             width: ListView.view.width
-            height: head ? 30 : 38
-            radius: Theme.r(13)
-            color: head ? "transparent" : on ? Theme.accent : spot.hovered || into.containsDrag ? Theme.raised : "transparent"
+            height: head ? 34 : 34
+            radius: Theme.row(13)
+            color: head ? "transparent" : on ? Theme.picked : spot.hovered || into.containsDrag ? Theme.raised : "transparent"
             border { width: into.containsDrag ? 1.5 : 0; color: Theme.second }
             Behavior on color { ColorAnimation { duration: Theme.fast } }
             Label { visible: one.head; x: 12; anchors { bottom: parent.bottom; bottomMargin: 4 } text: one.modelData.head ?? ""; size: 12; color: Theme.soft }
-            Icon { visible: !one.head; x: 12; anchors.verticalCenter: parent.verticalCenter; path: one.it.icon ?? ""; size: 17; color: one.on ? Theme.ground : one.it.on ? Theme.second : Theme.soft }
-            Label { id: called; visible: !one.head; x: 40; width: parent.width - 48 - (out.visible ? 28 : 0); y: note.visible ? 3 : (parent.height - height) / 2; text: one.it.name ?? ""; strong: one.on; color: one.on ? Theme.ground : Theme.ink }
-            Label { id: note; visible: text !== ""; x: 40; y: 19; width: called.width; text: one.it.note ?? ""; size: 11; color: one.on ? Theme.ground : Theme.soft }
+            Icon { visible: !one.head; x: 12; anchors.verticalCenter: parent.verticalCenter; path: one.it.icon ?? ""; size: 17; lit: one.on; color: one.on || one.it.on ? Theme.second : Theme.soft }
+            Label { id: called; visible: !one.head; x: 40; width: parent.width - 48 - (out.visible ? 28 : 0); y: note.visible ? 1 : (parent.height - height) / 2; text: one.it.name ?? ""; strong: one.on; color: Theme.ink }
+            Label { id: note; visible: text !== ""; x: 40; y: 17; width: called.width; text: one.it.note ?? ""; size: 11; color: Theme.soft }
             Button { id: out; visible: !!one.it.drive && !!one.it.part?.mount; anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter } size: 26; icon: Icons.eject; onTapped: Drives.eject(one.it.drive) }
             HoverHandler { id: spot; enabled: !one.head; cursorShape: Qt.PointingHandCursor }
             TapHandler { enabled: !one.head; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.choose(one.it, false) }
@@ -132,7 +133,7 @@ Item {
             width: ListView.view?.width ?? 0
             height: root.full ? 46 : 0
             visible: root.full
-            Rectangle { anchors { fill: parent; topMargin: 6 } radius: Theme.r(13); color: "transparent"; border { width: 1.5; color: Theme.second } visible: keep.containsDrag; Label { anchors.centerIn: parent; text: "Add bookmark"; size: 12 } }
+            Rectangle { anchors { fill: parent; topMargin: 6 } radius: Theme.row(13); color: "transparent"; border { width: 1.5; color: Theme.second } visible: keep.containsDrag; Label { anchors.centerIn: parent; text: "Add bookmark"; size: 12 } }
             DropArea { id: keep; anchors.fill: parent; keys: ["text/uri-list"]; onDropped: drop => { drop.accept(); for (const u of drop.urls) root.add(Files.plain(String(u)).replace(/\/$/, "")); } }
         }
     }

@@ -213,11 +213,11 @@ PanelWindow {
                     required property var modelData
                     width: name.implicitWidth + (modelData.red ? 46 : 30)
                     height: 36
-                    radius: Theme.r(18)
-                    color: modelData.red ? Theme.second : modelData.main ? Theme.ink : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
+                    radius: Theme.knob(36)
+                    color: modelData.red ? Theme.alert : modelData.main ? Theme.accent : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
                     Rectangle { visible: !!tool.modelData.red; x: 15; anchors.verticalCenter: parent.verticalCenter; width: 10; height: 10; radius: 5; color: Theme.ground }
-                    Label { id: name; x: tool.modelData.red ? 31 : 15; anchors.verticalCenter: parent.verticalCenter; text: tool.modelData.text; size: 13; strong: true; color: tool.modelData.main || tool.modelData.red ? Theme.ground : Theme.ink }
+                    Label { id: name; x: tool.modelData.red ? 31 : 15; anchors.verticalCenter: parent.verticalCenter; text: tool.modelData.text; size: 13; strong: true; color: tool.modelData.red ? Theme.over(Theme.alert) : tool.modelData.main ? Theme.upon : Theme.ink }
                     HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                     TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.finish(tool.modelData.how) }
                 }

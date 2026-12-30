@@ -18,7 +18,7 @@ Rectangle {
     })
     width: inside.width + 18
     height: 32
-    radius: Theme.r(12)
+    radius: Theme.knob(32)
     color: lifted || over.hovered ? Theme.raised : Theme.card
     border { width: 1; color: Qt.alpha(Theme.ink, lifted || over.hovered ? 0.6 : 0.22) }
     scale: lifted ? 1.14 : 1
@@ -36,7 +36,7 @@ Rectangle {
     Rectangle {
         visible: over.hovered && !root.lifted && root.it !== null
         anchors { top: parent.bottom; topMargin: 14; horizontalCenter: parent.horizontalCenter }
-        width: name.implicitWidth + 20; height: 26; radius: Theme.r(9)
+        width: name.implicitWidth + 20; height: 26; radius: Theme.knob(26)
         color: Theme.ground
         Label { id: name; anchors.centerIn: parent; text: root.it?.name ?? ""; size: 12 }
     }

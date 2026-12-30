@@ -9,5 +9,6 @@ Text {
     color: Theme.ink
     elide: Text.ElideRight
     textFormat: Text.PlainText
-    font { family: value ? Theme.mono : Theme.font; pixelSize: size; weight: strong ? Font.DemiBold : Font.Normal }
+    // Its digits are all as wide, so a number that changes stays where it is.
+    font { family: Theme.font; pixelSize: size; weight: strong ? Font.DemiBold : Font.Normal; features: value ? ({ tnum: 1 }) : ({}) }
 }

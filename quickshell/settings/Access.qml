@@ -5,7 +5,7 @@ import qs.parts
 import qs.services
 
 Column {
-    spacing: 22
+    spacing: 34
     Group {
         title: "Vision"
         Line { name: "Zoom"; Label { anchors.verticalCenter: parent.verticalCenter; text: "Super Ctrl  =  −  0"; size: 13; color: Theme.soft } }

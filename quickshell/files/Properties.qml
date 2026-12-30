@@ -13,7 +13,6 @@ Sheet {
     property var files: []                      // rows
     readonly property var one: files.length === 1 ? files[0] : null
     f: one
-    icon: one ? "" : Icons.box
     title: one ? one.name : files.length + " items"
     note: one ? one.path.slice(0, -one.name.length - 1).replace(Prefs.home, "~") || "/" : ""
     no: "Close"
@@ -30,7 +29,7 @@ Sheet {
     Process { id: put; onExited: code => { if (code) Jobs.say(Icons.lock, "Not yours to change", true); who.running = true; Jobs.changed(); } }
     Process { id: check; command: ["sha256sum", "--", root.one?.path ?? ""]; stdout: StdioCollector { onStreamFinished: root.hash = text.split(" ")[0].replace("\\", "") } }
 
-    component Group: Rectangle { default property alias inner: rows.data; width: parent.width; height: rows.height + 24; radius: Theme.r(16); color: Theme.card; Column { id: rows; x: 14; y: 12; width: parent.width - 28; spacing: 9 } }
+    component Group: Column { width: parent?.width ?? 0; spacing: 8; bottomPadding: 6 }
     component Fact: Item { id: fact; property string name; property string value; width: parent.width; height: said.height; visible: value !== ""; Label { text: fact.name; color: Theme.soft; size: 13 } Label { id: said; x: 110; width: parent.width - x; text: fact.value; value: false; size: 13; wrapMode: Text.WrapAnywhere; maximumLineCount: 3 } }
     Group {
         Fact { name: "Kind"; value: root.kind }
@@ -62,10 +61,10 @@ Sheet {
                             readonly property bool has: (root.mode & bit) !== 0
                             width: (part.width - 122) / 3
                             height: 28
-                            radius: Theme.r(10)
-                            color: has ? Theme.accent : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
+                            radius: Theme.knob(28)
+                            color: has ? Theme.chosen : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
                             Behavior on color { ColorAnimation { duration: Theme.fast } }
-                            Label { anchors.centerIn: parent; text: right.modelData[0]; size: 13; color: right.has ? Theme.ground : Theme.soft; strong: right.has }
+                            Label { anchors.centerIn: parent; text: right.modelData[0]; size: 13; color: right.has ? Theme.ink : Theme.soft; strong: right.has }
                             HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                             TapHandler { onTapped: { put.command = ["chmod", (root.mode ^ right.bit).toString(8), "--", root.one.path]; put.running = true; } }
                         }

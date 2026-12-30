@@ -7,7 +7,7 @@ import qs.services
 
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     readonly property var kinds: [{ key: "close", name: "Close", icon: Icons.close }, { key: "maximize", name: "Maximize", icon: Icons.maximize }, { key: "minimize", name: "Minimize", icon: Icons.minus }, { key: "menu", name: "Menu", icon: Icons.list }, { key: "above", name: "Keep above on all workspaces", icon: Icons.pin }, { key: "below", name: "Keep below", icon: Icons.below }, { key: "tile", name: "Tile", icon: Icons.grid }]
     readonly property bool lefty: Prefs.now.tbSide === "left"
 

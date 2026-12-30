@@ -1,6 +1,10 @@
 #!/bin/sh
-# desk-preview FILE...: a look at files without their app (quickshell/preview). Thunar does this with Space.
+# desk-preview FILE...: a look at files without their app (quickshell/preview). The file manager does this with Space.
+# It grows out of the file: PREVIEW_IN is where that is in the window in front, as x,y. Without it, out of the pointer.
 [ -e "$1" ] || exit 1
 shell=$(readlink -f "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell")
 pkill -f -- "^/usr/bin/quickshell --no-color -p $shell/preview.qml$" && exit
-PREVIEW_AT=$(hyprctl cursorpos | tr -d ' ') PREVIEW=$(for f; do realpath -s -- "$f"; done) exec /usr/bin/quickshell --no-color -p "$shell/preview.qml" > /dev/null 2>&1
+from=$(hyprctl cursorpos | tr -d ' ')
+at=$(hyprctl activewindow | sed -n 's/^[[:space:]]*at: //p')
+case $PREVIEW_IN,$at in [0-9]*,[0-9]*,*[0-9],*[0-9]) from=$((${at%,*} + ${PREVIEW_IN%,*})),$((${at#*,} + ${PREVIEW_IN#*,})) ;; esac
+PREVIEW_AT=$from PREVIEW=$(for f; do realpath -s -- "$f"; done) exec /usr/bin/quickshell --no-color -p "$shell/preview.qml" > /dev/null 2>&1

@@ -9,7 +9,7 @@ import qs.services
 
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     property var all: []
     Process { running: true; command: [Prefs.ask, "layouts"]; stdout: StdioCollector { onStreamFinished: { try { root.all = JSON.parse(text); } catch (e) {} } } }
 

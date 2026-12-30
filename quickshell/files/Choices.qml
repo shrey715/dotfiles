@@ -20,8 +20,8 @@ Item {
         id: card
         width: 288
         height: menu.height + 16
-        radius: Theme.r(20)
-        color: Theme.ground
+        radius: Theme.row(14) + 8
+        color: Theme.card
         border { width: Theme.hair || 1; color: Theme.hair ? Theme.line : Theme.raised }
         opacity: root.on ? 1 : 0
         visible: opacity > 0

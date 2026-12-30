@@ -9,7 +9,7 @@ import qs.services
 
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     readonly property var walls: ({ now: Paper.now, folder: Walls.folder, all: Walls.files })
     Component.onCompleted: Walls.refresh()
     property var cursors: []
@@ -40,9 +40,9 @@ Column {
                     readonly property bool on: root.walls.now === modelData
                     width: (grid.width - 20) / 3
                     height: width * 9 / 16
-                    Rectangle { anchors.fill: parent; radius: Theme.r(16); color: Theme.raised }
+                    Rectangle { anchors.fill: parent; radius: Theme.pic(16); color: Theme.raised }
                     Image { id: shot; anchors { fill: parent; margins: wall.on ? 5 : 0 } source: "file://" + wall.modelData; sourceSize: Qt.size(480, 270); fillMode: Image.PreserveAspectCrop; asynchronous: true; opacity: status === Image.Ready ? 1 : 0; Fade on opacity { come: 200 } Glide on anchors.margins {} }
-                    Rectangle { anchors.fill: parent; radius: Theme.r(wall.on ? 10 : 6); color: "transparent"; border { width: wall.on ? 2 : 0; color: Theme.second } }
+                    Rectangle { anchors.fill: parent; radius: Theme.pic(16); color: "transparent"; border { width: wall.on ? 2 : 0; color: Theme.second } }
                     scale: press.pressed ? 0.97 : 1
                     Glide on scale { time: 0.14 }
                     opacity: wall.on || over.hovered ? 1 : 0.75
@@ -119,7 +119,7 @@ Column {
                     readonly property bool on: Prefs.now.cursor === modelData.id
                     width: (arrows.width - 24) / 4
                     height: 104
-                    radius: Theme.r(on ? 26 : 16)
+                    radius: Theme.r(16)
                     color: on ? "#4a4a48" : hover.hovered ? "#3a3a38" : Theme.raised
                     border { width: on ? 2 : 0; color: Theme.second }
                     Behavior on color { ColorAnimation { duration: Theme.fast } }

@@ -95,7 +95,7 @@ FloatingWindow {
             readonly property bool ours: (it?.mine ?? false) && !it?.needed
             width: list.width
             height: 46 + (open ? parts.height + 10 : 0)
-            radius: Theme.r(16)
+            radius: Theme.row(16)
             clip: true
             color: open ? Theme.card : hover.hovered ? Theme.card : "transparent"
             Glide on height {}

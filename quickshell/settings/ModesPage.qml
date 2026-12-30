@@ -53,8 +53,8 @@ Column {
                 Line { name: "Keep awake"; Switch { anchors.verticalCenter: parent.verticalCenter; on: !!one.what.awake; onToggled: one.put("awake", !on) } }
                 Line { name: "No animations"; Switch { anchors.verticalCenter: parent.verticalCenter; on: !!one.what.still; onToggled: one.put("still", !on) } }
                 Line { name: "Power mode"; Picks { now: one.what.power ?? ""; values: [{ text: "Unchanged", value: "" }, { text: "Saver", value: "saver" }, { text: "Balanced", value: "balanced" }, { text: "Performance", value: "performance" }]; onChosen: value => one.put("power", value) } }
-                Label { x: 10; topPadding: 6; text: "Preset" }
-                Flow { x: 10; width: parent.width - 20; spacing: 6; bottomPadding: 6; Repeater { model: ["", ...Flavors.list.map(p => p.name)]; Pick { required property string modelData; text: modelData || "Unchanged"; on: (one.what.preset ?? "") === modelData; onTapped: one.put("preset", modelData) } } }
+                Label { x: 0; topPadding: 6; text: "Preset" }
+                Flow { x: 0; width: parent.width; spacing: 6; bottomPadding: 6; Repeater { model: ["", ...Flavors.list.map(p => p.name)]; Pick { required property string modelData; text: modelData || "Unchanged"; on: (one.what.preset ?? "") === modelData; onTapped: one.put("preset", modelData) } } }
                 Line { name: "Starts"; Picks { now: one.it.by ?? ""; values: [{ text: "By hand", value: "" }, { text: "At a time", value: "time" }, { text: "In a network", value: "wifi" }, { text: "With an app", value: "app" }]; onChosen: value => Moods.put(one.it.id, Object.assign({ by: value }, value === "time" && !one.it.from ? { from: "09:00", to: "17:00", days: [1, 2, 3, 4, 5] } : value === "wifi" && !one.it.wifi ? { wifi: Moods.wifi } : {})) } }
                 Line { visible: one.it.by === "time"; name: "From"; Time { at: one.it.from ?? "09:00"; onChosen: value => Moods.put(one.it.id, { from: value }) } Label { anchors.verticalCenter: parent.verticalCenter; text: "to"; color: Theme.soft } Time { at: one.it.to ?? "17:00"; onChosen: value => Moods.put(one.it.id, { to: value }) } }
                 Line {
@@ -66,7 +66,7 @@ Column {
                 Column {
                     visible: one.it.by === "app"
                     width: parent.width
-                    Field { id: search; x: 10; width: parent.width - 20; hint: "Search apps" }
+                    Field { id: search; x: 0; width: parent.width; hint: "Search apps" }
                     Repeater {
                         model: ScriptModel { values: { const w = search.text.trim().toLowerCase(); return w ? Apps.list.filter(a => a.name.toLowerCase().includes(w)).slice(0, 5) : []; } }
                         Line { id: found; required property var modelData; name: modelData.name; picture: Apps.picture(modelData.icon); Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.plus; onTapped: { Moods.put(one.it.id, { app: found.modelData.id }); search.text = ""; } } }
@@ -82,7 +82,7 @@ Column {
             width: parent.width
             height: 46
             function make(): void { if (!field.text.trim()) return; root.open = Moods.add(field.text); field.text = ""; }
-            Field { id: field; x: 4; anchors.verticalCenter: parent.verticalCenter; width: parent.width - add.width - 18; height: 34; hint: "Name of a new mode"; onAccepted: parent.make() }
+            Field { id: field; x: 0; anchors.verticalCenter: parent.verticalCenter; width: parent.width - add.width - 18; height: 34; hint: "Name of a new mode"; onAccepted: parent.make() }
             Pick { id: add; anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } text: "Create"; icon: Icons.plus; onTapped: parent.make() }
         }
     }

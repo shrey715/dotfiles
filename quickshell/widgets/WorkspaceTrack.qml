@@ -36,7 +36,7 @@ Rectangle {
         anchors.verticalCenter: parent.verticalCenter
         width: Math.max(26, last?.width ?? root.cell)
         height: 26
-        radius: Theme.r(13)
+        radius: Theme.knob(26)
         color: root.accent
         Glide on x {}
         Glide on width {}
@@ -62,7 +62,7 @@ Rectangle {
                     id: label
                     anchors.centerIn: parent
                     text: Prefs.now.spaceNames[space.modelData.name] || space.modelData.name
-                    color: space.modelData.focused ? Theme.ground : space.modelData.urgent ? root.alert : root.ink
+                    color: space.modelData.focused ? Theme.upon : space.modelData.urgent ? root.alert : root.ink
                     opacity: space.modelData.focused || space.modelData.urgent || hover.hovered ? 1 : 0.6
                     font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }
 

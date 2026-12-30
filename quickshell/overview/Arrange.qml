@@ -87,7 +87,7 @@ PanelWindow {
             signal tapped
             width: words.implicitWidth + 52
             height: 40
-            radius: Theme.r(14)
+            radius: Theme.row(14)
             opacity: root.held === kind ? 0.35 : 1
             color: over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
             Behavior on color { ColorAnimation { duration: Theme.fast } }
@@ -130,7 +130,7 @@ PanelWindow {
                         Back { height: 36; anchors.verticalCenter: parent.verticalCenter }
                         Button { size: 36; icon: tray.folded ? Icons.up : Icons.down; onTapped: tray.folded = !tray.folded }
                         Pick { height: 36; text: "Reset"; onTapped: { const names = ({ bar: ["barSides", "barTitle", "barMusic", "barOrder", "barHide"], desktop: ["deskTiles", "deskSize", "deskGlass"], dashboard: ["boardCards"] })[root.page]; for (const n of names) Prefs.set(n, Prefs.standard[n]); } }
-                        Pick { height: 36; text: "Done"; on: true; onTapped: Ui.close() }
+                        Pick { height: 36; text: "Done"; main: true; onTapped: Ui.close() }
                     }
                 }
                 Rectangle {

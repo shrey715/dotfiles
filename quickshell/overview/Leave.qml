@@ -69,7 +69,7 @@ PanelWindow {
                     required property var modelData
                     required property int index
                     readonly property bool on: index === root.at
-                    readonly property color face: on ? Theme.ground : Theme.ink
+                    readonly property color face: on ? Theme.upon : Theme.ink
                     width: row.wide
                     height: width
                     radius: on ? width / 2 : 34

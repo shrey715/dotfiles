@@ -47,7 +47,7 @@ Loader {
         Tip { id: hint }
         width: size + 10
         height: Theme.bar
-        Rectangle { anchors.centerIn: parent; width: 30; height: 28; radius: Theme.r(11); color: over.hovered || root.open === "control" && Ui.page === lamp.page && (lamp.page !== "network" || Ui.tab === lamp.tab) ? Theme.raised : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
+        Rectangle { anchors.centerIn: parent; width: 30; height: 28; radius: Theme.knob(28); color: over.hovered || root.open === "control" && Ui.page === lamp.page && (lamp.page !== "network" || Ui.tab === lamp.tab) ? Theme.raised : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
         Icon { id: sign; anchors.centerIn: parent; size: lamp.size; color: lamp.faint ? Theme.soft : Theme.ink }
         HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: lamp.opens() }
@@ -126,7 +126,7 @@ Loader {
             Tip { text: parent.window?.title ?? "" }
             width: app.width + 16
             height: Theme.bar
-            Rectangle { y: 4; width: parent.width; height: Theme.bar - 8; radius: Theme.r(11); color: over.containsMouse || root.open === "window" ? Theme.raised : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
+            Rectangle { y: 4; width: parent.width; height: Theme.bar - 8; radius: Theme.knob(28); color: over.containsMouse || root.open === "window" ? Theme.raised : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
             Swap { id: app; x: 8; height: Theme.bar; width: Math.min(implicitWidth, 200); verticalAlignment: Text.AlignVCenter; size: 13; color: over.containsMouse ? Theme.ink : Theme.soft; words: parent.window?.activated ? Apps.entry(parent.window.appId)?.name || parent.window.appId : "" }
             MouseArea { id: over; anchors.fill: parent; hoverEnabled: true; acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton; cursorShape: Qt.PointingHandCursor; onClicked: Ui.toggle("window", root.monitor) }
         }
@@ -154,7 +154,7 @@ Loader {
                 height: Theme.bar
                 hoverEnabled: true
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
-                Rectangle { anchors.centerIn: parent; width: 26; height: 26; radius: Theme.r(10); color: key.containsMouse && key.enabled ? Theme.raised : "transparent"; scale: key.pressed ? 0.9 : 1; Behavior on color { ColorAnimation { duration: Theme.fast } } Glide on scale { time: 0.14 } }
+                Rectangle { anchors.centerIn: parent; width: 26; height: 26; radius: Theme.knob(26); color: key.containsMouse && key.enabled ? Theme.raised : "transparent"; scale: key.pressed ? 0.9 : 1; Behavior on color { ColorAnimation { duration: Theme.fast } } Glide on scale { time: 0.14 } }
                 Icon { id: sign; anchors.centerIn: parent; size: 14; filled: true; color: Theme.ink; opacity: key.enabled ? 1 : 0.35 }
             }
             Row {
@@ -214,7 +214,7 @@ Loader {
             width: Record.on ? going.width + 10 : 28
             Tip { text: Record.on ? "Stop recording" : "Record screen" }
             height: Theme.bar
-            Rectangle { anchors.centerIn: parent; width: parent.width; height: 28; radius: Theme.r(11); color: over.containsMouse ? Theme.raised : "transparent" }
+            Rectangle { anchors.centerIn: parent; width: parent.width; height: 28; radius: Theme.knob(28); color: over.containsMouse ? Theme.raised : "transparent" }
             Icon { visible: !Record.on; anchors.centerIn: parent; path: Icons.film; size: 17 }
             Row {
                 id: going
@@ -315,7 +315,7 @@ Loader {
             width: 30
             height: Theme.bar
             Tip { text: "Power menu" }
-            Rectangle { anchors.centerIn: parent; width: 30; height: 28; radius: Theme.r(11); color: off.hovered ? Theme.raised : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
+            Rectangle { anchors.centerIn: parent; width: 30; height: 28; radius: Theme.knob(28); color: off.hovered ? Theme.raised : "transparent"; Behavior on color { ColorAnimation { duration: Theme.fast } } }
             Icon { anchors.centerIn: parent; path: Icons.power; size: 16 }
             HoverHandler { id: off; cursorShape: Qt.PointingHandCursor }
             TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Ui.leave(0, root.monitor) }

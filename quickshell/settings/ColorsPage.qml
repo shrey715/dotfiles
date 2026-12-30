@@ -10,7 +10,7 @@ import qs.services
 // Three colors, and what the interface is made of.
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     readonly property var found: Walls.colors
     Component.onCompleted: Walls.sample()
 
@@ -19,7 +19,7 @@ Column {
         property string setting
         property var values: []
         width: parent.width - 20
-        x: 10
+        x: 0
         spacing: 10
         Repeater {
             model: swatches.values
@@ -29,13 +29,13 @@ Column {
                 readonly property bool on: Prefs.now[swatches.setting].toLowerCase() === modelData.toLowerCase()
                 width: 44
                 height: 44
-                radius: Theme.r(on ? 22 : 14)
+                radius: Theme.knob(44)
                 color: modelData
                 border { width: 1; color: Theme.raised }
                 scale: press.pressed ? 0.92 : 1
                 Glide on radius {}
                 Glide on scale { time: 0.14 }
-                Rectangle { anchors { fill: parent; margins: -5 } radius: Theme.r(27); color: "transparent"; border { width: 2; color: Theme.ink } visible: one.on }
+                Rectangle { anchors { fill: parent; margins: -5 } radius: Theme.knob(54); color: "transparent"; border { width: 2; color: Theme.ink } visible: one.on }
                 HoverHandler { cursorShape: Qt.PointingHandCursor }
                 TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Prefs.change({ [swatches.setting]: one.modelData.toLowerCase(), palette: "" }) }
             }
@@ -43,7 +43,6 @@ Column {
     }
     component Custom: Line {
         id: own
-        property string setting
         Button { anchors.verticalCenter: parent.verticalCenter; size: 32; icon: Icons.drop; onTapped: Dropper.pick(c => Prefs.change({ [own.setting]: c, palette: "" })) }
         Field {
             code: true
@@ -101,7 +100,7 @@ Column {
         gap: 14
         Item { width: 1; height: 1 }
         Swatches { setting: "tint"; values: ["#f2383c", "#ff7a3d", "#f5c542", "#7ed957", "#3ddbc0", "#4ea1ff", "#9d7bff", "#ff6fb1", "#f4f4f2"] }
-        Label { visible: root.found.length > 0; x: 10; text: "From wallpaper"; size: 12; color: Theme.soft }
+        Label { visible: root.found.length > 0; x: 0; text: "From wallpaper"; size: 12; color: Theme.soft }
         Swatches { visible: root.found.length > 0; setting: "tint"; values: root.found }
         Line { name: "Pick from wallpaper"; Button { anchors.verticalCenter: parent.verticalCenter; size: 32; icon: Icons.picture; onTapped: Dropper.wall(c => Prefs.change({ tint: c, palette: "" })) } }
         Custom { name: "Custom"; setting: "tint"; note: Prefs.now.tintFollows ? "Changes with the wallpaper" : "" }
@@ -119,19 +118,29 @@ Column {
         Item { width: 1; height: 1 }
         Swatches { setting: "ink"; values: ["#f4f4f2", "#ffffff", "#d9d9d6", "#f3e9d8", "#dfe7f2"] }
         Custom { name: "Custom"; setting: "ink" }
-        Line { visible: Tones.contrast(Prefs.now.ink, Prefs.now.ground) < 60; name: "Hard to read on this background"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Increase contrast"; on: true; onTapped: Prefs.set("ink", String(Tones.readable(Prefs.now.ink, Prefs.now.ground, 75))) } }
+        Line { visible: Tones.contrast(Prefs.now.ink, Prefs.now.ground) < 60; name: "Hard to read on this background"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Increase contrast"; main: true; onTapped: Prefs.set("ink", String(Tones.readable(Prefs.now.ink, Prefs.now.ground, 75))) } }
     }
 
     Group {
         title: "Style"
-        Level { name: "Roundness"; setting: "round"; low: 0; high: 1.4; step: 0.05 }
         Level { name: "Outline"; setting: "hair"; low: 0; high: 2; step: 0.25 }
         Level { name: "Surface contrast"; setting: "depth"; low: 0; high: 2; step: 0.1 }
         Custom { visible: Prefs.now.hair > 0; name: "Outline color"; setting: "lineTone" }
         Line { name: "Fill with accent"; Flip { setting: "fillOn" } }
-        Line { name: "Numbers"; Choice { setting: "digits"; values: [{ text: "Dots", value: "dots" }, { text: "Thin", value: "thin" }] } }
-        Line { name: "App icons"; Choice { setting: "iconStyle"; values: [{ text: "Dots", value: "dots" }, { text: "Color", value: "color" }, { text: "One color", value: "mono" }] } }
-        Line { name: "Titles"; Choice { setting: "titles"; values: [{ text: "Dots", value: "dots" }, { text: "Plain", value: "plain" }] } }
+        Label { text: "Numbers"; topPadding: 8 }
+        Samples { values: [["Dots", "dots", dotted], ["Thin", "thin", thin]].map(v => ({ text: v[0], draw: v[2], on: Prefs.now.digits === v[1], run: () => Prefs.set("digits", v[1]) })) }
+        Component { id: dotted; Dots { text: "10:42"; pitch: 3; dot: 2.4; unlit: 0; dotted: true } }
+        Component { id: thin; Text { text: "10:42"; color: Theme.ink; font { family: Theme.font; pixelSize: 32; weight: Font.ExtraLight } } }
+        Label { text: "Titles" }
+        Samples { values: [["Plain", "plain", plainly], ["Dots", "dots", dotTitle]].map(v => ({ text: v[0], draw: v[2], on: Prefs.now.titles === v[1], run: () => Prefs.set("titles", v[1]) })) }
+        Component { id: plainly; Label { text: "Colors"; size: 22; strong: true } }
+        Component { id: dotTitle; Text { text: "COLORS"; color: Theme.ink; renderType: Text.CurveRendering; font { family: Theme.dots; pixelSize: 20 } } }
+        Label { text: "App icons" }
+        Samples { values: [["Color", "color"], ["One color", "mono"], ["Dots", "dots"]].map((v, i) => ({ text: v[0], draw: [colored, single, dottedIcons][i], on: Prefs.now.iconStyle === v[1], run: () => Prefs.set("iconStyle", v[1]) })) }
+        component Trio: Row { id: trio; property string style; spacing: 8; Repeater { model: ["firefox", "spotify-client", "kitty"]; Image { required property string modelData; width: 34; height: 34; sourceSize: Qt.size(68, 68); source: trio.style === "dots" ? Quickshell.iconPath(modelData, true) : "file://" + Apps.own + trio.style + "/" + modelData + ".png" } } }
+        Component { id: colored; Trio { style: "color" } }
+        Component { id: single; Trio { style: "mono" } }
+        Component { id: dottedIcons; Trio { style: "dots" } }
         Line { name: "Wallpaper overlay"; Choice { setting: "marks"; values: [{ text: "None", value: "none" }, { text: "Marks", value: "survey" }, { text: "Grid", value: "grid" }, { text: "Halftone", value: "print" }, ...Own.overlays.map(n => ({ text: n, value: "my/" + n }))] } }
     }
     // Whether other programs go along. What theme/apply overwrites in their files was put aside before the first time.

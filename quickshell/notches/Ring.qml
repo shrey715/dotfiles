@@ -28,5 +28,5 @@ Row {
         Label { text: root.it?.note ?? ""; size: 13; color: Theme.soft }
     }
     Pick { anchors.verticalCenter: parent.verticalCenter; text: "Snooze"; onTapped: Clocks.later() }
-    Pick { anchors.verticalCenter: parent.verticalCenter; text: "Stop"; on: true; onTapped: Clocks.stop() }
+    Pick { anchors.verticalCenter: parent.verticalCenter; text: "Stop"; main: true; onTapped: Clocks.stop() }
 }

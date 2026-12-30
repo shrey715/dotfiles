@@ -14,6 +14,10 @@ Item {
     id: root
     required property Folder folder
     property bool active: true
+    property bool wantIcons: false
+    // Rows that glide away would stay among the icons, so gliding is off first.
+    onWantIconsChanged: { folder.glides = false; icons = wantIcons; }
+    Component.onCompleted: icons = wantIcons
     property bool icons: false
     property real zoom: 1                       // of the icons
     property bool managing: true                // files can be changed here, not only chosen
@@ -124,7 +128,12 @@ Item {
         else return false;
         return true;
     }
-    function look(row: var): void { if (row.path.startsWith("/")) Quickshell.execDetached([Prefs.home + "/.local/bin/desk-preview", row.path]); }
+    function look(row: var): void {
+        if (!row.path.startsWith("/")) return;
+        // It grows out of the file: where that is in this window, and where the window is.
+        const i = places.get(row.path) ?? -1, l = lines.findIndex(x => x.n && i >= x.from && i < x.from + x.n), item = view.itemAtIndex(l), p = item?.mapToItem(null, icons ? 6 + (i - lines[l].from + 0.5) * wide : 40, item.height / 2) ?? Qt.point(width / 2, height / 2);
+        Quickshell.execDetached(["env", "PREVIEW_IN=" + Math.round(p.x) + "," + Math.round(p.y), Prefs.home + "/.local/bin/desk-preview", row.path]);
+    }
     // Out of an archive the files are unpacked first, to a place that is gone after logging out.
     readonly property string spare: Quickshell.env("XDG_RUNTIME_DIR") + "/desk-files"
     function ready(then: var): void {
@@ -179,7 +188,7 @@ Item {
         x: -2000
         width: Math.min(220, badgeText.implicitWidth + 50)
         height: 40
-        radius: Theme.r(14)
+        radius: Theme.row(14)
         color: Theme.raised
         Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; size: 17; path: root.count > 1 ? Icons.box : root.row ? Files.icon(root.row, Files.end(root.row)) : Icons.page }
         Label { id: badgeText; x: 38; width: parent.width - 48; anchors.verticalCenter: parent.verticalCenter; text: root.count > 1 ? root.count + " items" : root.chosen[0]?.name ?? ""; size: 13; strong: true }
@@ -255,7 +264,7 @@ Item {
     component Rename: Rectangle {
         id: box
         property var f
-        radius: Theme.r(8)
+        radius: Theme.row(10)
         color: Theme.ground
         border { width: 1.5; color: Theme.second }
         TextInput {
@@ -284,13 +293,13 @@ Item {
         readonly property string dir: f ? f.path.slice(0, -f.name.length - 1) : ""
         readonly property bool far: !!f && f.deep === 0 && !f.from && !root.folder.arc && (dir || "/") !== root.folder.listed        // found further down
         readonly property real nameEnd: called.x + called.width + 8
-        radius: Theme.r(12)
-        color: root.target === f?.path ? Theme.raised : on ? root.active ? Theme.raised : Theme.card : root.over === number ? Theme.card : "transparent"
+        radius: Theme.row(12)
+        color: root.target === f?.path ? Theme.raised : on ? root.active ? Theme.picked : Theme.raised : root.over === number ? Theme.card : "transparent"
         border { width: root.target === f?.path ? 1.5 : root.at === number && root.keyed && root.active ? 1 : 0; color: root.target === f?.path ? Theme.second : Theme.soft }
         opacity: f && (f.name.startsWith(".") || Jobs.cutting.has(f.path)) ? 0.55 : 1
         readonly property int inset: 8 + (f?.deep ?? 0) * 22
         Icon { visible: !!entry.f?.dir && root.managing && root.folder.real; x: entry.inset; anchors.verticalCenter: parent.verticalCenter; size: 12; path: entry.f?.path in root.folder.open ? Icons.down : Icons.more; color: Theme.soft }
-        Picture { x: entry.inset + (root.managing ? 18 : 0); anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32; f: entry.f }
+        Picture { x: entry.inset + (root.managing ? 18 : 0); anchors.verticalCenter: parent.verticalCenter; width: 32; height: 32; f: entry.f; behind: entry.color.a > 0 ? entry.color : Theme.ground }
         Label { id: called; visible: !name.active; x: entry.inset + (root.managing ? 60 : 42); width: Math.min(implicitWidth, parent.width - x - root.nameless - (entry.far ? 120 : 0)); anchors.verticalCenter: parent.verticalCenter; value: false; text: (entry.f?.name ?? "") + (entry.f?.link ? "  →" : ""); elide: Text.ElideMiddle; strong: entry.on; color: entry.f?.broken ? Theme.alert : Theme.ink }
         Loader { id: name; active: !!entry.f && root.renaming === entry.f.path; x: called.x - 8; anchors.verticalCenter: parent.verticalCenter; width: parent.width - x - root.nameless; height: 32; sourceComponent: Rename { f: entry.f } }
         Label { visible: entry.far || !!entry.f?.from; anchors { left: called.right; leftMargin: 12; right: weight.left; rightMargin: 10; verticalCenter: parent.verticalCenter } text: { const d = entry.f?.from ? entry.f.from.replace(/\/[^\/]*$/, "") : entry.dir; return root.folder.real && d.startsWith(root.folder.place + "/") ? d.slice(root.folder.place.length + 1) : d.replace(Prefs.home, "~"); } elide: Text.ElideLeft; size: 12; color: Theme.soft }
@@ -305,8 +314,8 @@ Item {
         width: root.wide
         height: root.tall
         opacity: f && (f.name.startsWith(".") || Jobs.cutting.has(f.path)) ? 0.55 : 1
-        Rectangle { anchors { fill: parent; margins: 2 } radius: Theme.r(16); color: root.target === cell.f?.path || cell.on ? Theme.raised : root.over === cell.number ? Theme.card : "transparent"; border { width: root.target === cell.f?.path ? 1.5 : root.at === cell.number && root.keyed && root.active ? 1 : 0; color: root.target === cell.f?.path ? Theme.second : Theme.soft } }
-        Picture { anchors.horizontalCenter: parent.horizontalCenter; y: 10; width: root.cell - 12; height: root.tall - 48; f: cell.f; large: true }
+        Rectangle { anchors { fill: parent; margins: 2 } radius: Theme.row(16); color: root.target === cell.f?.path || cell.on ? Theme.picked : root.over === cell.number ? Theme.card : "transparent"; border { width: root.target === cell.f?.path ? 1.5 : root.at === cell.number && root.keyed && root.active ? 1 : 0; color: root.target === cell.f?.path ? Theme.second : Theme.soft } }
+        Picture { anchors.horizontalCenter: parent.horizontalCenter; y: 10; width: root.cell - 12; height: root.tall - 48; f: cell.f; large: true; behind: cell.on ? Theme.picked : root.over === cell.number ? Theme.card : Theme.ground }
         Label { visible: !name.active; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 8 } width: Math.min(implicitWidth, parent.width - 14); horizontalAlignment: Text.AlignHCenter; value: false; text: cell.f?.name ?? ""; elide: Text.ElideMiddle; size: 12; strong: cell.on; color: cell.f?.broken ? Theme.alert : Theme.ink }
         Loader { id: name; active: !!cell.f && root.renaming === cell.f.path; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 2 } width: parent.width - 4; height: 28; sourceComponent: Rename { f: cell.f } }
     }
@@ -428,7 +437,7 @@ Item {
     }
     // Held over a folder for a while, it opens.
     Timer { id: spring; interval: 900; onTriggered: { const to = root.target; root.target = ""; if (to) root.folder.go(to); } }
-    Rectangle { anchors.fill: view; radius: Theme.r(16); color: "transparent"; border { width: 1.5; color: Theme.second } visible: fall.containsDrag && !root.target && root.folder.real }
+    Rectangle { anchors.fill: view; radius: Theme.row(16); color: "transparent"; border { width: 1.5; color: Theme.second } visible: fall.containsDrag && !root.target && root.folder.real }
 
     // ---- what was copied can be left here
 
@@ -441,12 +450,12 @@ Item {
         height: on ? 44 : 0
         visible: height > 0
         clip: true
-        radius: Theme.r(14)
+        radius: Theme.knob(44)
         color: Theme.raised
         Glide on height {}
         Icon { x: 14; y: 14; size: 16; path: Icons.clip }
         Label { x: 40; y: 0; height: 44; verticalAlignment: Text.AlignVCenter; width: parent.width - 220; text: { const n = Jobs.held?.files.length ?? 0; return (n === 1 ? Jobs.nameOf(Jobs.held.files[0]) : n + " items") + (Jobs.held?.cut ? " cut" : " copied"); } }
-        Row { anchors { right: parent.right; rightMargin: 8 } height: 44; spacing: 6; Pick { anchors.verticalCenter: parent.verticalCenter; text: Jobs.held?.cut ? "Move here" : "Paste here"; on: true; onTapped: Jobs.paste(root.folder.place) } Button { anchors.verticalCenter: parent.verticalCenter; size: 28; icon: Icons.close; onTapped: bar.hidden = true } }
+        Row { anchors { right: parent.right; rightMargin: 8 } height: 44; spacing: 6; Pick { anchors.verticalCenter: parent.verticalCenter; text: Jobs.held?.cut ? "Move here" : "Paste here"; main: true; onTapped: Jobs.paste(root.folder.place) } Button { anchors.verticalCenter: parent.verticalCenter; size: 28; icon: Icons.close; onTapped: bar.hidden = true } }
     }
 
     Item {

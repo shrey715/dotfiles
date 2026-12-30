@@ -7,7 +7,7 @@ import qs.services
 
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     property string picked: "topLeft"
     readonly property var acts: [{ text: "None", value: "" }, { text: "All workspaces", value: "overview" }, { text: "Current workspace", value: "windows" }, { text: "Launcher", value: "launcher" }, { text: "Empty workspace", value: "desktop" }, { text: "Notifications", value: "hub" }, { text: "Control panel", value: "control" }, { text: "Clipboard", value: "clips" }, { text: "Lock", value: "lock" }]
     Group {

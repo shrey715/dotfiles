@@ -7,7 +7,7 @@ import qs.parts
 import qs.services
 
 Column {
-    spacing: 22
+    spacing: 34
     Group {
         title: "Do not disturb"
         Line { name: Notifs.said || "On"; Switch { anchors.verticalCenter: parent.verticalCenter; on: Notifs.quiet; onToggled: Notifs.hush(!on, 0) } }

@@ -11,7 +11,7 @@ import qs.services
 // Everything that makes up the look, under one name: colors, corners, widgets and the wallpaper. A click puts one on.
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     Component.onCompleted: Walls.refresh()
     readonly property var used: Flavors.find(Flavors.active)
     property string naming: ""        // new or rename, while a name is typed
@@ -74,7 +74,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: !root.naming
                 spacing: 6
-                Pick { visible: root.used !== null && Flavors.edited; text: "Save changes"; on: true; onTapped: Flavors.save() }
+                Pick { visible: root.used !== null && Flavors.edited; text: "Save changes"; main: true; onTapped: Flavors.save() }
                 Pick { visible: root.used !== null && Flavors.edited; text: "Undo changes"; icon: Icons.undo; onTapped: Flavors.undo() }
                 Pick { text: "Save as new"; icon: Icons.plus; onTapped: root.name("new") }
                 Pick { visible: root.used !== null; text: "Rename"; icon: Icons.pen; onTapped: root.name("rename") }
@@ -85,7 +85,7 @@ Column {
                 visible: root.naming !== ""
                 spacing: 6
                 Field { id: field; width: 260; height: 34; hint: root.naming === "rename" ? "New name" : "Name of the new preset"; input.Keys.onEscapePressed: root.named(""); onAccepted: root.named(text) }
-                Pick { anchors.verticalCenter: parent.verticalCenter; text: root.naming === "rename" ? "Rename" : "Save"; on: true; onTapped: root.named(field.text) }
+                Pick { anchors.verticalCenter: parent.verticalCenter; text: root.naming === "rename" ? "Rename" : "Save"; main: true; onTapped: root.named(field.text) }
                 Pick { anchors.verticalCenter: parent.verticalCenter; text: "Cancel"; onTapped: root.named("") }
             }
         }

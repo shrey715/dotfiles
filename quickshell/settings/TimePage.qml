@@ -9,7 +9,7 @@ import qs.services
 // How long each app had the focus: seven days, and the apps of one of them.
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     property int back: 0             // how many days before today is shown
     readonly property var week: { Usage.days; const all = []; for (let i = 6; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); all.push({ key: Qt.formatDate(d, "yyyy-MM-dd"), name: i ? Qt.formatDate(d, "ddd") : "Today", back: i }); } return all; }
     readonly property string day: week[6 - back].key

@@ -4,7 +4,7 @@ import qs.parts
 import qs.services
 
 Column {
-    spacing: 22
+    spacing: 34
     readonly property string spared: Game.on ? "Off in game mode" : Saver.on ? "Off in power saver" : ""
     readonly property var three: [[0, 0, 0.5, 1], [0.5, 0, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]]
     function layout(text: string, value: string, windows: var): var { return { text, windows, on: Prefs.now.layout === value, run: () => Prefs.set("layout", value) }; }
@@ -16,9 +16,9 @@ Column {
     }
     Group {
         title: "Appearance"
-        Label { x: 10; text: "Gaps"; topPadding: 6 }
+        Label { x: 0; text: "Gaps"; topPadding: 6 }
         Drawn { values: [gaps("None", 0, 0), gaps("Tight", 4, 10), gaps("Comfortable", 8, 20), gaps("Wide", 14, 36)] }
-        Label { x: 10; text: "Corners" }
+        Label { x: 0; text: "Corners" }
         Drawn { values: [corners("Square", 0), corners("Small", 6), corners("Round", 10), corners("Large", 18)] }
         Level { name: "Inner gaps"; setting: "gapIn"; high: 30 }
         Level { name: "Outer gaps"; setting: "gapOut"; high: 60 }

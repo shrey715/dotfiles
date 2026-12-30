@@ -55,7 +55,7 @@ PanelWindow {
             y: grid.y + (it?.y ?? 0)
             width: it?.width ?? 0
             height: it?.height ?? 0
-            radius: Theme.r(22)
+            radius: Theme.row(22)
             color: Theme.raised
             border { width: 2; color: Theme.ink }
         }
@@ -75,7 +75,7 @@ PanelWindow {
                     readonly property bool chosen: index === Recent.at
                     width: 256
                     height: 196
-                    Rectangle { anchors { fill: frame; margins: -1 } radius: Theme.r(13); color: "transparent"; border { width: 1; color: "#3a3a38" } }
+                    Rectangle { anchors { fill: frame; margins: -1 } radius: Theme.pic(12) + 1; color: "transparent"; border { width: 1; color: "#3a3a38" } }
                     ClippingRectangle {
                         id: frame
                         readonly property real shape: view.sourceSize.width > 0 ? view.sourceSize.width / view.sourceSize.height : 16 / 9
@@ -83,7 +83,7 @@ PanelWindow {
                         y: 12 + (138 - height) / 2
                         width: Math.min(232, 138 * shape)
                         height: width / shape
-                        radius: Theme.r(12)
+                        radius: Theme.pic(12)
                         color: view.hasContent ? "transparent" : Theme.card
                         ScreencopyView { id: view; anchors.fill: parent; captureSource: root.visible ? slot.modelData?.wayland ?? null : null; paintCursor: false }
                         IconImage { anchors.centerIn: parent; visible: !view.hasContent; implicitSize: 48; source: Apps.icon(slot.modelData?.lastIpcObject?.class ?? "") }

@@ -4,7 +4,7 @@ import qs.parts
 import qs.services
 
 Column {
-    spacing: 22
+    spacing: 34
     Group {
         Line { name: "Pieces"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Arrange"; icon: Icons.sliders; onTapped: { Prefs.shown = false; Ui.arrange("bar", ""); } } }
         Level { name: "Height"; setting: "barHeight"; low: 28; high: 48; step: 2 }

@@ -65,7 +65,7 @@ Column {
                 Row {
                     visible: !card.it.paired || card.it.asks
                     spacing: 6
-                    Pick { visible: !card.it.asked; text: card.it.asks ? "Accept" : "Pair"; on: true; onTapped: card.it.asks ? Phones.accept(card.it) : Phones.pair(card.it) }
+                    Pick { visible: !card.it.asked; text: card.it.asks ? "Accept" : "Pair"; main: true; onTapped: card.it.asks ? Phones.accept(card.it) : Phones.pair(card.it) }
                     Pick { visible: card.it.asks || card.it.asked; text: card.it.asks ? "Decline" : "Cancel"; onTapped: Phones.refuse(card.it) }
                 }
             }

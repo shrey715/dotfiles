@@ -59,11 +59,11 @@ Rectangle {
                 id: device
                 required property var modelData
                 readonly property bool on: modelData.connected
-                readonly property color face: on ? root.ground : root.ink
+                readonly property color face: on ? Theme.over(root.accent) : root.ink
 
                 width: 110
                 height: 124
-                radius: Theme.r(18)
+                radius: Theme.row(18)
                 color: on ? root.accent : Qt.alpha(root.ink, hover.hovered ? 0.14 : 0.08)
                 scale: press.pressed ? 0.96 : 1
 
@@ -91,7 +91,7 @@ Rectangle {
                     visible: device.on && device.modelData.batteryAvailable
                     text: Math.round(device.modelData.battery * 100) + "%"
                     color: device.face
-                    font { family: Theme.mono; pixelSize: 14; weight: Font.DemiBold }
+                    font { family: Theme.font; pixelSize: 14; weight: Font.DemiBold; features: ({ tnum: 1 }) }
                 }
                 Column {
                     x: 14

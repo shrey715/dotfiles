@@ -5,7 +5,7 @@ import qs.parts
 import qs.services
 
 Column {
-    spacing: 22
+    spacing: 34
     Panel { width: parent.width; SoundPanel {} }
     Group {
         title: "Volume"

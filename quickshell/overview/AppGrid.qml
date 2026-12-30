@@ -82,7 +82,7 @@ Item {
         readonly property bool aimed: root.held !== null && root.over === entry
         width: root.cell
         height: root.tall
-        Rectangle { anchors { fill: parent; margins: 3 } radius: Theme.r(20); color: app.on || app.aimed ? Theme.raised : "transparent"; border { width: app.aimed ? 1.5 : 0; color: Theme.second } Behavior on color { ColorAnimation { duration: Theme.fast } } }
+        Rectangle { anchors { fill: parent; margins: 3 } radius: Theme.row(20); color: app.on || app.aimed ? Theme.raised : "transparent"; border { width: app.aimed ? 1.5 : 0; color: Theme.second } Behavior on color { ColorAnimation { duration: Theme.fast } } }
         opacity: root.held === entry && entry ? 0.3 : 1
         // A folder shows the first four in it.
         Rectangle {

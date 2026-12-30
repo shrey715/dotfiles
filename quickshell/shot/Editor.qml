@@ -257,14 +257,14 @@ PanelWindow {
                     required property var modelData
                     readonly property bool on: root.tool === modelData[0]
                     anchors.verticalCenter: parent?.verticalCenter
-                    width: 40; height: 40; radius: Theme.r(on ? 20 : 13)
+                    width: 40; height: 40; radius: Theme.knob(40)
                     color: on ? Theme.accent : over.hovered ? Theme.raised : "transparent"
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
                     Glide on radius {}
-                    Icon { anchors.centerIn: parent; path: one.modelData[1]; size: 19; color: one.on ? Theme.ground : Theme.ink }
+                    Icon { anchors.centerIn: parent; path: one.modelData[1]; size: 19; color: one.on ? Theme.upon : Theme.ink }
                     HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: { root.write(); root.tool = one.modelData[0]; } }
-                    Rectangle { visible: over.hovered; anchors { bottom: parent.top; bottomMargin: 18; horizontalCenter: parent.horizontalCenter } width: name.implicitWidth + 22; height: 28; radius: Theme.r(10); color: Theme.card; border { width: Theme.hair; color: Theme.line } Label { id: name; anchors.centerIn: parent; text: one.modelData[2]; size: 13 } }
+                    Rectangle { visible: over.hovered; anchors { bottom: parent.top; bottomMargin: 18; horizontalCenter: parent.horizontalCenter } width: name.implicitWidth + 22; height: 28; radius: Theme.row(10); color: Theme.card; border { width: Theme.hair; color: Theme.line } Label { id: name; anchors.centerIn: parent; text: one.modelData[2]; size: 13 } }
                 }
             }
             Line {}
@@ -321,7 +321,7 @@ PanelWindow {
             Button { anchors.verticalCenter: parent.verticalCenter; size: 40; icon: Icons.undo; enabledHere: root.past.length > 0; onTapped: root.undo() }
             Item { width: 2; height: 1 }
             Pick { anchors.verticalCenter: parent.verticalCenter; height: 40; text: "Copy"; onTapped: root.finish("copy") }
-            Pick { anchors.verticalCenter: parent.verticalCenter; height: 40; text: "Save"; on: true; onTapped: root.finish("save") }
+            Pick { anchors.verticalCenter: parent.verticalCenter; height: 40; text: "Save"; main: true; onTapped: root.finish("save") }
             Button { anchors.verticalCenter: parent.verticalCenter; size: 40; icon: Icons.close; onTapped: Shot.done("") }
         }
     }

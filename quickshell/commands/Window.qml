@@ -80,9 +80,9 @@ FloatingWindow {
                 readonly property bool picked: modelData.name === root.old
                 width: view.width
                 height: 54
-                radius: Theme.r(15)
-                color: picked ? Theme.ink : hover.hovered ? Theme.raised : "transparent"
-                readonly property color face: picked ? Theme.ground : Theme.ink
+                radius: Theme.row(15)
+                color: picked ? Theme.picked : hover.hovered ? Theme.raised : "transparent"
+                readonly property color face: Theme.ink
                 Behavior on color { ColorAnimation { duration: Theme.fast } }
 
                 Column {
@@ -142,7 +142,7 @@ FloatingWindow {
                     Rectangle {
                         width: 230
                         height: 40
-                        radius: Theme.r(13)
+                        radius: Theme.row(13)
                         color: Theme.raised
                         border { width: 1.5; color: catcher.activeFocus ? Theme.second : "transparent" }
                         Label { x: 14; anchors.verticalCenter: parent.verticalCenter; value: root.keys !== "" && !catcher.activeFocus; text: catcher.activeFocus ? "Press shortcut" : root.keys || "None"; color: root.keys && !catcher.activeFocus ? Theme.ink : Theme.soft }
@@ -178,11 +178,11 @@ FloatingWindow {
                         readonly property bool on: root.quiet === modelData.quiet
                         width: label.implicitWidth + 32
                         height: 38
-                        radius: Theme.r(on ? 19 : 13)
-                        color: on ? Theme.accent : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
+                        radius: Theme.knob(38)
+                        color: on ? Theme.chosen : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
                         Behavior on color { ColorAnimation { duration: Theme.fast } }
                         Glide on radius {}
-                        Label { id: label; anchors.centerIn: parent; text: way.modelData.text; size: 13; strong: true; color: way.on ? Theme.ground : Theme.ink }
+                        Label { id: label; anchors.centerIn: parent; text: way.modelData.text; size: 13; strong: true; color: Theme.ink }
                         HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: root.quiet = way.modelData.quiet }
                     }
@@ -200,11 +200,11 @@ FloatingWindow {
             signal tapped
             width: said.implicitWidth + 36
             height: 40
-            radius: Theme.r(20)
-            color: bad ? Theme.alert : main ? Theme.ink : on.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
+            radius: Theme.knob(40)
+            color: bad ? Theme.alert : main ? Theme.accent : on.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
             Behavior on color { ColorAnimation { duration: Theme.fast } }
             Glide on width {}
-            Label { id: said; anchors.centerIn: parent; text: does.text; strong: true; color: does.bad || does.main ? Theme.ground : Theme.ink }
+            Label { id: said; anchors.centerIn: parent; text: does.text; strong: true; color: does.bad || does.main ? Theme.upon : Theme.ink }
             HoverHandler { id: on; cursorShape: Qt.PointingHandCursor }
             TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: does.tapped() }
         }

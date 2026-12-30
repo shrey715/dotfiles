@@ -5,7 +5,7 @@ import qs.services
 
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     readonly property var speeds: [{ text: "0.5×", value: 0.5 }, { text: "1×", value: 1 }, { text: "1.5×", value: 1.5 }, { text: "2×", value: 2 }, { text: "3×", value: 3 }]
     Group {
         title: "General"

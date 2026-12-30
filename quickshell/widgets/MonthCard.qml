@@ -55,7 +55,7 @@ Rectangle {
         y: 26
         text: root.first.getFullYear()
         color: Qt.alpha(root.ink, 0.72)
-        font { family: Theme.mono; pixelSize: 15 }
+        font { family: Theme.font; pixelSize: 15; features: ({ tnum: 1 }) }
     }
 
     Row {
@@ -112,7 +112,7 @@ Rectangle {
                     anchors.centerIn: parent
                     width: 32
                     height: 32
-                    radius: Theme.r(11)
+                    radius: Theme.knob(28)
                     visible: cell.inside && (cell.today || hover.hovered || cell.picked)
                     border { width: cell.picked && !cell.today ? 1.5 : 0; color: root.ink }
                     color: cell.today ? Theme.second : Qt.alpha(root.ink, hover.hovered ? 0.12 : 0)
@@ -122,7 +122,7 @@ Rectangle {
                     visible: cell.inside
                     text: cell.day
                     color: cell.today ? root.ink : Qt.alpha(root.ink, cell.weekend ? 0.7 : 1)
-                    font { family: Theme.mono; pixelSize: 14; weight: cell.today ? Font.DemiBold : Font.Normal }
+                    font { family: Theme.font; pixelSize: 14; weight: cell.today ? Font.DemiBold : Font.Normal; features: ({ tnum: 1 }) }
                 }
                 Rectangle { visible: cell.busy; anchors.horizontalCenter: parent.horizontalCenter; y: 28; width: 4; height: 4; radius: 2; color: cell.today ? root.ink : Theme.second }
                 HoverHandler { id: hover; enabled: cell.inside; cursorShape: Qt.PointingHandCursor }

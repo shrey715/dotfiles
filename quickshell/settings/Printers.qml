@@ -9,7 +9,7 @@ import qs.services
 
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     property var list: null
     Process { id: ask; running: true; command: [Prefs.ask, "printers"]; stdout: StdioCollector { onStreamFinished: { try { root.list = JSON.parse(text); } catch (e) {} } } }
     Process { id: put; onExited: ask.running = true }
@@ -30,6 +30,6 @@ Column {
             ]
         }
     }
-    Label { visible: root.list !== null && !root.list.length; x: 6; text: "No printers"; color: Theme.soft }
+    Label { visible: root.list !== null && !root.list.length; x: 0; text: "No printers"; color: Theme.soft }
     Entry { width: root.width; icon: Icons.plus; name: "Manage printers"; onTapped: Launch.app(["xdg-open", "http://localhost:631/admin"], "", "") }
 }

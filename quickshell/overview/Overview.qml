@@ -239,7 +239,7 @@ PanelWindow {
                         visible: cell.modelData.toplevels.values.length > 0
                         width: number.width + 22
                         height: 34
-                        radius: Theme.r(17)
+                        radius: Theme.knob(34)
                         color: cell.modelData.focused ? Theme.ink : Theme.ground
                         z: 20
                         Dots { id: number; anchors.centerIn: parent; text: cell.modelData.name; pitch: 3; dot: 2; unlit: 0; color: cell.modelData.focused ? Theme.ground : Theme.ink }

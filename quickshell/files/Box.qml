@@ -13,7 +13,7 @@ Rectangle {
     signal chosen                               // Enter, on what is chosen in the list
     signal tabbed
     height: 48
-    radius: Theme.r(16)
+    radius: Theme.knob(height)
     color: Theme.card
     border { width: 1.5; color: input.activeFocus ? Theme.ink : Theme.raised; Behavior on color { ColorAnimation { duration: Theme.fast } } }
     // Another side or tab brings its own words.

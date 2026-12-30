@@ -96,7 +96,7 @@ PanelWindow {
         y: Theme.bar + 8
         width: Math.ceil(Math.min(spelled.implicitWidth, 420)) + 22
         height: 28
-        radius: Theme.r(10)
+        radius: Theme.pic(10)
         color: Theme.ground
         border { width: 1; color: Theme.raised }
         opacity: of ? 1 : 0
@@ -217,7 +217,7 @@ PanelWindow {
                 // A color that was picked
                 Rectangle { id: swatch; visible: !!Ui.words?.tone; anchors.verticalCenter: parent.verticalCenter; width: 20; height: 20; radius: 10; color: Ui.words?.tone ?? "transparent"; border { width: 1; color: Theme.soft } }
                 Label { height: 48; verticalAlignment: Text.AlignVCenter; text: Ui.words?.text ?? ""; strong: true }
-                Pick { visible: !!Ui.words?.choice; anchors.verticalCenter: parent.verticalCenter; text: Ui.words?.choice ?? ""; on: true; onTapped: { const run = Ui.words.run; Ui.toast = null; run(); } }
+                Pick { visible: !!Ui.words?.choice; anchors.verticalCenter: parent.verticalCenter; text: Ui.words?.choice ?? ""; main: true; onTapped: { const run = Ui.words.run; Ui.toast = null; run(); } }
             }
         }
         View {
@@ -230,7 +230,7 @@ PanelWindow {
                 Icon { x: 22; y: 17; path: parent.it?.icon ?? ""; size: 20; color: parent.it?.alert ? Theme.alert : Theme.ink }
                 Label { x: 54; y: 15; text: parent.it?.text ?? ""; strong: true }
                 DotBar { x: 54; y: 46; columns: parent.it?.choice ? 24 : 42; pitch: 7; dot: 5; value: parent.it?.value ?? 0; color: parent.it?.alert ? Theme.alert : Theme.ink; last: Theme.second }
-                Pick { visible: !!parent.it?.choice; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } text: parent.it?.choice ?? ""; on: true; onTapped: { const run = parent.it.run; Ui.toast = null; run(); } }
+                Pick { visible: !!parent.it?.choice; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } text: parent.it?.choice ?? ""; main: true; onTapped: { const run = parent.it.run; Ui.toast = null; run(); } }
             }
         }
         View { id: ring; shown: middle.now === "ring"; sourceComponent: Ring {} }

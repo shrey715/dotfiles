@@ -5,7 +5,7 @@ import qs.services
 
 // The tiles on the desktop, and what the quote is about. The colors of each are in its menu, with a right click.
 Column {
-    spacing: 22
+    spacing: 34
     Group {
         Line { name: "Tiles"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Arrange"; icon: Icons.sliders; onTapped: { Prefs.shown = false; Ui.arrange("desktop", ""); } } }
         Level { name: "Size"; setting: "deskSize"; low: 0.6; high: 1.3; step: 0.05 }

@@ -14,7 +14,7 @@ Row {
     signal chosen(path: string)
     signal another(path: string)
     signal dropped(urls: var, path: string)
-    height: 34
+    height: 36
     spacing: 2
     clip: true
     readonly property var parts: {
@@ -35,12 +35,12 @@ Row {
             Icon { visible: part.index > 0; anchors.verticalCenter: parent.verticalCenter; path: Icons.more; size: 12; color: Theme.soft }
             Rectangle {
                 anchors.verticalCenter: parent.verticalCenter
-                width: Math.min(180, bit.implicitWidth) + 18
-                height: 28
-                radius: Theme.r(10)
+                width: Math.min(260, bit.implicitWidth) + 16
+                height: 30
+                radius: Theme.row(10)
                 color: crumb.hovered || into.containsDrag ? Theme.raised : "transparent"
                 border { width: into.containsDrag ? 1.5 : 0; color: Theme.second }
-                Label { id: bit; x: 9; width: Math.min(180, implicitWidth); anchors.verticalCenter: parent.verticalCenter; value: false; text: part.modelData[0]; size: 13; strong: part.index === root.parts.length - 1; color: part.index === root.parts.length - 1 ? Theme.ink : Theme.soft }
+                Label { id: bit; x: 8; width: Math.min(260, implicitWidth); anchors.verticalCenter: parent.verticalCenter; value: false; text: part.modelData[0]; size: part.index === root.parts.length - 1 ? 19 : 13; strong: part.index === root.parts.length - 1; color: part.index === root.parts.length - 1 ? Theme.ink : Theme.soft }
                 HoverHandler { id: crumb; cursorShape: Qt.PointingHandCursor }
                 TapHandler { onTapped: root.chosen(part.modelData[1]) }
                 TapHandler { enabled: root.full; acceptedButtons: Qt.MiddleButton; onTapped: root.another(part.modelData[1]) }

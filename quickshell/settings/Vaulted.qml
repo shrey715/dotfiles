@@ -8,7 +8,7 @@ import qs.services
 
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     property string asking: ""       // the one whose password is typed
     Component.onCompleted: Vaults.refresh()
     Timer { running: true; interval: 5000; repeat: true; onTriggered: Vaults.refresh() }
@@ -41,7 +41,7 @@ Column {
         Field { id: name; width: parent.width; hint: "Name"; onAccepted: first.focusIt() }
         Secret { id: first; width: parent.width; hint: "Password"; onAccepted: text => { root.wanted = text; again.focusIt(); } }
         Secret { id: again; width: parent.width; visible: root.wanted !== ""; hint: "Confirm password"; onVisibleChanged: if (visible) focusIt(); onAccepted: text => root.make(text) }
-        Label { x: 10; width: parent.width - 20; wrapMode: Text.Wrap; size: 13; color: root.wrong ? Theme.alert : Theme.soft; text: root.wrong || "A lost password can't be recovered." }
+        Label { x: 0; width: parent.width; wrapMode: Text.Wrap; size: 13; color: root.wrong ? Theme.alert : Theme.soft; text: root.wrong || "A lost password can't be recovered." }
     }
     property string wanted: ""
     property string wrong: ""

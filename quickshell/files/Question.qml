@@ -32,8 +32,8 @@ SheetBody {
     Row {
         visible: !root.last.dir
         width: parent.width
-        spacing: 10
-        component Side: Rectangle {
+        spacing: 16
+        component Side: Item {
             id: side
             property string head
             property string path
@@ -41,14 +41,12 @@ SheetBody {
             property real time
             property bool newer
             property bool larger
-            width: (parent.width - 10) / 2
-            height: 168
-            radius: Theme.r(16)
-            color: Theme.card
-            Picture { x: 12; y: 12; width: parent.width - 24; height: 78; large: true; f: ({ path: side.path, name: side.path.split("/").pop(), dir: false, size: side.size }) }
+            width: (parent.width - 16) / 2
+            height: 172
+            Picture { width: parent.width; height: 100; large: true; behind: Theme.card; f: ({ path: side.path, name: side.path.split("/").pop(), dir: false, size: side.size }) }
             Column {
-                x: 14; y: 100
-                width: parent.width - 28
+                y: 112
+                width: parent.width
                 spacing: 3
                 Label { width: parent.width; text: side.head; strong: true; size: 13 }
                 Label { width: parent.width; text: Files.size(side.size) + (side.larger ? ", larger" : ""); value: false; size: 12; color: side.larger ? Theme.ink : Theme.soft }

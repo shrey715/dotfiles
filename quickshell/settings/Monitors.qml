@@ -8,7 +8,7 @@ import qs.services
 
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     readonly property var it: Screens.one
     readonly property var sizes: [...new Set((it?.modes ?? []).map(m => m.split("@")[0]))]
     readonly property var rates: (it?.modes ?? []).filter(m => m.split("@")[0] === it.mode.split("@")[0]).map(m => m.split("@")[1])
@@ -45,16 +45,16 @@ Column {
                     width: s ? Screens.wide(s) * table.k - 4 : 0
                     height: s ? Screens.tall(s) * table.k - 4 : 0
                     z: drag.active ? 2 : 1
-                    radius: Theme.r(14)
-                    color: on ? Theme.accent : Theme.raised
+                    radius: Theme.row(14)
+                    color: on ? Theme.chosen : Theme.raised
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
                     Glide on x { enabled: !drag.active }
                     Glide on y { enabled: !drag.active }
                     Column {
                         anchors.centerIn: parent
                         width: parent.width - 16
-                        Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: screen.s?.title ?? ""; strong: true; size: 13; color: screen.on ? Theme.ground : Theme.ink }
-                        Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: screen.s ? screen.s.width + " × " + screen.s.height : ""; size: 11; color: Qt.alpha(screen.on ? Theme.ground : Theme.ink, 0.65) }
+                        Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: screen.s?.title ?? ""; strong: true; size: 13; color: Theme.ink }
+                        Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: screen.s ? screen.s.width + " × " + screen.s.height : ""; size: 11; color: Qt.alpha(Theme.ink, 0.65) }
                     }
                     HoverHandler { cursorShape: table.live.length > 1 ? Qt.OpenHandCursor : Qt.PointingHandCursor }
                     TapHandler { onTapped: Screens.picked = screen.modelData }
@@ -77,9 +77,9 @@ Column {
                 z: 3
                 visible: Screens.changed || Screens.left > 0
                 spacing: 8
-                Pick { visible: !Screens.left; text: "Apply"; on: true; onTapped: Screens.attempt() }
+                Pick { visible: !Screens.left; text: "Apply"; main: true; onTapped: Screens.attempt() }
                 Pick { visible: !Screens.left; text: "Cancel"; onTapped: Screens.reset() }
-                Pick { visible: Screens.left > 0; text: "Keep"; on: true; onTapped: Screens.keep() }
+                Pick { visible: Screens.left > 0; text: "Keep"; main: true; onTapped: Screens.keep() }
                 Pick { visible: Screens.left > 0; text: "Revert  " + Screens.left; onTapped: Screens.revert() }
             }
         }
@@ -103,8 +103,8 @@ Column {
             default property alias picks: flow.data
             width: parent.width
             height: Math.max(46, flow.height + 14)
-            Label { x: 10; y: 14; text: many.name }
-            Flow { id: flow; anchors { right: parent.right; rightMargin: 6 } y: 7; width: parent.width - 170; spacing: 6; layoutDirection: Qt.RightToLeft }
+            Label { y: 14; text: many.name }
+            Flow { id: flow; anchors { right: parent.right; rightMargin: 0 } y: 7; width: parent.width - 170; spacing: 6; layoutDirection: Qt.RightToLeft }
         }
         Many { name: "Resolution"; Repeater { model: root.sizes.slice(0, 10).reverse(); Pick { required property string modelData; text: modelData.replace("x", " × "); on: root.it?.mode.split("@")[0] === modelData; onTapped: root.mode(root.it.modes.find(m => m.startsWith(modelData + "@"))) } } }
         Many { name: "Refresh rate"; Repeater { model: [...root.rates].slice(0, 8).reverse(); Pick { required property string modelData; text: Math.round(Number(modelData)) + " Hz"; on: Math.abs(Number(root.it?.mode.split("@")[1]) - Number(modelData)) < 0.02; onTapped: root.mode(root.it.mode.split("@")[0] + "@" + modelData) } } }

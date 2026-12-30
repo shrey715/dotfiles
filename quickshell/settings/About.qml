@@ -9,7 +9,7 @@ import qs.services
 
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     property var facts: []
     Process { running: true; command: [Prefs.ask, "about"]; stdout: StdioCollector { onStreamFinished: { try { root.facts = JSON.parse(text).facts; } catch (e) {} } } }
     Component.onCompleted: if (Updates.phase === "" || Updates.phase === "done") { if (!Updates.busy) Updates.clear(); Updates.look(); }
@@ -56,8 +56,8 @@ Column {
                     spacing: 6
                     visible: !card.busy
                     Pick { visible: Updates.phase !== "done"; text: "Check again"; onTapped: Updates.run(true) }
-                    Pick { visible: Updates.count > 0 && Updates.phase !== "done"; text: Updates.phase === "failed" ? "Try again" : "Install"; on: true; onTapped: Updates.run(false) }
-                    Pick { visible: Updates.phase === "done" && Updates.again.length > 0; text: "Restart"; on: true; onTapped: Ui.leave(0, "") }
+                    Pick { visible: Updates.count > 0 && Updates.phase !== "done"; text: Updates.phase === "failed" ? "Try again" : "Install"; main: true; onTapped: Updates.run(false) }
+                    Pick { visible: Updates.phase === "done" && Updates.again.length > 0; text: "Restart"; main: true; onTapped: Ui.leave(0, "") }
                     Pick { visible: Updates.phase === "done"; text: "Done"; onTapped: { Updates.clear(); Updates.look(); } }
                 }
             }

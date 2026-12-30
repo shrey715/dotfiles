@@ -6,7 +6,7 @@ import qs.services
 
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     Component.onCompleted: { Limit.refresh(); Awake.refresh(); }
     readonly property bool split: Prefs.now.powerSplit
     readonly property var modes: [{ text: "Unchanged", value: "" }, { text: "Saver", value: "saver" }, { text: "Balanced", value: "balanced" }, ...(PowerProfiles.hasPerformanceProfile ? [{ text: "Performance", value: "performance" }] : [])]

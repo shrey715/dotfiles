@@ -94,7 +94,7 @@ Column {
                 radius: here ? 17 : 11
                 color: here ? Theme.accent : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
                 Behavior on color { ColorAnimation { duration: Theme.fast } }
-                Label { anchors.centerIn: parent; text: space.modelData.name; size: 13; strong: true; color: space.here ? Theme.ground : Theme.ink }
+                Label { anchors.centerIn: parent; text: space.modelData.name; size: 13; strong: true; color: space.here ? Theme.upon : Theme.ink }
                 HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                 TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { Ui.close(); root.done(); if (!space.here) root.act(`move({ workspace = ${space.modelData.name}, follow = false, $ })`); } }
             }

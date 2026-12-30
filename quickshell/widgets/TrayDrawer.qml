@@ -44,7 +44,7 @@ Rectangle {
 
                 Glide on width {}
                 Fade on opacity {}
-                Glide on scale { bounce: 0.25 }
+                Glide on scale {}
 
                 Rectangle {
                     anchors.centerIn: parent

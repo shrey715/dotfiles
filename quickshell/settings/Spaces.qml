@@ -8,7 +8,7 @@ import qs.parts
 import qs.services
 
 Column {
-    spacing: 22
+    spacing: 34
     Group {
         Level { name: "Per display"; setting: "spaceCount"; low: 1; high: 9 }
         Line { name: "Fixed number"; Flip { setting: "spaceFixed" } }

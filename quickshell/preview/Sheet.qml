@@ -84,7 +84,7 @@ PanelWindow {
     // It grows out of the file, which is where the pointer is when you chose it, and goes back there.
     readonly property var from: { const p = (Quickshell.env("PREVIEW_AT") ?? "").split(",").map(Number), x = p[0] - (screen?.x ?? 0), y = p[1] - (screen?.y ?? 0); return p.length === 2 && x >= 0 && y >= 0 && x < width && y < height ? Qt.point(x, y) : Qt.point(width / 2, height / 2); }
     property real grown: shown ? 1 : 0
-    Glide on grown { named: "look"; time: 0.3; shrink: 0.2; bounce: 0.06 }
+    Glide on grown { named: "look"; time: 0.3; shrink: 0.2 }
     property bool shown: false
     Component.onCompleted: shown = true
     function leave(): void { if (!shown) return; shown = false; (item?.stop ?? (() => {}))(); gone.start(); }

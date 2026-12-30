@@ -27,7 +27,7 @@ Row {
                 readonly property real edge: one.modelData.edge ?? 4
                 width: parent.width
                 height: Math.round(width * 0.58)
-                radius: Theme.r(14)
+                radius: Theme.pic(14)
                 color: over.hovered ? Theme.mix(0.2) : Theme.raised
                 clip: true
                 scale: press.pressed ? 0.97 : 1
@@ -56,7 +56,7 @@ Row {
                     }
                 }
             }
-            Rectangle { anchors { fill: screen; margins: -3 } radius: Theme.r(17); color: "transparent"; border { width: 2; color: Theme.second } opacity: one.on ? 1 : 0; Fade on opacity {} }
+            Rectangle { anchors { fill: screen; margins: -3 } radius: Theme.pic(14) + 3; color: "transparent"; border { width: 2; color: Theme.second } opacity: one.on ? 1 : 0; Fade on opacity {} }
             Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } width: Math.min(implicitWidth, parent.width); text: one.modelData.text; size: 13; strong: one.on; color: one.on ? Theme.ink : Theme.soft }
             HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
             TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: one.modelData.run() }

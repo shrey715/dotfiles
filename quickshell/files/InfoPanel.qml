@@ -41,11 +41,11 @@ Item {
         Rectangle {
             width: parent.width
             height: Math.round(width * 0.78)
-            radius: Theme.r(18)
-            color: Theme.card
+            radius: Theme.pic(18)
+            color: "transparent"
             Image {
                 id: shot
-                anchors { fill: parent; margins: 8 }
+                anchors.fill: parent
                 readonly property string end: root.f ? root.pane.folder.end(root.f) : ""
                 source: root.f ? Files.pictures.includes(end) && root.f.path.startsWith("/") && root.f.size < 4e7 ? Files.address(root.f.path) : (Files.thumbs, Files.thumb(root.f, end, true)) : ""
                 sourceSize: Qt.size(560, 440)
@@ -56,7 +56,8 @@ Item {
                 opacity: status === Image.Ready ? 1 : 0
                 Fade on opacity {}
             }
-            Icon { anchors.centerIn: parent; visible: shot.status !== Image.Ready; size: 64; line: 1; color: Theme.soft; path: root.many > 1 ? Icons.box : root.f ? Files.icon(root.f, shot.end) : Icons.folder }
+            Picture { anchors.centerIn: parent; visible: shot.status !== Image.Ready; width: 130; height: 110; large: true; f: root.f ?? (root.many > 1 ? null : { path: root.pane?.folder.place ?? "", name: "", dir: true, size: root.pane?.folder.here.length ?? 0 }) }
+            Icon { anchors.centerIn: parent; visible: root.many > 1; path: Icons.box; size: 64; line: 1; color: Theme.soft }
         }
         Label { width: parent.width; value: false; text: root.many > 1 ? root.many + " items" : root.f?.name ?? root.pane?.folder.title(root.pane.folder.place) ?? ""; size: 16; strong: true; wrapMode: Text.Wrap; maximumLineCount: 4 }
         Column {

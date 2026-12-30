@@ -32,7 +32,7 @@ Item {
             folder: half.folder
             active: one.side === half.which
             first: one.root.key
-            icons: Files.kept.icons
+            wantIcons: Files.kept.icons
             zoom: Files.kept.zoom
             onTouched: one.side = half.which
             onOpened: row => one.root.enter(row)

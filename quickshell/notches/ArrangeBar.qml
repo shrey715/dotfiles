@@ -72,7 +72,7 @@ Item {
                     Glide on room { enabled: root.carried !== "" }
                     width: own + room
                     height: root.tall
-                    Rectangle { visible: one.room > 20; x: 0; anchors.verticalCenter: parent.verticalCenter; width: one.room - 6; height: 32; radius: Theme.r(12); color: Qt.alpha(Theme.second, 0.16); border { width: 1; color: Theme.second } }
+                    Rectangle { visible: one.room > 20; x: 0; anchors.verticalCenter: parent.verticalCenter; width: one.room - 6; height: 32; radius: Theme.knob(32); color: Qt.alpha(Theme.second, 0.16); border { width: 1; color: Theme.second } }
                     ArrangePiece {
                         id: piece
                         x: one.room
@@ -92,7 +92,7 @@ Item {
                 readonly property int others: side.list.filter(k => k !== root.carried).length
                 width: side.hole === others ? 58 : 0
                 height: root.tall
-                Rectangle { visible: parent.width > 20; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 6; height: 32; radius: Theme.r(12); color: Qt.alpha(Theme.second, 0.16); border { width: 1; color: Theme.second } }
+                Rectangle { visible: parent.width > 20; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 6; height: 32; radius: Theme.knob(32); color: Qt.alpha(Theme.second, 0.16); border { width: 1; color: Theme.second } }
             }
         }
     }

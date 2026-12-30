@@ -10,7 +10,7 @@ FloatingWindow {
     property bool dir: Jobs.asking?.ask?.dir ?? false
     implicitWidth: 500
     implicitHeight: 360
-    color: Theme.ground
+    color: Theme.card
     visible: true
     onClosed: Jobs.asking?.cancel()
     Question { id: body; anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter } focus: true }

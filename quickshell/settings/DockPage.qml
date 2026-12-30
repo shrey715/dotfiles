@@ -8,7 +8,7 @@ import qs.services
 
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     Group {
         Level { name: "Size"; setting: "dockSize"; low: 28; high: 72; step: 2 }
         Line { name: "Magnify on hover"; Flip { setting: "dockGrow" } }

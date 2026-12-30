@@ -10,7 +10,7 @@ Rectangle {
     signal accepted(text: string)
     function focusIt(): void { input.forceActiveFocus(); }
     height: 40
-    radius: Theme.r(13)
+    radius: Theme.knob(height)
     color: Theme.raised
     border { width: 1.5; color: input.activeFocus ? Theme.ink : "transparent" }
     TextInput {

@@ -210,7 +210,7 @@ Item {
         model: ScriptModel { values: root.results; objectProp: "key" }
         keyNavigationWraps: true
         highlightMoveDuration: 0
-        highlight: Rectangle { radius: Theme.r(18); color: Theme.raised }
+        highlight: Rectangle { radius: Theme.row(18); color: Theme.raised }
 
         delegate: Item {
             id: item

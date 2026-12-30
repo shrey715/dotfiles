@@ -12,12 +12,12 @@ Rectangle {
     property bool opens: false
     signal tapped
     signal opened
-    property color face: on ? Theme.ground : Theme.ink
+    property color face: on ? Theme.upon : Theme.ink
     Behavior on face { ColorAnimation { duration: Theme.t(200) } }
 
     width: (Theme.panel - Theme.gap) / 2
     height: 60
-    radius: Theme.r(on ? 30 : 18)
+    radius: on ? Theme.knob(60) : Theme.r(18)
     color: on ? Theme.accent : hover.hovered ? Theme.raised : Theme.card
     opacity: available ? 1 : 0.45
     scale: press.pressed ? 0.97 : 1

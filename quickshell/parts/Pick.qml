@@ -1,21 +1,22 @@
 import QtQuick
 import qs
 
-// A small button with words. `on` fills it, and `bad` makes it red under the pointer.
+// A small button with words. `on` is the one of several that is chosen, `main` is what one came for, and `bad` turns red under the pointer.
 Rectangle {
     id: root
     property string text
     property string icon: ""
     property bool on: false
+    property bool main: false
     property bool bad: false
     signal tapped
     readonly property alias hovered: hover.hovered
     width: words.implicitWidth + (icon ? 48 : 26)
     height: 32
-    radius: Theme.r(on ? 16 : 11)
-    color: on ? Theme.accent : hover.hovered ? bad ? Theme.alert : Qt.lighter(Theme.raised, 1.35) : Theme.raised
+    radius: Theme.knob(height)
+    color: main ? bad ? Theme.alert : Theme.accent : on ? Theme.chosen : hover.hovered ? bad ? Theme.alert : Qt.lighter(Theme.raised, 1.35) : Theme.raised
     scale: press.pressed ? 0.95 : 1
-    property color face: on || bad && hover.hovered ? Theme.ground : Theme.ink
+    property color face: main && !bad ? Theme.upon : bad && (main || hover.hovered) ? Theme.over(Theme.alert) : Theme.ink
     Behavior on face { ColorAnimation { duration: Theme.t(200) } }
     Behavior on color { enabled: !flood.busy; ColorAnimation { duration: Theme.fast } }
     Glide on radius {}

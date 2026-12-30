@@ -10,7 +10,6 @@ import qs.services
 Sheet {
     id: root
     property var files: []
-    icon: Icons.pen
     title: "Rename " + files.length + " items"
     note: "Endings stay as they are"
     yes: "Rename"
@@ -36,8 +35,8 @@ Sheet {
     Rectangle {
         width: parent.width
         height: Math.min(300, root.files.length * 30) + 12
-        radius: Theme.r(16)
-        color: Theme.card
+        radius: Theme.row(16)
+        color: Theme.ground
         ListView {
             x: 14; y: 6
             width: parent.width - 28

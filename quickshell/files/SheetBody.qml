@@ -4,12 +4,11 @@ import QtQuick
 import qs
 import qs.parts
 
-// How everything that asks something is laid out: the file it is about and the question at the top, then what there is to choose,
+// How everything that asks something is laid out: the file it is about beside the question, then what there is to choose,
 // and the buttons at the bottom right. What it does is always the last one, and Enter does the same.
 FocusScope {
     id: root
     property var f: null                        // the file it is about
-    property string icon: ""                    // or an icon
     property string title
     property string note
     property string yes                         // what it does
@@ -22,36 +21,28 @@ FocusScope {
     default property alias inner: inside.data
     signal accepted
     signal gone
-    implicitHeight: all.height + 40
+    implicitHeight: all.height + 44
     height: implicitHeight
     function accept(): void { if (good && yes) accepted(); }
-    Keys.onReturnPressed: accept()
-    Keys.onEnterPressed: accept()
+    // Not while it is held down: the next question would be answered as well.
+    Keys.onReturnPressed: event => { if (!event.isAutoRepeat) accept(); }
+    Keys.onEnterPressed: event => { if (!event.isAutoRepeat) accept(); }
     Column {
         id: all
-        x: 20; y: 20
-        width: parent.width - 40
+        x: 22; y: 22
+        width: parent.width - 44
         spacing: 16
         Item {
             width: parent.width
-            height: Math.max(face.visible ? 44 : 0, words.height)
-            Rectangle {
-                id: face
-                visible: root.f !== null || root.icon !== ""
-                width: 44; height: 44
-                radius: Theme.r(12)
-                color: Theme.card
-                clip: true
-                Picture { anchors { fill: parent; margins: root.f && !file ? 0 : 3 } visible: root.f !== null; f: root.f }
-                Icon { anchors.centerIn: parent; visible: root.f === null; path: root.icon; size: 20; color: root.bad ? Theme.alert : Theme.ink }
-            }
+            height: Math.max(face.visible ? 48 : 0, words.height)
+            Picture { id: face; visible: root.f !== null; width: 48; height: 48; f: root.f; behind: Theme.card }
             Column {
                 id: words
-                x: face.visible ? 58 : 0
+                x: face.visible ? 62 : 0
                 width: parent.width - x
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: 3
-                Label { width: parent.width; text: root.title; size: 16; strong: true; value: false; wrapMode: Text.Wrap; maximumLineCount: 3 }
+                spacing: 4
+                Label { width: parent.width; text: root.title; size: 17; strong: true; value: false; wrapMode: Text.Wrap; maximumLineCount: 3 }
                 Label { width: parent.width; visible: text !== ""; text: root.note; size: 13; value: false; color: Theme.soft; wrapMode: Text.Wrap; maximumLineCount: 4 }
             }
         }
@@ -70,13 +61,13 @@ FocusScope {
                     signal tapped
                     width: Math.max(76, said.implicitWidth + 28)
                     height: 34
-                    radius: Theme.r(12)
+                    radius: Theme.knob(34)
                     color: main ? root.bad ? Theme.alert : Theme.accent : on.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
                     opacity: !main || root.good ? on.hovered && main ? 0.9 : 1 : 0.4
                     scale: hold.pressed ? 0.96 : 1
                     Glide on scale { time: 0.14 }
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
-                    Label { id: said; anchors.centerIn: parent; text: act.text; size: 13; strong: true; color: act.main ? Theme.ground : Theme.ink }
+                    Label { id: said; anchors.centerIn: parent; text: act.text; size: 13; strong: true; color: !act.main ? Theme.ink : root.bad ? Theme.over(Theme.alert) : Theme.upon }
                     HoverHandler { id: on; cursorShape: Qt.PointingHandCursor }
                     TapHandler { id: hold; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: act.tapped() }
                 }

@@ -10,7 +10,7 @@ import qs.services
 // What may connect to this computer. ufw does the work, and asks for your password for every look and change.
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     property bool on: false
     property bool there: true
     property bool known: false       // whether the rules were read
@@ -66,7 +66,7 @@ Column {
     Group {
         visible: root.there
         Line { name: "Firewall"; Switch { anchors.verticalCenter: parent.verticalCenter; busy: root.busy; on: root.on; onToggled: on ? root.run("off") : root.run("on", Phones.list.length ? "KDEConnect" : "5353/udp") } }
-        Label { visible: root.problem !== ""; x: 10; width: parent.width - 20; wrapMode: Text.Wrap; text: root.problem; size: 13; color: Theme.alert }
+        Label { visible: root.problem !== ""; x: 0; width: parent.width; wrapMode: Text.Wrap; text: root.problem; size: 13; color: Theme.alert }
     }
     Group {
         visible: root.there && root.on

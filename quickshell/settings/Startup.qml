@@ -10,7 +10,7 @@ import qs.services
 // Apps that open when you log in: the files in ~/.config/autostart, where apps put themselves too.
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     property var list: []
     Process { id: ask; running: true; command: [Prefs.ask, "startup"]; stdout: StdioCollector { onStreamFinished: { try { root.list = JSON.parse(text); } catch (e) {} } } }
     Process { id: put; onExited: ask.running = true }

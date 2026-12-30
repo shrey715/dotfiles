@@ -5,6 +5,7 @@ import qs
 Rectangle {
     id: root
     property alias icon: icon.path
+    property string picture            // instead of the icon
     property string name
     property string note
     property bool bad: false            // the note is a problem
@@ -17,9 +18,9 @@ Rectangle {
 
     width: parent?.width ?? Theme.panel
     height: 56 + (open ? more.childrenRect.height + 14 : 0)
-    radius: Theme.round
+    radius: Theme.row(18)
     clip: true
-    color: hover.hovered && !dim ? Qt.lighter(Theme.card, 1.35) : Theme.card
+    color: open ? Theme.card : hover.hovered && !dim ? Qt.alpha(Theme.raised, 0.55) : "transparent"
     Glide on height {}
     Behavior on color { ColorAnimation { duration: Theme.fast } }
 
@@ -29,12 +30,13 @@ Rectangle {
         height: 56
         opacity: root.dim ? 0.5 : 1
         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.tapped() }
-        Icon { id: icon; x: 18; anchors.verticalCenter: parent.verticalCenter; size: 19 }
+        Icon { id: icon; visible: !root.picture; x: 14; anchors.verticalCenter: parent.verticalCenter; size: 19; color: Theme.soft }
+        Image { visible: root.picture !== ""; x: 10; anchors.verticalCenter: parent.verticalCenter; width: 28; height: 28; source: root.picture; sourceSize: Qt.size(56, 56) }
         Column {
             x: 50
             width: parent.width - x - side.width - 26
             anchors.verticalCenter: parent.verticalCenter
-            Label { width: parent.width; text: root.name; strong: true }
+            Label { width: parent.width; text: root.name; value: false }
             Swap { width: parent.width; visible: words !== ""; words: root.note; size: 12; color: root.bad ? Theme.alert : Theme.soft }
         }
     }

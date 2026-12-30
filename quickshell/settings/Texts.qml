@@ -10,7 +10,7 @@ import qs.services
 // Fonts of apps. They live in the desktop's own settings, where GTK and Qt apps look.
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     property var now: ({})           // key -> value
     property string open: ""
     readonly property var kinds: [{ key: "shell", name: "Bar, dock and Settings" }, { key: "font-name", name: "Interface" }, { key: "document-font-name", name: "Documents" }, { key: "monospace-font-name", name: "Monospace" }]
@@ -67,9 +67,9 @@ Column {
                         readonly property bool on: root.family(kind.modelData.key) === modelData
                         width: ListView.view.width
                         height: 38
-                        radius: Theme.r(12)
-                        color: on ? Theme.accent : over.hovered ? Theme.raised : "transparent"
-                        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 24; elide: Text.ElideRight; text: font.modelData; color: font.on ? Theme.ground : Theme.ink; font { family: font.modelData; pixelSize: 15 } }
+                        radius: Theme.row(12)
+                        color: on ? Theme.chosen : over.hovered ? Theme.raised : "transparent"
+                        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 24; elide: Text.ElideRight; text: font.modelData; color: Theme.ink; font { family: font.modelData; pixelSize: 15 } }
                         HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: root.put(kind.modelData.key, font.modelData + " " + root.size(kind.modelData.key)) }
                     }

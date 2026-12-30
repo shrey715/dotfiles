@@ -9,7 +9,7 @@ import qs.services
 
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     property var folders: []         // { key, path }
     property bool recent: true
     property int age: -1             // days, -1 for ever

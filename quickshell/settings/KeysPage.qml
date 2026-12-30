@@ -70,7 +70,7 @@ Column {
         Field { id: search; width: parent.width - own.width - 8; hint: "Search" }
         Pick { id: own; anchors.verticalCenter: parent.verticalCenter; text: "Commands"; icon: Icons.prompt; onTapped: Commands.shown = true }
     }
-    Label { visible: text !== ""; x: 6; text: root.problem; size: 13; color: Theme.alert }
+    Label { visible: text !== ""; x: 0; text: root.problem; size: 13; color: Theme.alert }
     Group {
         Repeater {
             model: ScriptModel { values: { const words = search.text.trim().toLowerCase(); return root.list.filter(b => !words || (b.what + " " + root.nice(b.keys)).toLowerCase().includes(words)); } objectProp: "what" }

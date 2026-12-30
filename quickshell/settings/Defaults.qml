@@ -26,6 +26,7 @@ Column {
             name: modelData.kind
             note: modelData.name
             icon: ({ Browser: Icons.globe, Mail: Icons.mail, Folders: Icons.folder, Text: Icons.list, Pictures: Icons.picture, Videos: Icons.film, Music: Icons.note, PDF: Icons.page, Archives: Icons.box })[modelData.kind] ?? Icons.grid
+            picture: { const now = modelData.apps.find(a => a.id === modelData.now); return now ? Apps.picture(now.icon) : ""; }
             open: root.open === modelData.kind
             onTapped: root.open = open ? "" : modelData.kind
             Flow {
@@ -39,11 +40,11 @@ Column {
                         readonly property bool on: modelData.id === row.modelData.now
                         width: name.implicitWidth + 58
                         height: 38
-                        radius: Theme.r(on ? 19 : 12)
-                        color: on ? Theme.accent : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
+                        radius: Theme.knob(38)
+                        color: on ? Theme.chosen : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
                         Behavior on color { ColorAnimation { duration: Theme.fast } }
                         Image { x: 11; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; source: Apps.picture(app.modelData.icon); sourceSize: Qt.size(44, 44) }
-                        Label { id: name; x: 42; anchors.verticalCenter: parent.verticalCenter; text: app.modelData.name; size: 13; strong: true; color: app.on ? Theme.ground : Theme.ink }
+                        Label { id: name; x: 42; anchors.verticalCenter: parent.verticalCenter; text: app.modelData.name; size: 13; strong: true; color: Theme.ink }
                         HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { put.command = [Prefs.ask, "choose", app.modelData.id, ...app.modelData.types]; put.running = true; } }
                     }

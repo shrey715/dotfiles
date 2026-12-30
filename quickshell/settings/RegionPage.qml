@@ -9,7 +9,7 @@ import qs.services
 
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     property var now: null
     property string open: ""
     Process { id: ask; running: true; command: [Prefs.ask, "region"]; stdout: StdioCollector { onStreamFinished: { try { root.now = JSON.parse(text); } catch (e) {} } } }
@@ -43,9 +43,9 @@ Column {
                     readonly property bool on: modelData === chooser.chosen
                     width: ListView.view.width
                     height: 36
-                    radius: Theme.r(12)
-                    color: on ? Theme.accent : over.hovered ? Theme.raised : "transparent"
-                    Label { x: 12; anchors.verticalCenter: parent.verticalCenter; text: chooser.title(value.modelData); color: value.on ? Theme.ground : Theme.ink }
+                    radius: Theme.row(12)
+                    color: on ? Theme.chosen : over.hovered ? Theme.raised : "transparent"
+                    Label { x: 12; anchors.verticalCenter: parent.verticalCenter; text: chooser.title(value.modelData); color: Theme.ink }
                     HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: { root.open = ""; chooser.picked(value.modelData); } }
                 }

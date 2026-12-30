@@ -34,11 +34,11 @@ Rectangle {
                     readonly property bool on: set.value === modelData[0]
                     width: (modelData[2] ? 38 : 0) + (modelData[1] ? words.implicitWidth + (modelData[2] ? 8 : 26) : 0)
                     height: 34
-                    radius: Theme.r(17)
-                    color: on ? Theme.accent : over.hovered ? Theme.raised : "transparent"
+                    radius: Theme.knob(34)
+                    color: on ? Theme.chosen : over.hovered ? Theme.raised : "transparent"
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
-                    Icon { visible: !!one.modelData[2]; x: 11; anchors.verticalCenter: parent.verticalCenter; path: one.modelData[2] ?? ""; size: 16; color: one.on ? Theme.ground : Theme.ink }
-                    Label { id: words; x: one.modelData[2] ? 34 : 13; anchors.verticalCenter: parent.verticalCenter; text: one.modelData[1]; size: 13; strong: true; color: one.on ? Theme.ground : Theme.ink }
+                    Icon { visible: !!one.modelData[2]; x: 11; anchors.verticalCenter: parent.verticalCenter; path: one.modelData[2] ?? ""; size: 16; color: Theme.ink }
+                    Label { id: words; x: one.modelData[2] ? 34 : 13; anchors.verticalCenter: parent.verticalCenter; text: one.modelData[1]; size: 13; strong: true; color: Theme.ink }
                     HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
                     TapHandler { onTapped: set.chose(one.modelData[0]) }
                 }

@@ -10,7 +10,7 @@ import qs.services
 // What you changed, and a file to keep it in.
 Column {
     id: root
-    spacing: 22
+    spacing: 34
     property bool sure: false
     // Everything this desktop keeps for you, in one file. Wi-Fi and passwords aren't in it.
     Process {

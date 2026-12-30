@@ -7,31 +7,32 @@ Rectangle {
     property real value: 0
     property alias icon: icon.path
     property bool dim: false
+    property bool bare: false                       // only the dots and the number, for rows of settings
     property string said: Math.round(value * 100)   // what stands at the end
     property color ground: Theme.raised
     signal moved(value: real)
     signal iconTapped
 
-    readonly property int start: 42
-    readonly property int room: width - start - Math.max(52, end.implicitWidth + 28)
+    readonly property int start: icon ? 42 : bare ? 0 : 14
+    readonly property int room: width - start - (bare ? 58 : Math.max(52, end.implicitWidth + 28))
 
     implicitHeight: 40
-    radius: Theme.r(14)
-    color: ground
+    radius: Theme.knob(height)
+    color: bare ? "transparent" : ground
 
     Icon { id: icon; x: 13; anchors.verticalCenter: parent.verticalCenter; color: root.dim ? Theme.soft : Theme.ink }
     DotBar {
         x: root.start
         anchors.verticalCenter: parent.verticalCenter
         columns: Math.floor(root.room / pitch)
-        rows: 3
+        rows: root.bare ? 2 : 3
         pitch: 7
         dot: 4
         value: root.value
         color: root.dim ? Theme.soft : Theme.ink
         last: root.dim ? Theme.soft : Theme.second
     }
-    Label { id: end; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: root.said; size: 13; strong: true }
+    Label { id: end; anchors { right: parent.right; rightMargin: root.bare ? 0 : 14; verticalCenter: parent.verticalCenter } text: root.said; size: 13; strong: !root.bare; color: root.bare ? Theme.soft : Theme.ink }
 
     MouseArea {
         anchors.fill: parent

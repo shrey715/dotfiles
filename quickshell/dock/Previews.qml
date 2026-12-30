@@ -31,7 +31,7 @@ Row {
                 y: 38 + (124 - height) / 2
                 width: Math.min(212, 124 * shape)
                 height: width / shape
-                radius: Theme.r(11)
+                radius: Theme.pic(11)
                 color: view.hasContent ? "transparent" : Theme.raised
                 ScreencopyView { id: view; anchors.fill: parent; captureSource: one.modelData; live: over.hovered; paintCursor: false }
                 IconImage { anchors.centerIn: parent; visible: !view.hasContent; implicitSize: 44; source: Apps.picture(root.entry?.icon ?? "") }
