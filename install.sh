@@ -38,6 +38,12 @@ if [ -e /usr/share/discord/discord.desktop ]; then
     mkdir -p "$apps"
     sed "s#/usr/bin/discord#$HOME/.local/bin/discord#" /usr/share/discord/discord.desktop > "$apps/discord.desktop"
 fi
+if [ -e /usr/share/applications/org.kde.kcalc.desktop ]; then
+    link kcalc/kcalc "$HOME/.local/bin/kcalc"
+    apps=${XDG_DATA_HOME:-$HOME/.local/share}/applications
+    mkdir -p "$apps"
+    sed "s#^Exec=kcalc#Exec=$HOME/.local/bin/kcalc#" /usr/share/applications/org.kde.kcalc.desktop > "$apps/org.kde.kcalc.desktop"
+fi
 spice=$(command -v spicetify || echo "$HOME/.spicetify/spicetify")
 if [ -e /usr/share/spotify/spotify.desktop ] && [ -x "$spice" ]; then
     link spicetify/Dots "$c/spicetify/Themes/Dots"

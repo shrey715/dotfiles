@@ -1,0 +1,5 @@
+#!/bin/sh
+# KCalc with the look of the desktop. Qt has no style of ours to load, but every Qt program takes a style sheet.
+sheet=${XDG_CONFIG_HOME:-$HOME/.config}/desktop/kcalc.qss
+[ -s "$sheet" ] && set -- -stylesheet "$sheet" "$@"
+exec /usr/bin/kcalc "$@"

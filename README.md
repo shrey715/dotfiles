@@ -31,7 +31,7 @@ My Hyprland setup on Ubuntu. Black, white, one red, and dots everywhere.
 - Lock screen, login screen, boot menu and shutdown screen that all match
 - Every app icon redrawn in dots
 
-Neovim, VS Code, Discord, Spotify, ZapFast (WhatsApp), kitty, Thunar and btop have themes to go with it.
+Neovim, VS Code, Discord, Spotify, ZapFast (WhatsApp), kitty, Thunar, KCalc and btop have themes to go with it.
 
 ## Keys
 

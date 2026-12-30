@@ -1,0 +1,21 @@
+/* KCalc in the colors of the desktop. theme/apply puts them in for the words with an @, and kcalc/kcalc starts it with this. */
+* { font-family: "Inter Variable", "Inter"; font-size: 13px; outline: none; color: @ink; }
+QMainWindow, QWidget#centralwidget, QStatusBar, QMenuBar { background: @ground; color: @ink; }
+QMenuBar { padding: 2px 6px; } QMenuBar::item { padding: 5px 9px; border-radius: 8px; background: transparent; color: @soft; } QMenuBar::item:selected { background: @raised; color: @ink; }
+QMenu { background: @card; color: @ink; border: 1px solid @raised; border-radius: 14px; padding: 6px; } QMenu::item { padding: 7px 26px 7px 14px; border-radius: 9px; } QMenu::item:selected { background: @raised; } QMenu::separator { height: 1px; background: @raised; margin: 5px 10px; }
+KCalcDisplay { background: @ground; color: @soft; border: none; }
+KCalcDisplayFrame, KCalcDisplayFrame QFrame { background: @ground; border: none; } QFrame[frameShape="4"], QFrame[frameShape="5"] { background: @raised; color: @raised; border: none; max-height: 1px; } QSplitter::handle { background: @raised; }
+QLineEdit { background: @ground; color: @ink; border: none; font-size: 27px; font-weight: 300; min-height: 36px; selection-background-color: @ink; selection-color: @ground; }
+QPushButton { background: @card; color: @soft; border: none; border-radius: 13px; margin: 1px; padding: 4px; min-width: 40px; min-height: 30px; }
+QPushButton:hover { background: @raised; color: @ink; } QPushButton:pressed { background: @line; } QPushButton:checked { background: @ink; color: @ground; } QPushButton:disabled { color: @dim; }
+QPushButton#pb0, QPushButton#pb1, QPushButton#pb2, QPushButton#pb3, QPushButton#pb4, QPushButton#pb5, QPushButton#pb6, QPushButton#pb7, QPushButton#pb8, QPushButton#pb9, QPushButton#pbPeriod { background: @raised; color: @ink; font-size: 19px; }
+QPushButton#pbEqual { background: @line; border: 2px solid @tint; } QPushButton#pbEqual:hover { background: @dim; }
+QPushButton#pbAllClear, QPushButton#pbClear { color: @tint; }
+QToolTip { background: @ground; color: @ink; border: 1px solid @raised; border-radius: 10px; padding: 5px 9px; }
+KCalcHistory, QTextEdit, QScrollArea, QTextBrowser { background: @side; color: @ink; border: none; border-radius: 14px; padding: 8px; selection-background-color: @ink; selection-color: @ground; }
+QRadioButton { spacing: 7px; color: @soft; padding: 3px 8px 3px 2px; } QRadioButton:checked { color: @ink; } QRadioButton::indicator { width: 10px; height: 10px; border-radius: 7px; border: 2px solid @line; background: transparent; } QRadioButton::indicator:checked { background: @tint; border-color: @tint; }
+QScrollBar:vertical { background: transparent; width: 10px; } QScrollBar::handle:vertical { background: @line; border-radius: 3px; margin: 2px; min-height: 30px; } QScrollBar::add-line, QScrollBar::sub-line { height: 0; }
+QComboBox { background: @card; color: @ink; border: none; border-radius: 10px; padding: 5px 10px; } QComboBox:hover { background: @raised; } QComboBox::drop-down { border: none; width: 18px; }
+QComboBox QAbstractItemView { background: @card; color: @ink; border: 1px solid @raised; border-radius: 10px; selection-background-color: @raised; selection-color: @ink; }
+QComboBoxPrivateContainer { background: @card; border: none; }
+QLabel { background: transparent; color: @soft; }

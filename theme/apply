@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Gives other programs the colors you chose in Settings: GTK apps, KDE apps (Kate, Okular, Gwenview, Ark) and kitty.
+"""Gives other programs the colors you chose in Settings: GTK apps, KDE apps (Kate, Okular, Gwenview, Ark, KCalc) and kitty.
 Without a choice they are black, white and one red."""
-import configparser, json, os, re, subprocess
+import configparser, json, os, re, shutil, subprocess
 from pathlib import Path
 
 config_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
@@ -96,6 +96,15 @@ color8 {code(mix(0.45))}
 color15 {code(face)}
 """)
 subprocess.run(["pkill", "-USR1", "-x", "kitty"])  # open terminals read their colors again
+
+# KCalc, the next time it starts. Its letters come from its own settings, unless you have chosen fonts there.
+if shutil.which("kcalc"):
+    tones = {"ground": ground, "side": mix(0.05), "card": mix(0.078), "raised": mix(0.155), "line": mix(0.24), "dim": mix(0.45), "soft": mix(0.64), "ink": face, "tint": tint}
+    sheet = (Path(__file__).resolve().parent.parent / "kcalc/dots.qss").read_text()
+    (desktop / "kcalc.qss").write_text(re.sub("@(%s)" % "|".join(tones), lambda name: code(tones[name[1]]), sheet))
+    own = config_home / "kcalcrc"
+    if not own.exists() or "[Font]" not in own.read_text():
+        change(own, {"Font": {f"{part}Font": f"Inter Variable,{size},-1,5,{weight},0,0,0,0,0,0,0,0,0,0,1" for part, size, weight in (("Button", 12, 400), ("Display", 30, 300), ("History", 11, 400))}})
 
 # Thunar stays in the background and keeps the look it started with. Without a window it can stop: it starts again when you open it.
 try:
