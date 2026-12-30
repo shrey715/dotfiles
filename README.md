@@ -217,7 +217,7 @@ Ideas and methods:
 - [fluid-interfaces](https://github.com/nathangitter/fluid-interfaces) by Nathan Gitter, where I learned how those gestures are calculated
 - [Invisible Details of Interaction Design](https://rauno.me/craft/interaction-design) by Rauno Freiberg and [Nielsen Norman Group on animation](https://www.nngroup.com/articles/animation-duration/) for what should not be animated, and for closing faster than opening
 - The [Hyprland wiki](https://wiki.hypr.land/configuring/code-snippets/) and [this discussion](https://github.com/hyprwm/Hyprland/discussions/8281) for minimizing into a hidden workspace
-- [digit](https://github.com/altugcetin/digit) by Altuğ Çetin for the ideas of the file shelf, dragging apps out of the dock, the drawn choices in Settings and scripts on events. None of its code is used.
+- [digit](https://github.com/altugcetin/digit) by altugcetin for the ideas of the file shelf, dragging apps out of the dock, the drawn choices in Settings and scripts on events. None of its code is used.
 - [remote-nvim.nvim](https://github.com/amitds1997/remote-nvim.nvim) by amitds1997 for the idea behind the Neovim plugin for SSH
 
 Software, pictures and data:
