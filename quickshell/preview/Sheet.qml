@@ -81,10 +81,14 @@ PanelWindow {
 
     // ---- how it looks
 
+    // It grows out of the file, which is where the pointer is when you chose it, and goes back there.
+    readonly property var from: { const p = (Quickshell.env("PREVIEW_AT") ?? "").split(",").map(Number), x = p[0] - (screen?.x ?? 0), y = p[1] - (screen?.y ?? 0); return p.length === 2 && x >= 0 && y >= 0 && x < width && y < height ? Qt.point(x, y) : Qt.point(width / 2, height / 2); }
+    property real grown: shown ? 1 : 0
+    Glide on grown { time: 0.3; shrink: 0.2; bounce: 0.06 }
     property bool shown: false
     Component.onCompleted: shown = true
     function leave(): void { if (!shown) return; shown = false; (item?.stop ?? (() => {}))(); gone.start(); }
-    Timer { id: gone; interval: Theme.t(110); onTriggered: Qt.quit() }
+    Timer { id: gone; interval: Theme.t(170); onTriggered: Qt.quit() }
     function start(): void { Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/open-file", path]); leave(); }
 
     MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onPressed: root.leave() }
@@ -101,16 +105,16 @@ PanelWindow {
     RectangularShadow { anchors.fill: sheet; radius: sheet.radius; blur: 50; spread: 2; color: "#90000000"; opacity: sheet.opacity; scale: sheet.scale }
     Rectangle {
         id: sheet
-        anchors.centerIn: parent
+        x: Math.round((root.width - width) / 2) + (root.from.x - root.width / 2) * (1 - root.grown)
+        y: Math.round((root.height - height) / 2) + (root.from.y - root.height / 2) * (1 - root.grown)
         width: root.room.width + 16
         height: root.room.height + 66
         radius: Theme.r(26)
         color: Theme.ground
         border { width: 1; color: Theme.raised }
         opacity: root.shown ? 1 : 0
-        scale: root.shown ? 1 : 0.94
-        Fade on opacity {}
-        Glide on scale { bounce: 0.12 }
+        scale: 0.1 + 0.9 * root.grown
+        Fade on opacity { go: 170 }
         Glide on width {}
         Glide on height {}
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.AllButtons; onWheel: wheel => wheel.accepted = true }

@@ -3,4 +3,4 @@
 [ -e "$1" ] || exit 1
 shell=$(readlink -f "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell")
 pkill -f -- "^/usr/bin/quickshell --no-color -p $shell/preview.qml$" && exit
-PREVIEW=$(for f; do realpath -s -- "$f"; done) exec /usr/bin/quickshell --no-color -p "$shell/preview.qml" > /dev/null 2>&1
+PREVIEW_AT=$(hyprctl cursorpos | tr -d ' ') PREVIEW=$(for f; do realpath -s -- "$f"; done) exec /usr/bin/quickshell --no-color -p "$shell/preview.qml" > /dev/null 2>&1
