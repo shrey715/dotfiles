@@ -37,7 +37,7 @@ The colors can also come from the wallpaper: eight sets of background, text and 
 - A file shelf in the middle notch: drop files on it, drag them out again later, or drop them on your phone to send them
 - Your phone through KDE Connect
 
-**Launcher, dashboard and dock.** The launcher finds apps and files, does maths and units, searches the web and runs your own commands.
+**Launcher, dashboard and dock.** The launcher finds apps, files and single settings, does maths and units, searches the web and runs your own commands. Drag one app onto another to make a folder.
 
 | Launcher | Dashboard |
 | --- | --- |
@@ -64,7 +64,7 @@ The colors can also come from the wallpaper: eight sets of background, text and 
 
 **And also**
 
-- Screenshots and screen recording, with an editor
+- Screenshots and screen recording, with an editor that can blur, number, put a light on one part and add a frame
 - Screen time, sticky notes, a system monitor and encrypted folders
 - Lock screen, login screen, boot menu and shutdown screen that all match
 - Every app icon redrawn in dots
@@ -123,7 +123,7 @@ The quote widget needs a free key from [API Ninjas](https://api-ninjas.com). Pas
 <details>
 <summary>Packages</summary>
 
-hyprland, quickshell, hyprpaper, hypridle, hyprlock, hyprsunset, hyprpicker, kitty, thunar, starship, cava, grim, slurp, wl-clipboard, playerctl, jq, imagemagick, libnotify, cliphist, qalc, wf-recorder, kdeconnect, python3-gi, xdg-user-dirs, gocryptfs, qrencode, sound-theme-freedesktop, rustc, python3-dateutil, fd-find, uv, poppler-utils, 7zip, bat, qml6-module-qtmultimedia, [Bibata](https://github.com/ful1e5/Bibata_Cursor) cursors (`bibata-cursor-theme`) and the JetBrainsMono Nerd Font.
+hyprland, quickshell, hyprpaper, hypridle, hyprlock, hyprsunset, hyprpicker, kitty, thunar, starship, cava, grim, slurp, wl-clipboard, playerctl, jq, imagemagick, bubblewrap, libnotify, cliphist, qalc, wf-recorder, kdeconnect, python3-gi, xdg-user-dirs, gocryptfs, qrencode, sound-theme-freedesktop, rustc, python3-dateutil, fd-find, uv, poppler-utils, 7zip, bat, qml6-module-qtmultimedia, [Bibata](https://github.com/ful1e5/Bibata_Cursor) cursors (`bibata-cursor-theme`) and the JetBrainsMono Nerd Font.
 
 Optional: `hyprland-plugin-hyprbars` for title bars, `hyprshutdown` so apps get asked before a logout or restart, `ddcutil` for the brightness of external monitors.
 
@@ -202,7 +202,11 @@ To undo it, restore the two backups, run `sudo update-alternatives --remove defa
 - Your own scripts can run when the preset, wallpaper, colors, power or network change, and when you lock or unlock: Settings, Startup & session.
 - In power saver there is no blur or shadow, and the music bars are slower. Settings, Power turns that off.
 - Colors, sizes and fonts are in `quickshell/Theme.qml`.
-- Installed a new app? Run `~/.config/quickshell/icons/make` to give it a dotted icon.
+- Installed a new app? Run `~/.config/quickshell/icons/make` to give it a dotted icon. Settings, Colors has the icons in color or in one color too.
+- Wallpapers are shown from a copy of just the size of your screen, in `~/.cache/desktop/wallpapers`. It uses less memory, and it is how you choose the part that shows.
+- Rain and snow on the wallpaper are off by default. They use about 5% of one processor core while the desktop is visible, and stop on battery.
+- "Extract here" in Thunar unpacks archives in a sandbox, without network and without access to your files.
+- A mistake in `~/.config/desktop/settings.json` doesn't lose anything: the last working settings are used until you fix it.
 - `updates` in a terminal updates apt and Flatpak together.
 - Titles use Doto. If you have `Ndot 57` installed, they use that.
 - The file window is `bin/desk-files`. To get GTK's back, take the `FileChooser` line out of `portal/hyprland-portals.conf`.
@@ -223,7 +227,7 @@ Ideas and methods:
 - [fluid-interfaces](https://github.com/nathangitter/fluid-interfaces) by Nathan Gitter, where I learned how those gestures are calculated
 - [Invisible Details of Interaction Design](https://rauno.me/craft/interaction-design) by Rauno Freiberg and [Nielsen Norman Group on animation](https://www.nngroup.com/articles/animation-duration/) for what should not be animated, and for closing faster than opening
 - The [Hyprland wiki](https://wiki.hypr.land/configuring/code-snippets/) and [this discussion](https://github.com/hyprwm/Hyprland/discussions/8281) for minimizing into a hidden workspace
-- [digit](https://github.com/altugcetin/digit) by altugcetin for the ideas of the file shelf, dragging apps out of the dock, the drawn choices in Settings, scripts on events, color sets from the wallpaper and several details of how things move. None of its code is used.
+- [digit](https://github.com/altugcetin/digit) by altugcetin for the ideas of the file shelf, dragging apps out of the dock, the drawn choices in Settings, scripts on events, color sets from the wallpaper, icon styles, app folders, rain and snow, the spotlight and frames for screenshots, and several details of how things move and save power. None of its code is used.
 - [remote-nvim.nvim](https://github.com/amitds1997/remote-nvim.nvim) by amitds1997 for the idea behind the Neovim plugin for SSH
 
 Software, pictures and data:
