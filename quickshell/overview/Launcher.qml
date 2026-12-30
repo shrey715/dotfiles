@@ -74,6 +74,9 @@ Item {
             const at = rank(p.name, p.words, text.toLowerCase());
             if (at >= 0) found.push({ at: Math.max(at, 1), row: row("settings:" + p.name, () => ({ title: p.name, note: "Settings", glyph: Icons.cog, part: p.name })) });
         }
+        // Single settings, only by the start of a word of theirs
+        const single = text.length > 2 ? Rows.list.map(r => ({ r, at: rank(r.name, "", text.toLowerCase()) })).filter(s => s.at >= 0 && s.at < 3).sort((a, b) => a.at - b.at).slice(0, 5) : [];
+        for (const { r, at } of single) found.push({ at: Math.max(at, 1) + 0.5, row: row("setting:" + r.part + r.group + r.name, () => ({ title: r.name, note: r.part + (r.group ? ", " + r.group : ""), glyph: Icons.sliders, row: r })) });
         const rows = found.sort((a, b) => a.at - b.at || count(b.row.key) - count(a.row.key) || a.row.title.localeCompare(b.row.title)).map(f => f.row);
         if (!text) return rows;
         if (sum) return [{ key: "sum", title: "", note: "Copy", glyph: Icons.sum }, ...rows, web];
@@ -125,13 +128,14 @@ Item {
         if (item.ask && !words) { input.text = item.command + " "; return; }
         count(item);
         closed();
-        if (item.part) Prefs.visit(item.part);
+        if (item.row) Prefs.point(item.row);
+        else if (item.part) Prefs.visit(item.part);
         else if (item.tool) Qt.callLater(item.tool.run);
         else if (item.command) Commands.run(item.command, words);
         else Launch.entry(item.entry, null);
     }
 
-    Component.onCompleted: { Seek.look(); input.text = Ui.typed; Ui.typed = ""; input.cursorPosition = input.text.length; Qt.callLater(() => input.forceActiveFocus()); }
+    Component.onCompleted: { Seek.look(); Rows.load(); input.text = Ui.typed; Ui.typed = ""; input.cursorPosition = input.text.length; Qt.callLater(() => input.forceActiveFocus()); }
     // It is made a moment before it is switched on, and something that is off can't take the keyboard.
     onEnabledChanged: if (enabled) input.forceActiveFocus()
 

@@ -64,7 +64,7 @@ Column {
         Line { name: "Mode"; Choice { setting: "wallMode"; values: [{ text: "Static", value: "one" }, { text: "Slideshow", value: "slides" }, { text: "Day and night", value: "day" }] } }
         Line { visible: Prefs.now.wallMode === "slides"; name: "Interval"; Choice { setting: "wallEvery"; values: [{ text: "5 min", value: 5 }, { text: "30 min", value: 30 }, { text: "1 hour", value: 60 }, { text: "1 day", value: 1440 }] } }
         Line { visible: Prefs.now.wallMode === "slides"; name: "Shuffle"; Flip { setting: "wallMix" } }
-        Line { name: "Dissolve on change"; Flip { setting: "wallFade" } }
+        Line { name: "Dissolve on change"; idle: !Prefs.now.pace; note: idle ? "All animations are off" : ""; Flip { setting: "wallFade" } }
         Line {
             visible: Prefs.now.wallMode === "day"
             name: "Night, " + Night.hours.from + " to " + Night.hours.to

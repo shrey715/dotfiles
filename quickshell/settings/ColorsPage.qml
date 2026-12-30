@@ -65,7 +65,7 @@ Column {
         Swatches { visible: root.found.length > 0; setting: "tint"; values: root.found }
         Line { name: "Pick from wallpaper"; Button { anchors.verticalCenter: parent.verticalCenter; size: 32; icon: Icons.picture; onTapped: Dropper.wall(c => Prefs.set("tint", c)) } }
         Line { name: "Follow wallpaper"; Flip { setting: "tintFollows" } }
-        Own { name: "Custom"; setting: "tint" }
+        Own { name: "Custom"; setting: "tint"; note: Prefs.now.tintFollows ? "Changes with the wallpaper" : "" }
     }
     Group {
         title: "Background"

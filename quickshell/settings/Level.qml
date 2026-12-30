@@ -14,11 +14,22 @@ Item {
     property string unit: ""
     property int wide: 380           // of the slider
     property alias icon: slide.icon
+    property string note             // a second line, such as why it has no effect for now
+    property bool idle: false        // it can't be set for now
     width: parent?.width ?? 0
     height: 46
-    Label { x: 10; anchors.verticalCenter: parent.verticalCenter; text: root.name }
+    Column {
+        x: 10
+        width: root.width - root.wide - 26
+        anchors.verticalCenter: parent.verticalCenter
+        Label { width: parent.width; text: root.name; opacity: root.idle ? 0.5 : 1 }
+        Label { width: parent.width; visible: text !== ""; text: root.note; size: 12; color: Theme.soft }
+    }
     Slider {
         id: slide
+        enabled: !root.idle
+        opacity: root.idle ? 0.4 : 1
+        Fade on opacity {}
         anchors { right: parent.right; verticalCenter: parent.verticalCenter }
         width: root.wide
         value: (Prefs.now[root.setting] - root.low) / (root.high - root.low)

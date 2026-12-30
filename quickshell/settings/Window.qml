@@ -30,7 +30,7 @@ FloatingWindow {
         const words = search.text.trim().toLowerCase();
         if (!words) return parts;
         // From the start of a word, so "top" isn't all of the desktop. Only when there is nothing, from anywhere.
-        const all = p => (" " + p.name + " " + p.group + " " + p.words).toLowerCase(), good = parts.filter(p => all(p).includes(" " + words));
+        const all = p => (" " + p.name + " " + p.group + " " + p.words + " " + Rows.words(p.name)).toLowerCase(), good = parts.filter(p => all(p).includes(" " + words));
         return good.length ? good : parts.filter(p => all(p).includes(words));
     }
     Component { id: monitors; Monitors {} }
@@ -74,6 +74,50 @@ FloatingWindow {
     Component { id: you; You {} }
     Component { id: about; About {} }
 
+    // A page, and the setting on it that was searched for: it comes into view and lights up.
+    Component.onCompleted: Rows.load()
+    function go(name: string): void { Prefs.row = Rows.first(name, search.text); Prefs.part = name; seek.restart(); }
+    function hunt(among: Item, group: string, want: var): Item {
+        for (const c of among.children) {
+            if (!c.visible) continue;
+            const mine = c.title || group;
+            if (c.name === want.name && (!want.group || want.group === mine) || c.title === want.name) return c;
+            const found = hunt(c, mine, want);
+            if (found) return found;
+        }
+        return null;
+    }
+    Connections { target: Prefs; function onRowChanged(): void { if (Prefs.row) seek.restart(); } }
+    Timer {
+        id: seek
+        interval: 80
+        onTriggered: {
+            const want = Prefs.row;
+            Prefs.row = null;
+            if (!want || !page.item || want.part !== root.parts[root.at].name) return;
+            const item = root.hunt(page.item, "", want) ?? root.hunt(page.item, "", { name: want.name });
+            if (!item) return;
+            const top = item.mapToItem(view.contentItem, 0, 0).y;
+            slip.to = Math.max(0, Math.min(view.contentHeight - view.height, top - view.height * 0.35));
+            slip.restart();
+            lit.parent = item;
+            blink.restart();
+        }
+    }
+    NumberAnimation { id: slip; target: view; property: "contentY"; duration: Theme.t(320); easing.type: Easing.OutCubic }
+    Rectangle {
+        id: lit
+        z: -1
+        width: parent?.width ?? 0
+        height: Math.min(parent?.height ?? 0, 46)
+        radius: Theme.r(14)
+        color: Qt.alpha(Theme.ink, 0.08)
+        border { width: 1.5; color: Theme.second }
+        opacity: 0
+        visible: opacity > 0
+        SequentialAnimation { id: blink; NumberAnimation { target: lit; property: "opacity"; to: 1; duration: Theme.t(220) } PauseAnimation { duration: 1100 } NumberAnimation { target: lit; property: "opacity"; to: 0; duration: Theme.t(500) } }
+    }
+
     readonly property int at: Math.max(0, parts.findIndex(p => p.name === Prefs.part))
     function step(by: int): void { Prefs.part = parts[(at + by + parts.length) % parts.length].name; }
     Shortcut { sequence: "Escape"; onActivated: Prefs.shown = false }
@@ -83,7 +127,7 @@ FloatingWindow {
     Item {
         width: 232
         height: parent.height
-        Field { id: search; x: 16; y: 20; width: parent.width - 30; hint: "Search"; onAccepted: if (root.found[0]) Prefs.part = root.found[0].name }
+        Field { id: search; x: 16; y: 20; width: parent.width - 30; hint: "Search"; onAccepted: if (root.found[0]) root.go(root.found[0].name) }
         // Every page has its row, and a search only hides some. Rows that come and go while the list scrolls end up on
         // top of each other in a ListView.
         Flickable {
@@ -124,7 +168,7 @@ FloatingWindow {
                             Label { id: name; x: 42; anchors.verticalCenter: parent.verticalCenter; text: tab.modelData.name; strong: true; color: tab.on ? Theme.ground : Theme.ink; Behavior on color { ColorAnimation { duration: Theme.t(160) } } }
                             Rectangle { visible: Prefs.changed(tab.modelData.keys); anchors { right: parent.right; rightMargin: 6; verticalCenter: parent.verticalCenter } width: 6; height: 6; radius: 3; color: Theme.second }
                             HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
-                            TapHandler { onTapped: Prefs.part = tab.modelData.name }
+                            TapHandler { onTapped: root.go(tab.modelData.name) }
                         }
                     }
                 }
@@ -149,7 +193,8 @@ FloatingWindow {
             width: parent.width - 40
             active: root.visible
             sourceComponent: root.parts[root.at].view
-            onLoaded: { item.width = Qt.binding(() => page.width); view.contentY = 0; arrive.restart(); }
+            onLoaded: { item.width = Qt.binding(() => page.width); slip.stop(); view.contentY = 0; arrive.restart(); if (Prefs.row) seek.restart(); }
+            onSourceComponentChanged: { blink.stop(); lit.opacity = 0; lit.parent = nav; }
             ParallelAnimation {
                 id: arrive
                 NumberAnimation { target: page; property: "off"; from: 16; to: 0; duration: Theme.t(300); easing.type: Easing.OutCubic }

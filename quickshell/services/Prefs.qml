@@ -56,6 +56,8 @@ Singleton {
         { name: "Account", group: "System", words: "user picture password account name greeting", keys: ["callMe"] },
         { name: "About", group: "System", words: "update version hardware computer" }
     ]
+    property var row: null           // the one setting to show there (services/Rows.qml)
+    function point(to: var): void { row = to; visit(to.part); }
     function visit(name: string): void { if (name) part = name; shown = true; }
     readonly property var standard: ({
         ground: "#000000", ink: "#f4f4f2", tint: "#f2383c",

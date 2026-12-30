@@ -27,6 +27,7 @@ Column {
     }
     Group {
         title: "Night temperature"
+        idle: Prefs.now.nightOn ? "" : "Night light is off"
         Slider {
             width: parent.width
             icon: Icons.warm
