@@ -113,7 +113,9 @@ for setting in "last-location-bar string ThunarLocationButtons" "misc-symbolic-i
     set -- $setting; xfconf-query -c thunar -p "/$1" -n -t "$2" -s "$3" 2> /dev/null || true
 done
 [ -e "$HOME/.face" ] && "$here/fastfetch/logo"
-# Settings needs desk-ask, so without rustc this stops here.
+# Settings and the dock need these, so without rustc this stops here.
 mkdir -p "$HOME/.local/bin"
-[ "$HOME/.local/bin/desk-ask" -nt "$here/bin/desk-ask.rs" ] || rustc --edition 2024 -O -C panic=abort -C strip=symbols -C overflow-checks=on "$here/bin/desk-ask.rs" -o "$HOME/.local/bin/desk-ask"
+for tool in desk-ask desk-jobs; do
+    [ "$HOME/.local/bin/$tool" -nt "$here/bin/$tool.rs" ] || rustc --edition 2024 -O -C panic=abort -C strip=symbols -C overflow-checks=on "$here/bin/$tool.rs" -o "$HOME/.local/bin/$tool"
+done
 echo "Done. Log out and into Hyprland. For the login screen: ./sddm/install.sh."

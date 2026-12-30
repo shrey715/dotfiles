@@ -22,7 +22,7 @@ Singleton {
     Process {
         id: jobs
         running: true
-        command: [Quickshell.shellPath("../bin/desk-jobs")]
+        command: [Prefs.home + "/.local/bin/desk-jobs"]   // bin/desk-jobs.rs
         stdinEnabled: true
         stdout: SplitParser {
             onRead: line => {
