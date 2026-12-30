@@ -24,6 +24,16 @@ PanelWindow {
     readonly property bool busy: !["", "overview", "leave", "launcher", "board", "arrange", "walls"].includes(open)
     color: "transparent"
     WlrLayershell.namespace: "notches"
+    // A window in full screen is above this layer. While there is something to say, or a panel is open, this comes to the front,
+    // with only that notch: the others wait outside, and it goes back once the last one is out as well.
+    WlrLayershell.layer: front ? WlrLayer.Overlay : WlrLayer.Top
+    readonly property bool covered: [...ToplevelManager.toplevels.values].some(t => t.fullscreen && t.activated && [...t.screens].some(s => s.name === monitor))
+    readonly property bool calls: covered && (toast !== null || busy || Clocks.ringing.length > 0)
+    property bool front: false
+    property bool jumps: false
+    onCallsChanged: if (calls && !front) { jumps = front = true; jumps = false; } else rest()
+    onCoveredChanged: if (!covered) front = false
+    function rest(): void { if (front && !calls && [left, middle, right].every(n => n.y <= -Theme.bar)) front = false; }
     // Hyprland takes the pointer away whenever this changes. So the keyboard is taken once the button that opened a panel is up
     // again, and kept until it closes: a slider could be clicked but not dragged when every press gave it back.
     property bool taken: false
@@ -37,7 +47,7 @@ PanelWindow {
     // stay the way they were.
     readonly property bool hides: Hide.now(Hide.bar(screen), screen)
     property bool out: false
-    readonly property bool tucked: open === "arrange" || hides && !out
+    readonly property bool tucked: open === "arrange" || front || hides && !out
     function rests(notch: Item): bool { return notch.height < Theme.bar + 2; }
     onBusyChanged: { take(); if (!busy) late.restart(); }
     onHidesChanged: out = hides && touch.hovered
@@ -104,7 +114,8 @@ PanelWindow {
         readonly property bool big: root.open === "window"
         x: Theme.edge
         y: !big && root.rests(left) && (root.tucked || !Prefs.sides.left.length) ? -Theme.bar - 6 : 0
-        Glide on y { time: 0.26 }
+        Glide on y { enabled: !root.jumps; time: 0.26 }
+        onYChanged: root.rest()
         bodyWidth: big ? (view?.width ?? 300) + Theme.pad * 2 : start.width + 14
         bodyHeight: big ? (view?.height ?? 200) + Theme.bar + Theme.pad : Theme.bar
         corner: big ? 28 : 16
@@ -128,7 +139,8 @@ PanelWindow {
         readonly property int around: ["hub", "keys", "clockMenu", "shelf"].includes(now) ? Theme.pad : 0
         anchors.horizontalCenter: parent.horizontalCenter
         y: now === "clock" && root.rests(middle) && (root.tucked || !Prefs.sides.middle.length && !Record.on) ? -Theme.bar - 6 : 0
-        Glide on y { time: 0.26 }
+        Glide on y { enabled: !root.jumps; time: 0.26 }
+        onYChanged: root.rest()
         bodyWidth: now === "clock" ? clock.width + 28 : (view?.width ?? 300) + around * 2
         bodyHeight: now === "clock" ? Theme.bar : (view?.height ?? Theme.bar) + around * 2
         glass: now === "clock" ? Prefs.now.barGlass : 1
@@ -238,7 +250,8 @@ PanelWindow {
         readonly property Item view: ({ control, statusMenu, tray: trayMenu })[root.open]?.item ?? null
         anchors { right: parent.right; rightMargin: Theme.edge }
         y: !big && root.rests(right) && (root.tucked || !Prefs.sides.right.length) ? -Theme.bar - 6 : 0
-        Glide on y { time: 0.26 }
+        Glide on y { enabled: !root.jumps; time: 0.26 }
+        onYChanged: root.rest()
         bodyWidth: big ? Math.max(view?.width ?? 0, 272) + Theme.pad * 2 : status.width + 20
         bodyHeight: big ? (view?.implicitHeight ?? 200) + Theme.bar + Theme.pad : Theme.bar
         corner: big ? 28 : 16
