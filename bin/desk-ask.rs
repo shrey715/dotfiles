@@ -1,7 +1,7 @@
 //! What the shell wants to know, as JSON. It only reads, except for `add` and `drop`, which put an app into
 //! ~/.config/autostart and take it out again, `cursors`, which keeps pictures of them in the cache, and `end`.
 //!
-//!   desk-ask cursors | cursor NAME | defaults | startup | add ID | drop FILE | wallpapers | layouts | region
+//!   desk-ask cursors | cursor NAME | defaults [.END] | choose ID TYPE... | startup | add ID | drop FILE | wallpapers | layouts | region
 //!            | printers | about | updates | phones | load | end [force] PID:START...
 //!
 //! Build: rustc -O -C panic=abort -C strip=symbols -C overflow-checks=on desk-ask.rs
@@ -249,11 +249,23 @@ const KINDS: [(&str, &[&str]); 9] = [
     ("PDF", &["application/pdf"]),
     ("Archives", &["application/zip", "application/x-tar", "application/x-compressed-tar", "application/x-7z-compressed", "application/vnd.rar"]),
 ];
-fn defaults(p: &Places) -> Json {
+/// The apps for each kind of file, or for one ending such as .zip
+fn defaults(p: &Places, end: Option<&str>) -> Json {
     let all = apps(p);
-    List(KINDS.iter().map(|(kind, types)| {
+    let end = end.map(|e| format!("*.{}", e.trim().trim_start_matches(['*', '.']).to_lowercase()));
+    // weight:type:pattern, the heaviest first
+    let own: Option<(String, String)> = end.and_then(|e| read(Path::new("/usr/share/mime/globs2")).lines().find_map(|l| {
+        let mut parts = l.splitn(4, ':').skip(1);
+        let (kind, glob) = (parts.next()?, parts.next()?);
+        (glob == e).then(|| (e[1..].to_owned(), kind.to_owned()))
+    }));
+    let kinds: Vec<(&str, Vec<&str>)> = match &own {
+        Some((end, kind)) => vec![(end, vec![kind])],
+        None => KINDS.iter().map(|(k, t)| (*k, t.to_vec())).collect(),
+    };
+    List(kinds.iter().map(|(kind, types)| {
         let now = opens(p, &all, types[0]);
-        let mut able: Vec<_> = all.iter().filter(|(id, a)| !a.hidden && !a.name.starts_with("ImageMagick") && (**id == now || a.types.iter().any(|t| t == types[0]))).collect();
+        let mut able: Vec<_> = all.iter().filter(|(id, a)| !a.hidden && !a.name.starts_with("ImageMagick") && (**id == now || a.types.iter().any(|t| t == types[0] || types[0].starts_with("text/") && t == "text/plain"))).collect();
         able.sort_by_key(|(id, a)| (**id != now, a.quiet, a.name.to_lowercase()));
         let mut names = HashSet::new();
         let able = able.into_iter().filter(|(_, a)| names.insert(a.name.clone())).map(|(id, a)| {
@@ -262,6 +274,26 @@ fn defaults(p: &Places) -> Json {
         }).collect();
         Map(vec![("kind", text(*kind)), ("name", text(all.get(&now).map_or("", |a| &a.name))), ("now", text(now)), ("apps", List(able))])
     }).collect())
+}
+/// The app you chose opens these types. For folders the others give up their claim: some programs don't ask for your choice and
+/// take the first that says it can, and that was one that shows how full the disk is.
+fn choose(p: &Places, id: &str, types: &[&str]) -> bool {
+    let all = apps(p);
+    if !all.contains_key(id) || types.is_empty() { return false; }
+    if !Command::new("xdg-mime").arg("default").arg(id).args(types).status().is_ok_and(|s| s.success()) { return false; }
+    if !types.contains(&"inode/directory") { return true; }
+    let file = p.config.join("mimeapps.list");
+    let others: String = all.iter().filter(|(i, a)| *i != id && a.types.iter().any(|t| t == "inode/directory")).map(|(i, _)| format!("{i};")).collect();
+    let (mut out, mut inside, mut done) = (Vec::new(), false, false);
+    let line = format!("inode/directory={others}");
+    for l in read(&file).lines() {
+        if l.starts_with('[') { inside = l.trim() == "[Removed Associations]"; out.push(l.to_owned()); if inside { out.push(line.clone()); done = true; } continue; }
+        if inside && l.starts_with("inode/directory=") { continue; }
+        out.push(l.to_owned());
+    }
+    if !done { out.extend([String::new(), "[Removed Associations]".into(), line]); }
+    let next = file.with_extension("list.new");
+    fs::write(&next, out.join("\n") + "\n").and_then(|()| fs::rename(&next, &file)).is_ok()
 }
 fn startup(p: &Places) -> Json {
     List(list(&p.config.join("autostart")).into_iter().filter(|f| f.extension().is_some_and(|e| e == "desktop")).map(|file| {
@@ -533,7 +565,9 @@ fn main() {
     let answer = match words[..] {
         ["cursors"] => cursors(&p, None),
         ["cursor", id] => cursors(&p, Some(id)),
-        ["defaults"] => defaults(&p),
+        ["defaults"] => defaults(&p, None),
+        ["defaults", end] => defaults(&p, Some(end)),
+        ["choose", id, ref types @ ..] => std::process::exit(i32::from(!choose(&p, id, types))),
         ["startup"] => startup(&p),
         ["wallpapers"] => wallpapers(&p),
         ["layouts"] => layouts(),
@@ -557,7 +591,7 @@ fn main() {
             let ours = file.parent() == Some(&p.config.join("autostart")) && file.extension().is_some_and(|e| e == "desktop");
             std::process::exit(i32::from(!(ours && fs::remove_file(file).is_ok())));
         }
-        _ => { eprintln!("desk-ask cursors | cursor NAME | defaults | startup | add ID | drop FILE | wallpapers | layouts | region | printers | about | updates | phones | load | end [force] PID:START..."); std::process::exit(2); }
+        _ => { eprintln!("desk-ask cursors | cursor NAME | defaults [.END] | choose ID TYPE... | startup | add ID | drop FILE | wallpapers | layouts | region | printers | about | updates | phones | load | end [force] PID:START..."); std::process::exit(2); }
     };
     let mut out = String::new();
     answer.write(&mut out);
