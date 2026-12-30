@@ -16,7 +16,7 @@ Item {
     readonly property int before: (start.getDay() - first + 7) % 7
     readonly property real pitch: tile.small ? 14 : (width - 48) / 53
     Label { x: 24; y: 22; text: tile.now.getFullYear(); size: 14; color: tile.soft }
-    Label { color: tile.ink; anchors { right: parent.right; rightMargin: 24 } y: 22; text: tile.small ? Math.round((grid.today + 1) / grid.days * 100) + "%" : grid.days - grid.today - 1 + " days left"; size: 14; strong: true }
+    Label { readonly property int rest: grid.days - grid.today - 1; color: tile.ink; anchors { right: parent.right; rightMargin: 24 } y: 22; text: tile.small ? Math.round((grid.today + 1) / grid.days * 100) + "%" : rest > 1 ? rest + " days left" : rest ? "1 day left" : "Last day"; size: 14; strong: true }
     Repeater {
         model: tile.small ? 52 : grid.days
         Rectangle {
