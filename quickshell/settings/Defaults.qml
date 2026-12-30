@@ -49,4 +49,13 @@ Column {
             }
         }
     }
+    Item { width: 1; height: 10 }
+    Group {
+        title: "Hidden from the launcher"
+        visible: Prefs.now.appsHidden.length > 0
+        Repeater {
+            model: ScriptModel { values: Prefs.now.appsHidden }
+            Line { id: gone; required property string modelData; readonly property var entry: DesktopEntries.byId(modelData); name: entry?.name ?? modelData; picture: Apps.picture(entry?.icon ?? ""); Pick { anchors.verticalCenter: parent.verticalCenter; text: "Show again"; onTapped: Prefs.set("appsHidden", Prefs.now.appsHidden.filter(a => a !== gone.modelData)) } }
+        }
+    }
 }

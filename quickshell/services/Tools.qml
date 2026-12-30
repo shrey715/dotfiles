@@ -21,6 +21,7 @@ Singleton {
         { name: "Color picker", words: "colour dropper pipette hex eyedropper", icon: Icons.drop, run: () => Dropper.copy() },
         { name: "Screen time", words: "usage hours apps", icon: Icons.hourglass, run: () => Prefs.visit("Screen time") },
         { name: "New note", words: "sticky memo desktop", icon: Icons.page, run: () => Notes.add("", -1, -1, Ui.here) },
-        { name: "Game mode", words: "play performance fps", icon: Icons.pad, note: Game.on ? "On" : "", run: () => Game.toggle() }
+        { name: "Game mode", words: "play performance fps", icon: Icons.pad, note: Game.on ? "On" : "", run: () => Game.toggle() },
+        ...Moods.list.map(m => ({ name: m.name, words: "mode focus", icon: Icons[m.icon] ?? Icons.sliders, note: Moods.active === m.id ? "Mode, on" : "Mode", run: () => Moods.toggle(m.id) }))
     ]
 }

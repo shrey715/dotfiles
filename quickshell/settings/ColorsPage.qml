@@ -137,6 +137,7 @@ Column {
     // Whether other programs go along. What theme/apply overwrites in their files was put aside before the first time.
     Group {
         title: "Colors of apps"
+        Line { visible: Lamps.able; name: "RGB lights"; note: "In the accent color, through OpenRGB"; Flip { setting: "rgb" } }
         Repeater {
             model: [{ id: "gtk", name: "GTK apps" }, { id: "kde", name: "KDE apps", own: true }, { id: "kitty", name: "Terminal" }, { id: "kcalc", name: "Calculator" }]
             Line {

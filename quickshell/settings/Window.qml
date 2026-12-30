@@ -19,7 +19,7 @@ FloatingWindow {
     onClosed: Prefs.shown = false
 
     readonly property var looks: ({
-        "Displays": [Icons.screen, monitors], "Brightness": [Icons.sun, bright], "Sound": [Icons.sound, sound], "Mouse & touchpad": [Icons.arrow, pointer], "Keyboard": [Icons.keyboard, keyboard], "Gestures": [Icons.hand, gestures], "Window rules": [Icons.pin, rules], "Printers": [Icons.printer, printers],
+        "Displays": [Icons.screen, monitors], "Brightness": [Icons.sun, bright], "Sound": [Icons.sound, sound], "Mouse & touchpad": [Icons.arrow, pointer], "Keyboard": [Icons.keyboard, keyboard], "Gestures": [Icons.hand, gestures], "Modes": [Icons.sliders, modes], "Window rules": [Icons.pin, rules], "Printers": [Icons.printer, printers],
         "Network": [Icons.wifi, network], "Bluetooth": [Icons.bluetooth, bluetooth], "Phone": [Icons.phone, phone],
         "Presets": [Icons.sliders, presets], "Personalization": [Icons.picture, look], "Colors": [Icons.drop, colors], "Widgets": [Icons.grid, widgets], "Windows": [Icons.window, windows], "Title bars": [Icons.even, titles], "Top bar": [Icons.window, topbar], "Animations": [Icons.next, movement], "Workspaces": [Icons.grid, spaces], "Fonts": [Icons.letter, texts], "Night light": [Icons.warm, evening],
         "Notifications": [Icons.bell, notices], "Hot corners": [Icons.corner, corners], "Shortcuts": [Icons.keyboard, shortcuts], "Dock": [Icons.dock, dock], "Default apps": [Icons.grid, defaults], "Startup & session": [Icons.leave, startup], "Encrypted folders": [Icons.lock, vaulted], "Firewall": [Icons.wall, firewall], "Files and privacy": [Icons.folder, privacy], "Weather": [Icons.partly, weather], "Calendars": [Icons.page, calendars],
@@ -38,6 +38,7 @@ FloatingWindow {
     Component { id: sound; SoundPage {} }
     Component { id: pointer; Pointer {} }
     Component { id: gestures; Gestures {} }
+    Component { id: modes; ModesPage {} }
     Component { id: rules; Rules {} }
     Component { id: keyboard; Keyboard {} }
     Component { id: printers; Printers {} }

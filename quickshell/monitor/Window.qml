@@ -17,6 +17,7 @@ FloatingWindow {
     onClosed: Load.shown = false
     Shortcut { sequence: "Escape"; onActivated: if (search.text) search.text = ""; else Load.shown = false }
 
+    property bool hour: false        // the cards show the last hour instead of the last minute
     property int by: 0               // processor, memory, name
     property string wide: ""         // the app that is folded out
     property var order: []           // keys. It stands still while the pointer is on the list, so nothing slips away.
@@ -53,9 +54,9 @@ FloatingWindow {
         y: 20
         spacing: 8
         readonly property var now: Load.now
-        Card { name: "Processor"; value: (Load.now?.cpu ?? 0) + "%"; past: Load.past.cpu }
-        Card { name: "Memory"; value: Math.round((Load.now?.memory ?? 0) / (Load.now?.room ?? 1) * 100) + "%"; note: Load.now ? Load.size(Load.now.memory) + " of " + Load.size(Load.now.room) : ""; past: Load.past.memory }
-        Card { name: "Temperature"; value: Load.now?.warm ? Load.now.warm + " C" : "-"; note: Load.now?.fan ? "Fan " + Load.now.fan : ""; past: Load.past.warm }
+        Card { name: "Processor"; value: (Load.now?.cpu ?? 0) + "%"; past: root.hour ? History.columns(History.cpu, 36) : Load.past.cpu; note: root.hour ? "Average " + Math.round(History.mean(History.cpu) * 100) + "%" : "" }
+        Card { name: "Memory"; value: Math.round((Load.now?.memory ?? 0) / (Load.now?.room ?? 1) * 100) + "%"; note: Load.now ? Load.size(Load.now.memory) + " of " + Load.size(Load.now.room) : ""; past: root.hour ? History.columns(History.memory, 36) : Load.past.memory }
+        Card { name: "Temperature"; value: Load.now?.warm ? Load.now.warm + " C" : "-"; note: root.hour && History.warm.length ? "Peak " + Math.round(Math.max(...History.warm)) + " C" : Load.now?.fan ? "Fan " + Load.now.fan : ""; past: root.hour ? History.columns(History.warm, 36).map(v => Math.max(0, (v - 30) / 70)) : Load.past.warm }
         Card {
             readonly property real most: Math.max(1e5, ...Load.past.down)
             name: "Network"
@@ -66,7 +67,8 @@ FloatingWindow {
     }
 
     Tabs { x: 20; y: 194; width: 340; names: ["Processor", "Memory", "Name"]; current: root.by; onPicked: index => root.by = index }
-    Field { id: search; anchors { right: parent.right; rightMargin: 20 } y: 194; width: 280; hint: "Search"; Component.onCompleted: input.forceActiveFocus() }
+    Tabs { x: 376; y: 194; width: 220; names: ["Minute", "Hour"]; current: root.hour ? 1 : 0; onPicked: index => root.hour = index === 1 }
+    Field { id: search; anchors { right: parent.right; rightMargin: 20 } y: 194; width: 250; hint: "Search"; Component.onCompleted: input.forceActiveFocus() }
 
     ListView {
         id: list

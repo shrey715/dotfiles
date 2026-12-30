@@ -10,7 +10,7 @@ Singleton {
     readonly property var kinds: [
         { name: "Preset", folder: "preset", gives: "Its name" }, { name: "Wallpaper", folder: "wallpaper", gives: "The file" }, { name: "Colors", folder: "colors", gives: "Background, text and accent" },
         { name: "Lock", folder: "lock", gives: "" }, { name: "Unlock", folder: "unlock", gives: "" }, { name: "Plugged in", folder: "plugged", gives: "The charge" }, { name: "Unplugged", folder: "unplugged", gives: "The charge" },
-        { name: "Low battery", folder: "battery-low", gives: "The charge" }, { name: "Network", folder: "network", gives: "Its name" }
+        { name: "Low battery", folder: "battery-low", gives: "The charge" }, { name: "Network", folder: "network", gives: "Its name" }, { name: "Mode", folder: "mode", gives: "Its name, or nothing when it ends" }
     ]
     function start(): void {}
     function tell(folder: string, ...words): void { if (Ui.settled) Quickshell.execDetached([Quickshell.shellPath("../bin/on-event"), folder, ...words.map(String)]); }

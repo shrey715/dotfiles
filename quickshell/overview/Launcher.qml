@@ -57,8 +57,7 @@ Item {
             const at = !text ? -1 : first === c.name ? 0 : rest.length ? -1 : rank(c.name, c.about ?? "", first.toLowerCase());
             if (at >= 0) found.push({ at, row: row("command:" + c.name + (c.about ?? "") + (c.ask ?? ""), () => ({ title: c.name, note: c.about || c.run, glyph: Icons.prompt, command: c.name, ask: c.ask ?? "" })) });
         }
-        for (const a of DesktopEntries.applications.values) {
-            if (a.noDisplay) continue;
+        for (const a of Apps.list) {
             const at = text ? rank(a.name, [a.genericName, ...a.keywords].join(" "), text.toLowerCase()) : 1;
             if (at >= 0) found.push({ at, row: row("app:" + a.id, () => ({ title: a.name, note: "", picture: Apps.picture(a.icon), entry: a })) });
         }

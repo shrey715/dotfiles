@@ -16,7 +16,7 @@ Item {
     readonly property real cell: Math.floor((width - 54) / columns)
     signal opened(entry: var)
 
-    readonly property var each: DesktopEntries.applications.values.filter(a => !a.noDisplay).sort((a, b) => a.name.localeCompare(b.name))
+    readonly property var each: [...Apps.list].sort((a, b) => a.name.localeCompare(b.name))
     // { folder: its place in the setting, name, apps }
     readonly property var folders: Prefs.now.appFolders.map((f, i) => ({ folder: i, name: f.name, apps: f.apps.map(id => each.find(a => a.id === id)).filter(Boolean) })).filter(f => f.apps.length > 0)
     readonly property var apps: { const held = new Set([].concat(...folders.map(f => f.apps))); return [...folders, ...each.filter(a => !held.has(a))]; }
@@ -98,6 +98,7 @@ Item {
         Label { anchors.horizontalCenter: parent.horizontalCenter; y: 71; width: Math.min(implicitWidth, parent.width - 14); text: app.entry?.name ?? ""; size: 12; color: app.on ? Theme.ink : Theme.soft }
         HoverHandler { cursorShape: Qt.PointingHandCursor; onPointChanged: if (hovered && root.moved(point.scenePosition)) { if (app.within) root.inner = app.place; else root.at = app.place; } }
         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.go(app.entry) }
+        TapHandler { acceptedButtons: Qt.RightButton; enabled: !!app.entry && !app.entry.apps; onTapped: point => { const p = app.mapToItem(root, point.position.x, point.position.y); menu.of = app.entry; menu.x = Math.min(p.x, root.width - menu.width - 12); menu.y = Math.min(p.y, root.height - menu.height - 12); menu.on = true; } }
         DragHandler {
             enabled: !!app.entry && !app.entry.apps
             target: null
@@ -227,6 +228,32 @@ Item {
             contentHeight: inside.height
             clip: true
             Grid { id: inside; columns: 4; Repeater { model: card.it?.apps ?? []; App { required property var modelData; required property int index; entry: modelData; place: index; within: true } } }
+        }
+    }
+    MouseArea { anchors.fill: parent; enabled: menu.on; acceptedButtons: Qt.AllButtons; onPressed: menu.on = false }
+    Rectangle {
+        id: menu
+        property var of: null
+        property bool on: false
+        width: 220
+        height: choices.height + 16
+        radius: Theme.r(20)
+        color: Theme.ground
+        border { width: 1; color: Theme.raised }
+        opacity: on ? 1 : 0
+        visible: opacity > 0
+        Fade on opacity {}
+        Menu {
+            id: choices
+            x: 8; y: 8
+            width: parent.width - 16
+            onRan: menu.on = false
+            readonly property bool pinned: Order.apps.includes(menu.of?.id ?? "")
+            rows: [
+                { icon: Icons.window, text: "Open", run: () => root.go(menu.of) },
+                { icon: Icons.pin, text: pinned ? "Remove from dock" : "Add to dock", run: () => pinned ? Order.unpin(menu.of.id) : Order.pin(menu.of.id, -1) },
+                { icon: Icons.eye, text: "Hide from launcher", run: () => Apps.hide(menu.of) }
+            ]
         }
     }
     signal renamed                          // the keyboard goes back to the launcher

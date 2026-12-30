@@ -76,6 +76,15 @@ Item {
             Tile { name: Phones.phone?.type === "tablet" ? "Tablet" : "Phone"; icon: Phones.icon(Phones.phone ?? { type: "phone" }); on: Phones.near.length > 0; note: Phones.about; opens: true; onTapped: Ui.page = "phone"; onOpened: Ui.page = "phone" }
             Tile { name: "Game mode"; icon: Icons.pad; on: Game.on; onTapped: Game.toggle() }
             Tile {
+                name: Moods.now?.name ?? "Mode"
+                icon: Icons[Moods.now?.icon ?? "sliders"]
+                on: Moods.active !== ""
+                note: !on ? "" : Moods.asked ? "On" : "By itself"
+                opens: true
+                onTapped: if (on) Moods.end(true); else opened()
+                onOpened: { Ui.close(); Prefs.visit("Modes"); }
+            }
+            Tile {
                 readonly property int mode: PowerProfiles.profile
                 name: "Power mode"
                 icon: mode === PowerProfile.PowerSaver ? Icons.leaf : mode === PowerProfile.Performance ? Icons.bolt : Icons.even

@@ -40,6 +40,7 @@ Column {
         }
     }
 
+    BatteryLog {}
     Tabs {
         readonly property var modes: [PowerProfile.PowerSaver, PowerProfile.Balanced, ...(PowerProfiles.hasPerformanceProfile ? [PowerProfile.Performance] : [])]
         width: parent.width

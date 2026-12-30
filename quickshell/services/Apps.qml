@@ -7,6 +7,9 @@ import qs
 
 // From a window to its app, and from an app to its icon.
 Singleton {
+    // The apps to choose from: without those that are parts of others, and those you hid
+    readonly property var list: DesktopEntries.applications.values.filter(a => !a.noDisplay && !Prefs.now.appsHidden.includes(a.id))
+    function hide(entry: var): void { const was = Prefs.now.appsHidden; Prefs.set("appsHidden", [...was, entry.id]); Undo.offer(entry.name + " hidden", () => Prefs.set("appsHidden", was), null); }
     readonly property var names: ({ "code": "com.microsoft.VSCode", "chrome": "google-chrome", "dolphin": "org.kde.dolphin", "Claude": "com.anthropic.Claude", "Termius": "termius-app", "Discord Setup": "discord" })
 
     function entry(id: string): var {
