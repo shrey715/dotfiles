@@ -24,7 +24,7 @@ PanelWindow {
     property var under: null
     property bool busy: false       // while the button is down
 
-    onVisibleChanged: { area = Qt.rect(0, 0, 0, 0); under = null; if (visible) keys.forceActiveFocus(); }
+    onVisibleChanged: { area = Qt.rect(0, 0, 0, 0); under = null; if (visible) { keys.forceActiveFocus(); dusk.restart(); } }
 
     function windowAt(x: real, y: real): var {
         const w = Shot.windows.find(w => x >= w.at[0] - screen.x && y >= w.at[1] - screen.y && x < w.at[0] - screen.x + w.size[0] && y < w.at[1] - screen.y + w.size[1]);
@@ -58,9 +58,32 @@ PanelWindow {
         source: Shot.on ? "file://" + Shot.picture(root.screen.name) : ""
     }
 
-    // Everything outside is darker.
-    component Shade: Rectangle { color: "#000000"; opacity: 0.5 }
-    readonly property rect bright: chosen ? area : under && !busy ? under : Qt.rect(0, 0, 0, 0)
+    // Everything outside is darker. From one window to the next the bright part glides, and while you drag it is where you are.
+    component Shade: Rectangle { color: "#000000"; opacity: root.dark }
+    property real dark: 0
+    NumberAnimation { id: dusk; target: root; property: "dark"; from: 0; to: 0.5; duration: Theme.t(180); easing.type: Easing.OutQuad }
+    readonly property rect goal: chosen ? area : under && !busy ? under : Qt.rect(0, 0, 0, 0)
+    // Not on the way from one to the next, across the gap between them
+    onGoalChanged: if (goal.width > 0 || busy || !Shot.on) { gap.stop(); hole.go(goal); } else gap.restart()
+    Timer { id: gap; interval: 130; onTriggered: hole.go(root.goal) }
+    Item {
+        id: hole
+        property bool soft: false
+        function go(to: rect): void {
+            const none = to.width <= 0, far = Math.abs(to.x - x) + Math.abs(to.y - y) + Math.abs(to.width - width) + Math.abs(to.height - height) > 22;
+            if (!none && width < 1) { soft = false; x = to.x + to.width / 2; y = to.y + to.height / 2; }
+            soft = Shot.on && !root.busy && far;
+            x = none ? x + width / 2 : to.x;
+            y = none ? y + height / 2 : to.y;
+            width = none ? 0 : to.width;
+            height = none ? 0 : to.height;
+        }
+        Glide on x { enabled: hole.soft }
+        Glide on y { enabled: hole.soft }
+        Glide on width { enabled: hole.soft }
+        Glide on height { enabled: hole.soft }
+    }
+    readonly property rect bright: hole.width < 1 || hole.height < 1 ? Qt.rect(0, 0, 0, 0) : Qt.rect(Math.round(hole.x), Math.round(hole.y), Math.round(hole.width), Math.round(hole.height))
     Shade { width: parent.width; height: root.bright.height ? root.bright.y : parent.height }
     Shade { y: root.bright.y + root.bright.height; width: parent.width; height: root.bright.height ? parent.height - y : 0 }
     Shade { y: root.bright.y; width: root.bright.x; height: root.bright.height }
