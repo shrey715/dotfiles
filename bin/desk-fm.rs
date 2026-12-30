@@ -370,15 +370,17 @@ fn copy(job: &mut Job, from: &Path, to: &Path, leave: bool) -> io::Result<bool> 
     if leave { fs::remove_file(from)?; }
     Ok(true)
 }
+/// What Undo has to do about it: bring a file back to where it was, or take a copy away
+fn took(from: &Path, to: PathBuf, moved: bool) -> Op { if moved { Op::Move(from.to_owned(), to) } else { Op::Make(to) } }
 /// The same where something may be there already
 fn into(job: &mut Job, from: &Path, to: &Path, leave: bool) -> io::Result<bool> {
     let Ok(old) = fs::symlink_metadata(to) else { return copy(job, from, to, leave) };
     if old.is_dir() && fs::symlink_metadata(from)?.is_dir() { return copy(job, from, to, leave); }
     match job.ask(from, to)? {
         Way::Skip | Way::Newer => { job.files += 1; Ok(false) }
-        Way::Rename => { let to = vacant(to); let done = copy(job, from, &to, leave)?; job.done.push(Op::Make(to)); Ok(done) }
+        Way::Rename => { let to = vacant(to); let done = copy(job, from, &to, leave)?; job.done.push(took(from, to, leave && done)); Ok(done) }
         // The old one goes to the trash, so this can be taken back as well.
-        Way::Replace => { let gone = trash(to)?; job.done.push(Op::Trash(to.to_owned(), gone)); let done = copy(job, from, to, leave)?; job.done.push(Op::Make(to.to_owned())); Ok(done) }
+        Way::Replace => { let gone = trash(to)?; job.done.push(Op::Trash(to.to_owned(), gone)); let done = copy(job, from, to, leave)?; job.done.push(took(from, to.to_owned(), leave && done)); Ok(done) }
     }
 }
 /// What tells whether something in here has changed: each path with its size and time
