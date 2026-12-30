@@ -12,10 +12,23 @@ Singleton {
         const all = [...Mpris.players.values], full = p => /plasma-browser/.test(p.dbusName), apps = all.filter(full).map(p => p.desktopEntry);
         return all.filter(p => full(p) || !apps.includes(p.desktopEntry));
     }
+    // The one that plays. Another that starts meanwhile has to go on for a moment before it takes over: a video that only plays
+    // while the pointer is on it, or an advertisement, doesn't.
+    property MprisPlayer going: null
+    property MprisPlayer next: null
+    readonly property var loud: players.filter(p => p.isPlaying)
+    onLoudChanged: {
+        if (!going || !loud.includes(going)) { going = loud[0] ?? null; next = null; return; }
+        // The latest is the one that wasn't there before.
+        const more = loud.find(p => p !== going && !heard.includes(p));
+        heard = loud;
+        if (more) { next = more; takes.restart(); } else if (next && !loud.includes(next)) next = null;
+    }
+    property var heard: []
+    Timer { id: takes; interval: 1500; onTriggered: { if (root.next?.isPlaying) root.going = root.next; root.next = null; } }
     // Paused, it stays the one that played last, or play would start another app.
-    readonly property MprisPlayer going: players.find(p => p.isPlaying) ?? null
     property MprisPlayer last: null
-    onGoingChanged: if (going) last = going
+    onGoingChanged: { heard = loud; if (going) last = going; }
     readonly property MprisPlayer player: going ?? (players.includes(last) ? last : players[0] ?? null)
     readonly property bool playing: player?.isPlaying ?? false
     // The bar keeps its buttons for a while after a pause.
