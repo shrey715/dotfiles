@@ -34,6 +34,7 @@ Singleton {
     readonly property bool held: open === "arrange" || Shot.on || Shot.editing !== "" || Dropper.backdrop
     readonly property string here: Hyprland.focusedMonitor?.name ?? ""
 
+    property var carry: null         // an app on its way out of the dock: { icon, x, y, screen }
     property var tip: null           // the parts/Tip.qml under the pointer
 
     function toggle(name: string, on: string): void {

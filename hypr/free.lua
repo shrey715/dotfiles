@@ -95,6 +95,7 @@ hl.on("window.move_to_workspace", function(window)
     end, { timeout = 1, type = "oneshot" })
 end)
 
+require("common").free = function(id) return free[id] == true end
 return function()
     local space = hl.get_active_workspace()
     if not space or space.id < 1 then return end

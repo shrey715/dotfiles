@@ -15,6 +15,7 @@ Column {
         Line { name: "Window previews"; Flip { setting: "dockPreviews" } }
         Line { name: "Notification badges"; Flip { setting: "dockCount" } }
         Line { name: "Download activity"; Flip { setting: "dockFetch" } }
+        Line { name: "Drag apps out to open them there"; Flip { setting: "dockCarry" } }
         Line { name: "Show unpinned apps"; Flip { setting: "dockOthers" } }
         Line { name: "Current workspace only"; Flip { setting: "dockHere" } }
     }

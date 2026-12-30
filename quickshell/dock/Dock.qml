@@ -20,6 +20,28 @@ PanelWindow {
     property int from: -1
     property int to: -1
     property bool dropping: false
+    // Pulled out of the dock, an app opens where you let go (hypr/carry.lua).
+    property bool out: false
+    function carry(app: var, point: point): void {
+        const now = Prefs.now.dockCarry && point.y < root.height - body.height - 26;
+        if (now !== out) {
+            out = now;
+            // One of its windows that isn't here comes along. With all of them here, a new one opens.
+            const there = app.mine.find(w => Tasks.away(w)) ?? (app.mine.some(w => Tasks.of(w)?.workspace === Hyprland.monitorFor(screen)?.activeWorkspace) ? null : app.mine[0] ?? null);
+            app.coming = there;
+            Tasks.lua(now ? `require("carry").start(${there ? `"${Tasks.address(Tasks.of(there))}"` : ""})` : `require("carry").stop()`);
+        }
+        Ui.carry = now ? { icon: Apps.picture(app.entry.icon), x: (screen.width - root.width) / 2 + point.x, y: screen.height - root.height + point.y, screen: screen.name } : null;
+    }
+    function release(app: var): void {
+        out = false;
+        Ui.carry = null;
+        const names = [app.entry.id, app.entry.startupClass, app.entry.name].filter(Boolean);
+        Tasks.lua(`require("carry").drop({ ${names.map(Compositor.q).join(", ")} })`);
+        if (!app.coming) { opening.entry = app.entry; opening.restart(); }
+    }
+    // Once Hyprland knows where the window goes
+    Timer { id: opening; property var entry; interval: 90; onTriggered: Launch.entry(entry, null) }
     Timer { id: dropped; interval: 60; onTriggered: root.dropping = false }
     readonly property int step: size + row.spacing
 
@@ -184,19 +206,21 @@ PanelWindow {
                     // While one app is dragged, the others make room.
                     readonly property real aside: root.from < 0 || root.from === index ? 0 : root.from < index && index <= root.to ? -root.step : root.to <= index && index < root.from ? root.step : 0
                     transform: Translate {
-                        x: root.from === app.index ? drag.activeTranslation.x : app.aside + app.rest
+                        x: root.from === app.index ? root.out ? 0 : drag.activeTranslation.x : app.aside + app.rest
                         Glide on x { enabled: root.from >= 0 && root.from !== app.index }
                     }
                     property real rest: 0   // how far a dropped icon still has to go
                     NumberAnimation { id: settle; target: app; property: "rest"; to: 0; duration: Theme.t(220); easing.type: Easing.OutCubic }
                     property real pulled: 0
+                    property var coming: null       // its window that comes along when it is pulled out
+                    opacity: root.out && root.from === index ? 0.35 : 1
                     DragHandler {
                         id: drag
                         enabled: app.entry !== null
                         target: null
-                        yAxis.enabled: false
                         onActiveChanged: {
                             if (active) { root.closeCard(); root.from = root.to = app.index; return; }
+                            if (root.out) { root.release(app); root.dropping = true; dropped.restart(); root.from = root.to = -1; return; }
                             const [from, to] = [root.from, root.to];
                             root.dropping = true;
                             dropped.restart();
@@ -208,7 +232,7 @@ PanelWindow {
                             else if (from >= 0 && from !== to) Order.move(from, to);
                             settle.restart();
                         }
-                        onActiveTranslationChanged: if (active) { app.pulled = activeTranslation.x; root.to = Math.max(0, Math.min(app.index < root.pinned.length ? root.pinned.length - 1 : app.index, app.index + Math.round(activeTranslation.x / root.step))); }
+                        onActiveTranslationChanged: if (active) { root.carry(app, centroid.scenePosition); app.pulled = root.out ? 0 : activeTranslation.x; root.to = root.out ? app.index : Math.max(0, Math.min(app.index < root.pinned.length ? root.pinned.length - 1 : app.index, app.index + Math.round(activeTranslation.x / root.step))); }
                     }
 
                     Rectangle { visible: !app.entry; anchors.centerIn: parent; width: 2; height: 26; radius: 1; color: Theme.raised }

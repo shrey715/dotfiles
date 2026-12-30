@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import Quickshell.Widgets
 import qs
 import qs.parts
 
@@ -35,7 +36,8 @@ PanelWindow {
     onOnChanged: place()
     function place(): void { if (!spot || !on) return; ghost.x = spot[0] - at.x; ghost.y = spot[1] - at.y; ghost.width = spot[2]; ghost.height = spot[3]; }
 
-    visible: on || ghost.opacity > 0 || parting || ways.opacity > 0
+    readonly property var carried: Ui.carry?.screen === monitor ? Ui.carry : null
+    visible: carried !== null || on || ghost.opacity > 0 || parting || ways.opacity > 0
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     mask: Region {}
@@ -54,6 +56,8 @@ PanelWindow {
         Glide on width { enabled: ghost.opacity > 0 }
         Glide on height { enabled: ghost.opacity > 0 }
     }
+    // The app you hold (dock/Dock.qml), which has left its window
+    IconImage { visible: root.carried !== null; x: (root.carried?.x ?? 0) - width / 2; y: (root.carried?.y ?? 0) - height / 2; implicitSize: 60; source: root.carried?.icon ?? "" }
     Rectangle {
         id: ways
         x: root.strip[0] - (root.at?.x ?? 0)

@@ -11,6 +11,7 @@ require("rules")
 require("windows")
 require("asking")
 require("binds")
+require("carry")
 pcall(require, "settings") -- what you changed in the Settings window
 pcall(require, "commands") -- keys of your own commands, written by the Commands window
 require("after")
