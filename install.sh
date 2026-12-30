@@ -117,7 +117,7 @@ done
 [ -e "$HOME/.face" ] && "$here/fastfetch/logo"
 # Settings and the dock need these, so without rustc this stops here.
 mkdir -p "$HOME/.local/bin"
-for tool in desk-ask desk-jobs; do
+for tool in desk-ask desk-jobs desk-fm; do
     [ "$HOME/.local/bin/$tool" -nt "$here/bin/$tool.rs" ] || rustc --edition 2024 -O -C panic=abort -C strip=symbols -C overflow-checks=on "$here/bin/$tool.rs" -o "$HOME/.local/bin/$tool"
 done
 echo "Done. Log out and into Hyprland. For the login screen: ./sddm/install.sh."

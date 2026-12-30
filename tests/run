@@ -1,0 +1,7 @@
+#!/bin/bash
+# The tests of bin/desk-fm.rs, locked in: the system is read-only, your home isn't there, and only two empty places can be written to.
+here=$(dirname "$(readlink -f "$0")") box=$(mktemp -d) || exit 1
+trap 'rm -rf -- "$box"' EXIT
+rustc --edition 2024 -O -C overflow-checks=on "$here/../bin/desk-fm.rs" -o "$box/desk-fm" && mkdir "$box/in" &&
+    bwrap --unshare-all --die-with-parent --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib --symlink usr/lib64 /lib64 --ro-bind /etc /etc --dev /dev --proc /proc --tmpfs /tmp \
+        --bind "$box/in" /box --size 200000000 --tmpfs /far --ro-bind "$box/desk-fm" /desk-fm --ro-bind "$here/desk-fm.py" /test.py python3 -B /test.py
