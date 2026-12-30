@@ -204,7 +204,7 @@ To undo it, restore the two backups, run `sudo update-alternatives --remove defa
 - Colors, sizes and fonts are in `quickshell/Theme.qml`.
 - Installed a new app? Run `~/.config/quickshell/icons/make` to give it a dotted icon. Settings, Colors has the icons in color or in one color too.
 - Wallpapers are shown from a copy of just the size of your screen, in `~/.cache/desktop/wallpapers`. It uses less memory, and it is how you choose the part that shows.
-- Rain and snow on the wallpaper are off by default. They use about 5% of one processor core while the desktop is visible, and stop on battery.
+- Rain and snow on the wallpaper are off by default. They cost 6 to 8% of one processor core while the desktop is visible, and stop on battery, behind windows, and when nobody is there.
 - "Extract here" in Thunar unpacks archives in a sandbox, without network and without access to your files.
 - A mistake in `~/.config/desktop/settings.json` doesn't lose anything: the last working settings are used until you fix it.
 - `updates` in a terminal updates apt and Flatpak together.

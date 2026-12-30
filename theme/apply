@@ -69,12 +69,27 @@ if theirs and not aside.exists() and "ColorScheme=Dots" not in theirs:
     aside.parent.mkdir(parents=True, exist_ok=True)
     aside.write_text(theirs)
 if looks.get("kde") == "own":
-    if aside.exists():
-        globals_file.write_text(aside.read_text())
-    else:
-        change(globals_file, {}, drop=("Colors:", "ColorEffects:"))
-        kept = [l for l in globals_file.read_text().split("\n") if l not in ("ColorScheme=Dots", "Theme=Dots") and not l.startswith("AccentColor=")]
-        globals_file.write_text("\n".join(kept))
+    # Once, and only what we wrote: whatever KDE's apps changed there since is theirs.
+    if "ColorScheme=Dots" in theirs:
+        before = configparser.RawConfigParser(strict=False, delimiters=("=",), comment_prefixes=("#",), interpolation=None)
+        before.optionxform = str
+        before.read_string(aside.read_text() if aside.exists() else "")
+        ours = ("Colors:", "ColorEffects:")
+        kept = {s: dict(before[s]) for s in before.sections() if s.startswith((*ours, "WM"))}
+        for part, name in (("General", "ColorScheme"), ("General", "AccentColor"), ("UiSettings", "ColorScheme"), ("Icons", "Theme")):
+            if before.has_option(part, name):
+                kept.setdefault(part, {})[name] = before[part][name]
+        config = configparser.RawConfigParser(strict=False, delimiters=("=",), comment_prefixes=("#",), interpolation=None)
+        config.optionxform = str
+        config.read_string(theirs)
+        for part, name in (("General", "ColorScheme"), ("General", "AccentColor"), ("UiSettings", "ColorScheme"), ("Icons", "Theme")):
+            if config.has_section(part):
+                config.remove_option(part, name)
+        for part in [p for p in config.sections() if p.startswith((*ours, "WM")) or not config[p]]:
+            config.remove_section(part)
+        with open(globals_file, "w") as out:
+            config.write(out, space_around_delimiters=False)
+        change(globals_file, kept)
 # Outside Plasma they only look for the name of a scheme, under UiSettings.
 else: change(globals_file, {"General": {"ColorScheme": "Dots", "AccentColor": red}, "UiSettings": {"ColorScheme": "Dots"}, "Icons": {"Theme": "Dots"}, **scheme}, drop=("Colors:", "ColorEffects:"))
 

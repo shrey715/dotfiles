@@ -79,6 +79,8 @@ FloatingWindow {
     // Rows glide when the same folder changes, or while you type. A new folder is there at once.
     property bool glides: false
     Timer { id: still; interval: 260; onTriggered: root.glides = true }
+    property var thumbs: new Set()              // the names of the small pictures there are
+    Process { running: true; command: ["ls", Prefs.home + "/.cache/thumbnails/normal"]; stdout: StdioCollector { onStreamFinished: root.thumbs = new Set(text.split("\n")) } }
     property var here: []
     property var found: []                      // in the folders below
     readonly property string shape: "%y%Y\\t%s\\t%T@\\t%p\\0"
@@ -342,7 +344,8 @@ FloatingWindow {
                 // The small picture the file manager made of it, in the folder all desktops share. A photo itself is only read when
                 // there is none: that takes a hundred times as long.
                 readonly property string whole: seen ? "file://" + encodeURI(modelData.path).replace(/#/g, "%23").replace(/\?/g, "%3F") : ""
-                readonly property string small: seen ? "file://" + Prefs.home + "/.cache/thumbnails/normal/" + Qt.md5(whole) + ".png" : ""
+                readonly property string kept: seen ? Qt.md5(whole) + ".png" : ""
+                readonly property string small: !seen ? "" : root.thumbs.has(kept) ? "file://" + Prefs.home + "/.cache/thumbnails/normal/" + kept : image ? whole : ""
                 onSmallChanged: shot.source = small
                 Component.onCompleted: shot.source = small
                 width: ListView.view.width
@@ -355,8 +358,8 @@ FloatingWindow {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 34
                     height: 34
-                    Icon { anchors.centerIn: parent; visible: !shot.source.toString() || shot.status !== Image.Ready; size: 18; color: row.modelData.dir ? Theme.ink : Theme.soft; path: row.modelData.dir ? Icons.folder : row.seen ? Icons.picture : /^(mp3|flac|ogg|wav|m4a|opus)$/.test(row.end) ? Icons.note : /^(mp4|mkv|webm|mov|avi)$/.test(row.end) ? Icons.film : /^(zip|gz|xz|zst|7z|rar|tar|deb|appimage|iso)$/.test(row.end) ? Icons.box : Icons.page }
-                    Image { id: shot; anchors.fill: parent; visible: row.seen; onStatusChanged: if (status === Image.Error && row.image && source != row.whole) source = row.whole; sourceSize: Qt.size(68, 68); fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false }
+                    Icon { anchors.centerIn: parent; visible: !shot.source.toString() || shot.status !== Image.Ready; size: 18; color: row.modelData.dir ? Theme.ink : Theme.soft; path: row.modelData.dir ? Icons.folder : row.image ? Icons.picture : /^(mp3|flac|ogg|wav|m4a|opus)$/.test(row.end) ? Icons.note : /^(mp4|mkv|webm|mov|avi)$/.test(row.end) ? Icons.film : /^(zip|gz|xz|zst|7z|rar|tar|deb|appimage|iso)$/.test(row.end) ? Icons.box : Icons.page }
+                    Image { id: shot; anchors.fill: parent; visible: row.seen; sourceSize: Qt.size(68, 68); fillMode: Image.PreserveAspectCrop; asynchronous: true; cache: false }
                 }
                 Label { id: called; x: 54; width: Math.min(implicitWidth, parent.width - x - (place.visible ? 330 : 190)); anchors.verticalCenter: parent.verticalCenter; text: row.modelData.name; elide: Text.ElideMiddle; strong: row.on }
                 // Where it is, when it was found further down

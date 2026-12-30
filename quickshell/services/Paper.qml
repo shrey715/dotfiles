@@ -26,6 +26,8 @@ Singleton {
     function spread(path: string): void { fit(Quickshell.screens.map(s => ({ name: s.name, file: Prefs.now.wallScreens[s.name] || path })), true); }
     signal hung
     signal turned(monitor: string, file: string)
+    // hyprpaper may still be starting.
+    function wait(monitor: string, file: string): void { Quickshell.execDetached(["sh", "-c", 'for i in 1 2 3 4 5 6; do hyprctl hyprpaper wallpaper "$1,$2,cover" 2>&1 | grep -qi "^ok" && exit; sleep 1; done', "wait", monitor, file]); }
     function show(monitor: string, file: string): void { Quickshell.execDetached(["hyprctl", "hyprpaper", "wallpaper", `${monitor},${file},cover`]); }
 
     // ---- the part that is shown: { x, y, zoom } by picture. Without one it is the middle.
@@ -37,7 +39,10 @@ Singleton {
         Prefs.set("wallCrops", next);
         spread(now);
     }
-    // At the start they hang already. This only finds out which copies those are, and makes the first ones.
+    // At the start the one for the first screen hangs already (hypr/hyprpaper.conf). The other screens get theirs, also when one is
+    // connected later.
+    Connections { target: Quickshell; function onScreensChanged(): void { if (root.now) soon.restart(); } }
+    Timer { id: soon; interval: 900; onTriggered: root.look() }
     function look(): void { fit(Quickshell.screens.map(s => ({ name: s.name, file: Prefs.now.wallScreens[s.name] || now })), false); }
     property var next: null          // what came while the last one was made
     function fit(list: var, turn: bool): void {
@@ -56,7 +61,7 @@ Singleton {
             onStreamFinished: {
                 if (root.next) return;
                 const made = text.split("\n"), all = {};
-                work.list.forEach((l, i) => { if (made[i]) { all[l.name] = made[i]; if (work.turn) root.turned(l.name, made[i]); } });
+                work.list.forEach((l, i) => { if (made[i]) { all[l.name] = made[i]; if (work.turn) root.turned(l.name, made[i]); else if (i > 0) root.wait(l.name, made[i]); } });
                 root.ready = Object.assign({}, root.ready, all);
                 // hyprpaper and the lock screen begin with this one (hypr/hyprpaper.conf).
                 if (root.fitted) Quickshell.execDetached(["sh", "-c", 'ln -sfn "$1" ~/.config/desktop/wallpaper.jpg', "fitted", root.fitted]);
