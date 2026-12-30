@@ -4,7 +4,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Processor and memory use, from /proc, while something shows them.
+// Processor and memory use, from /proc, while something shows them. On battery it looks less often.
 Singleton {
     id: root
     property int watchers: 0
@@ -12,7 +12,7 @@ Singleton {
     property real memory: 0
     property var before: null
 
-    Timer { interval: 2000; repeat: true; running: root.watchers > 0; triggeredOnStart: true; onTriggered: { stat.reload(); info.reload(); } }
+    Timer { interval: Power.plugged ? 2000 : Saver.on ? 8000 : 5000; repeat: true; running: root.watchers > 0; triggeredOnStart: true; onTriggered: { stat.reload(); info.reload(); } }
     FileView {
         id: stat
         path: "/proc/stat"
