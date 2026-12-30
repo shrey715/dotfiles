@@ -171,6 +171,16 @@ function M.dropped(address, spot, layout)
     put(window, "back")
 end
 
+-- From the menu of a window. A tiled one floats from then on.
+function M.into(address, spot, layout)
+    local window = hl.get_window("address:" .. address)
+    if not window or not P.known(spot) then return end
+    if window.fullscreen > 0 then hl.dispatch(hl.dsp.window.fullscreen({ mode = window.fullscreen == 2 and "fullscreen" or "maximized", window = by(window) })) end
+    if not window.floating then M.set(window, true); window = hl.get_window(by(window)) end
+    put(window, spot)
+    offer(window, spot, layout)
+end
+
 function M.arrow(direction)
     return function()
         local window = hl.get_active_window()

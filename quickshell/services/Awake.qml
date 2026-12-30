@@ -31,6 +31,21 @@ Singleton {
     }
     Timer { interval: 10000; repeat: true; running: root.on && root.until > 0; onTriggered: if (Date.now() >= root.until) { root.stop(); Ui.show({ kind: "words", icon: Icons.moon, text: "Keep awake off" }, 3000); } }
 
+    // To sleep, unless an app is in the middle of something: then it says which, because systemd only refuses.
+    function sleep(): void { hinder.running = true; }
+    Process {
+        id: hinder
+        command: ["systemd-inhibit", "--list", "--json=short"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                let who = [];
+                try { who = [...new Set(JSON.parse(text).filter(i => i.mode === "block" && i.what.split(":").includes("sleep")).map(i => i.who))]; } catch (e) {}
+                if (who.length) Ui.show({ kind: "words", icon: Icons.moon, text: who.slice(0, 2).join(" and ") + (who.length === 1 ? " keeps" : " keep") + " the computer awake", choice: "Sleep anyway", run: () => Quickshell.execDetached(["systemctl", "suspend", "--check-inhibitors=no"]) }, 9000);
+                else Quickshell.execDetached(["systemctl", "suspend"]);
+            }
+        }
+    }
+
     function refresh(): void { look.running = true; }
     Process {
         id: look

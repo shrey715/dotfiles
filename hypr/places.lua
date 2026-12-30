@@ -53,6 +53,7 @@ local function inner(monitor)
     return { x = a.x + gap, y = a.y + gap, w = a.w - 2 * gap, h = a.h - 2 * gap }, gap / 2 -- and half of what is between two windows
 end
 local function at(line, id) return type(line) == "number" and line or lines[id] and lines[id][line] or rest[line] end
+function P.known(spot) return spots[spot] ~= nil end
 function P.spot(spot, monitor, id)
     if spot == "all" then local a = area(monitor); return a.x, a.y, a.w, a.h end
     local a, half = inner(monitor)

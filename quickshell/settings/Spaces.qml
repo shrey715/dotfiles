@@ -42,6 +42,23 @@ Column {
         }
     }
     Group {
+        title: "Layout"
+        Repeater {
+            model: Prefs.now.spaceCount * Math.max(1, Quickshell.screens.length)
+            Line {
+                id: room
+                required property int index
+                readonly property string key: String(index + 1)
+                name: "Workspace " + key
+                note: Prefs.now.spaceNames[key] ?? ""
+                Repeater {
+                    model: [{ text: "Default", value: "" }, { text: "Dwindle", value: "dwindle" }, { text: "Master", value: "master" }, { text: "Scrolling", value: "scrolling" }, { text: "Monocle", value: "monocle" }]
+                    Pick { required property var modelData; anchors.verticalCenter: parent?.verticalCenter; text: modelData.text; on: (Prefs.now.spaceLayouts[room.key] ?? "") === modelData.value; onTapped: { const next = Object.assign({}, Prefs.now.spaceLayouts); if (modelData.value) next[room.key] = modelData.value; else delete next[room.key]; Prefs.set("spaceLayouts", next); } }
+                }
+            }
+        }
+    }
+    Group {
         title: "Names"
         Repeater {
             model: Prefs.now.spaceCount * Math.max(1, Quickshell.screens.length)

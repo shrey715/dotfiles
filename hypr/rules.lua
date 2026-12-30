@@ -1,9 +1,9 @@
 -- The first workspaces are always there on the laptop, and the next ones on a monitor beside it.
-local extra, count, names = {}, 4, {}
+local extra, count, names, layouts = {}, 4, {}, {}
 local function always(first, monitor)
     local rules = {}
     for i = first, first + count - 1 do
-        rules[#rules + 1] = hl.workspace_rule({ workspace = tostring(i), monitor = monitor, persistent = true, default = i == first })
+        rules[#rules + 1] = hl.workspace_rule({ workspace = tostring(i), monitor = monitor, persistent = true, default = i == first, layout = layouts[tostring(i)] })
     end
     return rules
 end
@@ -12,7 +12,8 @@ local function beside(monitor)
     extra[monitor.name] = always(count + 1, monitor.name)
 end
 function spaces(o)
-    count = o.count or 4
+    count, layouts = o.count or 4, o.layouts or {}
+    for id, layout in pairs(layouts) do if tonumber(id) > count then hl.workspace_rule({ workspace = id, layout = layout }) end end
     always(1, "eDP-1")
     for _, monitor in ipairs(hl.get_monitors() or {}) do beside(monitor) end
     hl.config({ ["gestures.workspace_swipe_create_new"] = not o.fixed })

@@ -2,14 +2,15 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 
 // What was copied, kept by cliphist. clipboard@.service does the listening.
 Singleton {
     id: root
     property var known: []    // { id, text, picture, note }
-    property var gone: []     // the ids that were deleted, but not for good yet
-    readonly property var list: known.filter(c => !gone.includes(c.id))
+    property var hid: []      // the ids that were deleted, but not for good yet
+    readonly property var list: known.filter(c => !hid.includes(c.id))
     // Those you pinned have a copy of their own, because cliphist forgets the oldest and everything when you clear it.
     property var pins: []
     readonly property var all: [...pins, ...list.filter(c => c.picture || !pins.some(p => p.text === c.text))]
@@ -34,6 +35,16 @@ Singleton {
         return { color: c, forms: [{ name: "HEX", text: "#" + two(c.r) + two(c.g) + two(c.b) + (clear ? two(c.a) : "") }, { name: "RGB", text: `rgb${clear ? "a" : ""}(${n(c.r)}, ${n(c.g)}, ${n(c.b)}${end}` }, { name: "HSL", text: `hsl${clear ? "a" : ""}(${hue}, ${Math.round(c.hslSaturation * 100)}%, ${Math.round(c.hslLightness * 100)}%${end}` }] };
     }
 
+    // What was copied stays when its app closes: the last of the history is offered again. Hyprland tells nobody when a copy is
+    // gone, so this looks whenever a window has closed: soon, and once more for an app that takes its time to end. Nothing runs
+    // in between. What offers it is in a group of its own, so it outlives this shell.
+    function start(): void {}
+    Connections { target: Hyprland; enabled: Prefs.now.keepClips === true; function onRawEvent(event: HyprlandEvent): void { if (event.name === "closewindow") { soon.restart(); late.restart(); } } }
+    Timer { id: soon; interval: 400; onTriggered: root.rescue() }
+    Timer { id: late; interval: 3000; onTriggered: root.rescue() }
+    function rescue(): void { if (!there.running) there.running = true; }
+    Process { id: there; command: ["sh", "-c", 'case $(wl-paste --list-types 2>&1) in "Nothing is copied") cliphist list | head -c 1 | grep -q . ;; *) exit 1 ;; esac']; onExited: code => { if (!code) Launch.app(["sh", "-c", 'cliphist list | head -n 1 | cliphist decode | wl-copy'], "clipboard", ""); } }
+
     function refresh(): void { look.running = true; }
     function take(clip: var): void {
         if (clip.pin) return Quickshell.execDetached(["sh", "-c", 'wl-copy < "$1"', "take", pinned + "/" + clip.id]);
@@ -52,12 +63,12 @@ Singleton {
     function remove(ids: var, text: string, after: var): void {
         if (!ids.length) return after?.();
         Undo.finish();
-        gone = ids;
-        Undo.offer(text, () => root.gone = [], () => {
+        hid = ids;
+        Undo.offer(text, () => root.hid = [], () => {
             after?.();
             Quickshell.execDetached(["sh", "-c", 'dir=$1; shift; for id; do printf "%s\\t\\n" "$id"; done | cliphist delete; for id; do rm -f "$dir/$id"; done', "drop", folder, ...ids]);
             root.known = root.known.filter(c => !ids.includes(c.id));
-            root.gone = [];
+            root.hid = [];
         });
     }
     Process {

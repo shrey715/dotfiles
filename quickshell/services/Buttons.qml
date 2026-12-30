@@ -15,8 +15,9 @@ Singleton {
     Hold { what: "handle-power-key"; running: Prefs.now.powerKey !== "off" }
 
     function act(what: string): void {
-        const run = { poweroff: ["systemctl", "poweroff"], sleep: ["systemctl", "suspend"], lock: ["systemctl", "--user", "start", "lockscreen.service"], screen: ["hyprctl", "dispatch", 'hl.dsp.dpms({ action = "off" })'] }[what];
-        if (run) Quickshell.execDetached(run);
+        const run = { poweroff: ["systemctl", "poweroff"], lock: ["systemctl", "--user", "start", "lockscreen.service"], screen: ["hyprctl", "dispatch", 'hl.dsp.dpms({ action = "off" })'] }[what];
+        if (what === "sleep") Awake.sleep();
+        else if (run) Quickshell.execDetached(run);
         else if (what === "ask") Ui.leave(4, "");
     }
     function lid(closed: bool): void {

@@ -40,11 +40,11 @@ Singleton {
         { name: "Windows", group: "Windows", words: "gaps border corners blur shadow focus tiling opacity", keys: ["gapIn", "gapOut", "border", "corner", "blur", "shadow", "dim", "fade", "layout", "follow", "snap", "edges", "edgeSnap", "snapStrip", "snapAssist", "snapLink"] },
         { name: "Title bars", group: "Windows", words: "buttons close minimize maximize titlebar keep above below", keys: ["tbHeight", "tbTitle", "tbAlign", "tbSize", "tbSide", "tbDouble", "tbButtons"] },
         { name: "Window rules", group: "Windows", words: "window rule always workspace floating opacity", keys: ["rules"] },
-        { name: "Workspaces", group: "Windows", words: "desktops number name wrap", keys: ["spaceCount", "spaceNames", "spaceAround", "spaceFixed", "spaceSay", "hiddenApps"] },
+        { name: "Workspaces", group: "Windows", words: "desktops number name wrap", keys: ["spaceCount", "spaceNames", "spaceAround", "spaceFixed", "spaceSay", "spaceLayouts", "hiddenApps"] },
         { name: "Shortcuts", group: "Controls", words: "keys binds" },
         { name: "Gestures", group: "Controls", words: "swipe fingers mouse buttons back forward", keys: ["gestures", "buttons"] },
         { name: "Hot corners", group: "Controls", words: "edge overview", keys: ["corners"] },
-        { name: "Power", group: "System", words: "lock and sleep dim screen timeout suspend lid button battery charge game mode", keys: ["idleDim", "idleLock", "idleOff", "idleSleep", "lid", "powerKey", "onBattery", "onPower", "powerSplit", "acDim", "acLock", "acOff", "acSleep", "lowWarn", "lowAt", "lowDo", "pauseMusic", "saveEffects", "gameAuto"] },
+        { name: "Power", group: "System", words: "lock and sleep dim screen timeout suspend lid button battery charge game mode", keys: ["idleKeys", "idleDim", "idleLock", "idleOff", "idleSleep", "lid", "powerKey", "onBattery", "onPower", "powerSplit", "acDim", "acLock", "acOff", "acSleep", "lowWarn", "lowAt", "lowDo", "pauseMusic", "saveEffects", "gameAuto"] },
         { name: "Screen time", group: "System", words: "usage apps hours day week", keys: ["screenTime"] },
         { name: "Startup & session", group: "System", words: "startup autostart session restore script", keys: ["leaveAsk", "restoreApps"] },
         { name: "Default apps", group: "System", words: "browser open with" },
@@ -83,11 +83,11 @@ Singleton {
         tbHeight: 38, tbTitle: true, tbAlign: "center", tbSize: 11, tbSide: "right", tbDouble: "maximize", tbButtons: ["close", "maximize", "minimize", "above", "menu"],
         tintFollows: false, screenTime: true, lyrics: true, wallFade: true, wallMode: "one", wallEvery: 30, wallMix: true, wallNight: "", wallScreens: {},
         rules: [], edgeSnap: true, snapStrip: true, snapAssist: true, snapLink: true, gestures: {}, buttons: {}, devices: {},
-        spaceCount: 4, spaceNames: {}, spaceAround: false, spaceFixed: false, spaceSay: false, hiddenApps: [{ id: "spotify", name: "Spotify" }],
+        spaceCount: 4, spaceNames: {}, spaceAround: false, spaceFixed: false, spaceSay: false, spaceLayouts: {}, hiddenApps: [{ id: "spotify", name: "Spotify" }],
         animOpen: "popin", animClose: "popin", animSpaces: "slide", animWindowPace: 1, animSpacePace: 1, animOff: [], iconStyle: "dots",
         dockSize: 44, dockHide: "room", dockHideFree: "room", dockStay: 0.5, dockGrow: true, dockOthers: true, dockPreviews: true, dockCount: true, dockFetch: true, dockCarry: true, dockClick: "minimize", dockMiddle: "new", dockHere: false,
         drivesOpen: true, place: null, monitors: [], colors: {},
-        idleDim: 4, idleLock: 8, idleOff: 9, idleSleep: 20, lid: "sleep", powerKey: "off", onBattery: "", onPower: "",
+        idleKeys: 0.5, idleDim: 4, idleLock: 8, idleOff: 9, idleSleep: 20, lid: "sleep", powerKey: "off", onBattery: "", onPower: "",
         nightOn: true, nightMode: "times", nightFrom: "19:00", nightTo: "06:30", nightWarmth: 5000, nightDay: 6500, nightFade: 0,
         soundNotice: false, soundVolume: false, soundPlug: false, soundStep: 5, soundMost: 100, talkKey: "",
         powerSplit: false, acDim: 10, acLock: 15, acOff: 20, acSleep: 0, lowWarn: 20, lowAt: 5, lowDo: "none", pauseMusic: true,
@@ -119,7 +119,7 @@ Singleton {
     }
     // "padNatural" as words: "Touchpad natural"
     function title(name: string): string {
-        const whole = ({ depth: "Surface contrast", shellFont: "Interface font", deskFill: "Desktop widgets, background", presetParts: "Parts of a preset", animOff: "Animations turned off", iconStyle: "App icons", palette: "Color set", ground: "Background", ink: "Text color", tint: "Accent color", place: "Location", idleOff: "Idle screen off", acOff: "Plugged in, screen off", colors: "Display profiles", monitors: "Displays", dockHere: "Dock, current workspace only", barAway: "Top bar, auto-hide", barAwayFree: "Top bar, auto-hide when floating", barStay: "Top bar, auto-hide delay", dockStay: "Dock, auto-hide delay", dockHide: "Dock, auto-hide", dockHideFree: "Dock, auto-hide when floating", gapIn: "Inner gaps", gapOut: "Outer gaps", keepClips: "Clipboard history",
+        const whole = ({ depth: "Surface contrast", shellFont: "Interface font", deskFill: "Desktop widgets, background", presetParts: "Parts of a preset", animOff: "Animations turned off", iconStyle: "App icons", palette: "Color set", ground: "Background", ink: "Text color", tint: "Accent color", place: "Location", idleOff: "Idle screen off", idleKeys: "Idle keyboard light off", spaceLayouts: "Layout of each workspace", acOff: "Plugged in, screen off", colors: "Display profiles", monitors: "Displays", dockHere: "Dock, current workspace only", barAway: "Top bar, auto-hide", barAwayFree: "Top bar, auto-hide when floating", barStay: "Top bar, auto-hide delay", dockStay: "Dock, auto-hide delay", dockHide: "Dock, auto-hide", dockHideFree: "Dock, auto-hide when floating", gapIn: "Inner gaps", gapOut: "Outer gaps", keepClips: "Clipboard history",
             fade: "Inactive opacity", follow: "Focus", layout: "Tiling layout", rules: "Window rules", remind: "Calendar reminder", clocks: "World clocks", pace: "Animation speed", askRecord: "Ask before screen recording", spaceSay: "Show workspace name", gameAuto: "Automatic game mode", vaultIdle: "Encrypted folders, auto-lock", powerSplit: "Separate settings when plugged in", devices: "Per-device settings", powerKey: "Power button", lid: "Lid close", onBattery: "Power mode on battery", onPower: "Power mode when plugged in", lowWarn: "Low battery warning", lowAt: "Critical level", lowDo: "At critical level", leaveAsk: "Confirm logout", restoreApps: "Restore previous session", filter: "Color filter", clock24: "24-hour clock", weekStart: "First day of week", talkKey: "Push to talk", alarms: "Alarms", snap: "Magnetic edges", edges: "Resize by border", edgeSnap: "Snap to screen edges" })[name];
         if (whole) return whole;
         const start = { pad: "Touchpad", tb: "Title bar", bar: "Top bar", ac: "Plugged in", idle: "Idle", wall: "Wallpaper", desk: "Desktop widgets,", anim: "Animation", dock: "Dock", night: "Night light", space: "Workspace", sound: "Sound", notice: "Notification", quiet: "Do not disturb," }, m = /^([a-z]+)([A-Z].*)$/.exec(name);

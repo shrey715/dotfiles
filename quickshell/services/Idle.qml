@@ -16,6 +16,7 @@ Singleton {
     function text(): string {
         const set = Prefs.now.powerSplit && plugged ? "ac" : "idle", s = k => { const m = Number(Prefs.now[set + k]); return m > 0 ? Math.round(m * 60) : 86400; };
         return "# Written by the Settings window, in seconds\n" + ["Dim", "Lock", "Off", "Sleep"].map(k => `$${k.toLowerCase()} = ${s(k)}`).join("\n")
+            + `\n$keys = ${Prefs.now.idleKeys > 0 ? Math.round(Prefs.now.idleKeys * 60) : 86400}`
             + (Prefs.now.powerSplit ? "\n$nap = systemctl suspend" : "") + (Prefs.now.pauseMusic === true ? "" : "\n$before = loginctl lock-session") + "\n";
     }
     Timer { id: again; interval: 500; onTriggered: Quickshell.execDetached(["systemctl", "--user", "restart", "hypridle"]) }

@@ -49,6 +49,35 @@ Column {
             "line"
         ]
     }
+    // The ways to divide the screen, as hypr/edges.lua shows them while you drag. A click on a part puts the window there.
+    Row {
+        x: 10
+        spacing: 7
+        height: 38
+        Repeater {
+            model: [[["left", 0, 0, 1 / 2, 1], ["right", 1 / 2, 0, 1 / 2, 1]], [["wideleft", 0, 0, 2 / 3, 1], ["last", 2 / 3, 0, 1 / 3, 1]], [["first", 0, 0, 1 / 3, 1], ["wideright", 1 / 3, 0, 2 / 3, 1]], [["first", 0, 0, 1 / 3, 1], ["centre", 1 / 3, 0, 1 / 3, 1], ["last", 2 / 3, 0, 1 / 3, 1]], [["leftup", 0, 0, 1 / 2, 1 / 2], ["rightup", 1 / 2, 0, 1 / 2, 1 / 2], ["leftdown", 0, 1 / 2, 1 / 2, 1 / 2], ["rightdown", 1 / 2, 1 / 2, 1 / 2, 1 / 2]]]
+            Item {
+                id: way
+                required property var modelData
+                width: (root.width - 20 - 28) / 5
+                height: 30
+                Repeater {
+                    model: way.modelData
+                    Rectangle {
+                        id: bit
+                        required property var modelData
+                        x: modelData[1] * way.width + 1; y: modelData[2] * way.height + 1
+                        width: modelData[3] * way.width - 2; height: modelData[4] * way.height - 2
+                        radius: 4
+                        color: aim.hovered ? Theme.accent : Theme.raised
+                        Behavior on color { ColorAnimation { duration: Theme.fast } }
+                        HoverHandler { id: aim; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { const at = root.window?.address.replace(/^0x/, ""); Ui.close(); root.done(); if (at) Quickshell.execDetached(["hyprctl", "eval", `require("windows").into("0x${at}", "${bit.modelData[0]}", { ${way.modelData.map(w => `"${w[0]}"`).join(", ")} })`]); } }
+                    }
+                }
+            }
+        }
+    }
     Label { leftPadding: 12; text: "Move to workspace"; size: 12; color: Theme.soft }
     Flow {
         x: 10

@@ -18,12 +18,12 @@ PanelWindow {
     property int at: 0
     readonly property var ways: [
         { name: "Lock", icon: Icons.lock, run: ["systemctl", "--user", "start", "lockscreen.service"] },
-        { name: "Sleep", icon: Icons.moon, run: ["systemctl", "suspend"] },
+        { name: "Sleep", icon: Icons.moon, act: () => Awake.sleep() },
         { name: "Log out", icon: Icons.leave, leave: "logout" },
         { name: "Restart", icon: Icons.again, leave: "reboot" },
         { name: "Power off", icon: Icons.power, leave: "poweroff" }
     ]
-    function go(way: var): void { Ui.close(); if (way.leave) Session.leave(way.leave); else Quickshell.execDetached(way.run); }
+    function go(way: var): void { Ui.close(); if (way.act) way.act(); else if (way.leave) Session.leave(way.leave); else Quickshell.execDetached(way.run); }
 
     visible: alive
     anchors { top: true; bottom: true; left: true; right: true }

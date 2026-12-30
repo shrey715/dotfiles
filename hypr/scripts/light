@@ -14,7 +14,7 @@ if [ "$1" = keys ]; then step=1 low=0 dark=0; else step=$((most / 20)) low=$((mo
 case $2 in
     up)   to=$((now + step)) ;;
     down) to=$((now - step)) ;;
-    dim)  echo "$now" > "$kept"; to=$((now < dark ? now : dark)) ;;
+    dim)  [ -e "$kept" ] && ((now <= dark)) || echo "$now" > "$kept"; to=$((now < dark ? now : dark)) ;;
     back) [ -r "$kept" ] || exit 0; to=$(<"$kept"); rm -f "$kept" ;;
     *[!0-9]*|"") echo "light: what is $2?" >&2; exit 2 ;;
     *)    if [ "$1" = keys ]; then to=$2; else to=$((most * $2 / 100)); fi ;;

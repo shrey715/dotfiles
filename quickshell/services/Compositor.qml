@@ -52,7 +52,7 @@ Singleton {
         buttons: v => `button_options = { ${Object.keys(map(v)).filter(k => v[k]).map(k => `[${q(k)}] = ${q(v[k])}`).join(", ")} }`,
         devices: v => Object.keys(map(v)).map(name => device(name, map(v[name]))).filter(Boolean).join("\n"),
         rules: v => rows(v).map(r => rowRule(r)).filter(Boolean).join("\n"),
-        spaceCount: v => rooms(), spaceAround: v => rooms(), spaceFixed: v => rooms(),
+        spaceCount: v => rooms(), spaceAround: v => rooms(), spaceFixed: v => rooms(), spaceLayouts: v => rooms(),
         barHeight: v => `bar_height = ${n(v)}`,
         filter: v => ["gray", "invert", "protan", "deutan", "tritan"].includes(v) ? `hl.config({ ["decoration.screen_shader"] = os.getenv("HOME") .. "/.config/hypr/shaders/${v}.frag" })` : "",
         lineTone: v => borders(),
@@ -102,7 +102,7 @@ Singleton {
         return `bar_options = { ground = ${hex(Prefs.now.ground)}, ink = ${hex(Prefs.now.ink)}, tint = ${hex(Prefs.now.tint)}, raised = "rgb(${mid(g.r, i.r)}${mid(g.g, i.g)}${mid(g.b, i.b)})", height = ${n(Prefs.now.tbHeight)}, title = ${b(Prefs.now.tbTitle)}, align = ${q(Prefs.now.tbAlign)}, size = ${n(Prefs.now.tbSize)}, side = ${q(Prefs.now.tbSide)}, double = ${q(Prefs.now.tbDouble)}, buttons = { ${(Array.isArray(Prefs.now.tbButtons) ? Prefs.now.tbButtons : []).map(k => q(k)).join(", ")} } }`;
     }
     function moves(): string { return `animation_options = { pace = ${n(Prefs.now.pace)}, open = ${q(Prefs.now.animOpen)}, close = ${q(Prefs.now.animClose)}, spaces = ${q(Prefs.now.animSpaces)}, window_pace = ${n(Prefs.now.animWindowPace)}, space_pace = ${n(Prefs.now.animSpacePace)}, off = { ${(Array.isArray(Prefs.now.animOff) ? Prefs.now.animOff : []).map(k => `[${q(k)}] = true`).join(", ")} } }`; }
-    function rooms(): string { return `space_options = { count = ${n(Prefs.now.spaceCount)}, around = ${b(Prefs.now.spaceAround)}, fixed = ${b(Prefs.now.spaceFixed)} }`; }
+    function rooms(): string { return `space_options = { count = ${n(Prefs.now.spaceCount)}, around = ${b(Prefs.now.spaceAround)}, fixed = ${b(Prefs.now.spaceFixed)}, layouts = { ${Object.keys(map(Prefs.now.spaceLayouts)).filter(k => /^\d+$/.test(k)).map(k => `[${q(k)}] = ${q(Prefs.now.spaceLayouts[k])}`).join(", ")} } }`; }
     function lua(): string {
         const lines = Object.keys(Prefs.saved).map(k => options[k] ? `hl.config({ ["${options[k]}"] = ${lit(k, Prefs.saved[k])} })` : special[k] ? special[k](Prefs.saved[k]) : "");
         if ("capsKey" in Prefs.saved || "layoutKeys" in Prefs.saved || Prefs.now.layouts.length > 1) lines.push(`hl.config({ ["input.kb_options"] = ${q([Prefs.now.layouts.length > 1 ? Prefs.now.layoutKeys : "", Prefs.now.capsKey].filter(Boolean).join(","))} })`);
