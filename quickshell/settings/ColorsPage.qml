@@ -136,10 +136,11 @@ Column {
         Component { id: plainly; Label { text: "Colors"; size: 22; strong: true } }
         Component { id: dotTitle; Text { text: "COLORS"; color: Theme.ink; renderType: Text.CurveRendering; font { family: Theme.dots; pixelSize: 20 } } }
         Label { text: "App icons" }
-        Samples { values: [["Color", "color"], ["One color", "mono"], ["Dots", "dots"]].map((v, i) => ({ text: v[0], draw: [colored, single, dottedIcons][i], on: Prefs.now.iconStyle === v[1], run: () => Prefs.set("iconStyle", v[1]) })) }
-        component Trio: Row { id: trio; property string style; spacing: 8; Repeater { model: ["firefox", "spotify-client", "kitty"]; Image { required property string modelData; width: 34; height: 34; sourceSize: Qt.size(68, 68); source: trio.style === "dots" ? Quickshell.iconPath(modelData, true) : "file://" + Apps.own + trio.style + "/" + modelData + ".png" } } }
+        Samples { values: [["Color", "color"], ["One color", "mono"], ["Fine dots", "fine"], ["Dots", "dots"]].map((v, i) => ({ text: v[0], draw: [colored, single, fineIcons, dottedIcons][i], on: Prefs.now.iconStyle === v[1], run: () => Prefs.set("iconStyle", v[1]) })) }
+        component Trio: Row { id: trio; property string style; spacing: 8; Repeater { model: ["firefox", "spotify-client", "kitty"]; Image { required property string modelData; width: 34; height: 34; sourceSize: Qt.size(68, 68); source: trio.style === "dots" ? Quickshell.iconPath(modelData, true) : "file://" + Apps.own + trio.style + "/" + modelData + (trio.style === "fine" ? ".svg" : ".png") } } }
         Component { id: colored; Trio { style: "color" } }
         Component { id: single; Trio { style: "mono" } }
+        Component { id: fineIcons; Trio { style: "fine" } }
         Component { id: dottedIcons; Trio { style: "dots" } }
         Line { name: "Wallpaper overlay"; Choice { setting: "marks"; values: [{ text: "None", value: "none" }, { text: "Marks", value: "survey" }, { text: "Grid", value: "grid" }, { text: "Halftone", value: "print" }, ...Own.overlays.map(n => ({ text: n, value: "my/" + n }))] } }
     }

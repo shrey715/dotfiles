@@ -21,7 +21,7 @@ from PySide6.QtGui import QColor, QGuiApplication, QIcon, QImage, QPainter, QPai
 
 OUT = Path(os.environ.get("DOTS_OUT") or Path.home() / ".local/share/icons/Dots")
 WHITE, RED, TILE = "#f4f4f2", "#f2383c", "#171717"
-GRID = 19         # of the one-colored icons
+GRID = 19        # dots across the finer ones
 BOARD = 15       # dots across the round board of an app
 
 
@@ -332,9 +332,9 @@ def main():
     base = os.environ.get("BASE", "Papirus-Dark")
     QIcon.setThemeSearchPaths([str(Path.home() / ".local/share/icons"), "/usr/local/share/icons", "/usr/share/icons", "/usr/share/pixmaps", str(Path.home() / ".local/share/flatpak/exports/share/icons"), "/var/lib/flatpak/exports/share/icons"])
     QIcon.setThemeName(base)
-    for old in ("scalable", "color", "mono"):
+    for old in ("scalable", "color", "mono", "fine"):
         shutil.rmtree(OUT / old, ignore_errors=True)
-    for style in ("color", "mono"):
+    for style in ("color", "mono", "fine"):
         (OUT / style).mkdir(parents=True, exist_ok=True)
     parts = {"apps": "Applications", "places": "Places", "mimetypes": "MimeTypes", "devices": "Devices", "actions": "Actions", "status": "Status"}
     for part in parts:
@@ -379,6 +379,9 @@ def main():
             if "/" not in name and not image.isNull():
                 color(image).save(str(OUT / "color" / f"{name}.png"))
                 mono(image).save(str(OUT / "mono" / f"{name}.png"))
+                # The logo itself in finer dots, for those who like that better
+                if fine := app(image):
+                    (OUT / "fine" / f"{name}.svg").write_text(svg(fine, True))
         else:
             failed.append(name)
     (OUT / "others.json").write_text(json.dumps(sorted(f.stem for f in (OUT / "color").glob("*.png"))))
