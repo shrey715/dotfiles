@@ -13,7 +13,29 @@ Singleton {
     function open(line: string): void { lines = [...lines, line]; }
     function done(line: string): void { lines = lines.filter(l => l !== line); }
 
-    property var kept: ({ open: "", save: "", newest: true, hidden: false })
+    property var kept: ({ open: "", save: "", pickBy: "time", pickDown: false, pickIcons: false, hidden: false, by: "name", down: false, grouped: false, icons: false, zoom: 1, sizes: false, info: true, tabs: [] })
+
+    // ---- the windows of the file manager: { id, folder, reveal: files to choose there }
+
+    property var windows: []
+    property int count: 0
+    property var front: null                    // the last one that was used
+    // Folders of other programs come into the window that is there already, as a tab.
+    function show(folder: string, reveal: var): void {
+        const at = folder || "";
+        if (front && at) return front.come(at, reveal ?? []);
+        windows = [...windows, { id: ++count, folder: at, reveal: reveal ?? [] }];
+    }
+    function another(folder: string): void { windows = [...windows, { id: ++count, folder, reveal: [] }]; }
+    function gone(id: int): void { windows = windows.filter(w => w.id !== id); }
+    function plain(uri: string): string { return uri.startsWith("file://") ? decodeURIComponent(uri.slice(7)) : uri; }
+    function address(path: string): string { return "file://" + encodeURI(path).replace(/#/g, "%23").replace(/\?/g, "%3F"); }
+    // Each file in its folder, chosen
+    function reveal(paths: var): void {
+        const by = {};
+        for (const p of paths) { const f = p.replace(/\/[^\/]*$/, "") || "/"; by[f] = [...(by[f] ?? []), p]; }
+        for (const f of Object.keys(by)) show(f, by[f]);
+    }
     function keep(what: var): void { kept = Object.assign({}, kept, what); file.setText(JSON.stringify(kept)); }
     FileView { id: file; path: Quickshell.statePath("files.json"); printErrors: false; blockLoading: true; onLoaded: { try { root.kept = Object.assign({}, root.kept, JSON.parse(text())); } catch (e) {} } }
 
@@ -23,5 +45,46 @@ Singleton {
         for (const line of globs.text().split("\n")) { const [, mime, glob] = line.split(":"); if (glob && like.test(mime)) out.push(glob); }
         return out;
     }
+    // ---- what a file looks like
+
+    // The small pictures that are there, made by the thumbnailer all desktops share. It makes the missing ones when it is asked.
+    property var thumbs: new Set()
+    readonly property string small: Prefs.home + "/.cache/thumbnails/"
+    function lookThumbs(): void { thumbList.running = true; }
+    Process { id: thumbList; command: ["sh", "-c", 'cd "$1" && ls large normal 2> /dev/null', "thumbs", root.small]; stdout: StdioCollector { onStreamFinished: { const out = new Set(); let at = ""; for (const l of text.split("\n")) if (l.endsWith(":")) at = l.slice(0, -1); else if (l) out.add(at + "/" + l); root.thumbs = out; } } }
+    readonly property var pictures: ["png", "jpg", "jpeg", "webp", "gif", "svg", "bmp", "avif", "ico"]
+    readonly property var others: ["mp4", "mkv", "webm", "mov", "avi", "m4v", "pdf", "epub", "odt", "docx", "ttf", "otf", "raw", "heic", "tif", "tiff", "psd"]
+    // What to show for a file, or nothing. `large` is for icons.
+    function thumb(f: var, end: string, large: bool): string {
+        const image = pictures.includes(end);
+        if (f.dir || !f.path.startsWith("/") || !image && !others.includes(end)) return "";
+        const whole = address(f.path), name = Qt.md5(whole) + ".png", size = large && thumbs.has("large/" + name) ? "large/" : thumbs.has("normal/" + name) ? "normal/" : thumbs.has("large/" + name) ? "large/" : "";
+        if (size) return "file://" + small + size + name;
+        if (image && f.size < 3e7) return whole;
+        wish(whole, end);
+        return "";
+    }
+    property var wished: ({})
+    property var wishes: []
+    function wish(uri: string, end: string): void { if (uri in wished) return; wished[uri] = true; wishes.push([uri, end]); soon.restart(); }
+    readonly property var mimes: ({ mp4: "video/mp4", mkv: "video/x-matroska", webm: "video/webm", mov: "video/quicktime", avi: "video/x-msvideo", m4v: "video/mp4", pdf: "application/pdf", epub: "application/epub+zip", odt: "application/vnd.oasis.opendocument.text", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document", ttf: "font/ttf", otf: "font/otf", tif: "image/tiff", tiff: "image/tiff", heic: "image/heif", psd: "image/vnd.adobe.photoshop", raw: "image/x-dcraw" })
+    Timer {
+        id: soon
+        interval: 300
+        onTriggered: {
+            const some = root.wishes.splice(0, 60);
+            if (!some.length) return;
+            Quickshell.execDetached(["busctl", "--user", "--quiet", "call", "org.freedesktop.thumbnails.Thumbnailer1", "/org/freedesktop/thumbnails/Thumbnailer1", "org.freedesktop.thumbnails.Thumbnailer1", "Queue", "asasssu", String(some.length), ...some.map(s => s[0]), String(some.length), ...some.map(s => root.mimes[s[1]] ?? "application/octet-stream"), "normal", "default", "0"]);
+            fresh.tries = 0;
+            fresh.restart();
+        }
+    }
+    Timer { id: fresh; property int tries: 0; interval: 1500; repeat: true; onTriggered: { root.lookThumbs(); if (++tries >= 4) stop(); } }
+    function end(f: var): string { return f.dir || !/\.[^.]+$/.test(f.name) ? "" : f.name.split(".").pop().toLowerCase(); }
+    function icon(f: var, end: string): string { return f.dir ? Icons.folder : pictures.includes(end) ? Icons.picture : /^(mp3|flac|ogg|wav|m4a|opus)$/.test(end) ? Icons.note : /^(mp4|mkv|webm|mov|avi|m4v)$/.test(end) ? Icons.film : packed(end) ? Icons.box : Icons.page; }
+    function packed(end: string): bool { return /^(zip|gz|tgz|xz|txz|zst|tzst|bz2|tbz2|7z|rar|tar|jar|cab|iso)$/.test(end); }
+    function size(bytes: real): string { return bytes >= 1e6 && bytes < 9.95e6 ? (bytes / 1e6).toFixed(1).replace(".0", "") + " MB" : bytes >= 1e6 ? Disks.words(bytes) : bytes < 1000 ? bytes + " B" : Math.round(bytes / 1000) + " KB"; }
+    function when(time: real): string { const d = new Date(time), now = new Date(); return d.toDateString() === now.toDateString() ? Prefs.clock(d) : Qt.formatDate(d, d.getFullYear() === now.getFullYear() ? "d MMM" : "d MMM yyyy"); }
+
     FileView { id: globs; path: "/usr/share/mime/globs2"; preload: false; blockLoading: true; printErrors: false }
 }

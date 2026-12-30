@@ -68,7 +68,11 @@ ShellRoot {
     }
     // One for each app that asks for files, and gone after that
     Variants { model: Services.Files.lines; Files.Window {} }
-    IpcHandler { target: "files"; function open(line: string): void { Services.Files.open(line); } }
+    IpcHandler { target: "files"; function open(line: string): void { Services.Files.open(line); } function folder(folder: string): void { Services.Files.show(Services.Files.plain(folder).replace(/(.)\/+$/, "$1"), []); } function reveal(files: string): void { Services.Files.reveal(files.split("\n").filter(Boolean).map(Services.Files.plain)); } function window(folder: string): void { Services.Files.another(folder); } }
+    // The file manager, and how far its jobs are
+    Variants { model: Services.Files.windows.map(w => w.id); Files.Manager {} }
+    LazyLoader { active: Services.Jobs.list.some(j => j.grown && !j.quiet) && !Services.Files.front; Files.JobsWindow {} }
+    LazyLoader { active: Services.Jobs.asking !== null && !Services.Jobs.inside; Files.QuestionWindow {} }
     Kept { wanted: Services.Commands.shown; Commands.Window {} }
     Kept { wanted: Services.Prefs.shown; Settings.Window {} }
     Kept { wanted: Services.Load.shown; Monitor.Window {} }

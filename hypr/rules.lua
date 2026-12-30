@@ -58,7 +58,9 @@ hl.on("hyprland.start", laptop)
 hl.on("config.reloaded", laptop)
 
 -- Settings, your commands and the system monitor.
-hl.window_rule({ name = "commands", match = { class = "^org.quickshell$", title = "^(Commands|Settings|System monitor|Open file|Save file|Choose folder)$" }, float = true, center = true })
+hl.window_rule({ name = "commands", match = { class = "^org.quickshell$", title = "^(Commands|Settings|System monitor|Open file|Save file|Choose folder|Replace or skip)$" }, float = true, center = true })
+-- How far copying is stays in the corner, and doesn't take the keyboard.
+hl.window_rule({ name = "copying-files", match = { class = "^org.quickshell$", title = "^File operations$" }, float = true, no_initial_focus = true, move = { "monitor_w - window_w - 24", "monitor_h - window_h - 24" } })
 
 -- A maximized floating window has straight corners, like the edges of the screen it touches.
 hl.window_rule({ name = "maximized", match = { tag = "max" }, rounding = 0, border_size = 0, no_shadow = true })
