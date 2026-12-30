@@ -126,10 +126,9 @@ FloatingWindow {
     Shortcut { sequences: ["Ctrl+Tab", "Ctrl+PgDown"]; onActivated: root.step(1) }
     Shortcut { sequences: ["Ctrl+Shift+Tab", "Ctrl+PgUp"]; onActivated: root.step(-1) }
 
-    Rectangle {
+    Item {
         width: 224
         height: parent.height
-        color: Theme.card
         Field { id: search; x: 14; y: 18; width: parent.width - 28; hint: "Search"; onAccepted: if (root.found[0]) root.go(root.found[0].name) }
         // Every page has its row, and a search only hides some. Rows that come and go while the list scrolls end up on
         // top of each other in a ListView.
@@ -151,7 +150,7 @@ FloatingWindow {
                 width: nav.width
                 height: 34
                 radius: Theme.row(14)
-                color: Theme.picked
+                color: Theme.raised
                 opacity: it?.visible ? 1 : 0
                 Glide on y { time: 0.26 }
                 Fade on opacity {}
@@ -180,7 +179,7 @@ FloatingWindow {
                             width: parent.width
                             height: 34
                             Rectangle { anchors.fill: parent; radius: Theme.row(14); color: Theme.raised; opacity: hover.hovered && !tab.on ? 0.7 : 0; Fade on opacity {} }
-                            Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; path: tab.modelData.icon; size: 17; lit: tab.on; color: tab.on ? Theme.second : Theme.soft }
+                            Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; path: tab.modelData.icon; size: 17; lit: tab.on; color: tab.on ? Theme.ink : Theme.soft }
                             Label { id: name; x: 40; anchors.verticalCenter: parent.verticalCenter; text: tab.modelData.name; strong: tab.on }
                             Rectangle { visible: Prefs.changed(tab.modelData.keys); anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } width: 5; height: 5; radius: 2.5; color: Theme.soft }
                             HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }

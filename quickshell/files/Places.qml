@@ -91,7 +91,6 @@ Item {
     }
     Timer { id: later; interval: 700; onTriggered: read.running = true }
 
-    Rectangle { anchors.fill: parent; color: Theme.card }
     // How far copying is, in the file manager
     Column {
         id: work
@@ -111,7 +110,7 @@ Item {
             width: list.width
             height: 34
             radius: Theme.row(13)
-            color: Theme.picked
+            color: Theme.raised
             opacity: it ? 1 : 0
             Glide on y { time: 0.26 }
             Fade on opacity {}
@@ -134,7 +133,7 @@ Item {
             border { width: into.containsDrag ? 1.5 : 0; color: Theme.second }
             Behavior on color { ColorAnimation { duration: Theme.fast } }
             Label { visible: one.head; x: 12; anchors { bottom: parent.bottom; bottomMargin: 4 } text: one.modelData.head ?? ""; size: 12; color: Theme.soft }
-            Icon { visible: !one.head; x: 12; anchors.verticalCenter: parent.verticalCenter; path: one.it.icon ?? ""; size: 17; lit: one.on; color: one.on || one.it.on ? Theme.second : Theme.soft }
+            Icon { visible: !one.head; x: 12; anchors.verticalCenter: parent.verticalCenter; path: one.it.icon ?? ""; size: 17; lit: one.on; color: one.on ? Theme.ink : one.it.on ? Theme.second : Theme.soft }
             Label { id: called; visible: !one.head; x: 40; width: parent.width - 48 - (out.visible ? 28 : 0); y: note.visible ? 1 : (parent.height - height) / 2; text: one.it.name ?? ""; strong: one.on; color: Theme.ink }
             Label { id: note; visible: text !== ""; x: 40; y: 17; width: called.width; text: one.it.note ?? ""; size: 11; color: Theme.soft }
             Button { id: out; visible: !!one.it.drive && !!one.it.part?.mount; anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter } size: 26; icon: Icons.eject; onTapped: Drives.eject(one.it.drive) }

@@ -1,7 +1,8 @@
 //! desk-store: apps from Flathub, Ubuntu and AppImages, for the store (quickshell/store) and the window that installs a file.
-//! It reads the lists apt and Flatpak keep on this computer, so looking for an app asks nobody on the network.
+//! It reads the lists apt and Flatpak keep on this computer, so looking for an app asks nobody on the network. Only which apps are
+//! popular comes from Flathub, once a day.
 //!
-//!   desk-store find WORDS | kind KIND | new      apps, as JSON
+//!   desk-store find WORDS | kind KIND | front    apps, as JSON. `front` is the first page
 //!   desk-store about flatpak|apt ID              the long text, and what the app may do
 //!   desk-store have                              what is installed
 //!   desk-store look FILE                         what an AppImage, a .deb, a .flatpak or a .flatpakref is, without starting it
@@ -72,17 +73,19 @@ struct App {
     home: String,
     words: String,
     known: u64, // into how many languages it was translated: nobody counts how often an app is used, but this comes close
+    color: String, // of its maker's choice, for the card it stands on
+    checked: bool, // Flathub knows that the app is from who it says
 }
 impl App {
     fn line(&self) -> String {
         let clean = |t: &str| t.replace(['\t', '\n', '\r'], " ");
-        [&self.kind, &self.id, &self.desk, &self.name, &self.text, &self.cats, &self.icon, &self.shots, &self.version, &self.date.to_string(), &self.maker, &self.license, &self.home, &self.words, &self.known.to_string()].map(|t| clean(t)).join("\t")
+        [&self.kind, &self.id, &self.desk, &self.name, &self.text, &self.cats, &self.icon, &self.shots, &self.version, &self.date.to_string(), &self.maker, &self.license, &self.home, &self.words, &self.known.to_string(), &self.color, &String::from(if self.checked { "1" } else { "" })].map(|t| clean(t)).join("\t")
     }
     fn read(line: &str) -> Option<App> {
         let f: Vec<&str> = line.split('\t').collect();
-        let [kind, id, desk, name, text, cats, icon, shots, version, date, maker, license, home, words, known] = f[..] else { return None };
+        let [kind, id, desk, name, text, cats, icon, shots, version, date, maker, license, home, words, known, color, checked] = f[..] else { return None };
         let s = str::to_owned;
-        Some(App { kind: s(kind), id: s(id), desk: s(desk), name: s(name), text: s(text), cats: s(cats), icon: s(icon), shots: s(shots), version: s(version), date: date.parse().unwrap_or(0), maker: s(maker), license: s(license), home: s(home), words: s(words), known: known.parse().unwrap_or(0) })
+        Some(App { kind: s(kind), id: s(id), desk: s(desk), name: s(name), text: s(text), cats: s(cats), icon: s(icon), shots: s(shots), version: s(version), date: date.parse().unwrap_or(0), maker: s(maker), license: s(license), home: s(home), words: s(words), known: known.parse().unwrap_or(0), color: s(color), checked: checked == "1" })
     }
 }
 
@@ -155,6 +158,11 @@ fn flathub_app(part: &str, icons: &Path, have: &HashSet<String>) -> Option<App> 
         home: part.split("<url ").skip(1).map(|u| format!(" {u}")).find(|u| attribute(u, "type") == "homepage").and_then(|u| between(&u, ">", "</url>").map(plain)).unwrap_or_default(),
         words: part.split("<keyword>").skip(1).filter_map(|c| c.split('<').next()).take(20).map(plain).collect::<Vec<_>>().join(" "),
         known: part.matches("<summary xml:lang").count() as u64,
+        color: between(part, "<branding>", "</branding>").map_or(String::new(), |b| {
+            let all: Vec<&str> = b.split("<color").skip(1).collect();
+            all.iter().find(|c| attribute(c, "scheme_preference") == "dark").or(all.first()).and_then(|c| between(c, ">", "<")).map(str::trim).filter(|c| c.len() == 7 && c.starts_with('#') && c[1..].chars().all(|h| h.is_ascii_hexdigit())).unwrap_or("").to_owned()
+        }),
+        checked: part.contains(r#"<value key="flathub::verification::verified">true"#),
     })
 }
 
@@ -262,7 +270,7 @@ fn apps() -> Vec<App> {
     let stamp = from.iter().map(|p| fs::canonicalize(p).ok().and_then(|p| fs::metadata(&p).ok().map(|m| format!("{}={}:{}", p.display(), m.mtime().max(m.ctime()), m.len()))).unwrap_or_default()).collect::<Vec<_>>().join("|");
     let kept = within("XDG_CACHE_HOME", ".cache").join("desk-store/apps.tsv");
     if let Ok(text) = fs::read_to_string(&kept) {
-        if let Some(rest) = text.strip_prefix(&format!("3 {stamp}\n")) {
+        if let Some(rest) = text.strip_prefix(&format!("4 {stamp}\n")) {
             return rest.lines().filter_map(App::read).collect();
         }
     }
@@ -275,7 +283,7 @@ fn apps() -> Vec<App> {
     all.retain(|a| !a.id.is_empty() && seen.insert((a.kind.clone(), a.id.clone(), a.desk.clone())));
     let _ = fs::create_dir_all(kept.parent().unwrap_or(Path::new("/")));
     let part = kept.with_extension(format!("new{}", std::process::id()));
-    let text = format!("3 {stamp}\n{}\n", all.iter().map(App::line).collect::<Vec<_>>().join("\n"));
+    let text = format!("4 {stamp}\n{}\n", all.iter().map(App::line).collect::<Vec<_>>().join("\n"));
     if fs::write(&part, text).is_ok() {
         let _ = fs::rename(&part, &kept);
     }
@@ -284,6 +292,9 @@ fn apps() -> Vec<App> {
 
 /// The same app from two places is one, with both of them to choose from.
 fn show(apps: &[&App], most: usize) {
+    println!("{}", cards(apps, most));
+}
+fn cards(apps: &[&App], most: usize) -> String {
     let mut order: Vec<String> = Vec::new();
     let mut groups: HashMap<String, Vec<&App>> = HashMap::new();
     for a in apps {
@@ -297,11 +308,11 @@ fn show(apps: &[&App], most: usize) {
         let icon = all.iter().map(|a| &a.icon).find(|i| !i.is_empty()).cloned().unwrap_or_default();
         let from = list(all.iter().map(|a| format!(r#"{{"kind":{},"id":{},"desk":{},"version":{}}}"#, quoted(&a.kind), quoted(&a.id), quoted(&a.desk), quoted(&a.version))));
         format!(
-            r#"{{"name":{},"text":{},"icon":{},"shots":{},"cats":{},"version":{},"date":{},"maker":{},"license":{},"home":{},"from":{from}}}"#,
-            quoted(&best.name), quoted(&best.text), quoted(&icon), list(best.shots.split(' ').filter(|s| !s.is_empty()).map(quoted)), quoted(&best.cats), quoted(&best.version), best.date, quoted(&best.maker), quoted(&best.license), quoted(&best.home)
+            r#"{{"name":{},"text":{},"icon":{},"shots":{},"cats":{},"version":{},"date":{},"maker":{},"license":{},"home":{},"color":{},"checked":{},"from":{from}}}"#,
+            quoted(&best.name), quoted(&best.text), quoted(&icon), list(best.shots.split(' ').filter(|s| !s.is_empty()).map(quoted)), quoted(&best.cats), quoted(&best.version), best.date, quoted(&best.maker), quoted(&best.license), quoted(&best.home), quoted(&best.color), best.checked
         )
     });
-    println!("{}", list(out));
+    list(out)
 }
 fn find(words: &str) {
     let all = apps();
@@ -338,15 +349,68 @@ fn kind(name: &str) {
         _ => &[],
     };
     let mut good: Vec<&App> = all.iter().filter(|a| !a.icon.is_empty() && a.cats.split(';').any(|c| wanted.contains(&c))).collect();
-    good.sort_by(|a, b| b.known.cmp(&a.known).then(b.date.cmp(&a.date)));
+    // First what people on Flathub use, then what is known in many languages
+    let names: &[&str] = match name { "sound" => &["audiovideo"], "pictures" => &["graphics"], "office" => &["office"], "internet" => &["network"], "code" => &["development"], "games" => &["game"], "learning" => &["education", "science"], "tools" => &["utility", "system"], _ => &[] };
+    let rank: HashMap<String, usize> = thread::scope(|s| names.iter().map(|n| s.spawn(move || liked(&format!("category/{n}")))).collect::<Vec<_>>().into_iter().flat_map(|w| w.join().unwrap_or_default().into_iter().enumerate().collect::<Vec<_>>()).map(|(i, id)| (id, i)).collect());
+    let place = |a: &App| if a.kind == "flatpak" { rank.get(&a.id).copied().unwrap_or(1000) } else { 1000 };
+    good.sort_by(|a, b| place(a).cmp(&place(b)).then(b.known.cmp(&a.known)).then(b.date.cmp(&a.date)));
     show(&good, 240);
 }
-fn newest() {
-    let all = apps();
-    let now = std::time::SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
-    let mut good: Vec<&App> = all.iter().filter(|a| a.kind == "flatpak" && a.date > 0 && a.date <= now && a.known > 7 && !a.icon.is_empty() && !a.shots.is_empty()).collect();
-    good.sort_by_key(|a| std::cmp::Reverse(a.date));
-    show(&good, 40);
+/// What Flathub says is used most, trending or liked in a kind. It is asked once a day, and without it what was known last is used.
+fn liked(name: &str) -> Vec<String> {
+    let kept = within("XDG_CACHE_HOME", ".cache").join(format!("desk-store/{}.txt", name.replace('/', "-")));
+    let read = || fs::read_to_string(&kept).map(|t| t.lines().map(str::to_owned).collect::<Vec<_>>()).unwrap_or_default();
+    let new = fs::metadata(&kept).and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|t| t.as_secs() < 86400);
+    if new {
+        return read();
+    }
+    let Ok(json) = curl(&[&format!("https://flathub.org/api/v2/collection/{name}?page=1&per_page=60")]) else { return read() };
+    let text = String::from_utf8_lossy(&json).into_owned();
+    let ids: Vec<String> = text.split(r#""app_id":"#).skip(1).filter_map(|t| t.trim_start().strip_prefix('"')?.split('"').next()).filter(|i| i.contains('.') && i.chars().all(|c| c.is_ascii_alphanumeric() || "._-".contains(c))).map(str::to_owned).collect();
+    if ids.is_empty() {
+        return read();
+    }
+    let _ = fs::create_dir_all(kept.parent().unwrap_or(Path::new("/"))).and_then(|()| fs::write(&kept, ids.join("\n")));
+    ids
+}
+/// The first page: a few large ones, what is popular, one for today, two with their pictures, and rows for what one wants to do
+fn front() {
+    let names = ["popular", "trending", "category/game", "category/graphics", "category/audiovideo", "category/office", "category/development"];
+    let (all, lists) = thread::scope(|s| {
+        let asked: Vec<_> = names.iter().map(|n| s.spawn(move || liked(n))).collect();
+        (apps(), asked.into_iter().map(|a| a.join().unwrap_or_default()).collect::<Vec<_>>())
+    });
+    let by: HashMap<&str, &App> = all.iter().filter(|a| a.kind == "flatpak").map(|a| (a.id.as_str(), a)).collect();
+    let known = |i: usize| lists[i].iter().filter_map(|id| by.get(id.as_str()).copied()).filter(|a| !a.icon.is_empty()).collect::<Vec<_>>();
+    let (popular, trending) = (known(0), known(1));
+    // Without the network: those that are translated into the most languages
+    let mut spare: Vec<&App> = by.values().copied().filter(|a| !a.icon.is_empty() && !a.shots.is_empty()).collect();
+    spare.sort_by(|a, b| b.known.cmp(&a.known).then(a.id.cmp(&b.id)));
+    let showy = |a: &&App| !a.color.is_empty() && !a.shots.is_empty();
+    let mut used: HashSet<&str> = HashSet::new();
+    let mut take = |from: &mut dyn Iterator<Item = &'_ App>, n: usize| -> Vec<String> {
+        let mut out = Vec::new();
+        for a in from { if out.len() == n { break } if used.insert(by.get_key_value(a.id.as_str()).map_or("", |k| k.0)) { out.push(a.id.clone()) } }
+        out
+    };
+    let day = (std::time::SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs()) / 86400) as usize;
+    let heroes = take(&mut popular.iter().copied().filter(showy).take(3).chain(trending.iter().copied().filter(showy).take(4)).chain(spare.iter().copied().filter(showy)), 5);
+    let pool: Vec<&App> = popular.iter().chain(&trending).copied().filter(|a| showy(a) && !heroes.contains(&a.id)).collect();
+    let turn = if pool.is_empty() { 0 } else { day % pool.len() };
+    let today = take(&mut pool.iter().cycle().skip(turn).take(pool.len()).copied().chain(spare.iter().copied().filter(showy)), 1);
+    let stories = take(&mut pool.iter().cycle().skip(turn + 3).take(pool.len()).copied().chain(spare.iter().copied()), 2);
+    let json = |ids: &[String]| cards(&ids.iter().filter_map(|i| by.get(i.as_str()).copied()).collect::<Vec<_>>(), ids.len());
+    let row = |i: &[usize], n: usize| {
+        let lists: Vec<Vec<&App>> = i.iter().map(|i| known(*i)).collect();
+        let mut seen = HashSet::new();
+        let mixed: Vec<&App> = (0..60).flat_map(|k| lists.iter().filter_map(move |l| l.get(k).copied())).filter(|a| seen.insert(a.id.as_str())).take(n).collect();
+        cards(&mixed, n)
+    };
+    let best: Vec<&App> = if popular.is_empty() { spare.iter().copied().take(9).collect() } else { popular.iter().copied().take(9).collect() };
+    println!(
+        r#"{{"heroes":{},"popular":{},"today":{},"stories":{},"games":{},"create":{},"watch":{},"work":{},"trending":{}}}"#,
+        json(&heroes), cards(&best, 9), json(&today), json(&stories), row(&[2], 12), row(&[3], 12), row(&[4], 12), row(&[5, 6], 12), cards(&trending.iter().copied().filter(|a| !heroes.contains(&a.id)).take(12).collect::<Vec<_>>(), 12)
+    );
 }
 
 fn about(what: &str, id: &str) {
@@ -865,7 +929,7 @@ fn main() {
     let done = match args[..] {
         ["find", words] => { find(words); Ok(()) }
         ["kind", name] => { kind(name); Ok(()) }
-        ["new"] => { newest(); Ok(()) }
+        ["front"] => { front(); Ok(()) }
         ["about", what, id] => { about(what, id); Ok(()) }
         ["have"] => { installed(); Ok(()) }
         ["look", file] => look(file),
@@ -898,7 +962,7 @@ fn main() {
             }
             Ok(())
         }
-        _ => { eprintln!("desk-store find WORDS | kind KIND | new | about WHAT ID | have | look FILE | plan add|del WHAT NAME | add|del WHAT NAME | fresh | renew FILE"); exit(2) }
+        _ => { eprintln!("desk-store find WORDS | kind KIND | front | about WHAT ID | have | look FILE | plan add|del WHAT NAME | add|del WHAT NAME | fresh | renew FILE"); exit(2) }
     };
     if let Err(e) = done {
         println!(r#"{{"error":{}}}"#, quoted(&e));

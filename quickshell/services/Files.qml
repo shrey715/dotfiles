@@ -109,6 +109,14 @@ Singleton {
     }
     Timer { id: fresh; property int tries: 0; interval: 1500; repeat: true; onTriggered: { root.lookThumbs(); if (++tries >= 4) stop(); } }
     function end(f: var): string { return f.dir || !/\.[^.]+$/.test(f.name) ? "" : f.name.split(".").pop().toLowerCase(); }
+    // Its icon in the Dots theme (icons/make.py). Folders have marks by what they are for, and files by their kind.
+    readonly property var special: ({ Downloads: "folder-download", Documents: "folder-documents", Pictures: "folder-pictures", Music: "folder-music", Videos: "folder-videos", Desktop: "user-desktop", Public: "folder-publicshare", Templates: "folder-templates", ".git": "folder-git", src: "folder-code" })
+    function dotted(f: var, end: string): string {
+        if (f.dir) return f.path === Prefs.home ? "user-home" : special[f.name] ?? "folder";
+        return pictures.includes(end) || /^(tiff?|heic|psd|raw|xcf|kra)$/.test(end) ? "image-x-generic" : /^(mp3|flac|ogg|wav|m4a|opus|aac)$/.test(end) ? "audio-x-generic" : /^(mp4|mkv|webm|mov|avi|m4v)$/.test(end) ? "video-x-generic" : end === "pdf" ? "application-pdf" : end === "iso" ? "application-x-cd-image" : packed(end) || /^(deb|rpm|flatpak)$/.test(end) ? "package-x-generic"
+            : /^(xlsx?|ods|csv|tsv)$/.test(end) ? "x-office-spreadsheet" : /^(pptx?|odp)$/.test(end) ? "x-office-presentation" : /^(ttf|otf|woff2?)$/.test(end) ? "font-x-generic" : /^(sh|appimage|exe|run|bin|desktop|so)$/.test(end) ? "application-x-executable" : /^(gpg|asc|pem|key|crt|kdbx)$/.test(end) ? "application-pgp-keys"
+            : /^(js|ts|tsx|jsx|py|rs|c|h|cpp|hpp|go|java|kt|lua|qml|html|css|scss|json|xml|ya?ml|toml|sql|rb|php|swift)$/.test(end) ? "text-x-script" : "text-x-generic";
+    }
     function icon(f: var, end: string): string { return f.dir ? Icons.folder : pictures.includes(end) ? Icons.picture : /^(mp3|flac|ogg|wav|m4a|opus)$/.test(end) ? Icons.note : /^(mp4|mkv|webm|mov|avi|m4v)$/.test(end) ? Icons.film : packed(end) ? Icons.box : Icons.page; }
     function packed(end: string): bool { return /^(zip|gz|tgz|xz|txz|zst|tzst|bz2|tbz2|7z|rar|tar|jar|cab|iso)$/.test(end); }
     function size(bytes: real): string { return bytes >= 1e6 && bytes < 9.95e6 ? (bytes / 1e6).toFixed(1).replace(".0", "") + " MB" : bytes >= 1e6 ? Disks.words(bytes) : bytes < 1000 ? bytes + " B" : Math.round(bytes / 1000) + " KB"; }

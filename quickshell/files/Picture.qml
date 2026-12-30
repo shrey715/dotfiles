@@ -1,7 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell.Io
+import Quickshell
 import qs
 import qs.parts
 import qs.services
@@ -16,7 +16,7 @@ Item {
     readonly property bool shown: shot.status === Image.Ready
     readonly property real unit: Math.min(width, height)
 
-    Loader { anchors.fill: parent; active: !!root.f && !root.shown; sourceComponent: root.f?.dir ? folder : sheet }
+    Loader { anchors.fill: parent; active: !!root.f && !root.shown; sourceComponent: Prefs.now.iconStyle === "dots" ? dots : root.f?.dir ? folder : sheet }
     Image {
         id: shot
         anchors.fill: parent
@@ -39,6 +39,15 @@ Item {
     }
     property color behind: Theme.ground         // what this lies on
 
+    // In dots, as all icons of this desktop (icons/make.py)
+    Component {
+        id: dots
+        Item {
+            id: board
+            readonly property real side: Math.round(Math.min(parent.width, parent.height * (root.f?.dir ? 1.2 : 1)))
+            Image { anchors.centerIn: parent; width: board.side; height: board.side; source: root.f ? Quickshell.iconPath(Files.dotted(root.f, root.end), "text-x-generic") : ""; sourceSize: Qt.size(board.side * 2, board.side * 2) }
+        }
+    }
     Component {
         id: folder
         Item {

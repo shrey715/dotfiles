@@ -20,11 +20,10 @@ FloatingWindow {
     readonly property var parts: [{ id: "discover", name: "Discover", icon: Icons.search }, { id: "updates", name: "Updates", icon: Icons.fetch, count: Store.count }, { id: "installed", name: "Installed", icon: Icons.check }, { head: "Kinds" }, ...Store.kinds.map(k => ({ id: k[0], name: k[1], icon: k[2] }))]
     readonly property string at: Store.app ? "app:" + Store.app.name : Store.view
 
-    Rectangle {
+    Item {
         id: side
         width: 224
         height: parent.height
-        color: Theme.card
         Field { id: search; x: 14; y: 18; width: parent.width - 28; hint: "Search apps"; input.onTextChanged: Store.words = text; Connections { target: Store; function onWordsChanged(): void { if (search.text !== Store.words) search.text = Store.words; } } Component.onCompleted: input.forceActiveFocus() }
         Item {
             x: 14; y: 72
@@ -36,7 +35,7 @@ FloatingWindow {
                 width: parent.width
                 height: 34
                 radius: Theme.row(14)
-                color: Theme.picked
+                color: Theme.raised
                 opacity: it ? 1 : 0
                 Glide on y { time: 0.26 }
                 Fade on opacity {}
@@ -56,7 +55,7 @@ FloatingWindow {
                         height: it.head ? 38 : 34
                         Label { visible: !!one.it.head; x: 12; anchors { bottom: parent.bottom; bottomMargin: 6 } text: one.it.head ?? ""; size: 12; color: Theme.soft }
                         Rectangle { visible: !one.it.head; anchors.fill: parent; radius: Theme.row(14); color: Theme.raised; opacity: over.hovered && !one.on ? 0.7 : 0; Fade on opacity {} }
-                        Icon { visible: !one.it.head; x: 12; anchors.verticalCenter: parent.verticalCenter; path: one.it.icon ?? ""; size: 17; lit: one.on; color: one.on ? Theme.second : Theme.soft }
+                        Icon { visible: !one.it.head; x: 12; anchors.verticalCenter: parent.verticalCenter; path: one.it.icon ?? ""; size: 17; lit: one.on; color: one.on ? Theme.ink : Theme.soft }
                         Label { visible: !one.it.head; x: 40; anchors.verticalCenter: parent.verticalCenter; text: one.it.name ?? ""; strong: one.on }
                         Label { visible: (one.it.count ?? 0) > 0; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: one.it.count ?? ""; size: 12; color: Theme.second; strong: true }
                         HoverHandler { id: over; enabled: !one.it.head; cursorShape: Qt.PointingHandCursor }
@@ -95,35 +94,54 @@ FloatingWindow {
     }
 
     Component { id: one; Page { it: Store.app } }
-    Component { id: list; Column { spacing: 12; Pair { width: parent.width; apps: Store.list } Label { visible: Store.view === "find" && !Store.list.length; text: "No results"; color: Theme.soft } } }
+    Component { id: list; Column { id: some; spacing: 12; property int most: 36; Connections { target: view; function onContentYChanged(): void { if (some.most < Store.list.length && view.contentY > view.contentHeight - view.height - 600) some.most += 24; } } Connections { target: Store; function onViewChanged(): void { some.most = 36; } } Pair { width: parent.width; apps: Store.list.slice(0, some.most) } Label { visible: Store.view === "find" && !Store.list.length; text: "No results"; color: Theme.soft } } }
     Component {
         id: discover
         Column {
-            id: page_
-            spacing: 34
-            readonly property var fresh: Store.lists.discover ?? []
-            readonly property var first: fresh[0] ?? null
-            // The newest, large
-            Item {
-                visible: page_.first !== null
+            id: first
+            spacing: 40
+            readonly property var all: Store.front
+            opacity: all ? 1 : 0
+            Fade on opacity { come: 260 }
+            Heroes { width: parent.width; apps: first.all?.heroes ?? [] }
+            // What one wants to do, in dots
+            Grid {
+                id: wishes
                 width: parent.width
-                height: 300
-                Image { id: big; width: Math.min(parent.width * 0.62, 560); height: 300; source: page_.first?.shots[0] ?? ""; sourceSize.height: 700; fillMode: Image.PreserveAspectCrop; verticalAlignment: Image.AlignTop; asynchronous: true; opacity: status === Image.Ready ? 1 : 0; Fade on opacity { come: 300 } TapHandler { onTapped: Store.show(page_.first) } HoverHandler { cursorShape: Qt.PointingHandCursor } }
-                Column {
-                    anchors { left: big.right; leftMargin: 26; right: parent.right; verticalCenter: parent.verticalCenter }
-                    spacing: 10
-                    Face { size: 64; icon: page_.first?.icon ?? ""; name: page_.first?.name ?? "" }
-                    Label { width: parent.width; text: page_.first?.name ?? ""; size: 24; strong: true; value: false; wrapMode: Text.Wrap; maximumLineCount: 2 }
-                    Label { width: parent.width; text: page_.first?.text ?? ""; color: Theme.soft; value: false; wrapMode: Text.Wrap; maximumLineCount: 4 }
-                    Item { width: 1; height: 2 }
-                    Get { large: true; name: page_.first?.name ?? ""; from: page_.first ? Store.here(page_.first) ?? page_.first.from[0] : null }
+                columns: 4
+                spacing: 12
+                Repeater {
+                    model: Store.kinds
+                    Rectangle {
+                        id: wish
+                        required property var modelData
+                        width: (wishes.width - 36) / 4
+                        height: 78
+                        radius: Theme.r(18)
+                        color: over.hovered ? Theme.raised : Theme.card
+                        clip: true
+                        scale: press.pressed ? 0.97 : 1
+                        Glide on scale { time: 0.14 }
+                        Behavior on color { ColorAnimation { duration: Theme.t(180) } }
+                        Label { x: 16; anchors { bottom: parent.bottom; bottomMargin: 13 } text: wish.modelData[1]; strong: true }
+                        DotIcon { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } path: wish.modelData[2]; pitch: 3 }
+                        HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+                        TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Store.go(wish.modelData[0]) }
+                    }
                 }
             }
-            component Some: Column { id: some; property string title; property string kind; property var apps: []; visible: apps.length > 0; width: parent.width; spacing: 8; Item { width: parent.width; height: 24; Label { text: some.title; size: 16; strong: true } Label { visible: some.kind !== ""; anchors.right: parent.right; text: "All"; size: 13; color: more.hovered ? Theme.ink : Theme.soft; HoverHandler { id: more; cursorShape: Qt.PointingHandCursor } TapHandler { onTapped: Store.go(some.kind) } } } Pair { width: parent.width; apps: some.apps } }
-            Some { title: "Recently updated"; apps: page_.fresh.slice(1, 9) }
-            Some { title: "Pictures"; kind: "pictures"; apps: (Store.lists.pictures ?? []).slice(0, 6) }
-            Some { title: "Sound and video"; kind: "sound"; apps: (Store.lists.sound ?? []).slice(0, 6) }
-            Some { title: "Development"; kind: "code"; apps: (Store.lists.code ?? []).slice(0, 6) }
+            Column { width: parent.width; spacing: 8; Label { text: "Popular now"; size: 18; strong: true } Pair { width: parent.width; ranked: true; apps: (first.all?.popular ?? []).slice(0, columns === 2 ? 8 : 9) } }
+            Row {
+                width: parent.width
+                spacing: 24
+                Story { width: (parent.width - 48) / 3; head: "App of the day"; it: first.all?.today[0] ?? null }
+                Repeater { model: first.all?.stories ?? []; Story { required property var modelData; width: (first.width - 48) / 3; it: modelData } }
+            }
+            Lane { title: "Games"; kind: "games"; apps: first.all?.games ?? [] }
+            Lane { title: "Create"; kind: "pictures"; apps: first.all?.create ?? [] }
+            Lane { title: "Watch and listen"; kind: "sound"; apps: first.all?.watch ?? [] }
+            Lane { title: "Work and code"; kind: "code"; apps: first.all?.work ?? [] }
+            Lane { title: "On the rise"; apps: first.all?.trending ?? [] }
         }
     }
     component Entry_: Item {

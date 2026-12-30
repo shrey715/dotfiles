@@ -11,6 +11,8 @@ Singleton {
     id: root
     readonly property string tool: Prefs.home + "/.local/bin/desk-store"
     property bool shown: false
+    // What was looked at isn't kept when the window is gone.
+    onShownChanged: if (!shown) { lists = {}; app = null; facts = null; words = ""; view = "discover"; }
     property string view: "discover"            // discover, updates, installed, find, or a kind
     property var app: null                      // the one that is open
     property string words: ""
@@ -25,7 +27,11 @@ Singleton {
     Component { id: asks; Ask {} }
     function tell(args: var, then: var): var { const a = asks.createObject(root, { command: [tool, ...args], then }); a.running = true; return a; }
     function fill(what: string, args: var): void { tell(args, all => { if (!all) return; const next = Object.assign({}, lists); next[what] = all; lists = next; }); }
-    function open(): void { shown = true; refresh(); if (!lists.discover) { fill("discover", ["new"]); for (const k of ["pictures", "sound", "code"]) fill(k, ["kind", k]); } }
+    property var front: null                    // the first page: heroes, popular, today, stories, and rows
+    property real since: 0
+    function open(): void { shown = true; refresh(); if (Date.now() - since > 6 * 36e5) { since = Date.now(); tell(["front"], all => { if (all) front = all; }); } }
+    // On an app's own color
+    function ink(color: string): color { return color && Theme.weight(Qt.color(color)) > 0.55 ? "#101010" : "#ffffff"; }
     function go(to: string): void {
         app = null;
         view = to;
@@ -48,7 +54,7 @@ Singleton {
 
     property var have: ({ flatpak: {}, apt: {}, images: [] })
     function refresh(): void { tell(["have"], all => { if (all) have = all; }); }
-    function has(from: var): bool { return from.id in (have[from.kind] ?? {}); }
+    function has(from: var): bool { return !!from && from.id in (have[from.kind] ?? {}); }
     function here(it: var): var { return it?.from.find(f => has(f)) ?? null; }
     function start(from: var): void { const e = DesktopEntries.byId(from.desk) ?? DesktopEntries.heuristicLookup(from.desk); if (e) Launch.entry(e, null); else if (from.kind === "flatpak") Launch.app(["flatpak", "run", from.id], from.id, ""); }
 

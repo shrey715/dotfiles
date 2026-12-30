@@ -64,7 +64,8 @@ ShellRoot {
     component Kept: LazyLoader {
         id: kept
         property bool wanted: false
-        property Timer later: Timer { interval: 60000; onTriggered: kept.active = false }
+        property int stay: 60000
+        property Timer later: Timer { interval: kept.stay; onTriggered: kept.active = false }
         onWantedChanged: if (wanted) { later.stop(); active = true; } else later.restart()
     }
     // One for each app that asks for files, and gone after that
@@ -77,7 +78,7 @@ ShellRoot {
     Kept { wanted: Services.Commands.shown; Commands.Window {} }
     Kept { wanted: Services.Prefs.shown; Settings.Window {} }
     // Apps to get, and what a file is that somebody wants to install
-    Kept { wanted: Services.Store.shown; Shop.StoreWindow {} }
+    Kept { wanted: Services.Store.shown; stay: 8000; Shop.StoreWindow {} }
     LazyLoader { active: Services.Store.file !== ""; Shop.Install {} }
     IpcHandler { target: "store"; function open(): void { Ui.close(); Services.Store.open(); } function page(name: string): void { Services.Store.open(); Services.Store.go(name); } function find(words: string): void { Services.Store.open(); Services.Store.words = words; } function look(file: string): void { Services.Store.look(file); } }
     Kept { wanted: Services.Load.shown; Monitor.Window {} }
