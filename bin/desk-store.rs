@@ -551,7 +551,7 @@ fn images() -> Vec<Image> {
             known.insert(file.clone(), Image { file, name: value(&text, "Name"), text: value(&text, "Comment"), version: value(&text, "X-Desk-Version"), icon: value(&text, "Icon"), launcher: e.to_string_lossy().into_owned() });
         }
     }
-    let mut all: Vec<Image> = fs::read_dir(folder()).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_file() && is_image(p) && !known.contains_key(p)).map(|file| { let (name, version) = guess(&file); Image { file, name, version, ..Default::default() } }).collect();
+    let mut all: Vec<Image> = fs::read_dir(folder()).into_iter().flatten().flatten().map(|e| e.path()).filter(|p| p.is_file() && is_image(p) && !known.contains_key(p)).map(|file| { let (name, version) = guess(&file); let icon = Some(face(&file)).filter(|f| f.is_file()).map(|f| f.to_string_lossy().into_owned()).unwrap_or_default(); Image { file, name, version, icon, ..Default::default() } }).collect();
     all.extend(known.into_values());
     all.sort_by_key(|i| i.name.to_lowercase());
     all
@@ -799,6 +799,24 @@ fn add_image(path: &str) -> Res<()> {
     if let Some(o) = old { let _ = Command::new(home().join(".local/bin/desk-fm")).arg("trash").stdin(Stdio::piped()).stdout(Stdio::null()).spawn().and_then(|mut c| { if let Some(mut s) = c.stdin.take() { let _ = s.write_all(&[o.file.to_string_lossy().as_bytes(), b"\0\0"].concat()); } c.wait() }); }
     Ok(())
 }
+/// Where the picture of an AppImage is kept that isn't in the launcher
+fn face(file: &Path) -> PathBuf {
+    within("XDG_DATA_HOME", ".local/share").join(format!("icons/desk-appimage/loose-{}.png", slug(&file.file_stem().unwrap_or_default().to_string_lossy())))
+}
+/// The pictures of AppImages that lie around, each taken out once
+fn faces(files: &[&str]) {
+    for f in files.iter().map(Path::new).filter(|f| is_image(f)) {
+        let (at, none) = (face(f), face(f).with_extension("none"));
+        let when = |p: &Path| fs::metadata(p).and_then(|m| m.modified()).ok();
+        if when(&at).or(when(&none)).is_none_or(|t| when(f).is_some_and(|n| n > t)) {
+            let _ = at.parent().map(fs::create_dir_all);
+            let got = unpack(f).ok().and_then(|(i, _, _at)| fs::read(i.icon).ok()).filter(|d| !d.is_empty());
+            // Qt goes by what is in it, not by its name.
+            let _ = match got { Some(d) => fs::write(&at, d), None => { let _ = fs::remove_file(&at); fs::write(&none, "") } };
+        }
+        if at.is_file() { println!("{}\t{}", f.display(), at.display()) }
+    }
+}
 /// Its entry in the launcher, with only what is known to be harmless out of its own
 fn enter(i: &Image, entry: &str) -> Res<()> {
     let name = slug(&i.name);
@@ -933,6 +951,7 @@ fn main() {
         ["about", what, id] => { about(what, id); Ok(()) }
         ["have"] => { installed(); Ok(()) }
         ["look", file] => look(file),
+        ["faces", ref files @ ..] => { faces(files); Ok(()) }
         ["fresh"] => { fresh(None); Ok(()) }
         ["fresh", file] => { fresh(Some(file)); Ok(()) }
         ["renew", file] => renew(file),

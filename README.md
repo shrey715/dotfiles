@@ -212,7 +212,7 @@ To undo it, restore the two backups, run `sudo update-alternatives --remove defa
 - Your own scripts can run when the preset, wallpaper, colors, power or network change, and when you lock or unlock: Settings, Startup & session.
 - In power saver there is no blur or shadow, and the music bars are slower. Settings, Power turns that off.
 - Colors, sizes and fonts are in `quickshell/Theme.qml`.
-- Installed a new app? Run `~/.config/quickshell/icons/make` to give it a dotted icon. Settings, Colors has the icons in color or in one color too.
+- A newly installed app gets its dotted icon by itself. `~/.config/quickshell/icons/make` draws all of them again. Settings, Colors has the icons in color or in one color too.
 - Wallpapers are shown from a copy of just the size of your screen, in `~/.cache/desktop/wallpapers`. It uses less memory, and it is how you choose the part that shows.
 - Rain and snow on the wallpaper are off by default. They cost 6 to 8% of one processor core while the desktop is visible, and stop on battery, behind windows, and when nobody is there.
 - Archives and AppImages are read in a sandbox, without network and without access to your files.

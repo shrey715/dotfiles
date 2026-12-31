@@ -2,7 +2,7 @@
 (Icons.qml) for the buttons of GTK apps. theme/apply gives folders and files the colors from Settings.
 
     ~/.config/quickshell/icons/make            all icons
-Run it again after installing an app.
+    ~/.config/quickshell/icons/make new        only those of apps that have none yet. The shell does this by itself (services/Apps.qml)
 """
 import bisect
 import configparser
@@ -298,15 +298,13 @@ def every_type():
         (folder / f"{name}.svg").symlink_to(ours.get(kind) or ours[near or guess])
 
 
-def main():
-    QGuiApplication(sys.argv)
-    base = os.environ.get("BASE", "Papirus-Dark")
-    QIcon.setThemeSearchPaths([str(Path.home() / ".local/share/icons"), "/usr/local/share/icons", "/usr/share/icons", "/usr/share/pixmaps", str(Path.home() / ".local/share/flatpak/exports/share/icons"), "/var/lib/flatpak/exports/share/icons"])
-    QIcon.setThemeName(base)
-    for old in ("scalable", "color", "mono"):
-        shutil.rmtree(OUT / old, ignore_errors=True)
-    for style in ("color", "mono"):
-        (OUT / style).mkdir(parents=True, exist_ok=True)
+def key(name):
+    """An app may name a picture by where it lies instead, such as an AppImage. services/Apps.qml looks for the same name."""
+    return re.sub(r"[^A-Za-z0-9]+", "-", name).strip("-") if name.startswith("/") else name
+
+
+def still(base):
+    """What doesn't depend on the apps"""
     parts = {"apps": "Applications", "places": "Places", "mimetypes": "MimeTypes", "devices": "Devices", "actions": "Actions", "status": "Status"}
     for part in parts:
         (OUT / "scalable" / part).mkdir(parents=True, exist_ok=True)
@@ -321,20 +319,40 @@ def main():
         write("devices", names, draw(rows))
         write("places", names, draw(rows))
 
+
+def main():
+    new = sys.argv[1:] == ["new"]
+    QGuiApplication(sys.argv)
+    base = os.environ.get("BASE", "Papirus-Dark")
+    QIcon.setThemeSearchPaths([str(Path.home() / ".local/share/icons"), "/usr/local/share/icons", "/usr/share/icons", "/usr/share/pixmaps", str(Path.home() / ".local/share/flatpak/exports/share/icons"), "/var/lib/flatpak/exports/share/icons"])
+    QIcon.setThemeName(base)
+    for old in () if new else ("scalable", "color", "mono"):
+        shutil.rmtree(OUT / old, ignore_errors=True)
+    for style in ("color", "mono"):
+        (OUT / style).mkdir(parents=True, exist_ok=True)
+    if not new:
+        still(base)
+    had = set(json.loads((OUT / "others.json").read_text())) if new and (OUT / "others.json").exists() else set()
+
     done, failed = {}, []
     folders = [Path.home() / ".local/share/applications", Path("/usr/local/share/applications"), Path("/usr/share/applications"), Path.home() / ".local/share/flatpak/exports/share/applications", Path("/var/lib/flatpak/exports/share/applications")]
+    names = [str(f) for f in sorted((Path.home() / ".local/share/icons/desk-appimage").glob("*.*g"))]
     for file in (f for d in folders if d.is_dir() for f in sorted(d.glob("*.desktop"))):
         entry = configparser.ConfigParser(interpolation=None, strict=False)
         try:
             entry.read(file, encoding="utf-8")
-            name = entry["Desktop Entry"].get("Icon", "")
+            names.append(entry["Desktop Entry"].get("Icon", ""))
         except (configparser.Error, KeyError, UnicodeDecodeError):
             continue
-        if not name or name.startswith("/") or name in done:
+    for icon in names:
+        name = key(icon)
+        if not name or name in done or name in had:
             continue
         # The app's own icon first: other themes redraw them flat, with less to see.
         image = QImage()
-        for theme in ("hicolor", base):
+        if icon.startswith("/"):
+            image = QIcon(icon).pixmap(QSize(128, 128)).toImage() if icon.endswith(".svg") else QImage(icon)
+        for theme in () if icon.startswith("/") else ("hicolor", base):
             QIcon.setThemeName(theme)
             if QIcon.hasThemeIcon(name):
                 image = QIcon.fromTheme(name).pixmap(QSize(128, 128)).toImage()
@@ -349,9 +367,8 @@ def main():
         dots = ours(OURS[name]) if name in OURS else None if image.isNull() else app(image)
         if dots:
             done[name] = write("apps", name, dots, True)
-            if "/" not in name:
-                color(image).save(str(OUT / "color" / f"{name}.png"))
-                mono(image).save(str(OUT / "mono" / f"{name}.png"))
+            color(image).save(str(OUT / "color" / f"{name}.png"))
+            mono(image).save(str(OUT / "mono" / f"{name}.png"))
         else:
             failed.append(name)
     (OUT / "others.json").write_text(json.dumps(sorted(f.stem for f in (OUT / "color").glob("*.png"))))

@@ -1,10 +1,12 @@
 #!/bin/sh
-# Rebuilds the Dots icon theme. Run it after installing an app.
+# Rebuilds the Dots icon theme. `make new` only adds the icons of new apps, which the shell does by itself.
 here=$(dirname "$(readlink -f "$0")")
+PATH=$HOME/.local/bin:$PATH     # for uv, when the shell runs this
 # Icons that came since this list was made wouldn't be found.
 [ ! -e ~/.local/share/icons/hicolor/icon-theme.cache ] || gtk-update-icon-cache -qft ~/.local/share/icons/hicolor 2>/dev/null
-uv run --quiet --no-project --with PySide6-Essentials python "$here/make.py" 2>&1 | grep -v "^qt.svg"
+uv run --quiet --no-project --with PySide6-Essentials python "$here/make.py" "$@" 2>&1 | grep -v "^qt.svg"
 gtk-update-icon-cache -qf ~/.local/share/icons/Dots 2>/dev/null
+[ "$1" != new ] || exit 0
 "$here/../../theme/apply"   # with the colors from Settings
 # The shell remembers which icons there were when it started.
 systemctl --user try-restart quickshell 2>/dev/null

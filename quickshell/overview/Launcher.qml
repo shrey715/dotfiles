@@ -65,7 +65,7 @@ Item {
         }
         for (const i of text ? Seek.images : []) {
             const at = rank(i.name, i.path.split("/").pop(), text.toLowerCase());
-            if (at >= 0) found.push({ at, row: row("image:" + i.path, () => ({ title: i.name, note: i.note, glyph: Icons.window, file: i.path })) });
+            if (at >= 0) found.push({ at, row: row("image:" + i.path, () => ({ title: i.name, note: i.note, picture: i.icon ? Apps.picture(i.icon) : "", glyph: i.icon ? "" : Icons.window, file: i.path })) });
         }
         for (const t of text ? Tools.list : []) {
             const at = rank(t.name, t.words, text.toLowerCase());

@@ -102,8 +102,20 @@ Singleton {
             // "Modrinth App_0.23.1_amd64.appimage" is Modrinth App, 0.23.1
             root.files_ = found.text.split("\n").filter(Boolean).map(path => {
                 const file = path.split("/").pop().replace(/\.appimage$/i, ""), name = file.replace(/[-_ .]+(v?\d|linux|x86|x64|amd64|aarch64|arm64).*$/i, "");
-                return { path, name: name[0].toUpperCase() + name.slice(1), note: ["AppImage", file.match(/\d+(\.\d+)+/)?.[0]].filter(Boolean).join(" ") };
+                return { path, icon: "", name: name[0].toUpperCase() + name.slice(1), note: ["AppImage", file.match(/\d+(\.\d+)+/)?.[0]].filter(Boolean).join(" ") };
             });
+            faces.exec([Quickshell.env("HOME") + "/.local/bin/desk-store", "faces", ...root.files_.map(i => i.path)]);
+        }
+    }
+    // The picture inside each. bin/desk-store takes it out once, and keeps it.
+    Process {
+        id: faces
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const at = new Map(text.split("\n").filter(Boolean).map(l => l.split("\t")));
+                if (at.size) root.files_ = root.files_.map(i => Object.assign({}, i, { icon: at.get(i.path) ?? "" }));
+                Apps.draw();
+            }
         }
     }
 

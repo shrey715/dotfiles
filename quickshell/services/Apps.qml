@@ -28,7 +28,7 @@ Singleton {
         id: look
         stdout: StdioCollector { onStreamFinished: { const ids = text.split("\n").filter(Boolean); if (ids.pop() === "done" && ids.join() !== root.gone.join()) root.gone = ids; } }
     }
-    Timer { id: soon; interval: 800; running: true; onTriggered: root.check() }
+    Timer { id: soon; interval: 800; running: true; onTriggered: { root.check(); root.draw(); } }
     Connections { target: DesktopEntries; function onApplicationsChanged(): void { soon.restart(); } }
     Connections { target: Ui; function onOpenChanged(): void { if (Ui.open === "launcher" || Ui.open === "board") root.check(); } }
     // The apps to choose from: also without those you hid
@@ -57,11 +57,24 @@ Singleton {
     }
     // In their own colors, or in one: those are files as well, made by icons/make.py, so they cost no more than the dots.
     readonly property string own: Prefs.home + "/.local/share/icons/Dots/"
-    property var others: []          // which apps have them
-    FileView { path: Prefs.now.iconStyle === "dots" ? "" : own + "others.json"; printErrors: false; blockLoading: true; onLoaded: { try { others = JSON.parse(text()); } catch (e) {} } }
+    property var others: []          // which icons there are
+    FileView { path: own + "others.json"; printErrors: false; blockLoading: true; watchChanges: true; onFileChanged: reload(); onLoaded: { try { others = JSON.parse(text()); root.draw(); } catch (e) {} } }
+    // Some apps bring a picture and say where it lies. It is drawn as well, under a name made of that (icons/make.py).
+    function drawn(name: string): string { return name.startsWith("/") ? name.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "") : name; }
+    // The icons of new apps are made by themselves, each tried once.
+    property var tried: ({})
+    function draw(): void {
+        if (!others.length || pen.running) return;
+        const all = [...DesktopEntries.applications.values.map(a => a.icon), ...Seek.images.map(i => i.icon)], left = all.filter(i => i && !others.includes(drawn(i)) && !(i in tried));
+        if (!left.length) return;
+        for (const i of left) tried[i] = true;
+        pen.running = true;
+    }
+    Process { id: pen; command: [Quickshell.shellPath("icons/make"), "new"]; onExited: root.draw() }
     // Empty when there is no such icon.
     function picture(name: string): string {
-        if (Prefs.now.iconStyle !== "dots" && others.includes(name)) return "file://" + own + Prefs.now.iconStyle + "/" + name + ".png";
+        const mine = drawn(name);
+        if (others.includes(mine)) return "file://" + own + (Prefs.now.iconStyle === "dots" ? "scalable/apps/" + mine + ".svg" : Prefs.now.iconStyle + "/" + mine + ".png");
         return !name ? "" : name.startsWith("/") ? "file://" + name : Quickshell.iconPath(name, true) || Quickshell.iconPath("application-x-executable", true);
     }
 }
