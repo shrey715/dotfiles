@@ -14,9 +14,22 @@ Singleton {
     property var others: []           // apps that do the same: { who, why }
     readonly property string words: on && until ? "Until " + Prefs.clock(new Date(until)) : ""
 
-    function start(minutes: int): void { until = minutes ? Date.now() + minutes * 60000 : 0; on = true; }
-    function stop(): void { on = false; until = 0; }
+    function start(minutes: int): void { until = minutes ? Date.now() + minutes * 60000 : 0; on = true; keep(); }
+    function stop(): void { on = false; until = 0; keep(); }
     function toggle(): void { if (on) stop(); else start(0); }
+
+    // It goes on after this shell starts again, and ends when you log out. Only what you ask for is written down: when the shell
+    // is stopped, the processes below may go first, and that doesn't mean off.
+    function keep(): void { kept.setText(JSON.stringify({ on, until, lid })); }
+    onLidChanged: keep()
+    FileView {
+        id: kept
+        path: Quickshell.env("XDG_RUNTIME_DIR") + "/desk-awake.json"
+        printErrors: false
+        blockLoading: true
+        blockWrites: true
+        onLoaded: { try { const k = JSON.parse(text()); if (root.on || !k.on || k.until && Date.now() >= k.until) return; root.until = k.until; root.on = true; root.lid = k.lid === true; } catch (e) {} }
+    }
 
     // hypridle and systemd both respect these, and they end with this process. Sleep in the menu still works.
     component Hold: Process {
