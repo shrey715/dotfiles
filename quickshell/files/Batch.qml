@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Templates as T
 import Quickshell
 import qs
 import qs.parts
@@ -38,6 +39,9 @@ Sheet {
         radius: Theme.row(16)
         color: Theme.ground
         ListView {
+            id: page
+            Free { view: page }
+            T.ScrollBar.vertical: Rail {}
             x: 14; y: 6
             width: parent.width - 28
             height: parent.height - 12

@@ -48,6 +48,7 @@ Item {
     Rectangle { anchors.fill: parent; radius: Theme.r(18); color: Theme.card }
     Flickable {
         id: view
+        Free { view: view }
         anchors { fill: parent; leftMargin: 20; rightMargin: 12; topMargin: 4; bottomMargin: 4 }
         clip: true
         contentWidth: root.laid ? width : Math.max(width, page.implicitWidth)

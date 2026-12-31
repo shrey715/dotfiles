@@ -330,7 +330,7 @@ PanelWindow {
                         }
                     }
                     Timer { id: peek; interval: 420; onTriggered: if (hover.hovered && !root.card && root.from < 0) root.openCard("look", app.entry, app.middle) }
-                    WheelHandler { onWheel: event => { if (!app.mine.length) return; const at = Math.max(0, app.mine.findIndex(Tasks.inside)); Tasks.show(app.mine[(at + (event.angleDelta.y < 0 ? 1 : app.mine.length - 1)) % app.mine.length]); } }
+                    Steps { onStepped: by => { if (!app.mine.length) return; const at = Math.max(0, app.mine.findIndex(Tasks.inside)); Tasks.show(app.mine[(at + (by < 0 ? 1 : app.mine.length - 1)) % app.mine.length]); } }
                     TapHandler { acceptedButtons: Qt.RightButton; onPressedChanged: if (pressed && app.entry) { peek.stop(); if (root.card === "menu" && root.about === app.entry) root.closeCard(); else root.openCard("menu", app.entry, app.middle); } }
                     TapHandler {
                         acceptedButtons: Qt.LeftButton | Qt.MiddleButton

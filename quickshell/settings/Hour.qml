@@ -14,5 +14,4 @@ Row {
     Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.back; onTapped: root.step(-30) }
     Dots { anchors.verticalCenter: parent.verticalCenter; text: Prefs.now[root.setting]; pitch: 3; dot: 2; unlit: 0; colon: Theme.second }
     Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.more; onTapped: root.step(30) }
-    WheelHandler { onWheel: event => root.step(event.angleDelta.y > 0 ? 30 : -30) }
 }

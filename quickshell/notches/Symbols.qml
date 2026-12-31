@@ -89,6 +89,7 @@ Item {
     }
     GridView {
         id: grid
+        Free { view: grid }
         x: 18
         y: 108 + last.height
         width: parent.width - 34

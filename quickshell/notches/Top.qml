@@ -264,7 +264,7 @@ PanelWindow {
             acceptedButtons: Qt.LeftButton | Qt.RightButton
             onPressed: mouse => { if (mouse.button === Qt.RightButton) Ui.toggle("statusMenu", root.monitor); }
             onClicked: mouse => { if (mouse.button === Qt.LeftButton) Ui.toggle("control", root.monitor); }
-            onWheel: wheel => Audio.step(Math.sign(wheel.angleDelta.y))
+            Steps { onStepped: by => Audio.step(by) }
         }
         Row {
             id: status

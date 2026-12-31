@@ -34,6 +34,7 @@ Item {
     }
     ListView {
         id: list
+        Free { view: list }
         anchors.fill: parent
         clip: true
         spacing: 8

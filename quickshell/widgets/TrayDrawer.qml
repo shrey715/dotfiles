@@ -71,7 +71,7 @@ Rectangle {
 
                 HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
                 Tip { text: slot.modelData.tooltipTitle || slot.modelData.title || slot.modelData.id }
-                WheelHandler { onWheel: event => slot.modelData.scroll(event.angleDelta.y / 120, false) }
+                Steps { onStepped: by => slot.modelData.scroll(by, false) }
                 TapHandler {
                     acceptedButtons: Qt.MiddleButton
                     gesturePolicy: TapHandler.ReleaseWithinBounds

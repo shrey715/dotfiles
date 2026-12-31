@@ -10,6 +10,6 @@ Line {
     readonly property int now: Prefs.now[setting]
     function step(by: int): void { const at = steps.reduce((best, s, i) => Math.abs(s - now) < Math.abs(steps[best] - now) ? i : best, 0); Prefs.set(setting, steps[Math.max(0, Math.min(steps.length - 1, at + by))]); }
     Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.minus; enabledHere: root.now > 0; onTapped: root.step(-1) }
-    Label { anchors.verticalCenter: parent.verticalCenter; width: 86; horizontalAlignment: Text.AlignHCenter; strong: true; text: !root.now ? "Never" : root.now < 60 ? root.now + " min" : root.now / 60 + (root.now === 60 ? " hour" : " hours"); WheelHandler { onWheel: event => root.step(event.angleDelta.y > 0 ? 1 : -1) } }
+    Label { anchors.verticalCenter: parent.verticalCenter; width: 86; horizontalAlignment: Text.AlignHCenter; strong: true; text: !root.now ? "Never" : root.now < 60 ? root.now + " min" : root.now / 60 + (root.now === 60 ? " hour" : " hours") }
     Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.plus; onTapped: root.step(1) }
 }

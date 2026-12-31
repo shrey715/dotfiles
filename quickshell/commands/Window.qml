@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Templates as T
 import Quickshell
 import qs
 import qs.parts
@@ -62,6 +63,8 @@ FloatingWindow {
 
         ListView {
             id: view
+            Free { view: view }
+            T.ScrollBar.vertical: Rail {}
             x: 16
             y: 126
             width: parent.width - 30

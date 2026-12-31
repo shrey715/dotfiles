@@ -45,16 +45,13 @@ Item {
         Label { anchors.centerIn: parent; anchors.verticalCenterOffset: 14; visible: !Shelf.files.length; text: "Drop files here"; color: Theme.soft }
         ListView {
             id: view
+            Free { view: view; turns: true }
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 12; rightMargin: 12; bottomMargin: 10 }
             height: 116
             orientation: ListView.Horizontal
             clip: true
             spacing: 4
             rebound: Settle {}
-            // The files are dragged, not the list. The wheel goes along it.
-            interactive: false
-            WheelHandler { onWheel: event => view.contentX = Math.max(0, Math.min(Math.max(0, view.contentWidth - view.width), view.contentX - (event.angleDelta.y || event.angleDelta.x))) }
-            Behavior on contentX { NumberAnimation { duration: Theme.t(160); easing.type: Easing.OutCubic } }
             model: ScriptModel { values: Shelf.files }
             add: Transition { NumberAnimation { properties: "opacity,scale"; from: 0; to: 1; duration: Theme.t(220); easing.type: Easing.OutCubic } }
             displaced: Transition { NumberAnimation { property: "x"; duration: Theme.t(220); easing.type: Easing.OutCubic } }

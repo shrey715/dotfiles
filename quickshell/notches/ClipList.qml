@@ -60,6 +60,7 @@ Item {
 
     ListView {
         id: view
+        Free { view: view }
         x: 12
         y: 62
         width: parent.width - 24

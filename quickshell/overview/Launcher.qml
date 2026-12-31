@@ -210,6 +210,7 @@ Item {
 
     ListView {
         id: list
+        Free { view: list }
         x: 12
         y: 66
         visible: !root.browsing

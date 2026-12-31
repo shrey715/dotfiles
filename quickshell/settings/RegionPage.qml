@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Templates as T
 import Quickshell
 import Quickshell.Io
 import qs
@@ -32,6 +33,9 @@ Column {
             spacing: 6
             Field { id: search; width: parent.width; hint: "Search" }
             ListView {
+                id: zones
+                Free { view: zones }
+                T.ScrollBar.vertical: Rail {}
                 width: parent.width
                 height: 220
                 clip: true

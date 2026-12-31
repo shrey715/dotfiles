@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Templates as T
 import Quickshell
 import qs
 import qs.notches
@@ -134,6 +135,7 @@ FloatingWindow {
         // top of each other in a ListView.
         Flickable {
             id: nav
+            Free { view: nav }
             x: 14
             y: 68
             width: parent.width - 28
@@ -142,7 +144,7 @@ FloatingWindow {
             rebound: Settle {}
             contentHeight: rows.height
             onContentHeightChanged: returnToBounds()
-            function reveal(item: Item): void { if (item?.visible) contentY = Math.max(0, Math.min(contentHeight - height, Math.max(item.y + item.height - height, Math.min(item.y, contentY)))); }
+            function reveal(item: Item): void { if (item?.visible) positionViewAtChild(item, Flickable.Contain, Qt.point(0, 0)); }
             // The mark of the page you are on glides to the next one.
             Rectangle {
                 readonly property Item it: list.count > root.at && root.found.some(p => p.name === Prefs.part) ? list.itemAt(root.at) : null
@@ -193,6 +195,8 @@ FloatingWindow {
 
     Flickable {
         id: view
+        Free { view: view; onLiveChanged: if (live) slip.stop() }
+        T.ScrollBar.vertical: Rail {}
         x: 224
         width: parent.width - x
         height: parent.height
@@ -210,7 +214,7 @@ FloatingWindow {
             width: Math.min(760, parent.width - 72)
             active: root.visible
             sourceComponent: root.parts[root.at].view
-            onLoaded: { way = root.at < was ? -1 : 1; was = root.at; item.width = Qt.binding(() => page.width); slip.stop(); view.contentY = 0; arrive.restart(); if (Prefs.row) seek.restart(); }
+            onLoaded: { way = root.at < was ? -1 : 1; was = root.at; item.width = Qt.binding(() => page.width); slip.stop(); view.cancelFlick(); view.contentY = 0; arrive.restart(); if (Prefs.row) seek.restart(); }
             onSourceComponentChanged: { blink.stop(); lit.opacity = 0; lit.parent = nav; }
             ParallelAnimation {
                 id: arrive
@@ -228,6 +232,5 @@ FloatingWindow {
             icon: Icons.again
             onTapped: Prefs.reset(keys)
         }
-        Rectangle { parent: view; visible: view.contentHeight > view.height + 1; anchors { right: parent.right; rightMargin: 6 } y: view.visibleArea.yPosition * view.height; width: 4; height: view.visibleArea.heightRatio * view.height; radius: 2; color: Theme.raised }
     }
 }

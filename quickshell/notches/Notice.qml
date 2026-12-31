@@ -54,7 +54,7 @@ Item {
     // Pushed aside, with the pointer or two fingers, it is gone. Whatever holds it moves along (`slide`).
     property real slide: 0
     property bool leaving: false
-    Glide on slide { id: slip; enabled: !hold.active && !rest.running; time: 0.2 }
+    Glide on slide { id: slip; enabled: !hold.active && !two.active; time: 0.2 }
     onSlideChanged: if (leaving && Math.abs(slide) >= width) { leaving = false; it?.dismiss(); done(); if (!brief) slide = 0; }
     Toss { id: toss }
     function loosen(): void {
@@ -71,20 +71,23 @@ Item {
         onActiveTranslationChanged: if (active) { root.slide = activeTranslation.x; toss.at(root.slide, 0); }
         onActiveChanged: if (active) toss.start(); else root.loosen()
     }
-    // A touchpad tells how far, but not when the fingers are gone.
     WheelHandler {
+        id: two
+        property bool sure: false
+        property bool passed: false     // it goes up or down, which is for the list
+        blocking: !passed
         orientation: Qt.Horizontal
         acceptedDevices: PointerDevice.TouchPad | PointerDevice.Mouse
+        target: null
         onWheel: event => {
             const by = event.pixelDelta.x || event.angleDelta.x / 8;
-            if (!by || root.leaving) return;
-            if (!rest.running) toss.start();
-            rest.restart();
+            if (!sure) { sure = true; passed = Math.abs(event.angleDelta.y) > Math.abs(event.angleDelta.x); }
+            if (passed || !by || root.leaving) return;
             root.slide += by;
             toss.at(root.slide, 0);
         }
+        onActiveChanged: { if (active) return toss.start(); if (sure && !passed) root.loosen(); sure = passed = false; }
     }
-    Timer { id: rest; interval: 90; onTriggered: root.loosen() }
     transform: Translate { x: root.brief ? 0 : root.slide }
     opacity: brief ? 1 : 1 - Math.min(1, Math.abs(slide) / width) * 0.7
 

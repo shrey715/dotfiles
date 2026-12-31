@@ -53,6 +53,7 @@ Column {
 
     ListView {
         id: list
+        Free { view: list }
         width: parent.width
         height: Networking.wifiEnabled ? Math.min(root.code.length ? 560 : 334, contentHeight) : 0
         visible: height > 0

@@ -29,6 +29,7 @@ Column {
     }
     Flickable {
         id: view
+        Free { view: view; onLiveChanged: if (live) roll.stop() }
         readonly property int across: width > 860 ? 3 : width > 560 ? 2 : 1
         readonly property real each: (width - (across - 1) * 24) / across
         function slide(by: int): void { roll.to = Math.max(0, Math.min(contentWidth - width, Math.round(contentX / (each + 24) + by * across) * (each + 24))); roll.restart(); }

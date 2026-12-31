@@ -1,7 +1,7 @@
 import QtQuick
 import qs
 
-// Drag, click or scroll. The icon can be tapped.
+// Drag or click it, and in a panel scroll on it. The icon can be tapped.
 Rectangle {
     id: root
     property real value: 0
@@ -11,6 +11,8 @@ Rectangle {
     property string said: Math.round(value * 100)   // what stands at the end
     property color ground: Theme.raised
     signal moved(value: real)
+    // Not in a window with a page to scroll: it would change under your fingers.
+    property bool wheelEnabled: !Theme.windowed(root)
     // While you drag it is there at once. Set by something else, the dots run to it.
     property real shown: value
     Behavior on shown { enabled: !hand.pressed; NumberAnimation { duration: Theme.t(260); easing.type: Easing.OutCubic } }
@@ -37,6 +39,7 @@ Rectangle {
     }
     Label { id: end; anchors { right: parent.right; rightMargin: root.bare ? 0 : 14; verticalCenter: parent.verticalCenter } text: root.said; size: 13; strong: !root.bare; color: root.bare ? Theme.soft : Theme.ink }
 
+    Steps { enabled: root.wheelEnabled; onStepped: by => root.moved(Math.max(0, Math.min(1, root.value + by * 0.04))) }
     MouseArea {
         id: hand
         anchors.fill: parent
@@ -46,6 +49,5 @@ Rectangle {
         onPressed: mouse => { onIcon = mouse.x < root.start; if (!onIcon) root.moved(at(mouse.x)); }
         onPositionChanged: mouse => { if (!onIcon) root.moved(at(mouse.x)); }
         onReleased: mouse => { if (onIcon && mouse.x < root.start) root.iconTapped(); }
-        onWheel: wheel => root.moved(Math.max(0, Math.min(1, root.value + Math.sign(wheel.angleDelta.y) * 0.04)))
     }
 }

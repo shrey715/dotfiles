@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import QtQuick.Templates as T
 import Quickshell
 import qs
 import qs.files
@@ -68,6 +69,8 @@ FloatingWindow {
 
     Flickable {
         id: view
+        Free { view: view }
+        T.ScrollBar.vertical: Rail {}
         x: 224
         width: parent.width - x
         height: parent.height
@@ -89,8 +92,7 @@ FloatingWindow {
             onLoaded: item.width = Qt.binding(() => width)
         }
         NumberAnimation { id: come; target: page; property: "off"; to: 0; duration: Theme.t(380); easing.type: Easing.OutQuint }
-        Connections { target: root; function onAtChanged(): void { const deeper = root.at.startsWith("app:"); view.kept[view.was] = view.contentY; view.was = root.at; if (Theme.pace) { page.off = deeper ? 0.99 : view.was in view.kept ? -0.99 : 0.99; come.restart(); } view.contentY = deeper ? 0 : Store.view === "find" ? 0 : view.kept[root.at] ?? 0; } }
-        Rectangle { parent: view; visible: view.contentHeight > view.height + 1; anchors { right: parent.right; rightMargin: 6 } y: view.visibleArea.yPosition * view.height; width: 4; height: view.visibleArea.heightRatio * view.height; radius: 2; color: Theme.raised }
+        Connections { target: root; function onAtChanged(): void { const deeper = root.at.startsWith("app:"); view.kept[view.was] = view.contentY; view.was = root.at; if (Theme.pace) { page.off = deeper ? 0.99 : view.was in view.kept ? -0.99 : 0.99; come.restart(); } view.cancelFlick(); view.contentY = deeper ? 0 : Store.view === "find" ? 0 : view.kept[root.at] ?? 0; } }
     }
 
     Component { id: one; Page { it: Store.app } }

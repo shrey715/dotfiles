@@ -53,6 +53,11 @@ Singleton {
     readonly property int panel: 372   // width of what is inside an open notch
     readonly property int round: r(20)
 
+    // Whether something is in a window of its own, like that of any app, and not in a panel
+    function windowed(item: Item): bool { const w = item?.QsWindow?.window; return !!w && "maximized" in w; }
+    // The pointer over what can be pressed. Windows of apps keep the arrow, and the hand there is for links.
+    function hand(item: Item): int { return windowed(item) ? Qt.ArrowCursor : Qt.PointingHandCursor; }
+
     // How long a fade takes. What moves is a spring (parts/Glide.qml). Settings makes all of it slower or faster, or stops it.
     readonly property real pace: Prefs.now.pace
     // Whether one of them may move: the list in Settings, Animations

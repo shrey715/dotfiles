@@ -31,15 +31,7 @@ Rectangle {
 
     SystemClock { id: clock; precision: SystemClock.Hours }
 
-    WheelHandler {
-        property real turned: 0
-        onWheel: event => {
-            turned += event.angleDelta.y;
-            if (Math.abs(turned) < 120) return;
-            root.away += turned > 0 ? -1 : 1;
-            turned = 0;
-        }
-    }
+    Steps { onStepped: by => root.away -= by }
 
     Dots {
         x: 26

@@ -251,7 +251,7 @@ Loader {
     Component { id: aTooth; Lamp { page: "bluetooth"; tip: Bluetooth.devices.values.filter(d => d.connected).map(d => d.name + (d.batteryAvailable ? " " + Math.round(d.battery * 100) + "%" : "")).join(", "); wanted: Bluetooth.devices.values.some(d => d.connected); path: Icons.bluetooth; size: 16 } }
     Component { id: aShield; Lamp { page: "network"; tab: 2; tip: ["VPN", Net.vpnName].filter(Boolean).join(" · "); wanted: Net.vpnOn; path: Icons.shield; size: 16 } }
     Component { id: aNetwork; Lamp { page: "network"; tab: Net.cable ? 1 : 0; tip: Net.cable ? "Ethernet" : Net.airplane ? "Airplane mode" : root.wifi?.networks.values.find(n => n.connected)?.name || "Not connected"; path: Net.cable ? Icons.cable : Net.airplane ? Icons.plane : root.wifi?.connected ? Icons.wifi : Icons.wifiOff; faint: !Net.cable && !root.wifi?.connected } }
-    Component { id: aSun; Lamp { page: "bright"; tip: "Brightness " + Math.round(Brightness.value * 100) + "%"; path: Icons.sun; WheelHandler { onWheel: event => Brightness.set(Math.max(0.01, Math.min(1, Brightness.value + Math.sign(event.angleDelta.y) * 0.05))) } } }
+    Component { id: aSun; Lamp { page: "bright"; tip: "Brightness " + Math.round(Brightness.value * 100) + "%"; path: Icons.sun; Steps { onStepped: by => Brightness.set(Math.max(0.01, Math.min(1, Brightness.value + by * 0.05))) } } }
     Component { id: aSpeaker; Lamp { page: "sound"; tip: Audio.muted ? "Muted" : "Volume " + Math.round(Audio.volume * 100) + "%"; path: Audio.muted ? Icons.muted : Icons.sound; faint: Audio.muted } }
     Component {
         id: aLayout

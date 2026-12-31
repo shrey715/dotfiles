@@ -59,6 +59,7 @@ Column {
     Tabs { visible: (root.it?.from.length ?? 0) > 1; width: 260; names: root.it?.from.map(f => root.names[f.kind]) ?? []; current: Store.source; onPicked: index => Store.pick(index) }
     ListView {
         id: shots
+        Free { view: shots }
         visible: count > 0
         width: parent.width
         height: 360
@@ -78,7 +79,6 @@ Column {
             Behavior on width { NumberAnimation { duration: Theme.t(260); easing.type: Easing.OutQuint } }
             Image { id: shot; anchors.fill: parent; source: frame.modelData; sourceSize.height: 720; fillMode: Image.PreserveAspectFit; asynchronous: true; cache: false; opacity: status === Image.Ready ? 1 : 0; Fade on opacity { come: 260 } }
         }
-        WheelHandler { onWheel: event => { const d = event.angleDelta.x || (event.modifiers & Qt.ShiftModifier ? event.angleDelta.y : 0); if (d) shots.contentX = Math.max(0, Math.min(shots.contentWidth - shots.width, shots.contentX - d)); else event.accepted = false; } }
     }
     Row {
         width: parent.width

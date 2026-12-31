@@ -38,6 +38,7 @@ Item {
     Label { anchors.centerIn: parent; visible: root.got && !root.rows.length; text: "Empty"; color: Theme.soft }
     ListView {
         id: list
+        Free { view: list }
         anchors { fill: parent; margins: 6 }
         clip: true
         rebound: Settle {}

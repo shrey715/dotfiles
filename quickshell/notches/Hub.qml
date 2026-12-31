@@ -71,6 +71,7 @@ Column {
 
     ListView {
         id: list
+        Free { view: list }
         width: parent.width
         height: Math.min(250, contentHeight)
         visible: height > 0

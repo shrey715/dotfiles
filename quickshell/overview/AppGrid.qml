@@ -139,6 +139,7 @@ Item {
     }
     Flickable {
         id: view
+        Free { view: view }
         acceptedButtons: Qt.NoButton        // a mouse drags apps, and scrolls with its wheel
         enabled: !root.open
         opacity: root.open ? 0.25 : 1
@@ -230,6 +231,8 @@ Item {
             Keys.onEscapePressed: { text = card.it?.name ?? ""; focus = false; root.renamed(); }
         }
         Flickable {
+            id: within_
+            Free { view: within_ }
             x: 16; y: 58
             width: parent.width - 32
             height: parent.height - y - 8

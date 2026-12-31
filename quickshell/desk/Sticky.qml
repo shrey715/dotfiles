@@ -66,6 +66,7 @@ Item {
             }
             Flickable {
                 id: view
+                Free { view: view }
                 anchors { fill: parent; leftMargin: 18; rightMargin: 14; topMargin: 32; bottomMargin: 14 }
                 contentHeight: text.height
                 clip: true

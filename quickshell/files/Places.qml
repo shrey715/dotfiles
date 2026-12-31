@@ -100,6 +100,7 @@ Item {
     }
     ListView {
         id: list
+        Free { view: list }
         // The mark of the place you are at glides to the next one.
         Rectangle {
             parent: list.contentItem
