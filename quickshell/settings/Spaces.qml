@@ -10,7 +10,7 @@ import qs.services
 Column {
     spacing: 34
     Group {
-        Level { name: "Per display"; setting: "spaceCount"; low: 1; high: 9 }
+        Line { name: "Per display"; setting: "spaceCount"; Count { anchors.verticalCenter: parent.verticalCenter; from: 1; to: 9; value: Prefs.now.spaceCount; onAsked: number => Prefs.set("spaceCount", number) } }
         Line { name: "Fixed number"; Flip { setting: "spaceFixed" } }
         Line { name: "Wrap around"; Flip { setting: "spaceAround" } }
         Line { name: "Show name on switch"; Flip { setting: "spaceSay" } }

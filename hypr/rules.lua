@@ -24,17 +24,29 @@ hl.on("monitor.removed", function(monitor)
     for _, rule in ipairs(extra[monitor and monitor.name] or {}) do rule:set_enabled(false) end
     if monitor then extra[monitor.name] = nil end
 end)
+-- The first and the last workspace of the screen this one is on. Those past the usual number count while they are there.
+local function ends(here)
+    local screen = here.monitor and here.monitor.name
+    local first = extra[screen] and here.id > count and count + 1 or 1
+    local last = first + count - 1
+    for _, w in ipairs(hl.get_workspaces() or {}) do if w.id > last and w.monitor and w.monitor.name == screen then last = w.id end end
+    return first, last
+end
+-- Whether the swipe has to go around from here: "first", "last" or "both", as Hyprland's own stops there (still.lua)
+function space_edge()
+    local here = (space_options or {}).around and hl.get_active_workspace()
+    if not here or here.id < 1 then return nil end
+    local first, last = ends(here)
+    return first ~= last and (here.id >= last and "last" or here.id <= first and "first") or nil
+end
 -- One to the side of this one. With `around` the last is followed by the first.
 function next_space(by, take)
     local here = hl.get_active_workspace()
     if not here or here.id < 1 then return end
     local to, o = here.id + by, space_options or {}
     if o.around or o.fixed then
-        local first = here.id > count and here.id <= 2 * count and count + 1 or 1
-        local last = first + count - 1
-        if here.id <= last then
-            if to > last then to = o.around and first or last elseif to < first then to = o.around and last or first end
-        end
+        local first, last = ends(here)
+        if to > last then to = o.around and first or last elseif to < first then to = o.around and last or first end
     end
     if to < 1 or to == here.id then return end
     hl.dispatch(take and hl.dsp.window.move({ workspace = to }) or hl.dsp.focus({ workspace = to }))

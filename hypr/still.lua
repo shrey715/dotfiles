@@ -7,13 +7,24 @@ local modes = {
 }
 local now, locked = nil, false
 
--- The swipe from one workspace to the next belongs to Hyprland, so it is taken away for as long as that takes.
+-- The swipe from one workspace to the next belongs to Hyprland, so it is taken away for as long as that takes. It also ends at
+-- the last one. To go around from there, that one direction gets a job of its own, and the other still follows the fingers.
 local swipes = {}
+local function gesture(g, direction, action) hl.gesture({ fingers = g.fingers, direction = direction, action = action }) end
 local function set(on)
+    local edge = on and space_edge and space_edge() or nil
+    local now = on and (edge or "all") or "none"
     for _, g in ipairs(swipes) do
-        if g.on ~= on then
-            g.on = on
-            hl.gesture({ fingers = g.fingers, direction = g.direction, action = on and "workspace" or "unset" })
+        local ahead, behind = "left", "right"
+        if g.direction == "vertical" then ahead, behind = "up", "down" end
+        if g.on ~= now then
+            if g.on == "all" then gesture(g, g.direction, "unset") elseif g.on and g.on ~= "none" then gesture(g, ahead, "unset"); gesture(g, behind, "unset") end
+            g.on = now
+            if now == "all" then gesture(g, g.direction, "workspace")
+            elseif edge then
+                gesture(g, ahead, edge == "last" and function() next_space(1) end or "workspace")
+                gesture(g, behind, edge == "first" and function() next_space(-1) end or "workspace")
+            end
         end
     end
 end
@@ -29,6 +40,7 @@ end
 local function soon() hl.timer(look, { timeout = 1, type = "oneshot" }) end
 hl.on("layer.opened", soon)
 hl.on("layer.closed", soon)
+hl.on("workspace.active", soon)
 -- One of them is open, or was a moment ago: it takes the focus along, and Hyprland gives it to some window then.
 local ended = 0
 hl.on("layer.closed", function(layer)
@@ -39,7 +51,7 @@ end)
 function S.left() return now ~= nil or ended > 0 end
 
 function S.swipe(fingers, direction)
-    swipes[#swipes + 1] = { fingers = fingers, direction = direction, on = false }
+    swipes[#swipes + 1] = { fingers = fingers, direction = direction }
     look()
 end
 -- The lock screen isn't a layer. systemd/lockscreen.service says when it comes and goes.
