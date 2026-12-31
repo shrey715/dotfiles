@@ -73,14 +73,14 @@ mkdir -p "$apps"
 printf '[Desktop Entry]\nType=Application\nName=App store\nGenericName=Software\nKeywords=install;software;flathub;flatpak;apt;package;\nCategories=System;PackageManager;\nIcon=system-software-install\nExec=qs ipc call store open\n' > "$apps/store.desktop"
 # The other windows of this shell, so the launcher and the dock know them as apps (quickshell/services/Apps.qml)
 own() { printf '[Desktop Entry]\nType=Application\nName=%s\nKeywords=%s\nCategories=System;\nIcon=%s\nExec=qs ipc call %s\n' "$2" "$3" "$4" "$5" > "$apps/$1.desktop"; }
-own desk-settings Settings "preferences;options;control;" preferences-system 'settings open ""'
+own desk-settings Settings "preferences;options;control;" preferences-system "settings front"
 own desk-monitor "System monitor" "task manager;processes;kill;end;processor;memory;temperature;" utilities-system-monitor "monitor open"
 own desk-commands Commands "alias;shortcut;script;" preferences-desktop-keyboard-shortcuts "commands open"
 printf '[Desktop Entry]\nType=Application\nName=Install\nNoDisplay=true\nExec=%s %%f\nMimeType=application/vnd.debian.binary-package;application/x-deb;application/vnd.flatpak;application/vnd.flatpak.ref;\n' "$HOME/.local/bin/open-file" > "$apps/install-file.desktop"
 printf '[Desktop Entry]\nType=Application\nName=AppImage\nNoDisplay=true\nExec=%s %%f\nMimeType=application/vnd.appimage;application/x-iso9660-appimage;\n' "$HOME/.local/bin/open-file" > "$apps/appimage.desktop"
 # The file manager, for folders and for archives if you choose it (quickshell/files). Programs that show a file in its folder ask bin/desk-jobs.rs.
 link quickshell/icons/desk-files.svg "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps/desk-files.svg"
-printf '[Desktop Entry]\nType=Application\nName=Files\nGenericName=File manager\nKeywords=folder;explorer;thunar;dolphin;\nCategories=System;FileManager;Utility;\nIcon=desk-files\nExec=%s %%U\nMimeType=inode/directory;application/zip;application/x-7z-compressed;application/x-tar;application/x-compressed-tar;application/x-xz-compressed-tar;application/x-zstd-compressed-tar;application/x-bzip2-compressed-tar;application/vnd.rar;application/vnd.ms-cab-compressed;\nActions=new;\n\n[Desktop Action new]\nName=New window\nExec=qs ipc call files window ""\n' "$HOME/.local/bin/files" > "$apps/files.desktop"
+printf '[Desktop Entry]\nType=Application\nName=Files\nGenericName=File manager\nKeywords=folder;explorer;thunar;dolphin;\nCategories=System;FileManager;Utility;\nIcon=desk-files\nExec=%s %%U\nMimeType=inode/directory;application/zip;application/x-7z-compressed;application/x-tar;application/x-compressed-tar;application/x-xz-compressed-tar;application/x-zstd-compressed-tar;application/x-bzip2-compressed-tar;application/vnd.rar;application/vnd.ms-cab-compressed;\nActions=new;\n\n[Desktop Action new]\nName=New window\nExec=qs ipc call files fresh\n' "$HOME/.local/bin/files" > "$apps/files.desktop"
 update-desktop-database -q "$apps" 2>/dev/null || true
 xdg-mime default files.desktop inode/directory 2>/dev/null || true
 xdg-mime default install-file.desktop application/vnd.debian.binary-package application/x-deb application/vnd.flatpak application/vnd.flatpak.ref 2>/dev/null || true

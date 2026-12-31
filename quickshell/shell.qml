@@ -70,7 +70,7 @@ ShellRoot {
     }
     // One for each app that asks for files, and gone after that
     Variants { model: Services.Files.lines; Files.Window {} }
-    IpcHandler { target: "files"; function open(line: string): void { Services.Files.open(line); } function folder(folder: string): void { Services.Files.show(Services.Files.plain(folder).replace(/(.)\/+$/, "$1"), []); } function reveal(files: string): void { Services.Files.reveal(files.split("\n").filter(Boolean).map(Services.Files.plain)); } function window(folder: string): void { Services.Files.another(folder); } }
+    IpcHandler { target: "files"; function open(line: string): void { Services.Files.open(line); } function folder(folder: string): void { Services.Files.show(Services.Files.plain(folder).replace(/(.)\/+$/, "$1"), []); } function reveal(files: string): void { Services.Files.reveal(files.split("\n").filter(Boolean).map(Services.Files.plain)); } function window(folder: string): void { Services.Files.another(folder); } function fresh(): void { Services.Files.another(""); } }
     // The file manager, and how far its jobs are
     Variants { model: Services.Files.windows.map(w => w.id); Files.Manager {} }
     LazyLoader { active: Services.Jobs.list.some(j => j.grown && !j.quiet) && !Services.Files.front; Files.JobsWindow {} }
@@ -95,6 +95,8 @@ ShellRoot {
         target: "settings"
         function toggle(): void { Ui.close(); Services.Prefs.shown = !Services.Prefs.shown; }
         function open(part: string): void { Ui.close(); Services.Prefs.visit(part); }
+        // For the launcher: an empty word in a .desktop file gets lost on the way
+        function front(): void { Ui.close(); Services.Prefs.visit(""); }
         function wallpaper(file: string): void { Services.Paper.hang(file); }
         function flavor(name: string): void { const f = Services.Flavors.list.find(f => f.name === name); if (f) Services.Flavors.use(f); }
         function set(name: string, value: string): void { if (name in Services.Prefs.standard) Services.Prefs.set(name, typeof Services.Prefs.standard[name] === "string" ? value : JSON.parse(value)); }
