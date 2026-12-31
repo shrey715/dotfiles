@@ -58,6 +58,8 @@ hl.config({
 })
 
 hl.curve("out",    { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
+-- For what leaves: "out" does nearly all of it at once, and a window that closes would be gone before it is seen to go.
+hl.curve("leave",  { type = "bezier", points = { { 0.35, 0 }, { 0.45, 1 } } })
 hl.curve("linear", { type = "bezier", points = { { 0, 0 }, { 1, 1 } } })
 
 -- A spring that is there after about `time` seconds. A bounce of 0 never goes too far. Sent somewhere else on the way, a
@@ -75,7 +77,7 @@ function animate(o)
     spring("open", .34 * all * open, .18)
     spring("move", .25 * all * open, 0)
     spring("space", .3 * all * space, 0)
-    local function set(leaf, speed, how, style) hl.animation({ leaf = leaf, enabled = true, speed = speed * all, [how == "out" and "bezier" or "spring"] = how, style = style }) end
+    local function set(leaf, speed, how, style) hl.animation({ leaf = leaf, enabled = true, speed = speed * all, [(how == "out" or how == "leave") and "bezier" or "spring"] = how, style = style }) end
     local opens  = ({ popin = "popin 90%", slide = "slide", gnomed = "gnomed", fade = "popin 100%" })[o.open or "popin"]
     local closes = ({ popin = "popin 88%", slide = "slide", gnomed = "gnomed", fade = "popin 100%" })[o.close or "popin"]
     set("global",     4,           "out")
@@ -83,9 +85,9 @@ function animate(o)
     set("windows",    1,           "open")
     set("windowsMove", 3 * open,   "out")
     set("windowsIn",  1,           (o.open or "popin") == "popin" and "open" or "move", opens)
-    set("windowsOut", 1.8 * open,  "out", closes)
+    set("windowsOut", 2.6 * open,  "leave", closes)
     set("fadeIn",     2 * open,    "out")
-    set("fadeOut",    1.5 * open,  "out")
+    set("fadeOut",    2.6 * open,  "leave")
     set("layers",     3,           "out", "fade")
     set("workspaces", 1,           "space", ({ slidefade = "slidefade 30%" })[o.spaces] or o.spaces or "slide")
     for name, leaves in pairs({ open = { "windowsIn", "fadeIn" }, close = { "windowsOut", "fadeOut" }, move = { "windowsMove" }, spaces = { "workspaces" } }) do
