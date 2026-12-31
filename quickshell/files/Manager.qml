@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import Quickshell.Io
 import qs
 import qs.parts
@@ -35,10 +36,12 @@ FloatingWindow {
     onUsedChanged: if (used) Files.front = root
     // From another program: a tab for it, or the one that is there already
     function come(folder: string, reveal: var): void {
-        const i = tabs.findIndex(t => t.folderOf(0).place === folder);
+        const was = title, i = tabs.findIndex(t => t.folderOf(0).place === folder);
         if (i >= 0) at = i; else add(folder, "", true);
         if (reveal.length) { tab.pane.wanted = reveal; tab.pane.reveal(reveal); }
-        Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.focus({ window = "title:^' + root.title.replace(/[.*+?^${}()|[\]\\"]/g, "\\\\$&") + '$" })']);
+        // The compositor hears of the new title later.
+        const mine = ToplevelManager.toplevels.values.find(w => w.title === was);
+        if (mine) Tasks.show(mine);
     }
     function remember(): void { Files.keep({ tabs: tabs.map(t => [t.folderOf(0).place, t.split ? t.folderOf(1).place : ""]).filter(t => t[0].startsWith("/") || t[0] === "recent") }); }
 
@@ -47,7 +50,7 @@ FloatingWindow {
     property var tabs: []
     property int at: 0
     property var before: null                   // the tab that was in front
-    onTabChanged: { const now = tabs.indexOf(tab), was = tabs.indexOf(before); if (tab && before && was >= 0) tab.enter(now < was ? -1 : 1); before = tab; }
+    onTabChanged: { if (tab && tabs.includes(before)) tab.enter(); before = tab; }
     readonly property var tab: tabs[at] ?? null
     readonly property var pane: tab?.pane ?? null
     readonly property var folder: tab ? tab.folderOf(tab.side) : null
@@ -240,7 +243,7 @@ FloatingWindow {
                         Glide on radius {}
                         Behavior on color { ColorAnimation { duration: Theme.fast } }
                         Label { x: 14; width: parent.width - 42; anchors.verticalCenter: parent.verticalCenter; text: label.modelData.folderOf(0).title(label.modelData.folderOf(0).place) + (label.modelData.split ? "  |  " + label.modelData.folderOf(1).title(label.modelData.folderOf(1).place) : ""); strong: label.on; size: 13; color: label.on ? Theme.ink : Theme.soft }
-                        HoverHandler { id: tip; cursorShape: Qt.PointingHandCursor }
+                        HoverHandler { id: tip }
                         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.at = label.index }
                         TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: root.shut(label.index) }
                         Button { anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter } size: 24; icon: Icons.close; opacity: tip.hovered || label.on ? 1 : 0; onTapped: root.shut(label.index) }

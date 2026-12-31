@@ -16,7 +16,7 @@ Item {
         card.x = Math.max(8, Math.min(x, width - card.width - 8));
         card.y = Math.max(8, Math.min(y, height - menu.height - 24));
     }
-    MouseArea { anchors.fill: parent; enabled: root.on; acceptedButtons: Qt.AllButtons; onPressed: root.on = false }
+    MouseArea { anchors.fill: parent; visible: root.on; acceptedButtons: Qt.AllButtons; onPressed: root.on = false }
     Rectangle {
         id: card
         width: 288

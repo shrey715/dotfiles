@@ -24,6 +24,6 @@ Rectangle {
     Flood { id: flood; on: root.on }
     Icon { visible: root.icon !== ""; x: 12; anchors.verticalCenter: parent.verticalCenter; path: root.icon; size: 15; color: root.face }
     Label { id: words; x: root.icon ? 34 : 13; anchors.verticalCenter: parent.verticalCenter; text: root.text; size: 13; strong: true; color: root.face }
-    HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+    HoverHandler { id: hover; cursorShape: Theme.hand(root) }
     TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: point => { flood.arm(point.position); root.tapped(); } }
 }

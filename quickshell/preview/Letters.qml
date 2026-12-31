@@ -16,7 +16,7 @@ Item {
         spacing: 14
         Repeater {
             model: [[56, "Aa Bb Cc 123"], [26, "ABCDEFGHIJKLMNOPQRSTUVWXYZ"], [26, "abcdefghijklmnopqrstuvwxyz"], [22, "0123456789 &@#%?!()[]{}"], [16, "The quick brown fox jumps over the lazy dog"]]
-            Text { required property var modelData; width: parent.width; elide: Text.ElideRight; text: modelData[1]; color: Theme.ink; font { family: root.said || Theme.font; pixelSize: modelData[0] } }
+            Text { required property var modelData; width: parent.width; elide: Text.ElideRight; text: modelData[1]; textFormat: Text.PlainText; color: Theme.ink; font { family: root.said || Theme.font; pixelSize: modelData[0] } }
         }
     }
 }

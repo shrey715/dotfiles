@@ -132,13 +132,13 @@ Item {
             radius: Theme.row(13)
             color: head || on ? "transparent" : spot.hovered || into.containsDrag ? Theme.raised : "transparent"
             border { width: into.containsDrag ? 1.5 : 0; color: Theme.second }
-            Behavior on color { ColorAnimation { duration: Theme.fast } }
+            Hover on color {}
             Label { visible: one.head; x: 12; anchors { bottom: parent.bottom; bottomMargin: 4 } text: one.modelData.head ?? ""; size: 12; color: Theme.soft }
             Icon { visible: !one.head; x: 12; anchors.verticalCenter: parent.verticalCenter; path: one.it.icon ?? ""; size: 17; lit: one.on; color: one.on ? Theme.ink : one.it.on ? Theme.second : Theme.soft }
             Label { id: called; visible: !one.head; x: 40; width: parent.width - 48 - (out.visible ? 28 : 0); y: note.visible ? 1 : (parent.height - height) / 2; text: one.it.name ?? ""; strong: one.on; color: Theme.ink }
             Label { id: note; visible: text !== ""; x: 40; y: 17; width: called.width; text: one.it.note ?? ""; size: 11; color: Theme.soft }
             Button { id: out; visible: !!one.it.drive && !!one.it.part?.mount; anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter } size: 26; icon: Icons.eject; onTapped: Drives.eject(one.it.drive) }
-            HoverHandler { id: spot; enabled: !one.head; cursorShape: Qt.PointingHandCursor }
+            HoverHandler { id: spot; enabled: !one.head }
             TapHandler { enabled: !one.head; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.choose(one.it, false) }
             TapHandler { enabled: !one.head && root.full; acceptedButtons: Qt.MiddleButton; onTapped: root.choose(one.it, true) }
             TapHandler { enabled: !one.head && root.full; acceptedButtons: Qt.RightButton; onTapped: point => { const p = one.mapToItem(null, point.position.x, point.position.y); root.menu(root.choices(one.it), p.x, p.y); } }

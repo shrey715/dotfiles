@@ -247,7 +247,7 @@ FloatingWindow {
                             opacity: enabled ? 1 : 0.4
                             Behavior on color { ColorAnimation { duration: Theme.fast } }
                             Label { id: said; anchors.centerIn: parent; text: act.text; size: 13; strong: true; color: act.main ? Theme.upon : Theme.ink }
-                            HoverHandler { id: on; cursorShape: Qt.PointingHandCursor }
+                            HoverHandler { id: on }
                             TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: act.tapped() }
                         }
                         Do { text: "Cancel"; onTapped: root.answer([]) }

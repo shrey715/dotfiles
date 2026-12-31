@@ -2,6 +2,7 @@ pragma Singleton
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.UPower
 import qs
@@ -15,15 +16,16 @@ Singleton {
     Hold { what: "handle-power-key"; running: Prefs.now.powerKey !== "off" }
 
     function act(what: string): void {
-        const run = { poweroff: ["systemctl", "poweroff"], lock: ["systemctl", "--user", "start", "lockscreen.service"], screen: ["hyprctl", "dispatch", 'hl.dsp.dpms({ action = "off" })'] }[what];
+        const run = { poweroff: ["systemctl", "poweroff"], lock: ["systemctl", "--user", "start", "lockscreen.service"] }[what];
         if (what === "sleep") Awake.sleep();
+        else if (what === "screen") Hyprland.dispatch('hl.dsp.dpms({ action = "off" })');
         else if (run) Quickshell.execDetached(run);
         else if (what === "ask") Ui.leave(4, "");
     }
     function lid(closed: bool): void {
         if (Prefs.now.lid === "sleep" || Awake.on && Awake.lid) return;
         if (closed) act(Prefs.now.lid);
-        else if (Prefs.now.lid === "screen") Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.dpms({ action = "on" })']);
+        else if (Prefs.now.lid === "screen") Hyprland.dispatch('hl.dsp.dpms({ action = "on" })');
     }
     function button(): void { if (Prefs.now.powerKey !== "off") act(Prefs.now.powerKey); }
 

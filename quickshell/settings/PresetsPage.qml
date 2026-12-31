@@ -62,7 +62,7 @@ Column {
                         onTapped: Flavors.drop(card.preset)
                         Fade on opacity {}
                     }
-                    HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+                    HoverHandler { id: over }
                     TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: if (!card.on) Flavors.use(card.preset) }
                 }
             }

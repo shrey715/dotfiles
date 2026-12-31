@@ -56,7 +56,7 @@ Column {
                         onTapped: Walls.drop(wall.modelData)
                         Fade on opacity {}
                     }
-                    HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+                    HoverHandler { id: over }
                     TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.hang(wall.modelData) }
                 }
             }
@@ -126,7 +126,7 @@ Column {
                     Glide on radius {}
                     Image { anchors { horizontalCenter: parent.horizontalCenter } y: 16; width: 44; height: 44; source: tile.modelData.picture; fillMode: Image.PreserveAspectFit }
                     Label { anchors.horizontalCenter: parent.horizontalCenter; y: 72; width: Math.min(implicitWidth, parent.width - 16); text: tile.modelData.name.replace(/^Bibata /, ""); size: 12; strong: tile.on }
-                    HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+                    HoverHandler { id: hover }
                     TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Prefs.set("cursor", tile.modelData.id) }
                 }
             }

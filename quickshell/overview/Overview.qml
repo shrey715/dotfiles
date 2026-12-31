@@ -96,7 +96,7 @@ PanelWindow {
     onTypedChanged: { if (typed) { shownTyped = typed; at = 0; spread.part = 1; } else if (inside) shownTyped = ""; else at = Math.max(0, spaces.findIndex(w => w.active)); }
     onInsideChanged: { if (inside) shownTyped = ""; if (inside) { shownInside = inside; at = 0; } else at = Math.max(0, spaces.findIndex(w => w.name === shownInside)); }
 
-    function dispatch(what: string): void { Quickshell.execDetached(["hyprctl", "dispatch", what]); }
+    function dispatch(what: string): void { Hyprland.dispatch(what); }
     function address(window: var): string { return "address:0x" + window.address.replace(/^0x/, ""); }
     // This window holds the keyboard. When it lets go, Hyprland returns to the window from before, and to its workspace.
     // So the way to the chosen one starts a moment later.

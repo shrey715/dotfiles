@@ -39,7 +39,7 @@ Item {
                 Loader { anchors.centerIn: parent; sourceComponent: one.modelData.draw }
             }
             Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } width: Math.min(implicitWidth, parent.width); text: one.modelData.text; size: 13; strong: one.modelData.on; color: one.modelData.on ? Theme.ink : Theme.soft }
-            HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+            HoverHandler { id: over }
             TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: one.modelData.run() }
         }
     }

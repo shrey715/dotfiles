@@ -29,13 +29,13 @@ Column {
         Line { name: "Import commands, startup apps and your QML"; Switch { anchors.verticalCenter: parent.verticalCenter; on: root.all; onToggled: root.all = !on } }
     }
     Repeater {
-        model: Prefs.parts.filter(p => Prefs.changed(p.keys))
+        model: ScriptModel { values: Prefs.parts.filter(p => Prefs.changed(p.keys)); objectProp: "name" }
         Group {
             id: part
             required property var modelData
             title: modelData.name
             Repeater {
-                model: part.modelData.keys.filter(k => k in Prefs.saved)
+                model: ScriptModel { values: part.modelData.keys.filter(k => k in Prefs.saved) }
                 Line {
                     id: one
                     required property string modelData

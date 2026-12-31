@@ -18,11 +18,10 @@ Item {
     property bool wantIcons: false
     // The list starts anew then: rows on their way out would stay among the icons.
     property bool fresh: true
-    onWantIconsChanged: { fresh = false; icons = wantIcons; fresh = true; turn.restart(); }
-    property real off: 0
-    property real rise: 0
-    NumberAnimation { id: come; target: root; property: "off"; to: 0; duration: Theme.t(340); easing.type: Easing.OutQuint }
-    NumberAnimation { id: turn; target: root; property: "rise"; from: 1; to: 0; duration: Theme.t(340); easing.type: Easing.OutQuint }
+    onWantIconsChanged: { fresh = false; icons = wantIcons; fresh = true; come.restart(); }
+    // Another folder, and another way to show it, are simply there: nothing slides, it only gets clear.
+    property real clear: 1
+    NumberAnimation { id: come; target: root; property: "clear"; from: 0.25; to: 1; duration: Theme.t(120); easing.type: Easing.OutQuad }
     Connections { target: root.folder; function onGroupedChanged(): void { root.fresh = false; root.fresh = true; } }
     Component.onCompleted: icons = wantIcons
     property bool icons: false
@@ -67,7 +66,7 @@ Item {
         target: root.folder
         function onMoved(): void { root.picked = {}; root.at = root.anchor = -1; root.renaming = ""; view.cancelFlick(); view.positionViewAtBeginning(); }
         function onRead_(same: bool): void {
-            if (!same && Theme.pace > 0) { root.off = root.folder.way * 0.99; come.restart(); }
+            if (!same) come.restart();
             Qt.callLater(() => {
                 if (root.folder.want) { root.reveal([root.folder.want]); root.folder.want = ""; }
                 if (root.wanted.length) { const w = root.wanted, all = w.filter(p => root.places.has(p)); if (all.length) { root.reveal(all); root.wanted = []; } }
@@ -230,7 +229,6 @@ Item {
             readonly property bool on: root.folder.sorts === by
             height: 26
             Label { id: word; anchors { left: sort.ends ? undefined : parent.left; right: sort.ends ? parent.right : undefined; leftMargin: 14; rightMargin: 14; verticalCenter: parent.verticalCenter } text: sort.text + (sort.on ? root.folder.down ? "  ↑" : "  ↓" : ""); size: 12; strong: sort.on; color: sort.on ? Theme.ink : Theme.soft }
-            HoverHandler { cursorShape: Qt.PointingHandCursor }
             TapHandler { onTapped: root.sorted(sort.by, sort.on && !root.folder.down) }
         }
         Sort { width: root.width - root.nameless; by: "name"; text: "Name" }
@@ -246,9 +244,7 @@ Item {
         cacheBuffer: 200
         Free { id: free; view: view }
         T.ScrollBar.vertical: Rail { parent: root; z: 2; anchors { top: view.top; right: view.right; bottom: view.bottom } }     // over the area that sees the pointer
-        opacity: (root.folder.late ? 0.4 : 1) * (1 - Math.abs(root.off))
-        // Another folder comes from the side you go to, and another way to show it from below.
-        transform: Translate { x: root.off * 46; y: root.rise * 16 }
+        opacity: (root.folder.late ? 0.4 : 1) * root.clear
         model: root.fresh ? shown : null
         ScriptModel { id: shown; values: root.lines; objectProp: "key" }
         readonly property bool glides: root.folder.glides && Theme.pace > 0 && root.rows.length < 300 && !root.icons
@@ -280,6 +276,7 @@ Item {
         border { width: 1.5; color: Theme.second }
         TextInput {
             id: edit
+            Component.onDestruction: if (root.editor === edit) root.editor = null
             anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
             verticalAlignment: Text.AlignVCenter
             clip: true
@@ -288,7 +285,7 @@ Item {
             selectedTextColor: Theme.ground
             selectByMouse: true
             font { family: Theme.font; pixelSize: 14 }
-            Component.onCompleted: { text = box.f.name; forceActiveFocus(); const cut = box.f.dir ? -1 : text.replace(/(\.tar)?\.[^.]+$/, "").length; if (cut > 0) select(0, cut); else selectAll(); }
+            Component.onCompleted: { root.editor = edit; text = box.f.name; forceActiveFocus(); const cut = box.f.dir ? -1 : text.replace(/(\.tar)?\.[^.]+$/, "").length; if (cut > 0) select(0, cut); else selectAll(); }
             Keys.onReturnPressed: root.named(text)
             Keys.onEnterPressed: root.named(text)
             Keys.onEscapePressed: root.named("")
@@ -307,7 +304,7 @@ Item {
         radius: Theme.row(12)
         color: root.target === f?.path ? Theme.raised : on ? root.active ? Theme.picked : Theme.raised : root.over === number ? Theme.card : "transparent"
         // Not while the list scrolls: each row shows another file then.
-        Behavior on color { enabled: !free.busy && !edge.running; ColorAnimation { duration: Theme.t(110) } }
+        Hover on color { enabled: !free.busy && !edge.running }
         border { width: root.target === f?.path ? 1.5 : root.at === number && root.keyed && root.active ? 1 : 0; color: root.target === f?.path ? Theme.second : Theme.soft }
         opacity: f && (f.name.startsWith(".") || Jobs.cutting.has(f.path)) ? 0.55 : 1
         readonly property int inset: 8 + (f?.deep ?? 0) * 22
@@ -327,7 +324,7 @@ Item {
         width: root.wide
         height: root.tall
         opacity: f && (f.name.startsWith(".") || Jobs.cutting.has(f.path)) ? 0.55 : 1
-        Rectangle { anchors { fill: parent; margins: 2 } radius: Theme.row(16); color: root.target === cell.f?.path || cell.on ? Theme.picked : root.over === cell.number ? Theme.card : "transparent"; border { width: root.target === cell.f?.path ? 1.5 : root.at === cell.number && root.keyed && root.active ? 1 : 0; color: root.target === cell.f?.path ? Theme.second : Theme.soft } }
+        Rectangle { anchors { fill: parent; margins: 2 } radius: Theme.row(16); color: root.target === cell.f?.path || cell.on ? Theme.picked : root.over === cell.number ? Theme.card : "transparent"; Hover on color { enabled: !free.busy && !edge.running } border { width: root.target === cell.f?.path ? 1.5 : root.at === cell.number && root.keyed && root.active ? 1 : 0; color: root.target === cell.f?.path ? Theme.second : Theme.soft } }
         Picture { anchors.horizontalCenter: parent.horizontalCenter; y: 10; width: root.cell - 12; height: root.tall - 48; f: cell.f; large: true; behind: cell.on ? Theme.picked : root.over === cell.number ? Theme.card : Theme.ground }
         Label { visible: !name.active; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 8 } width: Math.min(implicitWidth, parent.width - 14); horizontalAlignment: Text.AlignHCenter; value: false; text: cell.f?.name ?? ""; elide: Text.ElideMiddle; size: 12; strong: cell.on; color: cell.f?.broken ? Theme.alert : Theme.ink }
         Loader { id: name; active: !!cell.f && root.renaming === cell.f.path; anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 2 } width: parent.width - 4; height: 28; sourceComponent: Rename { f: cell.f } }
@@ -343,6 +340,15 @@ Item {
 
     property int over: -1                       // the row it is on
     property bool keyed: false                  // the keyboard was used last
+    property Item editor: null                  // the field with a name that is being changed
+    property bool writing: false                // the pointer is on it
+    function inside(x: real, y: real): bool { return editor !== null && editor.contains(editor.mapFromItem(hand, x, y)); }
+    onEditorChanged: if (!editor) writing = false
+    // Also when the files move under a pointer that rests
+    function again(): void { if (hand.containsMouse && !hand.pressed) over = hit(hand.mouseX, hand.mouseY).row; }
+    onLinesChanged: Qt.callLater(again)
+    onTallChanged: Qt.callLater(again)
+    Connections { target: view; function onContentYChanged(): void { Qt.callLater(root.again); } }
     // { row, folds: on the little arrow, name: on what is written, and not beside it }
     function hit(x: real, y: real): var {
         const l = view.indexAt(10, y + view.contentY), it = lines[l];
@@ -356,7 +362,7 @@ Item {
         anchors.fill: view
         hoverEnabled: true
         acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton | Qt.BackButton | Qt.ForwardButton
-        cursorShape: root.over >= 0 && !band.visible ? Qt.PointingHandCursor : Qt.ArrowCursor
+        cursorShape: root.writing ? Qt.IBeamCursor : Qt.ArrowCursor
         property point from
         property int on: -1                     // what was pressed
         property bool dragging: false
@@ -364,6 +370,7 @@ Item {
         property var kept: ({})
         onExited: root.over = -1
         onPressed: mouse => {
+            if (root.inside(mouse.x, mouse.y)) { mouse.accepted = false; return; }
             root.touched();
             root.keyed = false;
             keys.forceActiveFocus();
@@ -388,7 +395,7 @@ Item {
             if (f.path in root.picked && !mods) later = true; else root.to(h.row, mods);
         }
         onPositionChanged: mouse => {
-            if (!pressed) { root.over = root.hit(mouse.x, mouse.y).row; return; }
+            if (!pressed) { root.writing = root.inside(mouse.x, mouse.y); root.over = root.hit(mouse.x, mouse.y).row; return; }
             if (!(pressedButtons & Qt.LeftButton) || Math.hypot(mouse.x - from.x, mouse.y - from.y) < 8 && !dragging && !band.visible) return;
             if (on >= 0) { if (!dragging && root.managing) { dragging = true; later = false; root.drag(); } return; }
             if (!band.free) return;
@@ -398,7 +405,10 @@ Item {
         onReleased: mouse => { if (later && !dragging) root.only(on); band.end(); dragging = false; }
         onCanceled: { band.end(); dragging = false; }
         onDoubleClicked: mouse => { if (mouse.button !== Qt.LeftButton) return; const h = root.hit(mouse.x, mouse.y); if (h.folds) return; if (root.rows[h.row]) root.opened(root.rows[h.row]); else if (root.managing) root.folder.up(); }
-        onWheel: wheel => { if (wheel.modifiers & Qt.ControlModifier && root.icons) Files.keep({ zoom: Math.max(0.6, Math.min(2, Files.kept.zoom * (wheel.angleDelta.y > 0 ? 1.1 : 1 / 1.1))) }); else wheel.accepted = false; }
+        onWheel: wheel => {
+            wheel.accepted = root.icons && (wheel.modifiers & Qt.ControlModifier) !== 0;
+            if (wheel.accepted && wheel.angleDelta.y) Files.keep({ zoom: Math.max(0.6, Math.min(2, Files.kept.zoom * Math.pow(1.1, wheel.angleDelta.y / (wheel.phase === Qt.NoScrollPhase ? 120 : 360)))) });
+        }
     }
     // The frame around several files. It is kept in the list's own coordinates, so it can be longer than what is seen.
     Rectangle {
@@ -408,9 +418,10 @@ Item {
         property point b
         visible: false
         x: Math.min(a.x, b.x)
-        y: view.y + Math.min(a.y, b.y) - view.contentY
+        readonly property real from: Math.max(0, Math.min(a.y, b.y) - view.contentY)
+        y: view.y + from
         width: Math.abs(a.x - b.x)
-        height: Math.abs(a.y - b.y)
+        height: Math.max(0, Math.min(view.height, Math.max(a.y, b.y) - view.contentY) - from)
         radius: 6
         color: Qt.alpha(Theme.second, 0.1)
         border { width: 1; color: Theme.second }
@@ -430,7 +441,7 @@ Item {
             root.pointed();
         }
     }
-    Timer { id: edge; property int by: 0; interval: 16; repeat: true; running: by !== 0; onTriggered: { const to = Math.max(view.originY, Math.min(view.originY + view.contentHeight - view.height, view.contentY + by * 9)); if (to === view.contentY) return; view.contentY = to; if (band.visible) { band.b = Qt.point(band.b.x, band.b.y + by * 9); band.choose(); } } }
+    FrameAnimation { id: edge; property int by: 0; running: by !== 0; onTriggered: { const far = by * 560 * Math.min(0.05, frameTime); const to = Math.max(view.originY, Math.min(view.originY + view.contentHeight - view.height, view.contentY + far)); const was = view.contentY; if (to === was) return; view.contentY = to; if (band.visible) { band.b = Qt.point(band.b.x, band.b.y + to - was); band.choose(); } } }
 
     property string target: ""                  // the folder files are held over
     DropArea {

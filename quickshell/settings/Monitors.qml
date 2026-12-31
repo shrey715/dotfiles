@@ -56,7 +56,7 @@ Column {
                         Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: screen.s?.title ?? ""; strong: true; size: 13; color: Theme.ink }
                         Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: screen.s ? screen.s.width + " × " + screen.s.height : ""; size: 11; color: Qt.alpha(Theme.ink, 0.65) }
                     }
-                    HoverHandler { cursorShape: table.live.length > 1 ? Qt.OpenHandCursor : Qt.PointingHandCursor }
+                    HoverHandler { cursorShape: table.live.length > 1 ? Qt.OpenHandCursor : Qt.ArrowCursor }
                     TapHandler { onTapped: Screens.picked = screen.modelData }
                     DragHandler {
                         id: drag

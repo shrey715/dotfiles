@@ -21,7 +21,7 @@ Item {
         Label { width: parent.width; text: one.it.name; strong: true; value: false }
         Label { width: parent.width; text: one.it.text; size: 12; value: false; color: Theme.soft }
     }
-    HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+    HoverHandler { id: over }
     TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Store.show(one.it) }
     Get { id: get; anchors { right: parent.right; verticalCenter: parent.verticalCenter } name: one.it.name; from: one.from }
 }

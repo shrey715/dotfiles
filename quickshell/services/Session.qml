@@ -17,7 +17,7 @@ Singleton {
         if (Prefs.now.restoreApps && !leaving) write();
         leaving = true;
         // Hyprland starts it, because the bar itself is closed on the way.
-        if (["logout", "reboot", "poweroff"].includes(how)) Quickshell.execDetached(["hyprctl", "dispatch", `hl.dsp.exec_cmd("~/.config/hypr/scripts/leave ${how}")`]);
+        if (["logout", "reboot", "poweroff"].includes(how)) Hyprland.dispatch(`hl.dsp.exec_cmd("~/.config/hypr/scripts/leave ${how}")`);
         calm.start();
     }
     // Something may have stopped it, such as an app that asks to save.

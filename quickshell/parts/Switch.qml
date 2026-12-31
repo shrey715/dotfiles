@@ -22,6 +22,6 @@ Rectangle {
         Glide on width { time: 0.14 }
         SequentialAnimation on opacity { running: root.busy; loops: Animation.Infinite; onStopped: parent.opacity = 1; NumberAnimation { to: 0.25; duration: 420 } NumberAnimation { to: 1; duration: 420 } }
     }
-    HoverHandler { cursorShape: Qt.PointingHandCursor }
+    HoverHandler { cursorShape: Theme.hand(root) }
     TapHandler { id: hold; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.toggled() }
 }

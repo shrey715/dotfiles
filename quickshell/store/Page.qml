@@ -33,7 +33,7 @@ Column {
             id: buttons
             anchors { right: parent.right; rightMargin: 30; verticalCenter: parent.verticalCenter }
             spacing: 8
-            Rectangle { visible: root.from !== null && Store.has(root.from) && !Store.jobs[root.from.kind + ":" + root.from.id]; width: 40; height: 40; radius: Theme.knob(40); color: Qt.alpha(card.ink, bin.hovered ? 0.3 : 0.16); Icon { anchors.centerIn: parent; path: Icons.bin; size: 18; color: card.ink } HoverHandler { id: bin; cursorShape: Qt.PointingHandCursor } TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Store.drop(root.it.name, root.from) } }
+            Rectangle { visible: root.from !== null && Store.has(root.from) && !Store.jobs[root.from.kind + ":" + root.from.id]; width: 40; height: 40; radius: Theme.knob(40); color: Qt.alpha(card.ink, bin.hovered ? 0.3 : 0.16); Icon { anchors.centerIn: parent; path: Icons.bin; size: 18; color: card.ink } HoverHandler { id: bin } TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Store.drop(root.it.name, root.from) } }
             Get { large: true; name: root.it?.name ?? ""; from: root.from; on: card.ink; under: card.face }
         }
     }

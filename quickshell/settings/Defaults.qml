@@ -45,7 +45,7 @@ Column {
                         Behavior on color { ColorAnimation { duration: Theme.fast } }
                         Image { x: 11; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; source: Apps.picture(app.modelData.icon); sourceSize: Qt.size(44, 44) }
                         Label { id: name; x: 42; anchors.verticalCenter: parent.verticalCenter; text: app.modelData.name; size: 13; strong: true; color: Theme.ink }
-                        HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+                        HoverHandler { id: over }
                         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { put.command = [Prefs.ask, "choose", app.modelData.id, ...app.modelData.types]; put.running = true; } }
                     }
                 }

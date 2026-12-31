@@ -184,7 +184,7 @@ FloatingWindow {
                             Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; path: tab.modelData.icon; size: 17; lit: tab.on; color: tab.on ? Theme.ink : Theme.soft }
                             Label { id: name; x: 40; anchors.verticalCenter: parent.verticalCenter; text: tab.modelData.name; strong: tab.on }
                             Rectangle { visible: Prefs.changed(tab.modelData.keys); anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } width: 5; height: 5; radius: 2.5; color: Theme.soft }
-                            HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+                            HoverHandler { id: hover }
                             TapHandler { onTapped: root.go(tab.modelData.name) }
                         }
                     }

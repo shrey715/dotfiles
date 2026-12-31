@@ -105,7 +105,7 @@ FloatingWindow {
             Item {
                 width: parent.width
                 height: 46
-                HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+                HoverHandler { id: hover }
                 TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.wide = row.open ? "" : row.modelData }
                 Image { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 26; height: 26; visible: source != ""; source: row.it?.picture ?? ""; sourceSize: Qt.size(52, 52); asynchronous: true }
                 Icon { x: 16; anchors.verticalCenter: parent.verticalCenter; visible: !row.it?.picture; path: Icons.cog; size: 17; color: Theme.soft }

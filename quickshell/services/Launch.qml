@@ -1,6 +1,7 @@
 pragma Singleton
 
 import Quickshell
+import Quickshell.Hyprland
 
 // Opens apps in a group of their own. Started plainly they would belong to this shell: they would share its limit
 // on memory, which makes them crawl, and close whenever it starts again.
@@ -23,6 +24,6 @@ Singleton {
     // On a certain workspace. Hyprland starts it then, because only it can say where the window goes.
     function on(entry: var, space: int): void {
         const words = (entry.runInTerminal ? ["kitty", ...entry.command] : [...entry.command]).map(w => "'" + w.replace(/'/g, "'\\''") + "'").join(" ");
-        Quickshell.execDetached(["hyprctl", "dispatch", `hl.dsp.exec_cmd(${Compositor.q("systemd-run --user --scope --collect --quiet --slice=app.slice -- " + words)}, { workspace = "${Compositor.n(space)} silent" })`]);
+        Hyprland.dispatch(`hl.dsp.exec_cmd(${Compositor.q("systemd-run --user --scope --collect --quiet --slice=app.slice -- " + words)}, { workspace = "${Compositor.n(space)} silent" })`);
     }
 }

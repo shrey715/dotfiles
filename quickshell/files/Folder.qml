@@ -22,17 +22,15 @@ Item {
     readonly property var arc: { const m = /^arc:(.*)\|(.*)$/.exec(place); return m ? { file: m[1], inner: m[2] } : null; }
     readonly property bool real: place.startsWith("/")
     readonly property string home: Prefs.home
-    property int way: 1                         // 1 when it goes further in, -1 on the way back: the list comes from that side
     function go(to: string): void {
-        way = place.startsWith(to === "/" ? "/" : to + "/") ? -1 : 1;
         const next = to.length > 1 && to.startsWith("/") ? to.replace(/\/+$/, "") : to;
         if (!next || next === place) return;
         if (place) { past = [...past.slice(-60), place]; future = []; }
         jump(next);
     }
     function jump(to: string): void { typed = ""; place = to; moved(); }
-    function back(): void { if (!past.length) return; way = -1; const to = past[past.length - 1]; future = [place, ...future]; past = past.slice(0, -1); jump(to); }
-    function forward(): void { if (!future.length) return; way = 1; const to = future[0]; past = [...past, place]; future = future.slice(1); jump(to); }
+    function back(): void { if (!past.length) return; const to = past[past.length - 1]; future = [place, ...future]; past = past.slice(0, -1); jump(to); }
+    function forward(): void { if (!future.length) return; const to = future[0]; past = [...past, place]; future = future.slice(1); jump(to); }
     function above(of: string): string {
         const m = /^arc:(.*)\|(.*)$/.exec(of);
         if (m) return m[2] ? "arc:" + m[1] + "|" + m[2].split("/").slice(0, -1).join("/") : m[1].replace(/\/[^\/]*$/, "") || "/";

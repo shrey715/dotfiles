@@ -1,4 +1,5 @@
 import QtQuick
+import qs
 
 // All of what it is in can be clicked.
-MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor }
+MouseArea { id: root; anchors.fill: parent; cursorShape: Theme.hand(root) }

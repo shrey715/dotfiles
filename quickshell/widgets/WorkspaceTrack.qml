@@ -62,6 +62,7 @@ Rectangle {
                     id: label
                     anchors.centerIn: parent
                     text: Prefs.now.spaceNames[space.modelData.name] || space.modelData.name
+                    textFormat: Text.PlainText
                     color: space.modelData.focused ? Theme.upon : space.modelData.urgent ? root.alert : root.ink
                     opacity: space.modelData.focused || space.modelData.urgent || hover.hovered ? 1 : 0.6
                     font { family: Theme.font; pixelSize: 13; weight: Font.DemiBold }

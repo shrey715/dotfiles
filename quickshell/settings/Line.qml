@@ -19,7 +19,7 @@ Item {
     // With only a switch in it, all of the row switches it.
     readonly property Item flip: controls.length === 1 && controls[0] instanceof Switch ? controls[0] : null
     Rectangle { anchors { fill: parent; leftMargin: -10; rightMargin: -10 } radius: Theme.row(14); color: Theme.raised; opacity: over.hovered && root.flip && !root.idle ? 0.45 : 0; visible: opacity > 0; Fade on opacity {} }
-    HoverHandler { id: over; cursorShape: root.flip ? Qt.PointingHandCursor : Qt.ArrowCursor }
+    HoverHandler { id: over }
     TapHandler { enabled: root.flip !== null && !root.idle; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.flip.toggled() }
     Image { id: image; anchors.verticalCenter: parent.verticalCenter; visible: root.picture !== ""; width: visible ? 26 : 0; height: 26; source: root.picture; sourceSize: Qt.size(52, 52) }
     Column {

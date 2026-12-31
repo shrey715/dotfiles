@@ -44,7 +44,7 @@ Rectangle {
                 width: words.implicitWidth + 24
                 height: 34
                 Label { id: words; anchors.centerIn: parent; text: one.modelData.text; size: 13; strong: root.at === one.index; value: false; color: root.at === one.index || over.hovered ? Theme.ink : Theme.soft; Behavior on color { ColorAnimation { duration: Theme.t(180) } } }
-                HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+                HoverHandler { id: over }
                 TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Prefs.set(root.setting, one.modelData.value) }
             }
         }

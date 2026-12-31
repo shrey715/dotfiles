@@ -97,7 +97,7 @@ FloatingWindow {
                     Label { width: parent.width; text: row.modelData.about || row.modelData.run.replace(/\s+/g, " "); size: 12; color: Qt.alpha(row.face, 0.7) }
                 }
                 Label { id: badge; visible: text !== ""; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: (row.modelData.keys ?? "").replace(/SUPER/, "Super").replace(/SHIFT/, "⇧").replace(/CTRL/, "Ctrl").replace(/ALT/, "Alt").replace(/ \+ /g, " "); size: 11; color: Qt.alpha(row.face, 0.7) }
-                HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+                HoverHandler { id: hover }
                 TapHandler { onTapped: root.open(row.modelData) }
             }
         }
@@ -150,7 +150,6 @@ FloatingWindow {
                         border { width: 1.5; color: catcher.activeFocus ? Theme.second : "transparent" }
                         Label { x: 14; anchors.verticalCenter: parent.verticalCenter; value: root.keys !== "" && !catcher.activeFocus; text: catcher.activeFocus ? "Press shortcut" : root.keys || "None"; color: root.keys && !catcher.activeFocus ? Theme.ink : Theme.soft }
                         Icon { visible: root.keys !== ""; anchors { right: parent.right; rightMargin: 13; verticalCenter: parent.verticalCenter } path: Icons.close; size: 13; color: Theme.soft; TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.keys = "" } }
-                        HoverHandler { cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: catcher.forceActiveFocus() }
                         Item {
                             id: catcher
@@ -186,7 +185,7 @@ FloatingWindow {
                         Behavior on color { ColorAnimation { duration: Theme.fast } }
                         Glide on radius {}
                         Label { id: label; anchors.centerIn: parent; text: way.modelData.text; size: 13; strong: true; color: Theme.ink }
-                        HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+                        HoverHandler { id: over }
                         TapHandler { onTapped: root.quiet = way.modelData.quiet }
                     }
                 }
@@ -208,7 +207,7 @@ FloatingWindow {
             Behavior on color { ColorAnimation { duration: Theme.fast } }
             Glide on width {}
             Label { id: said; anchors.centerIn: parent; text: does.text; strong: true; color: does.bad || does.main ? Theme.upon : Theme.ink }
-            HoverHandler { id: on; cursorShape: Qt.PointingHandCursor }
+            HoverHandler { id: on }
             TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: does.tapped() }
         }
         Row {

@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Io
 import qs
 import qs.parts
@@ -41,8 +42,8 @@ Column {
     Timer { id: late; interval: 700; onTriggered: look.running = true }
 
     // While it waits for keys Hyprland leaves all of them alone.
-    function wait(id: string): void { problem = ""; catching = id; Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.submap("catch")']); catcher.forceActiveFocus(); enough.restart(); }
-    function done(): void { catching = ""; enough.stop(); Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.submap("reset")']); }
+    function wait(id: string): void { problem = ""; catching = id; Hyprland.dispatch('hl.dsp.submap("catch")'); catcher.forceActiveFocus(); enough.restart(); }
+    function done(): void { catching = ""; enough.stop(); Hyprland.dispatch('hl.dsp.submap("reset")'); }
     Timer { id: enough; interval: 8000; onTriggered: root.done() }
     Component.onDestruction: if (catching) done()
     Item {

@@ -22,7 +22,7 @@ Column {
     Component.onCompleted: { window = Hyprland.activeToplevel; Hyprland.refreshToplevels(); }
 
     function act(what: string): void {
-        if (window) Quickshell.execDetached(["hyprctl", "dispatch", `hl.dsp.window.${what.replace("$", `window = "address:0x${window.address.replace(/^0x/, "")}"`)}`]);
+        if (window) Hyprland.dispatch(`hl.dsp.window.${what.replace("$", `window = "address:0x${window.address.replace(/^0x/, "")}"`)}`);
     }
 
     function lua(what: string): void { Quickshell.execDetached(["hyprctl", "eval", `require("windows").${what}()`]); }

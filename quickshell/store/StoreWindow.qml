@@ -59,7 +59,7 @@ FloatingWindow {
                         Icon { visible: !one.it.head; x: 12; anchors.verticalCenter: parent.verticalCenter; path: one.it.icon ?? ""; size: 17; lit: one.on; color: one.on ? Theme.ink : Theme.soft }
                         Label { visible: !one.it.head; x: 40; anchors.verticalCenter: parent.verticalCenter; text: one.it.name ?? ""; strong: one.on }
                         Label { visible: (one.it.count ?? 0) > 0; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: one.it.count ?? ""; size: 12; color: Theme.second; strong: true }
-                        HoverHandler { id: over; enabled: !one.it.head; cursorShape: Qt.PointingHandCursor }
+                        HoverHandler { id: over; enabled: !one.it.head }
                         TapHandler { enabled: !one.it.head; onTapped: Store.go(one.it.id) }
                     }
                 }
@@ -127,7 +127,7 @@ FloatingWindow {
                         Behavior on color { ColorAnimation { duration: Theme.t(180) } }
                         Label { x: 16; anchors { bottom: parent.bottom; bottomMargin: 13 } text: wish.modelData[1]; strong: true }
                         DotIcon { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } path: wish.modelData[2]; pitch: 3 }
-                        HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+                        HoverHandler { id: over }
                         TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Store.go(wish.modelData[0]) }
                     }
                 }

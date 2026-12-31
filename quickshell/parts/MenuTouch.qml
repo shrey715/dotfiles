@@ -10,7 +10,7 @@ Item {
     signal chosen
     anchors.fill: parent
     function here(): bool { return enabled && Ui.holder === Window.window && contains(mapFromItem(null, Ui.finger.x, Ui.finger.y)); }
-    HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+    HoverHandler { id: hover; cursorShape: Theme.hand(root) }
     TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.chosen() }
     Connections {
         target: Ui

@@ -40,7 +40,7 @@ Rectangle {
             height: parent.height
             Label { id: name; anchors.centerIn: parent; text: tab.modelData; size: 13; strong: true; color: tab.index === root.current || hover.hovered ? Theme.ink : Theme.soft; Behavior on color { ColorAnimation { duration: Theme.fast } } }
             Rectangle { visible: root.marks[tab.index] ?? false; anchors { left: name.right; leftMargin: 5; verticalCenter: parent.verticalCenter } width: 6; height: 6; radius: 3; color: Theme.second }
-            HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+            HoverHandler { id: hover; cursorShape: Theme.hand(root) }
             TapHandler { onTapped: { thumb.ahead = tab.index > root.current; root.picked(tab.index); } }
         }
     }

@@ -27,7 +27,7 @@ Item {
     function close(): void { on = false; gone(); }
     onOnChanged: if (on) body.forceActiveFocus()
     Rectangle { anchors.fill: parent; color: "#000000"; opacity: card.opacity * 0.45 }
-    MouseArea { anchors.fill: parent; enabled: root.on; hoverEnabled: true; acceptedButtons: Qt.AllButtons; onPressed: root.close(); onWheel: wheel => wheel.accepted = true }
+    MouseArea { anchors.fill: parent; visible: root.on; hoverEnabled: true; acceptedButtons: Qt.AllButtons; onPressed: root.close(); onWheel: wheel => wheel.accepted = true }
     Rectangle {
         id: card
         x: (parent.width - width) / 2

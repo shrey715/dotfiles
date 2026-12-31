@@ -242,7 +242,7 @@ Item {
             Grid { id: inside; columns: 4; Repeater { model: card.it?.apps ?? []; App { required property var modelData; required property int index; entry: modelData; place: index; within: true } } }
         }
     }
-    MouseArea { anchors.fill: parent; enabled: menu.on; acceptedButtons: Qt.AllButtons; onPressed: menu.on = false }
+    MouseArea { anchors.fill: parent; visible: menu.on; acceptedButtons: Qt.AllButtons; onPressed: menu.on = false }
     Rectangle {
         id: menu
         property var of: null

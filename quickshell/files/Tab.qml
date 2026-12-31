@@ -10,12 +10,8 @@ Item {
     id: one
     required property var root
     property bool split: false
-    // From the side of the tab it was called with
-    property real off: 0
-    transform: Translate { x: one.off * 60 }
-    opacity: 1 - Math.abs(off)
-    NumberAnimation { id: come; target: one; property: "off"; to: 0; duration: Theme.t(320); easing.type: Easing.OutQuint }
-    function enter(way: int): void { if (!Theme.pace) return; off = way * 0.99; come.restart(); }
+    NumberAnimation { id: come; target: one; property: "opacity"; from: 0.25; to: 1; duration: Theme.t(120); easing.type: Easing.OutQuad }
+    function enter(): void { come.restart(); }
     property int side: 0
     readonly property Pane pane: side ? b : a
     function folderOf(s: int): var { return s ? fb : fa; }

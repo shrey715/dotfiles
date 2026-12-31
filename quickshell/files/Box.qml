@@ -16,6 +16,8 @@ Rectangle {
     radius: Theme.knob(height)
     color: Theme.card
     border { width: 1.5; color: input.activeFocus ? Theme.ink : Theme.raised; Behavior on color { ColorAnimation { duration: Theme.fast } } }
+    HoverHandler { cursorShape: Qt.IBeamCursor }
+    TapHandler { onTapped: input.forceActiveFocus() }
     // Another side or tab brings its own words.
     onFolderChanged: input.text = folder?.typed ?? ""
     Connections { target: root.folder; function onTypedChanged(): void { if (input.text !== root.folder.typed) input.text = root.folder.typed; } }

@@ -64,7 +64,7 @@ Column {
                     height: 240
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
-                    model: kind.open ? Qt.fontFamilies().filter(f => f.toLowerCase().includes(search.text.trim().toLowerCase())) : []
+                    model: ScriptModel { values: kind.open ? Qt.fontFamilies().filter(f => f.toLowerCase().includes(search.text.trim().toLowerCase())) : [] }
                     delegate: Rectangle {
                         id: font
                         required property string modelData
@@ -73,8 +73,8 @@ Column {
                         height: 38
                         radius: Theme.row(12)
                         color: on ? Theme.chosen : over.hovered ? Theme.raised : "transparent"
-                        Text { x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 24; elide: Text.ElideRight; text: font.modelData; color: Theme.ink; font { family: font.modelData; pixelSize: 15 } }
-                        HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+                        Text { textFormat: Text.PlainText; x: 12; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 24; elide: Text.ElideRight; text: font.modelData; color: Theme.ink; font { family: font.modelData; pixelSize: 15 } }
+                        HoverHandler { id: over }
                         TapHandler { onTapped: root.put(kind.modelData.key, font.modelData + " " + root.size(kind.modelData.key)) }
                     }
                 }

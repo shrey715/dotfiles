@@ -102,6 +102,7 @@ Rectangle {
                     Text {
                         width: parent.width
                         text: device.modelData.name
+                        textFormat: Text.PlainText
                         wrapMode: Text.Wrap
                         maximumLineCount: 2
                         elide: Text.ElideRight

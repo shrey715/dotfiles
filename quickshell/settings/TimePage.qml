@@ -52,7 +52,7 @@ Column {
                             }
                         }
                         Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } text: one.modelData.name; size: 12; strong: one.on; color: one.on ? Theme.ink : Theme.soft }
-                        HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+                        HoverHandler { id: over }
                         TapHandler { onTapped: root.back = one.modelData.back }
                     }
                 }

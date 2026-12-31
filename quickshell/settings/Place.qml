@@ -30,7 +30,7 @@ Column {
                 color: hover.hovered ? Theme.raised : "transparent"
                 Label { x: 14; anchors.verticalCenter: parent.verticalCenter; text: row.modelData.name; strong: true }
                 Label { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: row.modelData.more; size: 13; color: Theme.soft }
-                HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+                HoverHandler { id: hover }
                 TapHandler { onTapped: { Prefs.set("place", { name: row.modelData.name, x: row.modelData.x, y: row.modelData.y }); search.text = ""; } }
             }
         }

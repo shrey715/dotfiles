@@ -36,7 +36,6 @@ Column {
                         height: screen.height / 2
                         Rectangle { x: corner.modelData.endsWith("Left") ? -7 : parent.width - 15; y: corner.modelData.startsWith("top") ? -7 : parent.height - 15; width: 22; height: 22; radius: 11; color: corner.act ? Theme.second : Theme.soft; border { width: root.picked === corner.modelData ? 3 : 0; color: Theme.ink } }
                         Label { anchors.centerIn: parent; text: root.acts.find(a => a.value === corner.act)?.text ?? ""; visible: corner.act !== ""; size: 12; strong: true }
-                        HoverHandler { cursorShape: Qt.PointingHandCursor }
                         TapHandler { onTapped: root.picked = corner.modelData }
                     }
                 }

@@ -65,7 +65,7 @@ Sheet {
                             color: has ? Theme.chosen : over.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
                             Behavior on color { ColorAnimation { duration: Theme.fast } }
                             Label { anchors.centerIn: parent; text: right.modelData[0]; size: 13; color: right.has ? Theme.ink : Theme.soft; strong: right.has }
-                            HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+                            HoverHandler { id: over }
                             TapHandler { onTapped: { put.command = ["chmod", (root.mode ^ right.bit).toString(8), "--", root.one.path]; put.running = true; } }
                         }
                     }

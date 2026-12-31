@@ -36,7 +36,6 @@ Column {
                 Glide on radius {}
                 Glide on scale { time: 0.14 }
                 Rectangle { anchors { fill: parent; margins: -5 } radius: Theme.knob(54); color: "transparent"; border { width: 2; color: Theme.ink } visible: one.on }
-                HoverHandler { cursorShape: Qt.PointingHandCursor }
                 TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Prefs.change({ [swatches.setting]: one.modelData.toLowerCase(), palette: "" }) }
             }
         }
@@ -88,7 +87,6 @@ Column {
                     }
                     scale: press.pressed ? 0.97 : 1
                     Glide on scale { time: 0.14 }
-                    HoverHandler { cursorShape: Qt.PointingHandCursor }
                     TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Prefs.change(Object.assign({ palette: one.modelData.id }, one.tones)) }
                 }
             }

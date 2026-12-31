@@ -68,7 +68,7 @@ FocusScope {
                     Glide on scale { time: 0.14 }
                     Behavior on color { ColorAnimation { duration: Theme.fast } }
                     Label { id: said; anchors.centerIn: parent; text: act.text; size: 13; strong: true; color: !act.main ? Theme.ink : root.bad ? Theme.over(Theme.alert) : Theme.upon }
-                    HoverHandler { id: on; cursorShape: Qt.PointingHandCursor }
+                    HoverHandler { id: on }
                     TapHandler { id: hold; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: act.tapped() }
                 }
                 Act { visible: root.no !== ""; text: root.no; onTapped: root.gone() }

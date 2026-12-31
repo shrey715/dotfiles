@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import Quickshell.Wayland
 import qs
 import qs.services
@@ -13,7 +14,7 @@ Scope {
     readonly property var acts: ({
         overview: () => Ui.survey("", screen.name), windows: () => Ui.survey("windows", screen.name), launcher: () => Ui.toggle("launcher", screen.name), hub: () => Ui.toggle("hub", screen.name),
         control: () => Ui.toggle("control", screen.name), clips: () => Ui.toggle("clips", screen.name),
-        desktop: () => Quickshell.execDetached(["hyprctl", "dispatch", 'hl.dsp.focus({ workspace = "emptym" })']),
+        desktop: () => Hyprland.dispatch('hl.dsp.focus({ workspace = "emptym" })'),
         lock: () => Quickshell.execDetached(["systemctl", "--user", "start", "lockscreen.service"])
     })
     Variants {

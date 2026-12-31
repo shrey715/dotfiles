@@ -59,7 +59,6 @@ Item {
                     opacity: status === Image.Ready ? 1 : 0
                     Fade on opacity { come: 320 }
                 }
-                HoverHandler { cursorShape: Qt.PointingHandCursor }
                 TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Store.show(card.modelData) }
             }
         }
@@ -70,6 +69,6 @@ Item {
         id: pager
         anchors { left: parent.left; leftMargin: 4; bottom: parent.bottom; bottomMargin: 4 }
         spacing: 7
-        Repeater { model: root.apps.length; Rectangle { id: dot; required property int index; readonly property bool on: root.at === index; width: on ? 26 : 8; height: 8; radius: 4; color: on ? Theme.ink : Theme.mix(0.3); Glide on width { time: 0.3 } Behavior on color { ColorAnimation { duration: Theme.t(200) } } HoverHandler { cursorShape: Qt.PointingHandCursor } TapHandler { margin: 6; onTapped: root.at = dot.index } } }
+        Repeater { model: root.apps.length; Rectangle { id: dot; required property int index; readonly property bool on: root.at === index; width: on ? 26 : 8; height: 8; radius: 4; color: on ? Theme.ink : Theme.mix(0.3); Glide on width { time: 0.3 } Behavior on color { ColorAnimation { duration: Theme.t(200) } } TapHandler { margin: 6; onTapped: root.at = dot.index } } }
     }
 }

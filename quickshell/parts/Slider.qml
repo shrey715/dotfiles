@@ -44,7 +44,7 @@ Rectangle {
         id: hand
         anchors.fill: parent
         property bool onIcon: false
-        cursorShape: Qt.PointingHandCursor
+        cursorShape: Theme.hand(root)
         function at(x: real): real { return Math.max(0, Math.min(1, (x - root.start) / root.room)); }
         onPressed: mouse => { onIcon = mouse.x < root.start; if (!onIcon) root.moved(at(mouse.x)); }
         onPositionChanged: mouse => { if (!onIcon) root.moved(at(mouse.x)); }

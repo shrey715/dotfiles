@@ -27,6 +27,6 @@ Rectangle {
     // It fills up from the left, in dots.
     DotBar { visible: root.job !== null; anchors.centerIn: parent; columns: root.large ? 18 : 11; rows: 2; pitch: 7; dot: 4; value: root.job?.part ?? 0; last: root.own ? root.on : Theme.second; color: root.own ? root.on : Theme.ink }
     Label { id: words; visible: !root.job; anchors.centerIn: parent; text: root.here ? "Open" : "Get"; size: root.large ? 14 : 13; strong: true; color: root.own ? root.under : root.here || !root.large ? Theme.ink : Theme.upon }
-    HoverHandler { id: hover; cursorShape: root.job ? Qt.ArrowCursor : Qt.PointingHandCursor }
+    HoverHandler { id: hover }
     TapHandler { id: press; enabled: root.job === null; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.here ? Store.start(root.from) : Store.add(root.name, root.from) }
 }

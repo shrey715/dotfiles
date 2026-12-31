@@ -31,7 +31,7 @@ Item {
             Fade on opacity { come: 320 }
             transform: Translate { y: over.hovered ? -5 : 0; Behavior on y { NumberAnimation { duration: Theme.t(320); easing.type: Easing.OutQuint } } }
         }
-        HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+        HoverHandler { id: over }
         TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Store.show(root.it) }
     }
     Lockup { visible: root.it !== null; y: 250; width: parent.width; it: root.it ?? ({ name: "", text: "", icon: "", from: [null] }) }

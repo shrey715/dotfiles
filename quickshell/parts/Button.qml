@@ -30,6 +30,6 @@ Rectangle {
     Swell { id: swell; of: icon }
     Flood { id: flood; on: root.on }
     Icon { id: icon; anchors.centerIn: parent; size: root.size * 0.5; color: root.on && !root.flat ? root.scheme.upon ?? root.scheme.ground : root.tone; Behavior on color { ColorAnimation { duration: Theme.t(200) } } }
-    HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }
+    HoverHandler { id: hover; cursorShape: Theme.hand(root) }
     TapHandler { id: press; enabled: root.enabledHere; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: point => { flood.arm(point.position); root.tapped(); } }
 }

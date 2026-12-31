@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
 import qs
 import qs.parts
 
@@ -14,7 +15,7 @@ Column {
     signal flipped(key: string)
     width: parent?.width ?? 0
     Repeater {
-        model: root.order.filter(k => root.all.some(a => a.key === k))
+        model: ScriptModel { values: root.order.filter(k => root.all.some(a => a.key === k)) }
         Line {
             id: one
             required property string modelData

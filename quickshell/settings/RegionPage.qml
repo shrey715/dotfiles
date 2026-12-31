@@ -40,7 +40,7 @@ Column {
                 height: 220
                 clip: true
                 rebound: Settle {}
-                model: chooser.open ? chooser.values.filter(v => (v + chooser.title(v)).toLowerCase().includes(search.text.trim().toLowerCase().replace(/ /g, "_"))) : []
+                model: ScriptModel { values: chooser.open ? chooser.values.filter(v => (v + chooser.title(v)).toLowerCase().includes(search.text.trim().toLowerCase().replace(/ /g, "_"))) : [] }
                 delegate: Rectangle {
                     id: value
                     required property string modelData
@@ -50,7 +50,7 @@ Column {
                     radius: Theme.row(12)
                     color: on ? Theme.chosen : over.hovered ? Theme.raised : "transparent"
                     Label { x: 12; anchors.verticalCenter: parent.verticalCenter; text: chooser.title(value.modelData); color: Theme.ink }
-                    HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
+                    HoverHandler { id: over }
                     TapHandler { onTapped: { root.open = ""; chooser.picked(value.modelData); } }
                 }
             }

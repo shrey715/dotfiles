@@ -103,6 +103,7 @@ Item {
                     width: parent.width - 2
                     horizontalAlignment: Text.AlignHCenter
                     text: root.end
+                    textFormat: Text.PlainText
                     color: "#34332f"
                     fontSizeMode: Text.HorizontalFit
                     minimumPixelSize: 6
