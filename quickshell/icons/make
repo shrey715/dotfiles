@@ -1,6 +1,8 @@
 #!/bin/sh
 # Rebuilds the Dots icon theme. Run it after installing an app.
 here=$(dirname "$(readlink -f "$0")")
+# Icons that came since this list was made wouldn't be found.
+[ ! -e ~/.local/share/icons/hicolor/icon-theme.cache ] || gtk-update-icon-cache -qft ~/.local/share/icons/hicolor 2>/dev/null
 uv run --quiet --no-project --with PySide6-Essentials python "$here/make.py" 2>&1 | grep -v "^qt.svg"
 gtk-update-icon-cache -qf ~/.local/share/icons/Dots 2>/dev/null
 "$here/../../theme/apply"   # with the colors from Settings

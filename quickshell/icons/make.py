@@ -111,6 +111,16 @@ def mono(image):
     return out
 
 
+# The shell's own apps have no icon to make dots of, so they are drawn here: x is a white dot, o a red one.
+OURS = {"desk-files": [".ooooooo...........", "ooooooooo..........", "...................", ".xxxxxxxxxxxxxxxxx.", *["xxxxxxxxxxxxxxxxxxx"] * 9, ".xxxxxxxxxxxxxxxxx."]}
+
+
+def ours(rows):
+    pitch = 44 / GRID
+    left, up = 32 - max(map(len, rows)) * pitch / 2, 32 - len(rows) * pitch / 2
+    return [(left + (i + .5) * pitch, up + (j + .5) * pitch, pitch * 0.46, RED if c == "o" else WHITE) for j, r in enumerate(rows) for i, c in enumerate(r) if c in "xo"]
+
+
 # ---- folders and files: x is a white dot, o a red one
 
 MARK = {
@@ -334,7 +344,9 @@ def main():
             image = QImage(str(file))
             if not image.isNull():
                 break
-        dots = None if image.isNull() else app(image)
+        if name in OURS:
+            image = QImage(str(Path(__file__).resolve().parent / f"{name}.svg"))
+        dots = ours(OURS[name]) if name in OURS else None if image.isNull() else app(image)
         if dots:
             done[name] = write("apps", name, dots, True)
             if "/" not in name:
