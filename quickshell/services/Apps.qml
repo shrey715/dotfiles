@@ -14,14 +14,15 @@ Singleton {
     // deleted: when it comes back, so does the app. Looked at when entries change, and when the launcher or the dashboard opens.
     property var gone: []
     function program(a: var): string {
-        const c = [...a.command];
+        const c = [...a.command], image = c.find(w => /^\/.*\.appimage$/i.test(w));
+        if (image) return image;        // bin/open-file starts it, but the file is the app
         // `env NAME=value program` is about the program
         if (/^(.*\/)?env$/.test(c[0] ?? "") && !c.some((w, i) => i && w.startsWith("-"))) return c.slice(1).find(w => !w.includes("=")) ?? "";
         return c[0] ?? "";
     }
     function check(): void {
         const pairs = DesktopEntries.applications.values.map(a => [a.id, program(a)]).filter(p => p[1]);
-        if (pairs.length) look.exec(["sh", "-c", 'PATH=$HOME/.local/bin:$PATH; while [ $# -gt 1 ]; do case $2 in /*) [ -x "$2" ] ;; *) command -v -- "$2" > /dev/null ;; esac || printf "%s\\n" "$1"; shift 2; done; echo done', "check", ...pairs.reduce((all, p) => all.concat(p), [])]);
+        if (pairs.length) look.exec(["sh", "-c", 'PATH=$HOME/.local/bin:$PATH; while [ $# -gt 1 ]; do case $2 in *.[Aa][Pp][Pp][Ii][Mm][Aa][Gg][Ee]) [ -e "$2" ] ;; /*) [ -x "$2" ] ;; *) command -v -- "$2" > /dev/null ;; esac || printf "%s\\n" "$1"; shift 2; done; echo done', "check", ...pairs.reduce((all, p) => all.concat(p), [])]);
     }
     Process {
         id: look

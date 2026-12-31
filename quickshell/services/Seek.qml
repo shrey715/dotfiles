@@ -87,8 +87,10 @@ Singleton {
 
     // ---- AppImages. They are apps too, but nothing lists them. { path, name, note }
 
-    property var images: []
-    function look(): void { if (!images.length || Date.now() - looked > 5000) scan.running = true; }
+    property var files_: []
+    // One that was added to the launcher is an app like any other, and isn't listed a second time.
+    readonly property var images: { const known = new Set(); for (const a of DesktopEntries.applications.values) for (const w of a.command) known.add(w); return files_.filter(i => !known.has(i.path)); }
+    function look(): void { if (!files_.length || Date.now() - looked > 5000) scan.running = true; }
     property real looked: 0
     Process {
         id: scan
@@ -98,7 +100,7 @@ Singleton {
         onExited: {
             root.looked = Date.now();
             // "Modrinth App_0.23.1_amd64.appimage" is Modrinth App, 0.23.1
-            root.images = found.text.split("\n").filter(Boolean).map(path => {
+            root.files_ = found.text.split("\n").filter(Boolean).map(path => {
                 const file = path.split("/").pop().replace(/\.appimage$/i, ""), name = file.replace(/[-_ .]+(v?\d|linux|x86|x64|amd64|aarch64|arm64).*$/i, "");
                 return { path, name: name[0].toUpperCase() + name.slice(1), note: ["AppImage", file.match(/\d+(\.\d+)+/)?.[0]].filter(Boolean).join(" ") };
             });
