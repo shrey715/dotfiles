@@ -89,7 +89,7 @@ Row {
                     }
                 }
             }
-            MouseArea { anchors.fill: parent; z: -1; cursorShape: Qt.PointingHandCursor; onClicked: { Ui.side = 0; Ui.toggle("hub", ""); } }
+            MouseArea { anchors.fill: parent; z: -1; cursorShape: Qt.PointingHandCursor; onClicked: Ui.toggle("hub", "") }
         }
     }
     Component {

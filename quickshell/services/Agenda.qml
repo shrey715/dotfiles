@@ -55,7 +55,7 @@ Singleton {
 
     // "14:30 Dentist", "9 am - 10:15 Meeting", or only words for the whole day
     function add(day: string, text: string): void {
-        const m = /^(\S+(?:\s*[ap]m)?)(?:\s*(?:-|to)\s*(\d\S*(?:\s*[ap]m)?))?\s+(.+)$/i.exec(text.trim()), a = m ? Clocks.clock(m[1]) : null, b = a && m[2] ? Clocks.clock(m[2]) : null;
+        const m = /^(\S+(?:\s*[ap]m)?)(?:\s*(?:-|to)\s*(\d\S*(?:\s*[ap]m)?))?\s+(.+)$/i.exec(text.trim()), a = m ? Times.clock(m[1]) : null, b = a && m[2] ? Times.clock(m[2]) : null;
         const what = a && (!m[2] || b) ? { title: m[3], day, from: a.time, to: b?.time ?? "" } : { title: text.trim(), day };
         if (what.title) work(["add"], JSON.stringify(what), () => refresh());
     }

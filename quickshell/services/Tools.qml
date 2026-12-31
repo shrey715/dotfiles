@@ -14,7 +14,6 @@ Singleton {
         { name: "System monitor", words: "task manager processes apps kill end processor memory temperature", icon: Icons.pulse, run: () => Load.shown = true },
         { name: "File shelf", words: "drop keep files drag tray send phone", icon: Icons.folder, run: () => Ui.toggle("shelf", "") },
         { name: "Emoji and symbols", words: "smiley emoticon kaomoji character sign arrow", icon: Icons.face, run: () => Ui.toggle("symbols", "") },
-        { name: "Timers and alarms", words: "clock countdown stopwatch world time zone", icon: Icons.hourglass, run: () => { Ui.side = 1; Ui.toggle("hub", ""); } },
         { name: "Screenshot", words: "capture picture area window snip annotate draw", icon: Icons.picture, run: () => Shot.start() },
         { name: "Record screen", words: "video capture film screencast", icon: Icons.film, note: Record.on ? "On" : "", run: () => Shot.film() },
         { name: "Wallpapers and presets", words: "background look theme picker change colors", icon: Icons.picture, run: () => Ui.toggle("walls", "") },

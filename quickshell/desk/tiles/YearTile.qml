@@ -32,5 +32,5 @@ Item {
             color: index === at ? tile.second : Qt.alpha(tile.ink, index < at ? 0.9 : 0.16)
         }
     }
-    Press { onClicked: { Ui.side = 0; Ui.toggle("hub", ""); } }
+    Press { onClicked: Ui.toggle("hub", "") }
 }

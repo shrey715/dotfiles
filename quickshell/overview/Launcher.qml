@@ -32,7 +32,7 @@ Item {
     property var made: ({})
     function row(key: string, make: var): var { return made[key] ?? (made[key] = Object.assign(make(), { key, group: sections[key.split(":")[0]] ?? "" })); }
     // What kind of thing it is. Results stand in sections, and the one with the best of them comes first.
-    readonly property var sections: ({ app: "Apps", image: "Apps", tool: "Actions", command: "Commands", settings: "Settings", setting: "Settings", run: "Web and terminal", web: "Web and terminal", file: "Files", folder: "Folders", sum: "Result", note: "Notes", clock: "Clock" })
+    readonly property var sections: ({ app: "Apps", image: "Apps", tool: "Actions", command: "Commands", settings: "Settings", setting: "Settings", run: "Web and terminal", web: "Web and terminal", file: "Files", folder: "Folders", sum: "Result", note: "Notes" })
     readonly property int gap: 32               // the room of a section's name
     function heads(rows: var): int { let n = 0, was = ""; for (const r of rows) if (r.group !== was) { n++; was = r.group; } return n; }
 
@@ -53,8 +53,6 @@ Item {
         if (text.startsWith(">")) return [line];
         const jot = /^note\s+(.+)$/i.exec(text);
         if (jot) return [{ key: "note", group: sections.note, title: jot[1], note: "Note", glyph: Icons.page, text: jot[1] }, web];
-        const said = /^(timer|alarm)\s+(.+)$/i.exec(text), when = !said ? null : said[1].toLowerCase() === "timer" ? Clocks.time(said[2]) : Clocks.clock(said[2]);
-        if (when) return [{ key: "clock", group: sections.clock, title: (when.name || (when.ms ? "Timer" : "Alarm")) + (when.ms ? ", " + Clocks.words(when.ms) : " at " + when.time), note: when.ms ? "Start" : "Set", glyph: when.ms ? Icons.hourglass : Icons.bell, when }, web];
         const [first, ...rest] = text.split(/\s+/), found = [];
         const count = key => uses[key] ?? 0;
         for (const c of Commands.list) {
@@ -120,12 +118,6 @@ Item {
             closed();
             Notes.add(item.text, -1, -1, Ui.here);
             return Ui.show({ kind: "words", icon: Icons.page, text: "Note added" }, 1600);
-        }
-        if (item.key === "clock") {
-            closed();
-            if (item.when.ms) return Clocks.set(item.when.ms, item.when.name);
-            Clocks.alarm(item.when.time, item.when.name);
-            return Ui.show({ kind: "words", icon: Icons.bell, text: "Alarm at " + item.when.time }, 1800);
         }
         if (item.key === "web") {
             closed();

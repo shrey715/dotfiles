@@ -27,7 +27,7 @@ Column {
                 width: 92
                 height: 32
                 hint: "45 min"
-                onAccepted: { const t = Clocks.time(text); if (!t || t.ms < 60000) return; Prefs.set("quietTimes", [...new Set([...Prefs.now.quietTimes, Math.round(t.ms / 60000)])].sort((a, b) => a - b)); text = ""; }
+                onAccepted: { const t = Times.time(text); if (!t || t.ms < 60000) return; Prefs.set("quietTimes", [...new Set([...Prefs.now.quietTimes, Math.round(t.ms / 60000)])].sort((a, b) => a - b)); text = ""; }
             }
         }
         Line { name: "Morning"; Hour { setting: "quietMorning" } }

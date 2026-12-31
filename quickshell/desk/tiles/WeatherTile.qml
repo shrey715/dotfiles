@@ -82,5 +82,5 @@ Item {
             }
         }
     }
-    Press { onClicked: if (air.known) { Ui.side = 0; Ui.toggle("hub", ""); } else Prefs.visit("Weather") }
+    Press { onClicked: if (air.known) Ui.toggle("hub", ""); else Prefs.visit("Weather") }
 }

@@ -96,9 +96,7 @@ Column {
         }
     }
 
-    Tabs { width: parent.width; names: ["Calendar", "Clocks"]; current: Ui.side; marks: [false, Clocks.timers.length > 0 || Clocks.alarms.some(a => a.on)]; onPicked: index => Ui.side = index }
-    Sky { visible: Ui.side === 0 && Weather.now !== null }
-    MonthCard { visible: Ui.side === 0 }
-    DayCard { visible: Ui.side === 0 }
-    Loader { active: Ui.side === 1; visible: active; sourceComponent: ClockPanel {} }
+    Sky { visible: Weather.now !== null }
+    MonthCard {}
+    DayCard {}
 }

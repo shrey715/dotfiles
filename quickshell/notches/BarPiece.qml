@@ -22,7 +22,7 @@ Loader {
     readonly property var wifi: Networking.devices.values.find(d => d.type === DeviceType.Wifi) ?? null
     readonly property var pieces: ({
         workspaces: spaces, title: named, music: bars, date: day, clock: time, notices: news, weather: sky, processor: busy, record: film,
-        tray: aTray, shelf: aShelf, awake: anEye, drives: aDrive, phone: aPhone, bluetooth: aTooth, vpn: aShield, network: aNetwork, layout: aLayout, brightness: aSun, sound: aSpeaker, battery: aBattery, timer: aTimer, power: aPower, privacy: dots
+        tray: aTray, shelf: aShelf, awake: anEye, drives: aDrive, phone: aPhone, bluetooth: aTooth, vpn: aShield, network: aNetwork, layout: aLayout, brightness: aSun, sound: aSpeaker, battery: aBattery, power: aPower, privacy: dots
     })
     height: Theme.bar
     visible: item?.wanted ?? true
@@ -288,24 +288,6 @@ Loader {
                 last: Power.low || Power.plugged ? Theme.second : Theme.ink
             }
             Dots { anchors.verticalCenter: parent.verticalCenter; text: Power.percent; pitch: 2; dot: 1.5; unlit: 0; color: Power.low ? Theme.alert : Theme.ink }
-        }
-    }
-    Component {
-        id: aTimer
-        Item {
-            id: glass
-            Tip { text: Clocks.next?.name || "Timer" }
-            readonly property bool wanted: Clocks.next !== null
-            property bool counted: false
-            onWantedChanged: count(wanted)
-            Component.onCompleted: count(wanted)
-            Component.onDestruction: count(false)
-            function count(on: bool): void { if (on !== counted) { counted = on; Clocks.watchers += on ? 1 : -1; } }
-            width: rest.width + 12
-            height: Theme.bar
-            Dots { id: rest; anchors.centerIn: parent; text: glass.wanted ? Clocks.words(Clocks.left(Clocks.next)) : ""; pitch: 2; dot: 1.5; unlit: 0; colon: Theme.second }
-            HoverHandler { cursorShape: Qt.PointingHandCursor }
-            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { Ui.side = 1; Ui.toggle("hub", root.monitor); } }
         }
     }
     Component {

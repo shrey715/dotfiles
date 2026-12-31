@@ -13,7 +13,6 @@ Singleton {
     property bool keyed: false    // with the keyboard. Who does that knows what comes, so it is there at once
     property int way: 0           // which way to leave is chosen first
     property int tab: 0           // inside the network page
-    property int side: 0          // of the hub: the calendar or the clocks
     property var tray: null       // the app whose menu is open
     property string page: ""      // inside control: wifi or bluetooth
     property string screen: ""

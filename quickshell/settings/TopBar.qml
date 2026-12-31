@@ -19,9 +19,8 @@ Column {
     }
     Group {
         title: "Lights"
-        Line { name: "Calls and alarms"; Flip { setting: "glowCall" } }
+        Line { name: "Calls"; Flip { setting: "glowCall" } }
         Line { name: "Charging"; Flip { setting: "glowCharge" } }
-        Line { name: "Timers"; Flip { setting: "glowTimer" } }
         Line { name: "Every notification"; Flip { setting: "glowNotice" } }
     }
     Group {

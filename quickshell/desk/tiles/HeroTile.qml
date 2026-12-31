@@ -20,5 +20,5 @@ Item {
         Label { text: Qt.formatDate(root.tile.now, "dddd"); size: 15; color: root.tile.soft }
         Label { text: Qt.formatDate(root.tile.now, "d MMMM"); size: 15; color: root.tile.soft }
     }
-    Press { onClicked: { Ui.side = 1; Ui.toggle("hub", ""); } }
+    Press { onClicked: Ui.toggle("hub", "") }
 }

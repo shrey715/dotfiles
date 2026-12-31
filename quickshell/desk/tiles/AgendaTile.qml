@@ -37,5 +37,5 @@ Item {
             }
         }
     }
-    Press { onClicked: { Ui.side = 0; Ui.toggle("hub", ""); } }
+    Press { onClicked: Ui.toggle("hub", "") }
 }

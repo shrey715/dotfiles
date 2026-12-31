@@ -3,7 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs
 
-// Dots around a notch that tell something without words: `way` is "ring", "alert", "fill" or "left". The last two show
+// Dots around a notch that tell something without words: `way` is "ring", "alert" or "fill". The last one shows
 // `value`, from the middle of the bottom outward.
 Item {
     id: root

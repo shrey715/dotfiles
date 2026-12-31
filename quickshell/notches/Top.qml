@@ -28,7 +28,7 @@ PanelWindow {
     // with only that notch: the others wait outside, and it goes back once the last one is out as well.
     WlrLayershell.layer: front ? WlrLayer.Overlay : WlrLayer.Top
     readonly property bool covered: [...ToplevelManager.toplevels.values].some(t => t.fullscreen && t.activated && [...t.screens].some(s => s.name === monitor))
-    readonly property bool calls: covered && (toast !== null || busy || Clocks.ringing.length > 0)
+    readonly property bool calls: covered && (toast !== null || busy)
     property bool front: false
     property bool jumps: false
     onCallsChanged: if (calls && !front) { jumps = front = true; jumps = false; } else rest()
@@ -134,8 +134,8 @@ PanelWindow {
     }
     Notch {
         id: middle
-        readonly property string now: ["hub", "clips", "symbols", "keys", "clockMenu", "shelf"].includes(root.open) ? root.open : Clocks.ringing.length ? "ring" : root.toast?.kind ?? "clock"
-        readonly property Item view: ({ hub, clips, symbols, keys, clockMenu, shelf, level, words, gauge, track, ring, notification: notice })[now]?.item ?? null
+        readonly property string now: ["hub", "clips", "symbols", "keys", "clockMenu", "shelf"].includes(root.open) ? root.open : root.toast?.kind ?? "clock"
+        readonly property Item view: ({ hub, clips, symbols, keys, clockMenu, shelf, level, words, gauge, track, notification: notice })[now]?.item ?? null
         readonly property int around: ["hub", "keys", "clockMenu", "shelf"].includes(now) ? Theme.pad : 0
         anchors.horizontalCenter: parent.horizontalCenter
         y: now === "clock" && root.rests(middle) && (root.tucked || !Prefs.sides.middle.length && !Record.on) ? -Theme.bar - 6 : 0
@@ -233,7 +233,6 @@ PanelWindow {
                 Pick { visible: !!parent.it?.choice; anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter } text: parent.it?.choice ?? ""; main: true; onTapped: { const run = parent.it.run; Ui.toast = null; run(); } }
             }
         }
-        View { id: ring; shown: middle.now === "ring"; sourceComponent: Ring {} }
         View { id: track; shown: middle.now === "track"; sourceComponent: Player { width: Theme.panel; height: implicitHeight } }
         View {
             id: notice

@@ -37,5 +37,5 @@ Item {
             Repeater { model: 12; Rectangle { required property int index; readonly property int now: Math.floor(tile.now.getSeconds() / 5); width: 4; height: 4; radius: 2; color: index === now ? tile.second : Qt.alpha(tile.ink, index < now ? 0.8 : 0.16) } }
         }
     }
-    Press { onClicked: { Ui.side = 1; Ui.toggle("hub", ""); } }
+    Press { onClicked: Ui.toggle("hub", "") }
 }
