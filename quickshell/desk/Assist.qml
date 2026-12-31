@@ -97,12 +97,12 @@ PanelWindow {
                             height: one.size[1] * k
                             captureSource: root.visible ? one.modelData?.wayland ?? null : null
                         }
-                        IconImage { anchors.centerIn: parent; visible: !view.hasContent; implicitSize: 40; source: Apps.icon(one.modelData?.lastIpcObject?.class ?? "") }
+                        IconImage { anchors.centerIn: parent; visible: !view.hasContent; implicitSize: 40; source: Apps.face(one.modelData) }
                     }
                     Row {
                         anchors { top: shot.bottom; topMargin: 12; horizontalCenter: parent.horizontalCenter }
                         spacing: 8
-                        IconImage { implicitSize: 20; source: Apps.icon(one.modelData?.lastIpcObject?.class ?? "") }
+                        IconImage { implicitSize: 20; source: Apps.face(one.modelData) }
                         Label { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, one.width - 28); text: one.modelData?.title ?? ""; size: 13; color: hover.hovered ? Theme.ink : Theme.soft }
                     }
                     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor }

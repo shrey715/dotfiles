@@ -86,13 +86,13 @@ PanelWindow {
                         radius: Theme.pic(12)
                         color: view.hasContent ? "transparent" : Theme.card
                         ScreencopyView { id: view; anchors.fill: parent; captureSource: root.visible ? slot.modelData?.wayland ?? null : null; paintCursor: false }
-                        IconImage { anchors.centerIn: parent; visible: !view.hasContent; implicitSize: 48; source: Apps.icon(slot.modelData?.lastIpcObject?.class ?? "") }
+                        IconImage { anchors.centerIn: parent; visible: !view.hasContent; implicitSize: 48; source: Apps.face(slot.modelData) }
                     }
                     Row {
                         x: 14
                         y: 160
                         spacing: 9
-                        IconImage { implicitSize: 20; source: Apps.icon(slot.modelData?.lastIpcObject?.class ?? "") }
+                        IconImage { implicitSize: 20; source: Apps.face(slot.modelData) }
                         Label { width: slot.width - 58; text: slot.modelData?.title ?? ""; size: 13; strong: slot.chosen; color: slot.chosen ? Theme.ink : Theme.soft }
                     }
                     // Only when it moves, or the pointer would choose the window it happens to be on.

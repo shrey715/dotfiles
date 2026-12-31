@@ -31,10 +31,10 @@ Column {
         height: 44
         spacing: 12
         leftPadding: 10
-        IconImage { anchors.verticalCenter: parent.verticalCenter; implicitSize: 32; source: Apps.icon(root.info.class ?? "") }
+        IconImage { anchors.verticalCenter: parent.verticalCenter; implicitSize: 32; source: Apps.picture(Apps.whose(root.info.class ?? "", root.info.title ?? "")?.icon || (root.info.class ?? "")) }
         Column {
             anchors.verticalCenter: parent.verticalCenter
-            Label { text: Apps.entry(root.info.class ?? "")?.name || root.info.class || "Window"; strong: true; width: 200 }
+            Label { text: Apps.whose(root.info.class ?? "", root.info.title ?? "")?.name || root.info.class || "Window"; strong: true; width: 200 }
             Label { text: root.window?.title ?? ""; size: 12; color: Theme.soft; width: 200 }
         }
     }

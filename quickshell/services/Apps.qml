@@ -18,8 +18,16 @@ Singleton {
         if (!id) return null;
         return DesktopEntries.byId(names[id] ?? id) ?? DesktopEntries.heuristicLookup(id);
     }
-    // Discord's window for updates doesn't say which app it is of, so that one goes by its title.
-    function owner(window: var): var { if (window.appId === "org.quickshell") return / - Files$/.test(window.title) ? entry("files") : null; return entry(window.appId || (window.title in names ? window.title : "")); }
+    // The windows of this shell all come from one program, with one id. Which app each is goes by its title.
+    readonly property var ours: ({ "Settings": "desk-settings", "App store": "store", "Install app": "store", "System monitor": "desk-monitor", "Commands": "desk-commands" })
+    function whose(id: string, title: string): var {
+        if (id === "org.quickshell") return DesktopEntries.byId(/ - Files$/.test(title) ? "files" : ours[title] ?? "");
+        // Discord's window for updates doesn't say which app it is of either.
+        return entry(id || (title in names ? title : ""));
+    }
+    function owner(window: var): var { return whose(window.appId, window.title); }
+    // The icon of a window, as Hyprland tells of it
+    function face(window: var): string { const id = window?.lastIpcObject?.class ?? ""; return picture(whose(id, window?.title ?? "")?.icon || id); }
     function icon(id: string): string {
         return picture(entry(id)?.icon || id);
     }

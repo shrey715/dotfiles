@@ -82,9 +82,10 @@ ShellRoot {
     LazyLoader { active: Services.Store.file !== ""; Shop.Install {} }
     IpcHandler { target: "store"; function open(): void { Ui.close(); Services.Store.open(); } function page(name: string): void { Services.Store.open(); Services.Store.go(name); } function find(words: string): void { Services.Store.open(); Services.Store.words = words; } function look(file: string): void { Services.Store.look(file); } }
     Kept { wanted: Services.Load.shown; Monitor.Window {} }
-    IpcHandler { target: "monitor"; function toggle(): void { Ui.close(); Services.Load.shown = !Services.Load.shown; } }
+    IpcHandler { target: "monitor"; function open(): void { Ui.close(); Services.Load.shown = true; } function toggle(): void { Ui.close(); Services.Load.shown = !Services.Load.shown; } }
     IpcHandler {
         target: "commands"
+        function open(): void { Ui.close(); Services.Commands.shown = true; }
         function toggle(): void { Ui.close(); Services.Commands.shown = !Services.Commands.shown; }
         // One that asks for something opens the launcher with its name filled in.
         function run(name: string): void { if (Services.Commands.find(name)?.ask) Ui.ask(name); else Services.Commands.run(name, ""); }

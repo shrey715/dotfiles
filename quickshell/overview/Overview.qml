@@ -34,7 +34,7 @@ PanelWindow {
     readonly property var found: {
         const words = shownTyped.toLowerCase().split(" ").filter(Boolean);
         if (!words.length) return [];
-        const says = w => (w.title + " " + (w.lastIpcObject?.class ?? "") + " " + (Apps.entry(w.lastIpcObject?.class ?? "")?.name ?? "")).toLowerCase();
+        const says = w => (w.title + " " + (w.lastIpcObject?.class ?? "") + " " + (Apps.whose(w.lastIpcObject?.class ?? "", w.title)?.name ?? "")).toLowerCase();
         return Hyprland.toplevels.values.filter(w => w.lastIpcObject?.size && w.wayland && (!w.workspace?.name.startsWith("special") || w.workspace.name === "special:minimized") && words.every(x => says(w).includes(x))).slice(0, 12);
     }
     // The first number that no workspace has
@@ -329,7 +329,7 @@ PanelWindow {
                         anchors { top: parent.bottom; topMargin: 12; horizontalCenter: parent.horizontalCenter }
                         spacing: 9
                         opacity: spread.part
-                        IconImage { implicitSize: 22; source: Apps.icon(slot.modelData.lastIpcObject?.class ?? "") }
+                        IconImage { implicitSize: 22; source: Apps.face(slot.modelData) }
                         Label { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, slot.roomX - 40); text: slot.modelData.title; size: 13; color: slot.chosen ? Theme.ink : Theme.soft }
                     }
                     HoverHandler { id: hover; cursorShape: Qt.PointingHandCursor; onHoveredChanged: if (hovered) root.at = slot.index }
@@ -365,7 +365,7 @@ PanelWindow {
         radius: corner
         color: Theme.raised
         ScreencopyView { id: view; anchors.fill: parent; captureSource: root.alive ? shot.window?.wayland ?? null : null; live: shot.live; paintCursor: false }
-        IconImage { anchors.centerIn: parent; visible: !view.hasContent; implicitSize: Math.min(48, parent.height * 0.5); source: Apps.icon(shot.window?.lastIpcObject?.class ?? "") }
+        IconImage { anchors.centerIn: parent; visible: !view.hasContent; implicitSize: Math.min(48, parent.height * 0.5); source: Apps.face(shot.window) }
         Rectangle { anchors.fill: parent; color: "black"; opacity: shot.bright ? 0 : 0.18; Behavior on opacity { NumberAnimation { duration: Theme.fast } } }
     }
 }

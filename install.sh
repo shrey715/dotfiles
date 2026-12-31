@@ -71,6 +71,11 @@ link bin/desk-archive "$HOME/.local/bin/desk-archive"
 apps=${XDG_DATA_HOME:-$HOME/.local/share}/applications
 mkdir -p "$apps"
 printf '[Desktop Entry]\nType=Application\nName=App store\nGenericName=Software\nKeywords=install;software;flathub;flatpak;apt;package;\nCategories=System;PackageManager;\nIcon=system-software-install\nExec=qs ipc call store open\n' > "$apps/store.desktop"
+# The other windows of this shell, so the launcher and the dock know them as apps (quickshell/services/Apps.qml)
+own() { printf '[Desktop Entry]\nType=Application\nName=%s\nKeywords=%s\nCategories=System;\nIcon=%s\nExec=qs ipc call %s\n' "$2" "$3" "$4" "$5" > "$apps/$1.desktop"; }
+own desk-settings Settings "preferences;options;control;" preferences-system 'settings open ""'
+own desk-monitor "System monitor" "task manager;processes;kill;end;processor;memory;temperature;" utilities-system-monitor "monitor open"
+own desk-commands Commands "alias;shortcut;script;" preferences-desktop-keyboard-shortcuts "commands open"
 printf '[Desktop Entry]\nType=Application\nName=Install\nNoDisplay=true\nExec=%s %%f\nMimeType=application/vnd.debian.binary-package;application/x-deb;application/vnd.flatpak;application/vnd.flatpak.ref;\n' "$HOME/.local/bin/open-file" > "$apps/install-file.desktop"
 printf '[Desktop Entry]\nType=Application\nName=AppImage\nNoDisplay=true\nExec=%s %%f\nMimeType=application/vnd.appimage;application/x-iso9660-appimage;\n' "$HOME/.local/bin/open-file" > "$apps/appimage.desktop"
 # The file manager, for folders and for archives if you choose it (quickshell/files). Programs that show a file in its folder ask bin/desk-jobs.rs.
