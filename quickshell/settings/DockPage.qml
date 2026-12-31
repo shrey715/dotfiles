@@ -49,7 +49,7 @@ Column {
         }
         Field { id: search; width: parent.width; placeholderText: "Pin app" }
         Repeater {
-            model: ScriptModel { values: { const words = search.text.trim().toLowerCase(); return words ? DesktopEntries.applications.values.filter(a => !a.noDisplay && !Order.apps.includes(a.id) && a.name.toLowerCase().includes(words)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 6) : []; } }
+            model: ScriptModel { values: { const words = search.text.trim().toLowerCase(); return words ? Apps.all.filter(a => !Order.apps.includes(a.id) && a.name.toLowerCase().includes(words)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 6) : []; } }
             Line { id: found; required property var modelData; name: modelData.name; picture: Apps.picture(modelData.icon); Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.plus; onClicked: { Order.pin(found.modelData.id, -1); search.text = ""; } } }
         }
     }

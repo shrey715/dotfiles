@@ -46,7 +46,7 @@ PanelWindow {
     readonly property int step: size + row.spacing
 
     // Reading the list first makes this run again once the apps have been found.
-    readonly property var pinned: DesktopEntries.applications.values.length ? apps.map(id => DesktopEntries.byId(id)).filter(Boolean) : []
+    readonly property var pinned: DesktopEntries.applications.values.length ? apps.map(id => DesktopEntries.byId(id)).filter(a => a && !Apps.gone.includes(a.id)) : []
     readonly property var windows: ToplevelManager.toplevels.values.filter(w => !Prefs.now.dockHere || Tasks.away(w) || Tasks.of(w)?.workspace === Hyprland.monitorFor(screen)?.activeWorkspace)
     // Open apps that aren't in the list go after it.
     readonly property var others: {

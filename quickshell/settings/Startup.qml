@@ -30,7 +30,7 @@ Column {
             model: ScriptModel {
                 values: {
                     const words = search.text.trim().toLowerCase();
-                    return DesktopEntries.applications.values.filter(a => !a.noDisplay && !root.list.some(l => l.id === a.id) && a.name.toLowerCase().includes(words)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, words ? 8 : 0);
+                    return Apps.all.filter(a => !root.list.some(l => l.id === a.id) && a.name.toLowerCase().includes(words)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, words ? 8 : 0);
                 }
             }
             Line { id: app; required property var modelData; name: modelData.name; picture: Apps.picture(modelData.icon); Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.plus; onClicked: root.run("add", app.modelData.id) } }

@@ -48,7 +48,7 @@ Column {
         }
         Field { id: search; width: parent.width; placeholderText: "Search apps" }
         Repeater {
-            model: ScriptModel { values: { const words = search.text.trim().toLowerCase(); return words ? DesktopEntries.applications.values.filter(a => !a.noDisplay && a.name.toLowerCase().includes(words)).slice(0, 6) : []; } }
+            model: ScriptModel { values: { const words = search.text.trim().toLowerCase(); return words ? Apps.all.filter(a => a.name.toLowerCase().includes(words)).slice(0, 6) : []; } }
             Line { id: app; required property var modelData; readonly property string known: modelData.startupClass || modelData.id; name: modelData.name; picture: Apps.picture(modelData.icon); Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.plus; onClicked: { Prefs.rule(app.known, app.modelData.name, { keep: true }); Prefs.ruleOf = app.known; search.text = ""; } } }
         }
     }
