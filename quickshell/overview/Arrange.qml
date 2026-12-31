@@ -123,14 +123,14 @@ PanelWindow {
                 Item {
                     width: parent.width
                     height: 36
-                    Row { x: 4; spacing: 6; Repeater { model: [["bar", "Top bar"], ["desktop", "Desktop"], ["dashboard", "Dashboard"]]; Pick { required property var modelData; height: 36; text: modelData[1]; on: root.page === modelData[0]; onTapped: Ui.page = modelData[0] } } }
+                    Row { x: 4; spacing: 6; Repeater { model: [["bar", "Top bar"], ["desktop", "Desktop"], ["dashboard", "Dashboard"]]; Pick { required property var modelData; height: 36; text: modelData[1]; on: root.page === modelData[0]; onClicked: Ui.page = modelData[0] } } }
                     Row {
                         anchors { right: parent.right; rightMargin: 4 }
                         spacing: 6
                         Back { height: 36; anchors.verticalCenter: parent.verticalCenter }
-                        Button { size: 36; icon: tray.folded ? Icons.up : Icons.down; onTapped: tray.folded = !tray.folded }
-                        Pick { height: 36; text: "Reset"; onTapped: { const names = ({ bar: ["barSides", "barTitle", "barMusic", "barOrder", "barHide"], desktop: ["deskTiles", "deskSize", "deskGlass"], dashboard: ["boardCards"] })[root.page]; for (const n of names) Prefs.set(n, Prefs.standard[n]); } }
-                        Pick { height: 36; text: "Done"; main: true; onTapped: Ui.close() }
+                        Button { size: 36; icon.name: tray.folded ? Icons.up : Icons.down; onClicked: tray.folded = !tray.folded }
+                        Pick { height: 36; text: "Reset"; onClicked: { const names = ({ bar: ["barSides", "barTitle", "barMusic", "barOrder", "barHide"], desktop: ["deskTiles", "deskSize", "deskGlass"], dashboard: ["boardCards"] })[root.page]; for (const n of names) Prefs.set(n, Prefs.standard[n]); } }
+                        Pick { height: 36; text: "Done"; highlighted: true; onClicked: Ui.close() }
                     }
                 }
                 Rectangle {

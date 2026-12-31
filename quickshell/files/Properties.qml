@@ -55,6 +55,7 @@ Sheet {
                     Repeater {
                         model: [["Read", 4], ["Write", 2], [root.one?.dir ? "Open" : "Run", 1]]
                         Rectangle {
+                            Press { onClicked: { put.command = ["chmod", (root.mode ^ right.bit).toString(8), "--", root.one.path]; put.running = true; } }
                             id: right
                             required property var modelData
                             readonly property int bit: modelData[1] << part.modelData[1]
@@ -66,7 +67,6 @@ Sheet {
                             Behavior on color { ColorAnimation { duration: Theme.fast } }
                             Label { anchors.centerIn: parent; text: right.modelData[0]; size: 13; color: right.has ? Theme.ink : Theme.soft; strong: right.has }
                             HoverHandler { id: over }
-                            TapHandler { onTapped: { put.command = ["chmod", (root.mode ^ right.bit).toString(8), "--", root.one.path]; put.running = true; } }
                         }
                     }
                 }
@@ -76,7 +76,7 @@ Sheet {
     Group {
         visible: root.hash !== ""
         Label { width: parent.width; text: root.hash; value: true; size: 12; wrapMode: Text.WrapAnywhere; maximumLineCount: 2; TapHandler { onTapped: { Quickshell.execDetached(["wl-copy", "--", root.hash]); Jobs.say(Icons.clip, "SHA-256 copied", false); } } }
-        Field { id: same; width: parent.width; code: true; hint: "Paste a SHA-256 to compare"; border.color: !text.trim() ? "transparent" : text.trim().toLowerCase() === root.hash ? "#9ede8b" : Theme.alert }
+        Field { id: same; width: parent.width; code: true; placeholderText: "Paste a SHA-256 to compare"; line: !text.trim() ? "transparent" : text.trim().toLowerCase() === root.hash ? "#9ede8b" : Theme.alert }
     }
-    corner: Pick { height: 34; visible: root.one !== null && !root.one.dir && root.hash === ""; text: check.running ? "Calculating" : "Checksum"; onTapped: check.running = true }
+    corner: Pick { height: 34; visible: root.one !== null && !root.one.dir && root.hash === ""; text: check.running ? "Calculating" : "Checksum"; onClicked: check.running = true }
 }

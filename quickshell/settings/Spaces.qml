@@ -31,14 +31,14 @@ Column {
                 required property int index
                 name: modelData.name
                 picture: Apps.icon(modelData.id)
-                Pick { anchors.verticalCenter: parent.verticalCenter; text: hidden.key(app.modelData, app.index); onTapped: Prefs.visit("Shortcuts") }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.close; onTapped: Prefs.set("hiddenApps", Prefs.now.hiddenApps.filter(a => a.id !== app.modelData.id)) }
+                Pick { anchors.verticalCenter: parent.verticalCenter; text: hidden.key(app.modelData, app.index); onClicked: Prefs.visit("Shortcuts") }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.close; onClicked: Prefs.set("hiddenApps", Prefs.now.hiddenApps.filter(a => a.id !== app.modelData.id)) }
             }
         }
-        Field { id: search; width: parent.width; hint: "Search apps" }
+        Field { id: search; width: parent.width; placeholderText: "Search apps" }
         Repeater {
             model: ScriptModel { values: { const words = search.text.trim().toLowerCase(); return !words ? [] : DesktopEntries.applications.values.filter(a => !a.noDisplay && !Prefs.now.hiddenApps.some(l => l.id === a.id) && a.name.toLowerCase().includes(words)).slice(0, 6); } }
-            Line { id: found; required property var modelData; name: modelData.name; picture: Apps.picture(modelData.icon); Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.plus; onTapped: { Prefs.set("hiddenApps", [...Prefs.now.hiddenApps, { id: found.modelData.id, name: found.modelData.name }]); search.text = ""; } } }
+            Line { id: found; required property var modelData; name: modelData.name; picture: Apps.picture(modelData.icon); Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.plus; onClicked: { Prefs.set("hiddenApps", [...Prefs.now.hiddenApps, { id: found.modelData.id, name: found.modelData.name }]); search.text = ""; } } }
         }
     }
     Group {
@@ -53,7 +53,7 @@ Column {
                 note: Prefs.now.spaceNames[key] ?? ""
                 Repeater {
                     model: [{ text: "Default", value: "" }, { text: "Dwindle", value: "dwindle" }, { text: "Master", value: "master" }, { text: "Scrolling", value: "scrolling" }, { text: "Monocle", value: "monocle" }]
-                    Pick { required property var modelData; anchors.verticalCenter: parent?.verticalCenter; text: modelData.text; on: (Prefs.now.spaceLayouts[room.key] ?? "") === modelData.value; onTapped: { const next = Object.assign({}, Prefs.now.spaceLayouts); if (modelData.value) next[room.key] = modelData.value; else delete next[room.key]; Prefs.set("spaceLayouts", next); } }
+                    Pick { required property var modelData; anchors.verticalCenter: parent?.verticalCenter; text: modelData.text; on: (Prefs.now.spaceLayouts[room.key] ?? "") === modelData.value; onClicked: { const next = Object.assign({}, Prefs.now.spaceLayouts); if (modelData.value) next[room.key] = modelData.value; else delete next[room.key]; Prefs.set("spaceLayouts", next); } }
                 }
             }
         }
@@ -70,9 +70,9 @@ Column {
                 Field {
                     anchors.verticalCenter: parent.verticalCenter
                     width: 220
-                    hint: one.key
+                    placeholderText: one.key
                     Component.onCompleted: text = Prefs.now.spaceNames[one.key] ?? ""
-                    input.onTextChanged: { const next = Object.assign({}, Prefs.now.spaceNames), name = text.trim().slice(0, 16); if (name) next[one.key] = name; else delete next[one.key]; Prefs.set("spaceNames", next); }
+                    onTextChanged: { const next = Object.assign({}, Prefs.now.spaceNames), name = text.trim().slice(0, 16); if (name) next[one.key] = name; else delete next[one.key]; Prefs.set("spaceNames", next); }
                 }
             }
         }

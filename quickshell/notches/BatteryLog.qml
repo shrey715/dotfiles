@@ -27,11 +27,11 @@ Rectangle {
             width: parent.width
             height: 30
             Label { anchors.verticalCenter: parent.verticalCenter; width: parent.width - span.width - 10; text: root.it?.name ?? ""; strong: true }
-            Row { id: span; anchors { right: parent.right; verticalCenter: parent.verticalCenter } spacing: 4; Pick { height: 28; text: "Day"; on: !root.week; onTapped: root.week = false } Pick { height: 28; text: "Week"; on: root.week; onTapped: root.week = true } }
+            Row { id: span; anchors { right: parent.right; verticalCenter: parent.verticalCenter } spacing: 4; Pick { height: 28; text: "Day"; on: !root.week; onClicked: root.week = false } Pick { height: 28; text: "Week"; on: root.week; onClicked: root.week = true } }
         }
         Columns { values: root.which ? (History.devices, History.levels(root.which, root.week ? 168 : 24, 48)) : []; columns: 48; rows: 10; pitch: 7; dot: 5; unlit: 0.08; last: Theme.ink }
         Item { width: 48 * 7; height: 14; Repeater { model: 5; Label { required property int index; x: Math.min(parent.width - width, Math.max(0, index * parent.width / 4 - width / 2)); text: { const d = new Date(Date.now() - (4 - index) / 4 * (root.week ? 168 : 24) * 36e5); return index === 4 ? "Now" : root.week ? Qt.formatDate(d, "ddd") : Prefs.clock(d); } size: 11; color: Theme.soft } } }
         Label { visible: text !== ""; text: root.which ? History.charged(root.which) : ""; size: 12; color: Theme.soft }
-        Flow { visible: root.ids.length > 1; width: parent.width; spacing: 6; Repeater { model: root.ids; Pick { required property string modelData; height: 28; text: History.devices[modelData].name; on: root.which === modelData; onTapped: root.shown = modelData } } }
+        Flow { visible: root.ids.length > 1; width: parent.width; spacing: 6; Repeater { model: root.ids; Pick { required property string modelData; height: 28; text: History.devices[modelData].name; on: root.which === modelData; onClicked: root.shown = modelData } } }
     }
 }

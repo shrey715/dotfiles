@@ -41,7 +41,7 @@ Column {
                         Label { width: parent.width; text: card.it.name; strong: true }
                         Label { width: parent.width; visible: text !== ""; text: Drives.problem[card.it.disk] ?? ""; size: 12; color: Theme.alert }
                     }
-                    Pick { id: eject; anchors { right: parent.right; verticalCenter: parent.verticalCenter } icon: Icons.eject; text: Drives.busy[card.it.disk] ? "Ejecting" : "Eject"; onTapped: Drives.eject(card.it) }
+                    Pick { id: eject; anchors { right: parent.right; verticalCenter: parent.verticalCenter } icon.name: Icons.eject; text: Drives.busy[card.it.disk] ? "Ejecting" : "Eject"; onClicked: Drives.eject(card.it) }
                 }
                 Repeater {
                     model: card.it.parts
@@ -52,7 +52,7 @@ Column {
                         height: 40
                         Label { visible: !part.modelData.mount; anchors.verticalCenter: parent.verticalCenter; text: part.modelData.name + "  ·  " + (part.modelData.locked ? "Locked" : Disks.words(part.modelData.size)); size: 13; color: Theme.soft }
                         Disk { visible: part.modelData.mount !== ""; width: parent.width - 76; disk: ({ name: card.it.parts.length > 1 ? part.modelData.name : "", size: part.modelData.size, free: part.modelData.free, used: part.modelData.size ? 1 - part.modelData.free / part.modelData.size : 0 }) }
-                        Pick { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: "Open"; onTapped: { Ui.close(); if (part.modelData.locked) Drives.unlock(part.modelData); else Drives.open(part.modelData); } }
+                        Pick { anchors { right: parent.right; verticalCenter: parent.verticalCenter } text: "Open"; onClicked: { Ui.close(); if (part.modelData.locked) Drives.unlock(part.modelData); else Drives.open(part.modelData); } }
                     }
                 }
             }

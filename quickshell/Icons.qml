@@ -103,4 +103,14 @@ Singleton {
     readonly property string undo: "M4.5 8H12.5A3.8 3.8 0 0 1 12.5 15.6H8M7.6 4.5L4 8L7.6 11.5"
     readonly property string headphones: "M3.5 13V10A6.5 6.5 0 0 1 16.5 10V13M3.5 11.5H6.5V16H5A1.5 1.5 0 0 1 3.5 14.5ZM16.5 11.5H13.5V16H15A1.5 1.5 0 0 0 16.5 14.5Z"
     readonly property string sliders: "M3 6H9M13 6H17M3 14H6M10 14H17M9 6A2 2 0 1 0 13 6A2 2 0 1 0 9 6M6 14A2 2 0 1 0 10 14A2 2 0 1 0 6 14"
+
+    // What a button with only an icon does, for a screen reader. A button can say something better with `text`.
+    readonly property var said: ({
+        [close]: "Close", [back]: "Back", [more]: "Next", [up]: "Up", [down]: "Down", [plus]: "Add", [minus]: "Less", [undo]: "Undo", [again]: "Refresh", [bin]: "Delete",
+        [play]: "Play", [pause]: "Pause", [next]: "Next track", [previous]: "Previous track", [mic]: "Mute microphone", [micOff]: "Unmute microphone", [sound]: "Mute", [muted]: "Unmute",
+        [cog]: "Settings", [sliders]: "Options", [search]: "Search", [list]: "Show as a list", [grid]: "Show as icons", [tiled]: "Split view", [info]: "Details", [pin]: "Pin", [eject]: "Eject",
+        [drop]: "Pick a color", [pen]: "Edit", [check]: "Done", [clip]: "Copy", [full]: "Full screen", [folder]: "Open folder", [window]: "Open", [send]: "Send", [bell]: "Notifications", [bellOff]: "Do not disturb",
+        [fetch]: "Download", [power]: "Power", [lock]: "Lock", [moon]: "Night", [eye]: "Show", [leave]: "Leave", [picture]: "Picture", [wall]: "Wallpaper", [person]: "Person", [dots]: "More"
+    })
+    function words(path: string): string { return said[path] ?? ""; }
 }

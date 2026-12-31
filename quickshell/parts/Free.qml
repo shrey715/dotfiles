@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Templates as T
 import Qt.labs.animation
 import qs
 
@@ -35,6 +36,12 @@ WheelHandler {
             else if (event.phase !== Qt.ScrollUpdate) root.fingers = false;
             if (root.turns && event.phase === Qt.NoScrollPhase && event.angleDelta.y) { root.view.flick(event.angleDelta.y * 8, 0); event.accepted = true; }
         }
+    }
+    // What Tab or an arrow goes to comes into sight.
+    readonly property Item keyed: view.Window.activeFocusItem
+    onKeyedChanged: {
+        if (!(keyed as T.Control)?.visualFocus) return;
+        for (let i = keyed.parent; i; i = i.parent) if (i === view.contentItem) return view.positionViewAtChild(keyed, Flickable.Contain, Qt.point(0, 0));
     }
     // Lists are not dragged with a mouse, only on a touchscreen.
     Component.onCompleted: view.acceptedButtons = Qt.NoButton

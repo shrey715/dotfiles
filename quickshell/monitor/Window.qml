@@ -69,7 +69,7 @@ FloatingWindow {
 
     Tabs { x: 20; y: 194; width: 340; names: ["Processor", "Memory", "Name"]; current: root.by; onPicked: index => root.by = index }
     Tabs { x: 376; y: 194; width: 220; names: ["Minute", "Hour"]; current: root.hour ? 1 : 0; onPicked: index => root.hour = index === 1 }
-    Field { id: search; anchors { right: parent.right; rightMargin: 20 } y: 194; width: 250; hint: "Search"; Component.onCompleted: input.forceActiveFocus() }
+    Field { id: search; anchors { right: parent.right; rightMargin: 20 } y: 194; width: 250; placeholderText: "Search"; Component.onCompleted: forceActiveFocus() }
 
     ListView {
         id: list
@@ -103,10 +103,10 @@ FloatingWindow {
             color: open ? Theme.card : hover.hovered ? Theme.card : "transparent"
             Glide on height {}
             Item {
+                Press { round: Theme.row(16); text: row.it?.title ?? ""; onClicked: root.wide = row.open ? "" : row.modelData }
                 width: parent.width
                 height: 46
                 HoverHandler { id: hover }
-                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.wide = row.open ? "" : row.modelData }
                 Image { x: 12; anchors.verticalCenter: parent.verticalCenter; width: 26; height: 26; visible: source != ""; source: row.it?.picture ?? ""; sourceSize: Qt.size(52, 52); asynchronous: true }
                 Icon { x: 16; anchors.verticalCenter: parent.verticalCenter; visible: !row.it?.picture; path: Icons.cog; size: 17; color: Theme.soft }
                 Label { id: title; x: 52; width: Math.min(implicitWidth, 300); anchors.verticalCenter: parent.verticalCenter; text: row.it?.title ?? ""; strong: true; color: row.it?.mine ? Theme.ink : Theme.soft }
@@ -120,7 +120,7 @@ FloatingWindow {
                     bad: true
                     readonly property bool stuck: Load.now !== null && Load.stuck(row.modelData)
                     text: stuck ? "Force quit" : row.modelData in Load.asked ? "Closing" : "End"
-                    onTapped: Load.end(stuck ? row.it.all : [row.modelData], row.it.title)
+                    onClicked: Load.end(stuck ? row.it.all : [row.modelData], row.it.title)
                 }
             }
             Column {
@@ -140,7 +140,7 @@ FloatingWindow {
                         Label { x: 470; anchors.verticalCenter: parent.verticalCenter; text: part.it.key.split(":")[0]; size: 12; color: Theme.soft }
                         Label { x: 580; width: 60; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: part.it.cpu.toFixed(1) + "%"; size: 13 }
                         Label { x: 660; width: 90; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: Load.size(part.it.memory); size: 13 }
-                        Button { visible: row.ours && (row.it?.parts.length ?? 0) > 1; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } size: 26; icon: Icons.close; onTapped: Load.end([part.it.key], part.it.name) }
+                        Button { visible: row.ours && (row.it?.parts.length ?? 0) > 1; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } size: 26; icon.name: Icons.close; onClicked: Load.end([part.it.key], part.it.name) }
                     }
                 }
             }

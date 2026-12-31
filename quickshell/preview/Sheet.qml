@@ -133,10 +133,10 @@ PanelWindow {
                 id: tools
                 anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                 spacing: 6
-                Button { visible: root.files.length > 1; size: 34; icon: Icons.back; enabledHere: root.at > 0; onTapped: root.go(-1) }
-                Button { visible: root.files.length > 1; size: 34; icon: Icons.more; enabledHere: root.at < root.files.length - 1; onTapped: root.go(1) }
-                Button { size: 34; icon: Icons.window; onTapped: root.start() }
-                Button { size: 34; icon: Icons.close; onTapped: root.leave() }
+                Button { visible: root.files.length > 1; size: 34; icon.name: Icons.back; enabled: root.at > 0; onClicked: root.go(-1) }
+                Button { visible: root.files.length > 1; size: 34; icon.name: Icons.more; enabled: root.at < root.files.length - 1; onClicked: root.go(1) }
+                Button { size: 34; icon.name: Icons.window; onClicked: root.start() }
+                Button { size: 34; icon.name: Icons.close; onClicked: root.leave() }
             }
         }
         Item {

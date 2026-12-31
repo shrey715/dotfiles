@@ -20,8 +20,8 @@ Column {
             id: buttons
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 4
-            Button { visible: ["copy", "move", "delete", "empty"].includes(root.job.kind); size: 26; icon: root.job.paused ? Icons.play : Icons.pause; onTapped: root.job.pause(!root.job.paused) }
-            Button { size: 26; icon: Icons.close; onTapped: root.job.cancel() }
+            Button { visible: ["copy", "move", "delete", "empty"].includes(root.job.kind); size: 26; icon.name: root.job.paused ? Icons.play : Icons.pause; onClicked: root.job.pause(!root.job.paused) }
+            Button { size: 26; icon.name: Icons.close; onClicked: root.job.cancel() }
         }
     }
     Rectangle {

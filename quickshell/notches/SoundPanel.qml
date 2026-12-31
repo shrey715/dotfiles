@@ -45,12 +45,12 @@ Column {
     }
 
     Card {
-        Slider { width: parent.width; icon: Audio.muted ? Icons.muted : Icons.sound; value: Audio.volume / Audio.most; said: Math.round(Audio.volume * 100); dim: Audio.muted; onMoved: value => Audio.set(value * Audio.most); onIconTapped: if (Audio.sink) Audio.sink.muted = !Audio.sink.muted }
+        Slider { enabled: Audio.sink !== null; width: parent.width; icon: Audio.muted ? Icons.muted : Icons.sound; value: Audio.volume / Audio.most; said: Math.round(Audio.volume * 100); dim: Audio.muted; onMoved: Audio.set(value * Audio.most); onIconTapped: if (Audio.sink) Audio.sink.muted = !Audio.sink.muted }
         Repeater { model: ScriptModel { values: root.outputs } Device { chosen: Pipewire.defaultAudioSink === modelData; onPicked: Pipewire.preferredDefaultAudioSink = modelData } }
         Label { visible: !root.outputs.length; x: 10; text: "No output devices"; size: 13; color: Theme.soft }
     }
     Card {
-        Slider { width: parent.width; icon: Audio.micMuted ? Icons.micOff : Icons.mic; value: Math.min(1, Audio.source?.volume ?? 0); dim: Audio.micMuted; onMoved: value => { if (Audio.source) Audio.source.volume = value; } onIconTapped: if (Audio.source) Audio.source.muted = !Audio.source.muted }
+        Slider { enabled: Audio.source !== null; width: parent.width; icon: Audio.micMuted ? Icons.micOff : Icons.mic; value: Math.min(1, Audio.source?.volume ?? 0); dim: Audio.micMuted; onMoved: { if (Audio.source) Audio.source.volume = value; } onIconTapped: if (Audio.source) Audio.source.muted = !Audio.source.muted }
         Repeater { model: ScriptModel { values: root.inputs } Device { chosen: Pipewire.defaultAudioSource === modelData; onPicked: Pipewire.preferredDefaultAudioSource = modelData } }
         Label { visible: !root.inputs.length; x: 10; text: "No input devices"; size: 13; color: Theme.soft }
     }
@@ -71,7 +71,7 @@ Column {
                     Label { text: app.name; size: 13; strong: true }
                     Label { width: Math.min(implicitWidth, 200); text: app.modelData.properties["media.name"] ?? ""; size: 12; color: Theme.soft; anchors.verticalCenter: parent.verticalCenter }
                 }
-                Slider { width: parent.width; icon: app.modelData.audio?.muted ? Icons.muted : Icons.sound; dim: app.modelData.audio?.muted ?? false; value: Math.min(1, app.modelData.audio?.volume ?? 0); onMoved: value => app.modelData.audio.volume = value; onIconTapped: app.modelData.audio.muted = !app.modelData.audio.muted }
+                Slider { width: parent.width; icon: app.modelData.audio?.muted ? Icons.muted : Icons.sound; dim: app.modelData.audio?.muted ?? false; value: Math.min(1, app.modelData.audio?.volume ?? 0); onMoved: app.modelData.audio.volume = value; onIconTapped: app.modelData.audio.muted = !app.modelData.audio.muted }
             }
         }
     }

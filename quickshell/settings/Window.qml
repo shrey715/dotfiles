@@ -79,6 +79,7 @@ FloatingWindow {
 
     // A page, and the setting on it that was searched for: it comes into view and lights up.
     Component.onCompleted: Rows.load()
+    function walk(by: int): void { const to = found[found.findIndex(p => p.name === Prefs.part) + by]; if (!to) return; go(to.name); list.itemAt(parts.findIndex(p => p.name === to.name)).key.forceActiveFocus(Qt.TabFocusReason); }
     function go(name: string): void { Prefs.row = Rows.first(name, search.text); Prefs.part = name; seek.restart(); }
     function hunt(among: Item, group: string, want: var): Item {
         for (const c of among.children) {
@@ -130,7 +131,7 @@ FloatingWindow {
     Item {
         width: 224
         height: parent.height
-        Field { id: search; x: 14; y: 18; width: parent.width - 28; hint: "Search"; onAccepted: if (root.found[0]) root.go(root.found[0].name) }
+        Field { id: search; x: 14; y: 18; width: parent.width - 28; placeholderText: "Search"; onAccepted: if (root.found[0]) root.go(root.found[0].name) }
         // Every page has its row, and a search only hides some. Rows that come and go while the list scrolls end up on
         // top of each other in a ListView.
         Flickable {
@@ -165,6 +166,7 @@ FloatingWindow {
                     model: root.parts
                     Item {
                         id: tab
+                        readonly property alias key: hover
                         required property var modelData
                         required property int index
                         readonly property int place: root.found.findIndex(p => p.name === modelData.name)   // -1 while it isn't found
@@ -184,8 +186,7 @@ FloatingWindow {
                             Icon { x: 12; anchors.verticalCenter: parent.verticalCenter; path: tab.modelData.icon; size: 17; lit: tab.on; color: tab.on ? Theme.ink : Theme.soft }
                             Label { id: name; x: 40; anchors.verticalCenter: parent.verticalCenter; text: tab.modelData.name; strong: tab.on }
                             Rectangle { visible: Prefs.changed(tab.modelData.keys); anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter } width: 5; height: 5; radius: 2.5; color: Theme.soft }
-                            HoverHandler { id: hover }
-                            TapHandler { onTapped: root.go(tab.modelData.name) }
+                            Press { id: hover; walk: root.walk; focusPolicy: tab.on || activeFocus ? Qt.TabFocus : Qt.NoFocus; round: Theme.row(14); text: tab.modelData.name; onClicked: root.go(tab.modelData.name) }
                         }
                     }
                 }
@@ -229,8 +230,8 @@ FloatingWindow {
             x: 32
             y: page.y + (page.item?.height ?? 0) + 16
             text: "Reset to defaults"
-            icon: Icons.again
-            onTapped: Prefs.reset(keys)
+            icon.name: Icons.again
+            onClicked: Prefs.reset(keys)
         }
     }
 }

@@ -14,9 +14,9 @@ Column {
         Line {
             visible: Audio.two
             name: "Balance"
-            Slider { anchors.verticalCenter: parent.verticalCenter; width: 330; icon: Icons.even; value: (Audio.side + 1) / 2; said: Math.abs(Audio.side) < 0.02 ? "Center" : (Audio.side < 0 ? "L " : "R ") + Math.round(Math.abs(Audio.side) * 100); onMoved: value => Audio.lean(Math.abs(value - 0.5) < 0.03 ? 0 : value * 2 - 1) }
+            Slider { anchors.verticalCenter: parent.verticalCenter; width: 330; icon: Icons.even; value: (Audio.side + 1) / 2; said: Math.abs(Audio.side) < 0.02 ? "Center" : (Audio.side < 0 ? "L " : "R ") + Math.round(Math.abs(Audio.side) * 100); onMoved: Audio.lean(Math.abs(value - 0.5) < 0.03 ? 0 : value * 2 - 1) }
         }
-        Line { name: "Test"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Left"; onTapped: Audio.play("audio-channel-front-left", "") } Pick { anchors.verticalCenter: parent.verticalCenter; text: "Right"; onTapped: Audio.play("audio-channel-front-right", "") } }
+        Line { name: "Test"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Left"; onClicked: Audio.play("audio-channel-front-left", "") } Pick { anchors.verticalCenter: parent.verticalCenter; text: "Right"; onClicked: Audio.play("audio-channel-front-right", "") } }
     }
     Group {
         title: "Sounds"

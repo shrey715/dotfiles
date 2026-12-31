@@ -20,12 +20,12 @@ Column {
         visible: root.list.length > 0
         Repeater {
             model: ScriptModel { values: root.list; objectProp: "file" }
-            Line { id: one; required property var modelData; name: modelData.name; picture: Apps.picture(modelData.icon || modelData.id); Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.close; onTapped: root.run("drop", one.modelData.file) } }
+            Line { id: one; required property var modelData; name: modelData.name; picture: Apps.picture(modelData.icon || modelData.id); Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.close; onClicked: root.run("drop", one.modelData.file) } }
         }
     }
     Group {
         title: "Startup apps"
-        Field { id: search; width: parent.width; hint: "Search apps" }
+        Field { id: search; width: parent.width; placeholderText: "Search apps" }
         Repeater {
             model: ScriptModel {
                 values: {
@@ -33,7 +33,7 @@ Column {
                     return DesktopEntries.applications.values.filter(a => !a.noDisplay && !root.list.some(l => l.id === a.id) && a.name.toLowerCase().includes(words)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, words ? 8 : 0);
                 }
             }
-            Line { id: app; required property var modelData; name: modelData.name; picture: Apps.picture(modelData.icon); Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.plus; onTapped: root.run("add", app.modelData.id) } }
+            Line { id: app; required property var modelData; name: modelData.name; picture: Apps.picture(modelData.icon); Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.plus; onClicked: root.run("add", app.modelData.id) } }
         }
     }
     // Links to your scripts, in ~/.config/desktop/login.d, logout.d and so on
@@ -48,9 +48,9 @@ Column {
         Process { id: change; onExited: see.running = true }
         Repeater {
             model: scripts.files
-            Line { id: script; required property string modelData; name: modelData; Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.close; onTapped: { change.command = ["rm", "-f", "--", Quickshell.env("HOME") + "/.config/desktop/" + scripts.folder + "/" + script.modelData]; change.running = true; } } }
+            Line { id: script; required property string modelData; name: modelData; Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.close; onClicked: { change.command = ["rm", "-f", "--", Quickshell.env("HOME") + "/.config/desktop/" + scripts.folder + "/" + script.modelData]; change.running = true; } } }
         }
-        Pick { text: "Add script"; icon: Icons.plus; onTapped: { change.command = ["sh", "-c", 'f=$("$HOME/.local/bin/desk-files" --title="Script") || exit 0; [ -x "$f" ] || chmod u+x "$f"; ln -sfn "$f" "$HOME/.config/desktop/$1/$(basename "$f")"', "add", scripts.folder]; change.running = true; } }
+        Pick { text: "Add script"; icon.name: Icons.plus; onClicked: { change.command = ["sh", "-c", 'f=$("$HOME/.local/bin/desk-files" --title="Script") || exit 0; [ -x "$f" ] || chmod u+x "$f"; ln -sfn "$f" "$HOME/.config/desktop/$1/$(basename "$f")"', "add", scripts.folder]; change.running = true; } }
     }
     Scripts { title: "Login scripts"; folder: "login.d" }
     Scripts { title: "Logout scripts"; folder: "logout.d" }
@@ -59,7 +59,7 @@ Column {
         property var kind: Events.kinds[0]
         title: "Scripts on events"
         folder: kind.folder + ".d"
-        head: [Flow { width: parent.width; spacing: 6; bottomPadding: 6; Repeater { model: Events.kinds; Pick { required property var modelData; text: modelData.name; on: events.kind.folder === modelData.folder; onTapped: events.kind = modelData } } }, Label { x: 10; visible: text !== ""; text: events.kind.gives ? "Your script gets: " + events.kind.gives.toLowerCase() : ""; size: 12; color: Theme.soft; bottomPadding: 4 }]
+        head: [Flow { width: parent.width; spacing: 6; bottomPadding: 6; Repeater { model: Events.kinds; Pick { required property var modelData; text: modelData.name; on: events.kind.folder === modelData.folder; onClicked: events.kind = modelData } } }, Label { x: 10; visible: text !== ""; text: events.kind.gives ? "Your script gets: " + events.kind.gives.toLowerCase() : ""; size: 12; color: Theme.soft; bottomPadding: 4 }]
     }
     Group {
         title: "Session"

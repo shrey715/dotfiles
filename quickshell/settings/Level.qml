@@ -20,6 +20,6 @@ Line {
         width: root.wide
         value: (Prefs.now[root.setting] - root.low) / (root.high - root.low)
         said: root.shown + root.unit
-        onMoved: value => Prefs.set(root.setting, Number((Math.round((root.low + value * (root.high - root.low)) / root.step) * root.step).toFixed(2)))
+        onMoved: Prefs.set(root.setting, Number((Math.round((root.low + value * (root.high - root.low)) / root.step) * root.step).toFixed(2)))
     }
 }

@@ -68,8 +68,8 @@ Column {
     Row {
         width: parent.width
         spacing: 8
-        Field { id: search; width: parent.width - own.width - 8; hint: "Search" }
-        Pick { id: own; anchors.verticalCenter: parent.verticalCenter; text: "Commands"; icon: Icons.prompt; onTapped: Commands.shown = true }
+        Field { id: search; width: parent.width - own.width - 8; placeholderText: "Search" }
+        Pick { id: own; anchors.verticalCenter: parent.verticalCenter; text: "Commands"; icon.name: Icons.prompt; onClicked: Commands.shown = true }
     }
     Label { visible: text !== ""; x: 0; text: root.problem; size: 13; color: Theme.alert }
     Group {
@@ -80,8 +80,8 @@ Column {
                 required property var modelData
                 readonly property bool own: modelData.what in root.mine
                 name: modelData.what
-                Button { visible: bind.own; anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.again; onTapped: { const next = Object.assign({}, root.mine); delete next[bind.modelData.what]; root.store(next); } }
-                Pick { anchors.verticalCenter: parent.verticalCenter; on: root.catching === bind.modelData.what; text: on ? "Press shortcut" : root.nice(bind.modelData.keys); onTapped: on ? root.done() : root.wait(bind.modelData.what) }
+                Button { visible: bind.own; anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.again; onClicked: { const next = Object.assign({}, root.mine); delete next[bind.modelData.what]; root.store(next); } }
+                Pick { anchors.verticalCenter: parent.verticalCenter; on: root.catching === bind.modelData.what; text: on ? "Press shortcut" : root.nice(bind.modelData.keys); onClicked: on ? root.done() : root.wait(bind.modelData.what) }
             }
         }
     }

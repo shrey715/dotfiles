@@ -55,10 +55,10 @@ Column {
                     anchors { right: parent.right; verticalCenter: parent.verticalCenter }
                     spacing: 6
                     visible: !card.busy
-                    Pick { visible: Updates.phase !== "done"; text: "Check again"; onTapped: Updates.run(true) }
-                    Pick { visible: Updates.count > 0 && Updates.phase !== "done"; text: Updates.phase === "failed" ? "Try again" : "Install"; main: true; onTapped: Updates.run(false) }
-                    Pick { visible: Updates.phase === "done" && Updates.again.length > 0; text: "Restart"; main: true; onTapped: Ui.leave(0, "") }
-                    Pick { visible: Updates.phase === "done"; text: "Done"; onTapped: { Updates.clear(); Updates.look(); } }
+                    Pick { visible: Updates.phase !== "done"; text: "Check again"; onClicked: Updates.run(true) }
+                    Pick { visible: Updates.count > 0 && Updates.phase !== "done"; text: Updates.phase === "failed" ? "Try again" : "Install"; highlighted: true; onClicked: Updates.run(false) }
+                    Pick { visible: Updates.phase === "done" && Updates.again.length > 0; text: "Restart"; highlighted: true; onClicked: Ui.leave(0, "") }
+                    Pick { visible: Updates.phase === "done"; text: "Done"; onClicked: { Updates.clear(); Updates.look(); } }
                 }
             }
             // How far it is

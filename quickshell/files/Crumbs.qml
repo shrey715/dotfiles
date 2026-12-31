@@ -34,6 +34,7 @@ Row {
             height: 34
             Icon { visible: part.index > 0; anchors.verticalCenter: parent.verticalCenter; path: Icons.more; size: 12; color: Theme.soft }
             Rectangle {
+                Press { text: part.modelData[0]; onClicked: root.chosen(part.modelData[1]) }
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.min(260, bit.implicitWidth) + 16
                 height: 30
@@ -42,7 +43,6 @@ Row {
                 border { width: into.containsDrag ? 1.5 : 0; color: Theme.second }
                 Label { id: bit; x: 8; width: Math.min(260, implicitWidth); anchors.verticalCenter: parent.verticalCenter; value: false; text: part.modelData[0]; size: part.index === root.parts.length - 1 ? 19 : 13; strong: part.index === root.parts.length - 1; color: part.index === root.parts.length - 1 ? Theme.ink : Theme.soft }
                 HoverHandler { id: crumb }
-                TapHandler { onTapped: root.chosen(part.modelData[1]) }
                 TapHandler { enabled: root.full; acceptedButtons: Qt.MiddleButton; onTapped: root.another(part.modelData[1]) }
                 DropArea { id: into; anchors.fill: parent; enabled: root.full && part.modelData[1].startsWith("/"); keys: ["text/uri-list"]; onDropped: drop => { drop.accept(); root.dropped(drop.urls, part.modelData[1]); } }
             }

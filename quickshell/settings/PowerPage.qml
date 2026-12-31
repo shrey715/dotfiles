@@ -32,7 +32,7 @@ Column {
         title: "Keeping the computer awake"
         visible: Awake.others.length > 0 || Awake.on
         Timer { interval: 5000; repeat: true; running: root.visible; onTriggered: Awake.refresh() }
-        Line { visible: Awake.on; name: "Keep awake"; note: Awake.words; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Turn off"; onTapped: Awake.stop() } }
+        Line { visible: Awake.on; name: "Keep awake"; note: Awake.words; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Turn off"; onClicked: Awake.stop() } }
         Repeater { model: Awake.others; Line { required property var modelData; name: modelData.who; note: modelData.why } }
     }
     Group {

@@ -17,9 +17,9 @@ Item {
     }
     component Keys: Row {
         spacing: 6
-        Button { scheme: tile; size: 34; icon: Icons.previous; filled: true; enabledHere: Media.player?.canGoPrevious ?? false; onTapped: Media.player.previous() }
-        Button { scheme: tile; size: 34; icon: Media.playing ? Icons.pause : Icons.play; filled: true; on: tune.there; enabledHere: Media.player?.canTogglePlaying ?? false; onTapped: Media.player.togglePlaying() }
-        Button { scheme: tile; size: 34; icon: Icons.next; filled: true; enabledHere: Media.player?.canGoNext ?? false; onTapped: Media.player.next() }
+        Button { scheme: tile; size: 34; icon.name: Icons.previous; filled: true; enabled: Media.player?.canGoPrevious ?? false; onClicked: Media.player.previous() }
+        Button { scheme: tile; size: 34; icon.name: Media.playing ? Icons.pause : Icons.play; filled: true; on: tune.there; enabled: Media.player?.canTogglePlaying ?? false; onClicked: Media.player.togglePlaying() }
+        Button { scheme: tile; size: 34; icon.name: Icons.next; filled: true; enabled: Media.player?.canGoNext ?? false; onClicked: Media.player.next() }
     }
     // Small: the record, and a click plays or pauses it
     Cover { visible: tile.small; anchors { fill: parent; margins: 16 } }

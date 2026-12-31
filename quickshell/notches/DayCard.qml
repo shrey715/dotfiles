@@ -36,10 +36,10 @@ Rectangle {
                     Label { width: parent.width; text: one.modelData.title; strong: true }
                     Label { width: parent.width; visible: text !== ""; text: [one.modelData.place, one.modelData.calendar].filter(Boolean).join("  ·  "); size: 12; color: Theme.soft }
                 }
-                Button { visible: over.hovered && one.modelData.id !== ""; anchors { right: parent.right; rightMargin: 2; verticalCenter: parent.verticalCenter } size: 30; icon: Icons.close; onTapped: Agenda.drop(one.modelData.id) }
+                Button { visible: over.hovered && one.modelData.id !== ""; anchors { right: parent.right; rightMargin: 2; verticalCenter: parent.verticalCenter } size: 30; icon.name: Icons.close; onClicked: Agenda.drop(one.modelData.id) }
             }
         }
         Label { visible: root.list.length > 5; x: 18; height: 24; text: (root.list.length - 5) + " more"; size: 12; color: Theme.soft }
-        Field { width: parent.width; hint: "New event: 14:30 title"; onAccepted: if (text.trim()) { Agenda.add(root.day, text); text = ""; } }
+        Field { width: parent.width; placeholderText: "New event: 14:30 title"; onAccepted: if (text.trim()) { Agenda.add(root.day, text); text = ""; } }
     }
 }

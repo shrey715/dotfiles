@@ -25,7 +25,7 @@ Column {
         radius: Theme.round
         color: Theme.card; border { width: Theme.hair; color: Theme.line }
         Label { x: 18; y: 12; text: bar.name; size: 13; strong: true }
-        Slider { id: slide; x: 12; y: 36; width: parent.width - 24; icon: Icons.sun; onMoved: value => bar.moved(value) }
+        Slider { id: slide; x: 12; y: 36; width: parent.width - 24; icon: Icons.sun; onMoved: bar.moved(value) }
     }
     Bar { name: "Laptop"; value: Brightness.value; onMoved: value => Brightness.set(value) }
     Repeater {
@@ -39,7 +39,7 @@ Column {
         radius: Theme.round
         color: Theme.card; border { width: Theme.hair; color: Theme.line }
         Label { x: 18; y: 12; text: "Keyboard"; size: 13; strong: true }
-        Tabs { x: 12; y: 40; width: parent.width - 24; color: Theme.raised; names: ["Off", "Low", "Medium", "High"].slice(0, Brightness.keysMost + 1); current: Math.max(0, Brightness.keys); onPicked: index => Brightness.light(index) }
+        Tabs { x: 12; y: 40; width: parent.width - 24; ground: Theme.raised; names: ["Off", "Low", "Medium", "High"].slice(0, Brightness.keysMost + 1); current: Math.max(0, Brightness.keys); onPicked: index => Brightness.light(index) }
     }
     Entry { icon: Icons.warm; name: "Night light"; onTapped: Night.toggle(); side: Switch { anchors.verticalCenter: parent.verticalCenter; on: Night.on; onToggled: Night.toggle() } }
     Bar {

@@ -71,7 +71,7 @@ Column {
     Group {
         visible: root.there && root.on
         title: "Allowed connections"
-        Line { visible: !root.known; name: "Rules"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Show"; icon: Icons.lock; onTapped: root.run("show") } }
+        Line { visible: !root.known; name: "Rules"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Show"; icon.name: Icons.lock; onClicked: root.run("show") } }
         Repeater {
             model: root.known ? root.usual : []
             Line { id: one; required property var modelData; name: modelData.name; Switch { anchors.verticalCenter: parent.verticalCenter; busy: root.busy; on: root.lets(one.modelData); onToggled: root.run(on ? "stop" : "allow", one.modelData.rule) } }
@@ -83,7 +83,7 @@ Column {
                 required property var modelData
                 name: modelData.to
                 Label { anchors.verticalCenter: parent.verticalCenter; text: modelData.does.toLowerCase().replace(/^./, c => c.toUpperCase()) + (rule.modelData.from === "Anywhere" ? "" : " from " + rule.modelData.from); size: 13; color: Theme.soft }
-                Button { visible: /^[\w:.\/-]+$/.test(rule.modelData.to) && rule.modelData.does.startsWith("ALLOW") && rule.modelData.from === "Anywhere"; anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.close; onTapped: root.run("stop", rule.modelData.to) }
+                Button { visible: /^[\w:.\/-]+$/.test(rule.modelData.to) && rule.modelData.does.startsWith("ALLOW") && rule.modelData.from === "Anywhere"; anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.close; onClicked: root.run("stop", rule.modelData.to) }
             }
         }
         Row {
@@ -91,14 +91,14 @@ Column {
             x: 6
             height: 46
             spacing: 8
-            Field { id: port; anchors.verticalCenter: parent.verticalCenter; width: 200; hint: "Port"; onAccepted: add.tapped() }
+            Field { id: port; anchors.verticalCenter: parent.verticalCenter; width: 200; placeholderText: "Port"; onAccepted: add.clicked() }
             Pick {
                 id: add
                 readonly property bool good: /^\d{1,5}$/.test(port.text.trim()) && Number(port.text) > 0 && Number(port.text) < 65536
                 anchors.verticalCenter: parent.verticalCenter
                 text: "Allow"
                 on: good
-                onTapped: if (good) { root.run("allow", String(Number(port.text))); port.text = ""; }
+                onClicked: if (good) { root.run("allow", String(Number(port.text))); port.text = ""; }
             }
         }
     }

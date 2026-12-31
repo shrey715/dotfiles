@@ -21,7 +21,7 @@ Column {
             Line { visible: Prefs.now.nightMode === "times"; name: "Start"; Hour { setting: "nightFrom" } }
             Line { visible: Prefs.now.nightMode === "times"; name: "End"; Hour { setting: "nightTo" } }
             Line { visible: root.sun && Prefs.now.place !== null; name: Prefs.now.place?.name ?? ""; Label { anchors.verticalCenter: parent.verticalCenter; text: Night.hours.from + " to " + Night.hours.to; color: Theme.soft } }
-            Line { visible: root.sun && Prefs.now.place === null; name: "Location not set"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Set location"; onTapped: Prefs.visit("Weather") } }
+            Line { visible: root.sun && Prefs.now.place === null; name: "Location not set"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Set location"; onClicked: Prefs.visit("Weather") } }
             Line { visible: Prefs.now.nightMode !== "always"; name: "Transition"; Choice { setting: "nightFade"; values: [{ text: "None", value: 0 }, { text: "30 min", value: 30 }, { text: "1 hour", value: 60 }] } }
         }
     }
@@ -33,7 +33,7 @@ Column {
             icon: Icons.warm
             value: 1 - (Prefs.now.nightWarmth - 2500) / 4000
             said: Prefs.now.nightWarmth + "K"
-            onMoved: value => { Prefs.set("nightWarmth", Math.round((6500 - value * 4000) / 100) * 100); Night.preview(); }
+            onMoved: { Prefs.set("nightWarmth", Math.round((6500 - value * 4000) / 100) * 100); Night.preview(); }
         }
     }
     Group {
@@ -43,7 +43,7 @@ Column {
             icon: Icons.sun
             value: 1 - (Prefs.now.nightDay - 4500) / 2000
             said: Prefs.now.nightDay >= 6500 ? "Off" : Prefs.now.nightDay + "K"
-            onMoved: value => Prefs.set("nightDay", Math.round((6500 - value * 2000) / 100) * 100)
+            onMoved: Prefs.set("nightDay", Math.round((6500 - value * 2000) / 100) * 100)
         }
     }
 }

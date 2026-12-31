@@ -20,16 +20,16 @@ Column {
                 readonly property var it: Agenda.links.find(l => l.id === modelData.id) ?? modelData
                 name: it.name
                 Label { anchors.verticalCenter: parent.verticalCenter; text: one.it.problem || (one.it.when ? Prefs.clock(new Date(one.it.when * 1000)) : ""); size: 13; color: one.it.problem ? Theme.alert : Theme.soft }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.close; onTapped: Agenda.leave(one.it.id) }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.close; onClicked: Agenda.leave(one.it.id) }
             }
         }
-        Pick { text: Agenda.busy ? "Refreshing" : "Refresh"; icon: Icons.again; onTapped: Agenda.fetch() }
+        Pick { text: Agenda.busy ? "Refreshing" : "Refresh"; icon.name: Icons.again; onClicked: Agenda.fetch() }
     }
     Group {
         title: "Add calendar"
         gap: 8
-        Field { id: name; width: parent.width; hint: "Name"; onAccepted: link.focusIt() }
-        Secret { id: link; width: parent.width; hint: "iCal URL"; onAccepted: text => Agenda.follow(name.text.trim(), text) }
+        Field { id: name; width: parent.width; placeholderText: "Name"; onAccepted: link.focusIt() }
+        Secret { id: link; width: parent.width; placeholderText: "iCal URL"; onGiven: text => Agenda.follow(name.text.trim(), text) }
         Label { visible: text !== ""; x: 0; text: Agenda.busy ? "Connecting" : Agenda.problem; size: 13; color: Agenda.problem ? Theme.alert : Theme.soft }
     }
     Connections { target: Agenda; function onLinksChanged(): void { name.text = ""; } }

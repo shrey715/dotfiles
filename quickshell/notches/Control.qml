@@ -36,61 +36,61 @@ Item {
             spacing: Theme.gap
             Tile {
                 name: Net.cable ? "Wired" : "Wi-Fi"
-                icon: Net.cable ? Icons.cable : on ? Icons.wifi : Icons.wifiOff
+                icon.name: Net.cable ? Icons.cable : on ? Icons.wifi : Icons.wifiOff
                 on: Net.cable !== null || root.wifi !== null && Networking.wifiEnabled
                 note: Net.cable ? Net.cable.connection : !root.wifi ? "Not found" : !on ? "" : root.network || "Not connected"
                 opens: true
-                onTapped: if (Net.cable) { Ui.tab = 1; Ui.page = "network"; } else if (root.wifi) Networking.wifiEnabled = !Networking.wifiEnabled
+                onClicked: if (Net.cable) { Ui.tab = 1; Ui.page = "network"; } else if (root.wifi) Networking.wifiEnabled = !Networking.wifiEnabled
                 onOpened: { Ui.tab = Net.cable ? 1 : 0; Ui.page = "network"; }
             }
             Tile {
                 name: "Bluetooth"
-                icon: Icons.bluetooth
-                available: root.adapter !== null
+                icon.name: Icons.bluetooth
+                enabled: root.adapter !== null
                 on: root.adapter?.enabled ?? false
-                note: !available ? "Not found" : !on ? "" : root.linked.length === 1 ? root.linked[0].name : root.linked.length ? root.linked.length + " devices" : ""
+                note: !enabled ? "Not found" : !on ? "" : root.linked.length === 1 ? root.linked[0].name : root.linked.length ? root.linked.length + " devices" : ""
                 opens: true
-                onTapped: root.adapter.enabled = !root.adapter.enabled
+                onClicked: root.adapter.enabled = !root.adapter.enabled
                 onOpened: Ui.page = "bluetooth"
             }
             Tile {
                 readonly property var one: Net.vpns.find(v => Net.busy[v.id]) ?? null
                 name: "VPN"
-                icon: Icons.shield
+                icon.name: Icons.shield
                 on: Net.vpnOn
                 note: one || Net.busy.warp ? "Connecting" : Net.vpnOn ? Net.vpnName : Net.asking ? "Password required" : ""
                 opens: true
-                onTapped: Net.toggleVpn()
+                onClicked: Net.toggleVpn()
                 onOpened: { Ui.tab = 2; Ui.page = "network"; }
                 // A VPN that wants a password opens the place to type it.
                 Connections { target: Net; function onAskingChanged(): void { if (Net.asking && !Ui.page) { Ui.tab = 2; Ui.page = "network"; } } }
             }
-            Tile { name: "Night light"; icon: Icons.warm; on: Night.on; onTapped: Night.toggle(); Component.onCompleted: Night.refresh() }
+            Tile { name: "Night light"; icon.name: Icons.warm; on: Night.on; onClicked: Night.toggle(); Component.onCompleted: Night.refresh() }
             Tile {
                 name: "Do not disturb"
-                icon: on ? Icons.bellOff : Icons.bell
+                icon.name: on ? Icons.bellOff : Icons.bell
                 on: Notifs.quiet
-                onTapped: Notifs.hush(!Notifs.quiet, 0)
+                onClicked: Notifs.hush(!Notifs.quiet, 0)
             }
-            Tile { name: "Keep awake"; icon: Icons.eye; on: Awake.on; note: Awake.words; opens: true; onTapped: Awake.toggle(); onOpened: Ui.page = "battery" }
-            Tile { name: Phones.phone?.type === "tablet" ? "Tablet" : "Phone"; icon: Phones.icon(Phones.phone ?? { type: "phone" }); on: Phones.near.length > 0; note: Phones.about; opens: true; onTapped: Ui.page = "phone"; onOpened: Ui.page = "phone" }
-            Tile { name: "Game mode"; icon: Icons.pad; on: Game.on; onTapped: Game.toggle() }
+            Tile { name: "Keep awake"; icon.name: Icons.eye; on: Awake.on; note: Awake.words; opens: true; onClicked: Awake.toggle(); onOpened: Ui.page = "battery" }
+            Tile { name: Phones.phone?.type === "tablet" ? "Tablet" : "Phone"; icon.name: Phones.icon(Phones.phone ?? { type: "phone" }); on: Phones.near.length > 0; note: Phones.about; opens: true; onClicked: Ui.page = "phone"; onOpened: Ui.page = "phone" }
+            Tile { name: "Game mode"; icon.name: Icons.pad; on: Game.on; onClicked: Game.toggle() }
             Tile {
                 name: Moods.now?.name ?? "Mode"
-                icon: Icons[Moods.now?.icon ?? "sliders"]
+                icon.name: Icons[Moods.now?.icon ?? "sliders"]
                 on: Moods.active !== ""
                 note: !on ? "" : Moods.asked ? "On" : "By itself"
                 opens: true
-                onTapped: if (on) Moods.end(true); else opened()
+                onClicked: if (on) Moods.end(true); else opened()
                 onOpened: { Ui.close(); Prefs.visit("Modes"); }
             }
             Tile {
                 readonly property int mode: PowerProfiles.profile
                 name: "Power mode"
-                icon: mode === PowerProfile.PowerSaver ? Icons.leaf : mode === PowerProfile.Performance ? Icons.bolt : Icons.even
+                icon.name: mode === PowerProfile.PowerSaver ? Icons.leaf : mode === PowerProfile.Performance ? Icons.bolt : Icons.even
                 on: mode !== PowerProfile.Balanced
                 note: mode === PowerProfile.PowerSaver ? "Saver" : mode === PowerProfile.Performance ? "Performance" : "Balanced"
-                onTapped: PowerProfiles.profile = mode === PowerProfile.Balanced ? PowerProfiles.hasPerformanceProfile ? PowerProfile.Performance : PowerProfile.PowerSaver : mode === PowerProfile.Performance ? PowerProfile.PowerSaver : PowerProfile.Balanced
+                onClicked: PowerProfiles.profile = mode === PowerProfile.Balanced ? PowerProfiles.hasPerformanceProfile ? PowerProfile.Performance : PowerProfile.PowerSaver : mode === PowerProfile.Performance ? PowerProfile.PowerSaver : PowerProfile.Balanced
             }
         }
 
@@ -108,14 +108,14 @@ Item {
                 Row {
                     width: parent.width
                     spacing: 8
-                    Slider { width: parent.width - 46; icon: Audio.muted ? Icons.muted : Icons.sound; value: Audio.volume / Audio.most; said: Math.round(Audio.volume * 100); dim: Audio.muted; onMoved: value => Audio.set(value * Audio.most); onIconTapped: if (Audio.sink) Audio.sink.muted = !Audio.sink.muted }
-                    Button { size: 38; icon: Audio.micMuted ? Icons.micOff : Icons.mic; on: !Audio.micMuted; enabledHere: Audio.source !== null; onTapped: Audio.source.muted = !Audio.source.muted }
+                    Slider { enabled: Audio.sink !== null; width: parent.width - 46; icon: Audio.muted ? Icons.muted : Icons.sound; value: Audio.volume / Audio.most; said: Math.round(Audio.volume * 100); dim: Audio.muted; onMoved: Audio.set(value * Audio.most); onIconTapped: if (Audio.sink) Audio.sink.muted = !Audio.sink.muted }
+                    Button { size: 38; icon.name: Audio.micMuted ? Icons.micOff : Icons.mic; on: !Audio.micMuted; enabled: Audio.source !== null; onClicked: Audio.source.muted = !Audio.source.muted }
                 }
                 Row {
                     width: parent.width
                     spacing: 8
-                    Slider { width: parent.width - 46; icon: Icons.sun; value: Brightness.value; onMoved: value => Brightness.set(value) }
-                    Button { size: 38; icon: Icons.more; onTapped: Ui.page = "bright" }
+                    Slider { width: parent.width - 46; icon: Icons.sun; value: Brightness.value; onMoved: Brightness.set(value) }
+                    Button { size: 38; icon.name: Icons.more; onClicked: Ui.page = "bright" }
                 }
             }
         }
@@ -151,10 +151,10 @@ Item {
         Component.onCompleted: page = Ui.page
         Connections { target: Ui; function onPageChanged(): void { if (Ui.page) sub.page = Ui.page; } }
 
-        Button { visible: ["battery", "sound", "bright", "network", "bluetooth", "phone"].includes(sub.page); parent: sub.parent; opacity: sub.opacity; x: parent.width - 32; z: 1; size: 32; icon: Icons.cog; onTapped: { Ui.close(); Prefs.visit(({ battery: "Power", drives: "About", sound: "Sound", bright: "Brightness", bluetooth: "Bluetooth", phone: "Phone" })[sub.page] ?? "Network"); } }
+        Button { visible: ["battery", "sound", "bright", "network", "bluetooth", "phone"].includes(sub.page); parent: sub.parent; opacity: sub.opacity; x: parent.width - 32; z: 1; size: 32; icon.name: Icons.cog; onClicked: { Ui.close(); Prefs.visit(({ battery: "Power", drives: "About", sound: "Sound", bright: "Brightness", bluetooth: "Bluetooth", phone: "Phone" })[sub.page] ?? "Network"); } }
         Row {
             spacing: 10
-            Button { size: 32; icon: Icons.back; onTapped: Ui.page = "" }
+            Button { size: 32; icon.name: Icons.back; onClicked: Ui.page = "" }
             Title { height: 32; verticalAlignment: Text.AlignVCenter; text: ({ bluetooth: "Bluetooth", sound: "Sound", battery: "Power", phone: "Phone", drives: "Drives", bright: "Brightness" })[sub.page] ?? "Network" }
         }
         // Going from one page to another keeps the panel open and slides the new one in.

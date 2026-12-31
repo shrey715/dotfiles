@@ -22,6 +22,7 @@ Item {
         Repeater {
             model: root.apps
             Ground {
+                Press { text: card.modelData.title ?? card.modelData.name ?? ""; onClicked: Store.show(card.modelData) }
                 id: card
                 required property var modelData
                 required property int index
@@ -59,12 +60,11 @@ Item {
                     opacity: status === Image.Ready ? 1 : 0
                     Fade on opacity { come: 320 }
                 }
-                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Store.show(card.modelData) }
             }
         }
     }
-    Button { anchors { right: next.left; rightMargin: 4; verticalCenter: pager.verticalCenter } size: 28; flat: true; icon: Icons.back; onTapped: root.go(-1) }
-    Button { id: next; anchors { right: parent.right; verticalCenter: pager.verticalCenter } size: 28; flat: true; icon: Icons.more; onTapped: root.go(1) }
+    Button { anchors { right: next.left; rightMargin: 4; verticalCenter: pager.verticalCenter } size: 28; flat: true; icon.name: Icons.back; onClicked: root.go(-1) }
+    Button { id: next; anchors { right: parent.right; verticalCenter: pager.verticalCenter } size: 28; flat: true; icon.name: Icons.more; onClicked: root.go(1) }
     Row {
         id: pager
         anchors { left: parent.left; leftMargin: 4; bottom: parent.bottom; bottomMargin: 4 }

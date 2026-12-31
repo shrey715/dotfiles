@@ -43,5 +43,5 @@ Column {
         Level { name: "Pictures"; setting: "roundPictures"; high: 1.4; step: 0.05; shown: Math.round(Prefs.now.roundPictures * 100); unit: " %" }
         Level { name: "Windows"; setting: "corner"; high: 30; note: "The corners of every app"; unit: " px" }
     }
-    Pick { text: "Save in a preset"; icon: Icons.sliders; onTapped: Prefs.visit("Presets") }
+    Pick { text: "Save in a preset"; icon.name: Icons.sliders; onClicked: Prefs.visit("Presets") }
 }

@@ -27,10 +27,10 @@ Column {
                 Line {
                     name: one.it.name
                     Label { anchors.verticalCenter: parent.verticalCenter; text: Vaults.busy[one.it.name] ? "Working" : one.wrong || (one.it.open ? "Unlocked" : ""); size: 13; color: one.wrong ? Theme.alert : Theme.soft }
-                    Pick { visible: one.it.open; anchors.verticalCenter: parent.verticalCenter; text: "Open"; icon: Icons.folder; onTapped: Files.show(Vaults.shown + "/" + one.it.name, []) }
-                    Pick { anchors.verticalCenter: parent.verticalCenter; text: one.it.open ? "Lock" : "Unlock"; icon: Icons.lock; on: root.asking === one.it.name; onTapped: if (one.it.open) Vaults.shut(one.it.name); else { root.asking = root.asking === one.it.name ? "" : one.it.name; if (root.asking) word.focusIt(); } }
+                    Pick { visible: one.it.open; anchors.verticalCenter: parent.verticalCenter; text: "Open"; icon.name: Icons.folder; onClicked: Files.show(Vaults.shown + "/" + one.it.name, []) }
+                    Pick { anchors.verticalCenter: parent.verticalCenter; text: one.it.open ? "Lock" : "Unlock"; icon.name: Icons.lock; on: root.asking === one.it.name; onClicked: if (one.it.open) Vaults.shut(one.it.name); else { root.asking = root.asking === one.it.name ? "" : one.it.name; if (root.asking) word.focusIt(); } }
                 }
-                Secret { id: word; visible: root.asking === one.it.name && !one.it.open; width: parent.width; hint: "Password"; onVisibleChanged: if (visible) focusIt(); onAccepted: text => Vaults.open(one.it.name, text) }
+                Secret { id: word; visible: root.asking === one.it.name && !one.it.open; width: parent.width; placeholderText: "Password"; onVisibleChanged: if (visible) focusIt(); onGiven: text => Vaults.open(one.it.name, text) }
             }
         }
         Line { name: "Auto-lock"; Choice { setting: "vaultIdle"; values: [{ text: "Never", value: 0 }, { text: "15 min", value: 15 }, { text: "1 hour", value: 60 }] } }
@@ -38,9 +38,9 @@ Column {
     Group {
         title: "New folder"
         gap: 8
-        Field { id: name; width: parent.width; hint: "Name"; onAccepted: first.focusIt() }
-        Secret { id: first; width: parent.width; hint: "Password"; onAccepted: text => { root.wanted = text; again.focusIt(); } }
-        Secret { id: again; width: parent.width; visible: root.wanted !== ""; hint: "Confirm password"; onVisibleChanged: if (visible) focusIt(); onAccepted: text => root.make(text) }
+        Field { id: name; width: parent.width; placeholderText: "Name"; onAccepted: first.focusIt() }
+        Secret { id: first; width: parent.width; placeholderText: "Password"; onGiven: text => { root.wanted = text; again.focusIt(); } }
+        Secret { id: again; width: parent.width; visible: root.wanted !== ""; placeholderText: "Confirm password"; onVisibleChanged: if (visible) focusIt(); onGiven: text => root.make(text) }
         Label { x: 0; width: parent.width; wrapMode: Text.Wrap; size: 13; color: root.wrong ? Theme.alert : Theme.soft; text: root.wrong || "A lost password can't be recovered." }
     }
     property string wanted: ""

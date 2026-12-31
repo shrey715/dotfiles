@@ -6,7 +6,7 @@ import qs.services
 Column {
     spacing: 34
     Group {
-        Line { name: "Pieces"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Arrange"; icon: Icons.sliders; onTapped: { Prefs.shown = false; Ui.arrange("bar", ""); } } }
+        Line { name: "Pieces"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Arrange"; icon.name: Icons.sliders; onClicked: { Prefs.shown = false; Ui.arrange("bar", ""); } } }
         Level { name: "Height"; setting: "barHeight"; low: 28; high: 48; step: 2 }
         Level { name: "Opacity"; setting: "barGlass"; low: 0; high: 1; step: 0.05 }
     }

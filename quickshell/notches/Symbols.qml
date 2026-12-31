@@ -60,7 +60,7 @@ Item {
     }
     Row {
         x: 18; y: 62; spacing: 6
-        Repeater { model: [["emoji", "Emoji"], ["faces", "Kaomoji"], ["signs", "Symbols"]]; Pick { required property var modelData; text: modelData[1]; on: root.kind === modelData[0]; onTapped: { root.kind = modelData[0]; input.forceActiveFocus(); } } }
+        Repeater { model: [["emoji", "Emoji"], ["faces", "Kaomoji"], ["signs", "Symbols"]]; Pick { required property var modelData; text: modelData[1]; on: root.kind === modelData[0]; onClicked: { root.kind = modelData[0]; input.forceActiveFocus(); } } }
     }
 
     component Cell: Rectangle {

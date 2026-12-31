@@ -118,8 +118,8 @@ Column {
                     side: Switch { anchors.verticalCenter: parent.verticalCenter; on: cable.modelData.on; busy: !!Net.busy[cable.modelData.id]; onToggled: Net.toggle(cable.modelData) }
                     Row {
                         spacing: 6
-                        Pick { text: "Connect automatically"; on: cable.modelData.auto; onTapped: Net.setAuto(cable.modelData, !cable.modelData.auto) }
-                        Pick { text: "Forget"; bad: true; onTapped: Net.forget(cable.modelData) }
+                        Pick { text: "Connect automatically"; on: cable.modelData.auto; onClicked: Net.setAuto(cable.modelData, !cable.modelData.auto) }
+                        Pick { text: "Forget"; bad: true; onClicked: Net.forget(cable.modelData) }
                     }
                 }
             }
@@ -151,12 +151,12 @@ Column {
                     Column {
                         width: parent.width
                         spacing: 6
-                        Secret { id: key; width: parent.width; visible: tunnel.asked; hint: "VPN password"; onAccepted: text => Net.up(tunnel.modelData, text) }
+                        Secret { id: key; width: parent.width; visible: tunnel.asked; placeholderText: "VPN password"; onGiven: text => Net.up(tunnel.modelData, text) }
                         Row {
                             visible: tunnel.wide
                             spacing: 6
-                            Pick { text: "Change password"; onTapped: Net.asking = tunnel.modelData.id }
-                            Pick { property bool sure: false; text: sure ? "Confirm" : "Forget"; bad: true; onTapped: if (sure) Net.forget(tunnel.modelData); else sure = true }
+                            Pick { text: "Change password"; onClicked: Net.asking = tunnel.modelData.id }
+                            Pick { property bool sure: false; text: sure ? "Confirm" : "Forget"; bad: true; onClicked: if (sure) Net.forget(tunnel.modelData); else sure = true }
                         }
                     }
                 }
@@ -191,7 +191,7 @@ Column {
                 bad: !!Net.problem.hotspot
                 onTapped: if (Net.hotspot) Net.reveal(Net.hotspot, text => word = text); else Net.setHotspot(true)
                 side: [
-                    Pick { anchors.verticalCenter: parent.verticalCenter; visible: Net.hotspot !== null && !beam.word; text: "Password"; onTapped: Net.reveal(Net.hotspot, text => beam.word = text) },
+                    Pick { anchors.verticalCenter: parent.verticalCenter; visible: Net.hotspot !== null && !beam.word; text: "Password"; onClicked: Net.reveal(Net.hotspot, text => beam.word = text) },
                     Switch { anchors.verticalCenter: parent.verticalCenter; on: Net.hotspot !== null; busy: !!Net.busy.hotspot; onToggled: { beam.word = ""; Net.setHotspot(!Net.hotspot); } }
                 ]
             }

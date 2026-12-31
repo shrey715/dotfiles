@@ -10,6 +10,7 @@ Item {
     property string head: ""
     height: 320
     Ground {
+        Press { text: root.it?.title ?? root.it?.name ?? ""; onClicked: Store.show(root.it) }
         id: card
         width: parent.width
         height: 246
@@ -32,7 +33,6 @@ Item {
             transform: Translate { y: over.hovered ? -5 : 0; Behavior on y { NumberAnimation { duration: Theme.t(320); easing.type: Easing.OutQuint } } }
         }
         HoverHandler { id: over }
-        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Store.show(root.it) }
     }
     Lockup { visible: root.it !== null; y: 250; width: parent.width; it: root.it ?? ({ name: "", text: "", icon: "", from: [null] }) }
 }

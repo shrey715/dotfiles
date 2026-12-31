@@ -54,7 +54,7 @@ Item {
         visible: Undo.last !== null || Clips.list.length > 0
         bad: !Undo.last
         text: Undo.last ? "Undo" : "Clear"
-        onTapped: if (Undo.last) Undo.take(); else Clips.wipe(null)
+        onClicked: if (Undo.last) Undo.take(); else Clips.wipe(null)
     }
     Label { x: 26; y: 74; visible: !root.found.length; text: input.text ? "No results" : "Empty"; color: Theme.soft }
 
@@ -100,10 +100,10 @@ Item {
                 visible: clip.tint !== null && clip.current
                 anchors { right: parent.right; rightMargin: 80; verticalCenter: parent.verticalCenter }
                 spacing: 5
-                Repeater { model: clip.tint?.forms ?? []; Pick { required property var modelData; text: modelData.name; color: hovered ? Theme.mix(0.34) : Theme.mix(0.24); onTapped: root.write(modelData.text) } }
+                Repeater { model: clip.tint?.forms ?? []; Pick { required property var modelData; text: modelData.name; ground: hovered ? Theme.mix(0.34) : Theme.mix(0.24); onClicked: root.write(modelData.text) } }
             }
-            Button { anchors { right: parent.right; rightMargin: 42; verticalCenter: parent.verticalCenter } size: 28; icon: Icons.pin; on: clip.modelData.pin ?? false; opacity: clip.current || on ? 1 : 0; onTapped: Clips.pin(clip.modelData) }
-            Button { anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } size: 28; icon: Icons.close; opacity: clip.current ? 1 : 0; onTapped: Clips.drop(clip.modelData) }
+            Button { anchors { right: parent.right; rightMargin: 42; verticalCenter: parent.verticalCenter } size: 28; icon.name: Icons.pin; on: clip.modelData.pin ?? false; opacity: clip.current || on ? 1 : 0; onClicked: Clips.pin(clip.modelData) }
+            Button { anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } size: 28; icon.name: Icons.close; opacity: clip.current ? 1 : 0; onClicked: Clips.drop(clip.modelData) }
         }
     }
 }

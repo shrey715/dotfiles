@@ -176,8 +176,8 @@ PanelWindow {
             Fade on opacity {}
             anchors { horizontalCenter: parent.horizontalCenter; horizontalCenterOffset: glance.wide * glance.scale / 2 - 8 - width / 2; bottom: body.bottom; bottomMargin: (root.size + 24 - 40) / 2 }
             spacing: 6
-            Button { size: 40; icon: Icons.sliders; filled: true; onTapped: Ui.arrange("dashboard", root.screen.name) }
-            Button { size: 40; icon: Icons.cog; filled: true; onTapped: { Ui.close(); Prefs.shown = true; } }
+            Button { size: 40; icon.name: Icons.sliders; filled: true; onClicked: Ui.arrange("dashboard", root.screen.name) }
+            Button { size: 40; icon.name: Icons.cog; filled: true; onClicked: { Ui.close(); Prefs.shown = true; } }
         }
         Row {
             id: row

@@ -18,7 +18,7 @@ Sheet {
     wide: 620
     property int way: 0                         // replace, number, letters
     property int letters: 0
-    function open(list: var): void { files = list; from.text = into.text = ""; pattern.text = "Name ###"; way = 0; on = true; from.input.forceActiveFocus(); }
+    function open(list: var): void { files = list; from.text = into.text = ""; pattern.text = "Name ###"; way = 0; on = true; from.forceActiveFocus(); }
     function next(name: string, dir: bool, i: int): string {
         const cut = dir ? name.length : name.replace(/(\.tar)?\.[^.]+$/, "").length || name.length, base = name.slice(0, cut), end = name.slice(cut);
         if (way === 0) return from.text ? base.split(from.text).join(into.text) + end : name;
@@ -30,9 +30,9 @@ Sheet {
     good: !twice && names.every(n => n.trim() && !n.includes("/")) && names.some((n, i) => n !== files[i].name)
     function run(): void { if (!good) return; Jobs.rename(files.map((f, i) => [f.path, f.path.slice(0, -f.name.length) + names[i]]).filter(([a, b]) => a !== b)); close(); }
     Tabs { width: parent.width; names: ["Replace", "Number", "Letters"]; current: root.way; onPicked: index => root.way = index }
-    Row { visible: root.way === 0; width: parent.width; spacing: 10; Field { id: from; width: (parent.width - 10) / 2; hint: "Find"; onAccepted: root.body.accept() } Field { id: into; width: (parent.width - 10) / 2; hint: "Replace with"; onAccepted: root.body.accept() } }
-    Row { visible: root.way === 1; width: parent.width; spacing: 10; Field { id: pattern; width: parent.width - 130; hint: "Name ###"; onAccepted: root.body.accept() } Field { id: first; width: 120; text: "1"; hint: "First number"; onAccepted: root.body.accept() } }
-    Row { visible: root.way === 2; spacing: 6; Repeater { model: ["lower case", "UPPER CASE", "First Letters"]; Pick { required property string modelData; required property int index; text: modelData; on: root.letters === index; onTapped: root.letters = index } } }
+    Row { visible: root.way === 0; width: parent.width; spacing: 10; Field { id: from; width: (parent.width - 10) / 2; placeholderText: "Find"; onAccepted: root.body.accept() } Field { id: into; width: (parent.width - 10) / 2; placeholderText: "Replace with"; onAccepted: root.body.accept() } }
+    Row { visible: root.way === 1; width: parent.width; spacing: 10; Field { id: pattern; width: parent.width - 130; placeholderText: "Name ###"; onAccepted: root.body.accept() } Field { id: first; width: 120; text: "1"; placeholderText: "First number"; onAccepted: root.body.accept() } }
+    Row { visible: root.way === 2; spacing: 6; Repeater { model: ["lower case", "UPPER CASE", "First Letters"]; Pick { required property string modelData; required property int index; text: modelData; on: root.letters === index; onClicked: root.letters = index } } }
     Rectangle {
         width: parent.width
         height: Math.min(300, root.files.length * 30) + 12

@@ -45,7 +45,7 @@ FloatingWindow {
         ready();
     }
     // Typing goes to the name, or to the search.
-    function ready(): void { if (!saving) return box.input.forceActiveFocus(); name.input.forceActiveFocus(); name.input.select(0, /.\.[^.]+$/.test(name.text) ? name.text.replace(/(\.tar)?\.[^.]+$/, "").length : name.text.length); }
+    function ready(): void { if (!saving) return box.input.forceActiveFocus(); name.forceActiveFocus(); name.select(0, /.\.[^.]+$/.test(name.text) ? name.text.replace(/(\.tar)?\.[^.]+$/, "").length : name.text.length); }
 
     // Which files the app wants
     property int filter: 0
@@ -145,8 +145,8 @@ FloatingWindow {
                 y: 16
                 height: 48
                 spacing: 6
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.back; enabledHere: folder.past.length > 0; onTapped: folder.back() }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.up; enabledHere: folder.place !== "/"; onTapped: folder.up() }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon.name: Icons.back; enabled: folder.past.length > 0; onClicked: folder.back() }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon.name: Icons.up; enabled: folder.place !== "/"; onClicked: folder.up() }
             }
             Box {
                 id: box
@@ -169,9 +169,9 @@ FloatingWindow {
                 anchors { right: parent.right; top: ways.top }
                 height: 48
                 spacing: 6
-                Button { visible: root.mode !== "open"; anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.plus; enabledHere: folder.real; onTapped: view.create("folder") }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Files.kept.pickIcons ? Icons.list : Icons.grid; onTapped: Files.keep({ pickIcons: !Files.kept.pickIcons }) }
-                Button { id: sorter; anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.sliders; onTapped: { const p = sorter.mapToItem(null, 0, sorter.height + 6); menu.show(root.sorting(), p.x, p.y); } }
+                Button { visible: root.mode !== "open"; anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon.name: Icons.plus; enabled: folder.real; onClicked: view.create("folder") }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon.name: Files.kept.pickIcons ? Icons.list : Icons.grid; onClicked: Files.keep({ pickIcons: !Files.kept.pickIcons }) }
+                Button { id: sorter; anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon.name: Icons.sliders; onClicked: { const p = sorter.mapToItem(null, 0, sorter.height + 6); menu.show(root.sorting(), p.x, p.y); } }
             }
             Crumbs { id: way; x: 4; y: 72; width: parent.width - 8; place: folder.shown; onChosen: path => folder.go(path) }
             Pane {
@@ -211,11 +211,11 @@ FloatingWindow {
                         id: name
                         x: 60
                         width: parent.width - x
-                        input.Keys.onUpPressed: event => view.key(event, true)
-                        input.Keys.onDownPressed: event => view.key(event, true)
+                        Keys.onUpPressed: event => view.key(event, true)
+                        Keys.onDownPressed: event => view.key(event, true)
                         onAccepted: root.accept()
                     }
-                    Button { visible: root.lost; anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter } size: 30; icon: Icons.undo; onTapped: root.giveBack() }
+                    Button { visible: root.lost; anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter } size: 30; icon.name: Icons.undo; onClicked: root.giveBack() }
                 }
                 Item {
                     width: parent.width
@@ -228,34 +228,20 @@ FloatingWindow {
                         Label { width: 54; anchors.verticalCenter: parent.verticalCenter; text: "Show"; size: 13; color: Theme.soft }
                         Repeater {
                             model: kinds.visible ? root.ask.filters.slice(0, 4) : []
-                            Pick { required property var modelData; required property int index; anchors.verticalCenter: parent.verticalCenter; text: modelData.name.length > 24 ? modelData.name.slice(0, 22) + "…" : modelData.name; on: root.filter === index; onTapped: root.filter = index }
+                            Pick { required property var modelData; required property int index; anchors.verticalCenter: parent.verticalCenter; text: modelData.name.length > 24 ? modelData.name.slice(0, 22) + "…" : modelData.name; on: root.filter === index; onClicked: root.filter = index }
                         }
                     }
                     Label { visible: !kinds.visible && text !== ""; anchors.verticalCenter: parent.verticalCenter; size: 12; value: false; color: Theme.soft; text: root.files.length > 1 ? root.files.length + " selected, " + Files.size(root.files.reduce((a, f) => a + f.size, 0)) : "" }
                     Row {
                         anchors.right: parent.right
                         spacing: 8
-                        component Do: Rectangle {
-                            id: act
-                            property string text
-                            property bool main: false
-                            signal tapped
-                            width: Math.max(92, said.implicitWidth + 32)
-                            height: 36
-                            radius: Theme.knob(36)
-                            color: main ? Theme.accent : on.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
-                            opacity: enabled ? 1 : 0.4
-                            Behavior on color { ColorAnimation { duration: Theme.fast } }
-                            Label { id: said; anchors.centerIn: parent; text: act.text; size: 13; strong: true; color: act.main ? Theme.upon : Theme.ink }
-                            HoverHandler { id: on }
-                            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: act.tapped() }
-                        }
-                        Do { text: "Cancel"; onTapped: root.answer([]) }
+                        component Do: Pick { implicitWidth: Math.max(92, implicitContentWidth); implicitHeight: 36; room: 32 }
+                        Do { text: "Cancel"; onClicked: root.answer([]) }
                         Do {
-                            main: true
+                            highlighted: true
                             enabled: root.can
                             text: root.files.length > 1 ? "Open " + root.files.length : root.ask?.accept || (root.saving ? "Save" : root.mode === "folder" ? "Choose" : view.chosen[0]?.dir ? "Go in" : "Open")
-                            onTapped: root.accept()
+                            onClicked: root.accept()
                         }
                     }
                 }

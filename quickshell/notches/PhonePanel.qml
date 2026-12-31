@@ -56,17 +56,17 @@ Column {
                     visible: card.it.here
                     width: parent.width
                     spacing: 6
-                    Pick { visible: card.it.can.includes("share"); text: "Send files"; icon: Icons.send; onTapped: { Ui.close(); Phones.send(card.it); } }
-                    Pick { visible: card.it.can.includes("clipboard"); text: "Clipboard"; icon: Icons.clip; onTapped: { Ui.close(); Phones.clipboard(card.it); } }
-                    Pick { visible: card.it.can.includes("sftp"); text: "Files"; icon: Icons.folder; onTapped: { Ui.close(); Phones.browse(card.it); } }
-                    Pick { visible: card.it.can.includes("findmyphone"); text: "Ring"; icon: Icons.bell; onTapped: { Ui.close(); Phones.ring(card.it); } }
-                    Pick { visible: card.it.can.includes("sms"); text: "Messages"; icon: Icons.mail; onTapped: { Ui.close(); Launch.app(["kdeconnect-sms", "--device", card.it.id], "", ""); } }
+                    Pick { visible: card.it.can.includes("share"); text: "Send files"; icon.name: Icons.send; onClicked: { Ui.close(); Phones.send(card.it); } }
+                    Pick { visible: card.it.can.includes("clipboard"); text: "Clipboard"; icon.name: Icons.clip; onClicked: { Ui.close(); Phones.clipboard(card.it); } }
+                    Pick { visible: card.it.can.includes("sftp"); text: "Files"; icon.name: Icons.folder; onClicked: { Ui.close(); Phones.browse(card.it); } }
+                    Pick { visible: card.it.can.includes("findmyphone"); text: "Ring"; icon.name: Icons.bell; onClicked: { Ui.close(); Phones.ring(card.it); } }
+                    Pick { visible: card.it.can.includes("sms"); text: "Messages"; icon.name: Icons.mail; onClicked: { Ui.close(); Launch.app(["kdeconnect-sms", "--device", card.it.id], "", ""); } }
                 }
                 Row {
                     visible: !card.it.paired || card.it.asks
                     spacing: 6
-                    Pick { visible: !card.it.asked; text: card.it.asks ? "Accept" : "Pair"; main: true; onTapped: card.it.asks ? Phones.accept(card.it) : Phones.pair(card.it) }
-                    Pick { visible: card.it.asks || card.it.asked; text: card.it.asks ? "Decline" : "Cancel"; onTapped: Phones.refuse(card.it) }
+                    Pick { visible: !card.it.asked; text: card.it.asks ? "Accept" : "Pair"; highlighted: true; onClicked: card.it.asks ? Phones.accept(card.it) : Phones.pair(card.it) }
+                    Pick { visible: card.it.asks || card.it.asked; text: card.it.asks ? "Decline" : "Cancel"; onClicked: Phones.refuse(card.it) }
                 }
             }
         }

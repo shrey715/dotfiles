@@ -99,7 +99,7 @@ Column {
                 Repeater { model: Store.facts?.may ?? []; Label { required property string modelData; width: parent.width; text: modelData; value: false; wrapMode: Text.Wrap; maximumLineCount: 3 } }
             }
             Label { visible: root.from?.kind === "apt"; width: parent.width; text: "Packages from Ubuntu may do everything you may do."; size: 12; color: Theme.soft; wrapMode: Text.Wrap; maximumLineCount: 3 }
-            Pick { visible: !!root.it?.home; text: "Website"; icon: Icons.globe; onTapped: Launch.app(["xdg-open", root.it.home], "", "") }
+            Pick { visible: !!root.it?.home; text: "Website"; icon.name: Icons.globe; onClicked: Launch.app(["xdg-open", root.it.home], "", "") }
         }
     }
 }

@@ -55,6 +55,6 @@ Rectangle {
         Choices { visible: !Shot.video; list: [[0, "Now", Icons.hourglass], [3, "3 s"], [10, "10 s"]]; value: Shot.options.timer; onChose: v => Shot.set("timer", v) }
         Choices { visible: Shot.video; list: [["none", "No sound"], ["system", "System"], ["mic", "Mic"]]; value: Shot.options.sound; onChose: v => Shot.set("sound", v) }
         Choices { visible: Shot.video; list: [[30, "30 fps"], [60, "60 fps"]]; value: Shot.options.rate; onChose: v => Shot.set("rate", v) }
-        Button { anchors.verticalCenter: parent.verticalCenter; size: 40; icon: Icons.close; filled: true; onTapped: Shot.cancel() }
+        Button { anchors.verticalCenter: parent.verticalCenter; size: 40; icon.name: Icons.close; filled: true; onClicked: Shot.cancel() }
     }
 }

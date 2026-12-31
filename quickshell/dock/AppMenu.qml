@@ -45,8 +45,8 @@ Column {
                 id: deeds
                 anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
                 spacing: 5
-                Button { visible: (load.modelData.can & 2) > 0; size: 30; icon: load.modelData.paused ? Icons.play : Icons.pause; filled: true; onTapped: Fetching.tell(load.modelData.paused ? "resume" : "pause", load.modelData) }
-                Button { visible: (load.modelData.can & 1) > 0; size: 30; icon: Icons.close; onTapped: Fetching.tell("cancel", load.modelData) }
+                Button { visible: (load.modelData.can & 2) > 0; size: 30; icon.name: load.modelData.paused ? Icons.play : Icons.pause; filled: true; onClicked: Fetching.tell(load.modelData.paused ? "resume" : "pause", load.modelData) }
+                Button { visible: (load.modelData.can & 1) > 0; size: 30; icon.name: Icons.close; onClicked: Fetching.tell("cancel", load.modelData) }
             }
         }
     }

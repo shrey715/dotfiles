@@ -27,7 +27,7 @@ Column {
             spacing: 6
             Repeater {
                 model: [...(job.moves ? [{ k: "move", t: "Switch workspace" }] : []), ...root.acts]
-                Pick { required property var modelData; text: modelData.t; on: job.now === modelData.k; onTapped: job.picked(modelData.k) }
+                Pick { required property var modelData; text: modelData.t; on: job.now === modelData.k; onClicked: job.picked(modelData.k) }
             }
         }
     }

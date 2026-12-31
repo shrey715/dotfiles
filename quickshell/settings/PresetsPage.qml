@@ -15,7 +15,7 @@ Column {
     Component.onCompleted: Walls.refresh()
     readonly property var used: Flavors.find(Flavors.active)
     property string naming: ""        // new or rename, while a name is typed
-    function name(what: string): void { naming = what; field.text = what === "rename" ? Flavors.active : ""; field.input.forceActiveFocus(); field.input.selectAll(); }
+    function name(what: string): void { naming = what; field.text = what === "rename" ? Flavors.active : ""; field.forceActiveFocus(); field.selectAll(); }
     function named(text: string): void {
         if (text.trim()) { if (naming === "rename") Flavors.rename(used, text); else Flavors.saveAs(text); }
         naming = "";
@@ -31,6 +31,7 @@ Column {
             Repeater {
                 model: ScriptModel { values: Flavors.list.map(p => { const look = Flavors.look(p); return { name: p.name, file: Flavors.picture(look), look: Flavors.full(look.values) }; }); objectProp: "name" }
                 Item {
+                    Press { id: press; text: card.preset?.name ?? ""; onClicked: if (!card.on) Flavors.use(card.preset) }
                     id: card
                     required property var modelData
                     // Not a copy that went through the list: its values would be in another order, and count as edited.
@@ -56,14 +57,13 @@ Column {
                     Button {
                         anchors { right: frame.right; top: frame.top; margins: 10 }
                         size: 28
-                        icon: Icons.close
+                        icon.name: Icons.close
                         opacity: over.hovered && Flavors.list.length > 1 ? 1 : 0
                         visible: opacity > 0
-                        onTapped: Flavors.drop(card.preset)
+                        onClicked: Flavors.drop(card.preset)
                         Fade on opacity {}
                     }
                     HoverHandler { id: over }
-                    TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: if (!card.on) Flavors.use(card.preset) }
                 }
             }
         }
@@ -74,19 +74,19 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: !root.naming
                 spacing: 6
-                Pick { visible: root.used !== null && Flavors.edited; text: "Save changes"; main: true; onTapped: Flavors.save() }
-                Pick { visible: root.used !== null && Flavors.edited; text: "Undo changes"; icon: Icons.undo; onTapped: Flavors.undo() }
-                Pick { text: "Save as new"; icon: Icons.plus; onTapped: root.name("new") }
-                Pick { visible: root.used !== null; text: "Rename"; icon: Icons.pen; onTapped: root.name("rename") }
-                Pick { text: "Gallery"; icon: Icons.picture; onTapped: { Prefs.shown = false; Ui.browse(1); } }
+                Pick { visible: root.used !== null && Flavors.edited; text: "Save changes"; highlighted: true; onClicked: Flavors.save() }
+                Pick { visible: root.used !== null && Flavors.edited; text: "Undo changes"; icon.name: Icons.undo; onClicked: Flavors.undo() }
+                Pick { text: "Save as new"; icon.name: Icons.plus; onClicked: root.name("new") }
+                Pick { visible: root.used !== null; text: "Rename"; icon.name: Icons.pen; onClicked: root.name("rename") }
+                Pick { text: "Gallery"; icon.name: Icons.picture; onClicked: { Prefs.shown = false; Ui.browse(1); } }
             }
             Row {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.naming !== ""
                 spacing: 6
-                Field { id: field; width: 260; height: 34; hint: root.naming === "rename" ? "New name" : "Name of the new preset"; input.Keys.onEscapePressed: root.named(""); onAccepted: root.named(text) }
-                Pick { anchors.verticalCenter: parent.verticalCenter; text: root.naming === "rename" ? "Rename" : "Save"; main: true; onTapped: root.named(field.text) }
-                Pick { anchors.verticalCenter: parent.verticalCenter; text: "Cancel"; onTapped: root.named("") }
+                Field { id: field; width: 260; height: 34; placeholderText: root.naming === "rename" ? "New name" : "Name of the new preset"; Keys.onEscapePressed: root.named(""); onAccepted: root.named(text) }
+                Pick { anchors.verticalCenter: parent.verticalCenter; text: root.naming === "rename" ? "Rename" : "Save"; highlighted: true; onClicked: root.named(field.text) }
+                Pick { anchors.verticalCenter: parent.verticalCenter; text: "Cancel"; onClicked: root.named("") }
             }
         }
     }
@@ -99,12 +99,12 @@ Column {
             spacing: 6
             Repeater {
                 model: Flavors.parts
-                Pick { required property var modelData; text: modelData.name; on: Flavors.has(modelData.id); onTapped: Prefs.set("presetParts", Flavors.parts.map(p => p.id).filter(p => p === modelData.id ? !on : Flavors.has(p))) }
+                Pick { required property var modelData; text: modelData.name; on: Flavors.has(modelData.id); onClicked: Prefs.set("presetParts", Flavors.parts.map(p => p.id).filter(p => p === modelData.id ? !on : Flavors.has(p))) }
             }
         }
     }
     Group {
-        Line { name: "Presets file"; note: Flavors.broken; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Edit"; icon: Icons.pen; onTapped: Flavors.edit() } }
-        Line { name: "Built-in presets"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Restore"; icon: Icons.again; onTapped: Flavors.restore() } }
+        Line { name: "Presets file"; note: Flavors.broken; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Edit"; icon.name: Icons.pen; onClicked: Flavors.edit() } }
+        Line { name: "Built-in presets"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Restore"; icon.name: Icons.again; onClicked: Flavors.restore() } }
     }
 }

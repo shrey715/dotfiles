@@ -32,11 +32,11 @@ Item {
     Item {
         anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
         height: 48
-        Button { id: play; x: 8; anchors.verticalCenter: parent.verticalCenter; size: 32; icon: player.playing ? Icons.pause : Icons.play; filled: true; onTapped: root.toggle() }
+        Button { id: play; x: 8; anchors.verticalCenter: parent.verticalCenter; size: 32; icon.name: player.playing ? Icons.pause : Icons.play; filled: true; onClicked: root.toggle() }
         Label { id: now; anchors { left: play.right; leftMargin: 12; verticalCenter: parent.verticalCenter } text: root.words(player.position); size: 12; color: Theme.soft }
         DotBar { id: line; anchors { left: now.right; leftMargin: 14; verticalCenter: parent.verticalCenter } columns: Math.max(1, Math.floor((parent.width - x - 120) / pitch)); rows: 2; pitch: 7; dot: 4; value: player.position / Math.max(1, player.duration) }
         MouseArea { x: line.x; width: line.columns * line.pitch; height: parent.height; cursorShape: Qt.PointingHandCursor; function to(m: var): void { player.position = Math.max(0, Math.min(1, m.x / width)) * player.duration; } onPressed: m => to(m); onPositionChanged: m => to(m) }
         Label { anchors { right: mute.left; rightMargin: 10; verticalCenter: parent.verticalCenter } text: root.words(player.duration); size: 12; color: Theme.soft }
-        Button { id: mute; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } size: 32; icon: out.muted ? Icons.muted : Icons.sound; onTapped: out.muted = !out.muted }
+        Button { id: mute; anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter } size: 32; icon.name: out.muted ? Icons.muted : Icons.sound; onClicked: out.muted = !out.muted }
     }
 }

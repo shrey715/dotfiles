@@ -54,26 +54,10 @@ FocusScope {
             Row {
                 anchors.right: parent.right
                 spacing: 8
-                component Act: Rectangle {
-                    id: act
-                    property string text
-                    property bool main: false
-                    signal tapped
-                    width: Math.max(76, said.implicitWidth + 28)
-                    height: 34
-                    radius: Theme.knob(34)
-                    color: main ? root.bad ? Theme.alert : Theme.accent : on.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
-                    opacity: !main || root.good ? on.hovered && main ? 0.9 : 1 : 0.4
-                    scale: hold.pressed ? 0.96 : 1
-                    Glide on scale { time: 0.14 }
-                    Behavior on color { ColorAnimation { duration: Theme.fast } }
-                    Label { id: said; anchors.centerIn: parent; text: act.text; size: 13; strong: true; color: !act.main ? Theme.ink : root.bad ? Theme.over(Theme.alert) : Theme.upon }
-                    HoverHandler { id: on }
-                    TapHandler { id: hold; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: act.tapped() }
-                }
-                Act { visible: root.no !== ""; text: root.no; onTapped: root.gone() }
-                Repeater { model: root.also; Act { required property var modelData; text: modelData.text; onTapped: modelData.run() } }
-                Act { visible: root.yes !== ""; main: true; text: root.yes; onTapped: root.accept() }
+                component Act: Pick { implicitWidth: Math.max(76, implicitContentWidth); implicitHeight: 34; room: 28 }
+                Act { visible: root.no !== ""; text: root.no; onClicked: root.gone() }
+                Repeater { model: root.also; Act { required property var modelData; text: modelData.text; onClicked: modelData.run() } }
+                Act { visible: root.yes !== ""; highlighted: true; bad: root.bad; enabled: root.good; text: root.yes; onClicked: root.accept() }
             }
         }
     }

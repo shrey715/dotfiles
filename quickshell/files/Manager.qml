@@ -227,6 +227,7 @@ FloatingWindow {
                 Repeater {
                     model: ScriptModel { values: root.tabs }
                     Rectangle {
+                        Press { text: label.modelData.folderOf(0).title(label.modelData.folderOf(0).place); onClicked: root.at = label.index }
                         id: label
                         required property var modelData
                         required property int index
@@ -244,14 +245,13 @@ FloatingWindow {
                         Behavior on color { ColorAnimation { duration: Theme.fast } }
                         Label { x: 14; width: parent.width - 42; anchors.verticalCenter: parent.verticalCenter; text: label.modelData.folderOf(0).title(label.modelData.folderOf(0).place) + (label.modelData.split ? "  |  " + label.modelData.folderOf(1).title(label.modelData.folderOf(1).place) : ""); strong: label.on; size: 13; color: label.on ? Theme.ink : Theme.soft }
                         HoverHandler { id: tip }
-                        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.at = label.index }
                         TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: root.shut(label.index) }
-                        Button { anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter } size: 24; icon: Icons.close; opacity: tip.hovered || label.on ? 1 : 0; onTapped: root.shut(label.index) }
+                        Button { anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter } size: 24; icon.name: Icons.close; opacity: tip.hovered || label.on ? 1 : 0; onClicked: root.shut(label.index) }
                         // Files held over a tab bring it to the front.
                         DropArea { id: into; anchors.fill: parent; keys: ["text/uri-list"]; onEntered: turn.restart(); onExited: turn.stop(); onDropped: drop => { turn.stop(); drop.accept(); root.pane.land(drop.urls, label.modelData.folderOf(label.modelData.side).place, root.pointer.x, root.pointer.y); } Timer { id: turn; interval: 500; onTriggered: root.at = label.index } }
                     }
                 }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 28; icon: Icons.plus; onTapped: root.add(root.folder.place, "", true) }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 28; icon.name: Icons.plus; onClicked: root.add(root.folder.place, "", true) }
             }
 
             // ---- the way back, the box, and how it is shown
@@ -261,9 +261,9 @@ FloatingWindow {
                 y: strip.y + strip.height + 16 - 8 * strip.grown
                 height: 48
                 spacing: 6
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.back; enabledHere: (root.folder?.past.length ?? 0) > 0; onTapped: root.folder.back() }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.more; enabledHere: (root.folder?.future.length ?? 0) > 0; onTapped: root.folder.forward() }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.up; enabledHere: root.folder?.place !== "/"; onTapped: root.folder.up() }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon.name: Icons.back; enabled: (root.folder?.past.length ?? 0) > 0; onClicked: root.folder.back() }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon.name: Icons.more; enabled: (root.folder?.future.length ?? 0) > 0; onClicked: root.folder.forward() }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon.name: Icons.up; enabled: root.folder?.place !== "/"; onClicked: root.folder.up() }
             }
             Box {
                 id: box
@@ -278,10 +278,10 @@ FloatingWindow {
                 anchors { right: parent.right; top: ways.top }
                 height: 48
                 spacing: 6
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Files.kept.icons ? Icons.list : Icons.grid; onTapped: Files.keep({ icons: !Files.kept.icons }) }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.tiled; on: root.tab?.split ?? false; onTapped: root.tab.two() }
-                Button { id: sorter; anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.sliders; onTapped: { const p = sorter.mapToItem(null, 0, sorter.height + 6); menu.show(root.sorting(), p.x, p.y); } }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon: Icons.info; on: Files.kept.info; onTapped: Files.keep({ info: !Files.kept.info }) }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon.name: Files.kept.icons ? Icons.list : Icons.grid; onClicked: Files.keep({ icons: !Files.kept.icons }) }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon.name: Icons.tiled; on: root.tab?.split ?? false; onClicked: root.tab.two() }
+                Button { id: sorter; anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon.name: Icons.sliders; onClicked: { const p = sorter.mapToItem(null, 0, sorter.height + 6); menu.show(root.sorting(), p.x, p.y); } }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 36; flat: true; icon.name: Icons.info; on: Files.kept.info; onClicked: Files.keep({ info: !Files.kept.info }) }
             }
             Item { id: stage; anchors { left: parent.left; right: parent.right; top: ways.bottom; topMargin: 8; bottom: foot.top; bottomMargin: 4 } }
 
@@ -307,7 +307,7 @@ FloatingWindow {
                     anchors { right: parent.right; rightMargin: 4; verticalCenter: parent.verticalCenter }
                     spacing: 12
                     Label { anchors.verticalCenter: parent.verticalCenter; visible: room.free > 0 && (root.folder?.real ?? false); text: Disks.words(room.free) + " free"; size: 12; color: Theme.soft }
-                    Slider { visible: Files.kept.icons; width: 170; height: 30; icon: Icons.search; said: ""; value: (Files.kept.zoom - 0.6) / 1.4; onMoved: value => Files.keep({ zoom: 0.6 + value * 1.4 }) }
+                    Slider { visible: Files.kept.icons; width: 170; height: 30; icon: Icons.search; said: ""; value: (Files.kept.zoom - 0.6) / 1.4; onMoved: Files.keep({ zoom: 0.6 + value * 1.4 }) }
                 }
                 Process { id: room; property real free: 0; readonly property string of: root.folder?.real ? root.folder.place : ""; onOfChanged: Qt.callLater(() => { if (of) running = true; }) ; command: ["stat", "-f", "-c", "%a %S", "--", of]; stdout: StdioCollector { onStreamFinished: { const [a, b] = text.trim().split(" ").map(Number); room.free = a * b || 0; } } }
                 Connections { target: Jobs; function onChanged(): void { if (room.of) room.running = true; } }

@@ -1,29 +1,45 @@
 import QtQuick
+import QtQuick.Templates as T
 import qs
 
-// A small button with words. `on` is the one of several that is chosen, `main` is what one came for, and `bad` turns red under the pointer.
-Rectangle {
+// A small button with words: Qt's Button, drawn our way. `on` is the one of several that is chosen, `highlighted` is what one
+// came for, and `bad` turns red under the pointer.
+T.Button {
     id: root
-    property string text
-    property string icon: ""
     property bool on: false
-    property bool main: false
     property bool bad: false
-    signal tapped
-    readonly property alias hovered: hover.hovered
-    width: words.implicitWidth + (icon ? 48 : 26)
-    height: 32
-    radius: Theme.knob(height)
-    color: main ? bad ? Theme.alert : Theme.accent : on ? Theme.chosen : hover.hovered ? bad ? Theme.alert : Qt.lighter(Theme.raised, 1.35) : Theme.raised
-    scale: press.pressed ? 0.95 : 1
-    property color face: main && !bad ? Theme.upon : bad && (main || hover.hovered) ? Theme.over(Theme.alert) : Theme.ink
+    property int size: 13              // of the words
+    property int room: 26              // beside them
+    property color ground: highlighted ? bad ? Theme.alert : Theme.accent : on ? Theme.chosen : hovered ? bad ? Theme.alert : Qt.lighter(Theme.raised, 1.35) : Theme.raised
+    property color face: highlighted && !bad ? Theme.upon : bad && (highlighted || hovered) ? Theme.over(Theme.alert) : Theme.ink
     Behavior on face { ColorAnimation { duration: Theme.t(200) } }
-    Behavior on color { enabled: !flood.busy; ColorAnimation { duration: Theme.fast } }
-    Glide on radius {}
+
+    implicitWidth: implicitContentWidth
+    implicitHeight: 32
+    hoverEnabled: true
+    focusPolicy: Qt.TabFocus
+    // As in Button.qml
+    checked: on
+    onToggled: checked = Qt.binding(() => on)
+    onClicked: flood.arm(visualFocus ? Qt.point(width / 2, height / 2) : Qt.point(pressX, pressY))
+    Keys.onReturnPressed: click()
+    Keys.onEnterPressed: click()
+    opacity: enabled || !(parent?.enabled ?? true) ? 1 : 0.4
+    scale: pressed ? 0.95 : 1
     Glide on scale { time: 0.14 }
-    Flood { id: flood; on: root.on }
-    Icon { visible: root.icon !== ""; x: 12; anchors.verticalCenter: parent.verticalCenter; path: root.icon; size: 15; color: root.face }
-    Label { id: words; x: root.icon ? 34 : 13; anchors.verticalCenter: parent.verticalCenter; text: root.text; size: 13; strong: true; color: root.face }
-    HoverHandler { id: hover; cursorShape: Theme.hand(root) }
-    TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: point => { flood.arm(point.position); root.tapped(); } }
+
+    background: Rectangle {
+        radius: Theme.knob(height)
+        color: root.ground
+        Glide on radius {}
+        Behavior on color { enabled: !flood.busy; ColorAnimation { duration: Theme.fast } }
+        Flood { id: flood; on: root.on }
+        Mark { on: root.visualFocus; ground: parent.color }
+    }
+    contentItem: Item {
+        implicitWidth: words.implicitWidth + root.room + (root.icon.name ? 22 : 0)
+        Icon { visible: root.icon.name !== ""; x: 12; anchors.verticalCenter: parent.verticalCenter; path: root.icon.name; size: 15; color: root.face }
+        Label { id: words; x: root.icon.name ? 34 : root.room / 2; anchors.verticalCenter: parent.verticalCenter; text: root.text; size: root.size; strong: true; color: root.face }
+    }
+    HoverHandler { cursorShape: Theme.hand(root) }
 }

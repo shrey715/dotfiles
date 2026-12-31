@@ -27,6 +27,7 @@ Column {
                 Repeater {
                     model: ["topLeft", "topRight", "bottomLeft", "bottomRight"]
                     Item {
+                        Press { text: String(corner.modelData); onClicked: root.picked = corner.modelData }
                         id: corner
                         required property string modelData
                         readonly property string act: Prefs.now.corners[modelData] ?? ""
@@ -36,7 +37,6 @@ Column {
                         height: screen.height / 2
                         Rectangle { x: corner.modelData.endsWith("Left") ? -7 : parent.width - 15; y: corner.modelData.startsWith("top") ? -7 : parent.height - 15; width: 22; height: 22; radius: 11; color: corner.act ? Theme.second : Theme.soft; border { width: root.picked === corner.modelData ? 3 : 0; color: Theme.ink } }
                         Label { anchors.centerIn: parent; text: root.acts.find(a => a.value === corner.act)?.text ?? ""; visible: corner.act !== ""; size: 12; strong: true }
-                        TapHandler { onTapped: root.picked = corner.modelData }
                     }
                 }
             }
@@ -44,7 +44,7 @@ Column {
         Flow {
             width: parent.width
             spacing: 6
-            Repeater { model: root.acts; Pick { required property var modelData; text: modelData.text; on: (Prefs.now.corners[root.picked] ?? "") === modelData.value; onTapped: Prefs.set("corners", Object.assign({}, Prefs.now.corners, { [root.picked]: modelData.value })) } }
+            Repeater { model: root.acts; Pick { required property var modelData; text: modelData.text; on: (Prefs.now.corners[root.picked] ?? "") === modelData.value; onClicked: Prefs.set("corners", Object.assign({}, Prefs.now.corners, { [root.picked]: modelData.value })) } }
         }
     }
 }

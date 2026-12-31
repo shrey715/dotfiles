@@ -119,7 +119,7 @@ Item {
             spacing: 6
             visible: (root.copy?.choices.length ?? 0) > 0 || (root.copy?.reply ?? false) && !answer.visible
             // A message of your phone, or a chat. The answer is typed in the list, where the keyboard is.
-            Pick { visible: (root.copy?.reply ?? false) && !answer.visible; height: 30; text: "Reply"; onTapped: { Notifs.replying = root.it; if (!root.brief) { root.done(); Ui.side = 0; Ui.toggle("hub", Ui.screen); } } }
+            Pick { visible: (root.copy?.reply ?? false) && !answer.visible; height: 30; text: "Reply"; onClicked: { Notifs.replying = root.it; if (!root.brief) { root.done(); Ui.side = 0; Ui.toggle("hub", Ui.screen); } } }
             Repeater {
                 model: root.copy?.choices ?? []
                 Rectangle {
@@ -142,9 +142,9 @@ Item {
             id: answer
             visible: root.brief && (root.copy?.reply ?? false) && Notifs.replying === root.it
             width: parent.width + 30
-            hint: root.copy?.hint || "Reply"
+            placeholderText: root.copy?.hint || "Reply"
             onVisibleChanged: if (visible) focused.start()
-            Timer { id: focused; interval: 80; running: answer.visible; onTriggered: answer.input.forceActiveFocus() }
+            Timer { id: focused; interval: 80; running: answer.visible; onTriggered: answer.forceActiveFocus() }
             onAccepted: if (text.trim()) { root.it.sendInlineReply(text.trim()); Notifs.replying = null; root.it.dismiss(); }
         }
     }

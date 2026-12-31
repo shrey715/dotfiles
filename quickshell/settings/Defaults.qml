@@ -15,7 +15,7 @@ Column {
     Process { id: ask; running: true; command: [Prefs.ask, "defaults", ...(type.text.trim().length > 1 ? [type.text.trim()] : [])]; stdout: StdioCollector { onStreamFinished: { try { root.kinds = JSON.parse(text); } catch (e) {} } } }
     Process { id: put; onExited: ask.running = true }
 
-    Field { id: type; width: parent.width; hint: "File type, such as .zip or .mp4"; input.onTextChanged: later.restart() }
+    Field { id: type; width: parent.width; placeholderText: "File type, such as .zip or .mp4"; onTextChanged: later.restart() }
     Timer { id: later; interval: 250; onTriggered: { ask.running = false; ask.running = true; } }
     Repeater {
         model: ScriptModel { values: root.kinds; objectProp: "kind" }
@@ -35,6 +35,7 @@ Column {
                 Repeater {
                     model: row.modelData.apps
                     Rectangle {
+                        Press { text: app.modelData.name ?? ""; onClicked: { put.command = [Prefs.ask, "choose", app.modelData.id, ...app.modelData.types]; put.running = true; } }
                         id: app
                         required property var modelData
                         readonly property bool on: modelData.id === row.modelData.now
@@ -46,7 +47,6 @@ Column {
                         Image { x: 11; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; source: Apps.picture(app.modelData.icon); sourceSize: Qt.size(44, 44) }
                         Label { id: name; x: 42; anchors.verticalCenter: parent.verticalCenter; text: app.modelData.name; size: 13; strong: true; color: Theme.ink }
                         HoverHandler { id: over }
-                        TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: { put.command = [Prefs.ask, "choose", app.modelData.id, ...app.modelData.types]; put.running = true; } }
                     }
                 }
             }
@@ -58,7 +58,7 @@ Column {
         visible: Prefs.now.appsHidden.length > 0
         Repeater {
             model: ScriptModel { values: Prefs.now.appsHidden }
-            Line { id: gone; required property string modelData; readonly property var entry: DesktopEntries.byId(modelData); name: entry?.name ?? modelData; picture: Apps.picture(entry?.icon ?? ""); Pick { anchors.verticalCenter: parent.verticalCenter; text: "Show again"; onTapped: Prefs.set("appsHidden", Prefs.now.appsHidden.filter(a => a !== gone.modelData)) } }
+            Line { id: gone; required property string modelData; readonly property var entry: DesktopEntries.byId(modelData); name: entry?.name ?? modelData; picture: Apps.picture(entry?.icon ?? ""); Pick { anchors.verticalCenter: parent.verticalCenter; text: "Show again"; onClicked: Prefs.set("appsHidden", Prefs.now.appsHidden.filter(a => a !== gone.modelData)) } }
         }
     }
 }

@@ -42,15 +42,15 @@ Column {
                 readonly property int at: Order.apps.indexOf(modelData)
                 name: entry?.name ?? modelData
                 picture: Apps.picture(entry?.icon ?? "")
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.up; enabledHere: app.at > 0; onTapped: Order.move(app.at, app.at - 1) }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.down; enabledHere: app.at < Order.apps.length - 1; onTapped: Order.move(app.at, app.at + 1) }
-                Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.close; onTapped: Order.unpin(app.modelData) }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.up; enabled: app.at > 0; onClicked: Order.move(app.at, app.at - 1) }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.down; enabled: app.at < Order.apps.length - 1; onClicked: Order.move(app.at, app.at + 1) }
+                Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.close; onClicked: Order.unpin(app.modelData) }
             }
         }
-        Field { id: search; width: parent.width; hint: "Pin app" }
+        Field { id: search; width: parent.width; placeholderText: "Pin app" }
         Repeater {
             model: ScriptModel { values: { const words = search.text.trim().toLowerCase(); return words ? DesktopEntries.applications.values.filter(a => !a.noDisplay && !Order.apps.includes(a.id) && a.name.toLowerCase().includes(words)).sort((a, b) => a.name.localeCompare(b.name)).slice(0, 6) : []; } }
-            Line { id: found; required property var modelData; name: modelData.name; picture: Apps.picture(modelData.icon); Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.plus; onTapped: { Order.pin(found.modelData.id, -1); search.text = ""; } } }
+            Line { id: found; required property var modelData; name: modelData.name; picture: Apps.picture(modelData.icon); Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.plus; onClicked: { Order.pin(found.modelData.id, -1); search.text = ""; } } }
         }
     }
 }

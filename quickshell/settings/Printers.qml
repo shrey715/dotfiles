@@ -25,7 +25,7 @@ Column {
             note: modelData.on ? modelData.usual ? "Default" : "" : modelData.note
             bad: !modelData.on
             side: [
-                Pick { visible: !one.modelData.usual; anchors.verticalCenter: parent.verticalCenter; text: "Set as default"; onTapped: root.run("lpoptions", "-d", one.modelData.name) },
+                Pick { visible: !one.modelData.usual; anchors.verticalCenter: parent.verticalCenter; text: "Set as default"; onClicked: root.run("lpoptions", "-d", one.modelData.name) },
                 Switch { anchors.verticalCenter: parent.verticalCenter; on: one.modelData.on; onToggled: root.run(on ? "cupsdisable" : "cupsenable", one.modelData.name) }
             ]
         }

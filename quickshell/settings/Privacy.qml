@@ -55,7 +55,7 @@ Column {
                 required property var modelData
                 name: ({ DESKTOP: "Desktop", DOWNLOAD: "Downloads", DOCUMENTS: "Documents", PICTURES: "Pictures", MUSIC: "Music", VIDEOS: "Videos", TEMPLATES: "Templates", PUBLICSHARE: "Public" })[modelData.key]
                 Label { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 330); elide: Text.ElideLeft; text: folder.modelData.path.replace(root.home, "~"); size: 13; color: Theme.soft }
-                Pick { anchors.verticalCenter: parent.verticalCenter; text: "Change"; onTapped: root.run("sh", "-c", 'd=$("$HOME/.local/bin/desk-files" --directory --title="$1" --filename="$2/") || exit 0; xdg-user-dirs-update --set "$1" "$d"', folder.modelData.key, folder.modelData.key, folder.modelData.path) }
+                Pick { anchors.verticalCenter: parent.verticalCenter; text: "Change"; onClicked: root.run("sh", "-c", 'd=$("$HOME/.local/bin/desk-files" --directory --title="$1" --filename="$2/") || exit 0; xdg-user-dirs-update --set "$1" "$d"', folder.modelData.key, folder.modelData.key, folder.modelData.path) }
             }
         }
     }
@@ -65,7 +65,7 @@ Column {
         Line {
             visible: root.recent
             name: "Keep for"
-            Repeater { model: [{ t: "1 day", v: 1 }, { t: "1 week", v: 7 }, { t: "1 month", v: 30 }, { t: "Forever", v: -1 }]; Pick { required property var modelData; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; on: root.age === modelData.v; onTapped: root.run("gsettings", "set", "org.gnome.desktop.privacy", "recent-files-max-age", String(modelData.v)) } }
+            Repeater { model: [{ t: "1 day", v: 1 }, { t: "1 week", v: 7 }, { t: "1 month", v: 30 }, { t: "Forever", v: -1 }]; Pick { required property var modelData; anchors.verticalCenter: parent.verticalCenter; text: modelData.t; on: root.age === modelData.v; onClicked: root.run("gsettings", "set", "org.gnome.desktop.privacy", "recent-files-max-age", String(modelData.v)) } }
         }
         Line { name: "Clipboard history"; Flip { setting: "keepClips" } }
         Line {
@@ -74,7 +74,7 @@ Column {
                 anchors.verticalCenter: parent.verticalCenter
                 bad: true
                 text: "Clear"
-                onTapped: Clips.wipe(() => Quickshell.execDetached(["rm", "-f", "--", root.home + "/.local/share/recently-used.xbel"]))
+                onClicked: Clips.wipe(() => Quickshell.execDetached(["rm", "-f", "--", root.home + "/.local/share/recently-used.xbel"]))
             }
         }
     }
@@ -93,8 +93,8 @@ Column {
                 readonly property var it: root.flats.find(f => f.id === modelData.id) ?? modelData
                 name: it.name
                 picture: Apps.icon(it.id)
-                Pick { anchors.verticalCenter: parent.verticalCenter; text: "Network"; on: flat.it.network; onTapped: root.run("flatpak", "override", "--user", on ? "--unshare=network" : "--share=network", flat.it.id) }
-                Pick { anchors.verticalCenter: parent.verticalCenter; text: "All files"; on: flat.it.home; onTapped: root.run("flatpak", "override", "--user", ...(on ? ["--nofilesystem=home", "--nofilesystem=host"] : ["--filesystem=home"]), flat.it.id) }
+                Pick { anchors.verticalCenter: parent.verticalCenter; text: "Network"; on: flat.it.network; onClicked: root.run("flatpak", "override", "--user", on ? "--unshare=network" : "--share=network", flat.it.id) }
+                Pick { anchors.verticalCenter: parent.verticalCenter; text: "All files"; on: flat.it.home; onClicked: root.run("flatpak", "override", "--user", ...(on ? ["--nofilesystem=home", "--nofilesystem=host"] : ["--filesystem=home"]), flat.it.id) }
             }
         }
     }

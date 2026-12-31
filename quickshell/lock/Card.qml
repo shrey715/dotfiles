@@ -146,9 +146,9 @@ Item {
             Button {
                 anchors { right: parent.right; rightMargin: 7; verticalCenter: parent.verticalCenter }
                 size: 34
-                icon: Icons.more
+                icon.name: Icons.more
                 on: field.text !== ""
-                onTapped: field.accepted()
+                onClicked: field.accepted()
             }
         }
         Label { anchors.horizontalCenter: parent.horizontalCenter; y: 272; text: root.wrong; size: 13; color: root.wrong ? Theme.alert : Theme.soft }

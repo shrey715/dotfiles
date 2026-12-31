@@ -109,9 +109,9 @@ Column {
                 y: 44
                 width: parent.width - 16
                 visible: row.typing
-                hint: root.failed === row.modelData ? "Incorrect password" : "Password"
+                placeholderText: root.failed === row.modelData ? "Incorrect password" : "Password"
                 onVisibleChanged: if (visible) focusIt()
-                onAccepted: text => { root.failed = null; row.modelData.connectWithPsk(text); root.asking = null; }
+                onGiven: text => { root.failed = null; row.modelData.connectWithPsk(text); root.asking = null; }
             }
             Flow {
                 id: extra
@@ -127,7 +127,7 @@ Column {
                         { text: "Share", on: root.code.length > 0, run: () => { if (root.code.length) root.code = []; else Net.share(row.mine, rows => root.code = rows); } },
                         { text: "Forget", bad: true, run: () => { root.wider = null; Net.forget(row.mine); } }
                     ]
-                    Pick { required property var modelData; text: modelData.text; on: modelData.on ?? false; bad: modelData.bad ?? false; onTapped: modelData.run() }
+                    Pick { required property var modelData; text: modelData.text; on: modelData.on ?? false; bad: modelData.bad ?? false; onClicked: modelData.run() }
                 }
                 Label { visible: !!Net.problem[row.mine?.id]; width: parent.width; topPadding: 4; text: Net.problem[row.mine?.id] ?? ""; size: 13; color: Theme.alert }
                 // Always black on white, because cameras expect that.
@@ -173,12 +173,12 @@ Column {
         name: "Hidden network"
         note: Net.busy.hidden ? "Connecting" : Net.problem.hidden ?? ""
         bad: !!Net.problem.hidden
-        onTapped: { open = !open; if (open) title.input.forceActiveFocus(); }
+        onTapped: { open = !open; if (open) title.forceActiveFocus(); }
         Column {
             width: parent.width
             spacing: 6
-            Field { id: title; width: parent.width; hint: "Network name"; onAccepted: key.focusIt() }
-            Secret { id: key; width: parent.width; hint: "Password"; onAccepted: text => { Net.joinHidden(title.text.trim(), text); title.text = ""; hidden.open = false; } }
+            Field { id: title; width: parent.width; placeholderText: "Network name"; onAccepted: key.focusIt() }
+            Secret { id: key; width: parent.width; placeholderText: "Password"; onGiven: text => { Net.joinHidden(title.text.trim(), text); title.text = ""; hidden.open = false; } }
         }
     }
 }

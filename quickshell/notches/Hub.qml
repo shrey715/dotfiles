@@ -39,8 +39,8 @@ Column {
             spacing: 6
             Label { anchors.verticalCenter: parent.verticalCenter; visible: text !== "" && !Undo.last; text: Notifs.said; size: 13; color: Theme.soft }
             Back { brief: true; anchors.verticalCenter: parent.verticalCenter }
-            Button { size: 34; icon: Icons.close; opacity: Notifs.list.length ? 1 : 0; visible: opacity > 0; onTapped: Notifs.clear(); Fade on opacity {} }
-            Button { size: 34; icon: Notifs.quiet ? Icons.bellOff : Icons.bell; on: Notifs.quiet; onTapped: Notifs.hush(!Notifs.quiet, 0) }
+            Button { size: 34; icon.name: Icons.close; opacity: Notifs.list.length ? 1 : 0; visible: opacity > 0; onClicked: Notifs.clear(); Fade on opacity {} }
+            Button { size: 34; icon.name: Notifs.quiet ? Icons.bellOff : Icons.bell; on: Notifs.quiet; onClicked: Notifs.hush(!Notifs.quiet, 0) }
         }
     }
 
@@ -63,7 +63,7 @@ Column {
                     required property int modelData
                     text: modelData < 0 ? "Until " + Prefs.clock(Notifs.next(Prefs.now.quietMorning, new Date())) : modelData ? Notifs.lasting(modelData) : "No limit"
                     on: spans.chosen ? spans.chosen === String(modelData) : !modelData && !Notifs.until
-                    onTapped: { spans.chosen = String(modelData); Notifs.pause(modelData); }
+                    onClicked: { spans.chosen = String(modelData); Notifs.pause(modelData); }
                 }
             }
         }

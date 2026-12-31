@@ -222,6 +222,7 @@ Item {
         height: visible ? 26 : 0
         width: parent.width
         component Sort: Item {
+            Press { text: "Sort by " + sort.text; onClicked: root.sorted(sort.by, sort.on && !root.folder.down) }
             id: sort
             property string by
             property string text
@@ -229,7 +230,6 @@ Item {
             readonly property bool on: root.folder.sorts === by
             height: 26
             Label { id: word; anchors { left: sort.ends ? undefined : parent.left; right: sort.ends ? parent.right : undefined; leftMargin: 14; rightMargin: 14; verticalCenter: parent.verticalCenter } text: sort.text + (sort.on ? root.folder.down ? "  ↑" : "  ↓" : ""); size: 12; strong: sort.on; color: sort.on ? Theme.ink : Theme.soft }
-            TapHandler { onTapped: root.sorted(sort.by, sort.on && !root.folder.down) }
         }
         Sort { width: root.width - root.nameless; by: "name"; text: "Name" }
         Sort { width: 110; by: "size"; text: "Size"; ends: true }
@@ -479,12 +479,13 @@ Item {
         Glide on height {}
         Icon { x: 14; y: 14; size: 16; path: Icons.clip }
         Label { x: 40; y: 0; height: 44; verticalAlignment: Text.AlignVCenter; width: parent.width - 220; text: { const n = Jobs.held?.files.length ?? 0; return (n === 1 ? Jobs.nameOf(Jobs.held.files[0]) : n + " items") + (Jobs.held?.cut ? " cut" : " copied"); } }
-        Row { anchors { right: parent.right; rightMargin: 8 } height: 44; spacing: 6; Pick { anchors.verticalCenter: parent.verticalCenter; text: Jobs.held?.cut ? "Move here" : "Paste here"; main: true; onTapped: Jobs.paste(root.folder.place) } Button { anchors.verticalCenter: parent.verticalCenter; size: 28; icon: Icons.close; onTapped: bar.hidden = true } }
+        Row { anchors { right: parent.right; rightMargin: 8 } height: 44; spacing: 6; Pick { anchors.verticalCenter: parent.verticalCenter; text: Jobs.held?.cut ? "Move here" : "Paste here"; highlighted: true; onClicked: Jobs.paste(root.folder.place) } Button { anchors.verticalCenter: parent.verticalCenter; size: 28; icon.name: Icons.close; onClicked: bar.hidden = true } }
     }
 
     Item {
         id: keys
         focus: true
+        activeFocusOnTab: true
         Keys.onPressed: event => { root.keyed = true; if (root.key(event, false)) event.accepted = true; else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { event.accepted = true; if (root.count === 1) root.opened(root.chosen[0]); else if (root.row) root.opened(root.row); } else if (event.text && event.text >= " " && event.key !== Qt.Key_Delete && !(event.modifiers & (Qt.ControlModifier | Qt.AltModifier))) { event.accepted = true; root.typedHere(event.text); } }
     }
     signal typedHere(text: string)              // a letter: it belongs in the box

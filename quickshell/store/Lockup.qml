@@ -5,6 +5,7 @@ import qs.services
 
 // An app in a list: its picture, what it is, and its button
 Item {
+    Press { text: one.it?.title ?? one.it?.name ?? ""; onClicked: Store.show(one.it) }
     id: one
     property var it
     property int rank: 0                        // its place, when that says something
@@ -22,6 +23,5 @@ Item {
         Label { width: parent.width; text: one.it.text; size: 12; value: false; color: Theme.soft }
     }
     HoverHandler { id: over }
-    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Store.show(one.it) }
     Get { id: get; anchors { right: parent.right; verticalCenter: parent.verticalCenter } name: one.it.name; from: one.from }
 }

@@ -86,7 +86,7 @@ Item {
                     TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: colors.chosen(one.modelData.value) }
                 }
             }
-            Button { visible: colors.own; size: 28; icon: Icons.drop; on: colors.now.startsWith("#") && !colors.choices.some(c => c.value === colors.now); onTapped: Dropper.pick(c => colors.chosen(c)) }
+            Button { visible: colors.own; size: 28; icon.name: Icons.drop; on: colors.now.startsWith("#") && !colors.choices.some(c => c.value === colors.now); onClicked: Dropper.pick(c => colors.chosen(c)) }
         }
     }
 

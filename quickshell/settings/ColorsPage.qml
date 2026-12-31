@@ -24,6 +24,7 @@ Column {
         Repeater {
             model: swatches.values
             Rectangle {
+                Press { id: press; text: one.modelData; onClicked: Prefs.change({ [swatches.setting]: one.modelData.toLowerCase(), palette: "" }) }
                 id: one
                 required property string modelData
                 readonly property bool on: Prefs.now[swatches.setting].toLowerCase() === modelData.toLowerCase()
@@ -36,21 +37,20 @@ Column {
                 Glide on radius {}
                 Glide on scale { time: 0.14 }
                 Rectangle { anchors { fill: parent; margins: -5 } radius: Theme.knob(54); color: "transparent"; border { width: 2; color: Theme.ink } visible: one.on }
-                TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Prefs.change({ [swatches.setting]: one.modelData.toLowerCase(), palette: "" }) }
             }
         }
     }
     component Custom: Line {
         id: own
-        Button { anchors.verticalCenter: parent.verticalCenter; size: 32; icon: Icons.drop; onTapped: Dropper.pick(c => Prefs.change({ [own.setting]: c, palette: "" })) }
+        Button { anchors.verticalCenter: parent.verticalCenter; size: 32; icon.name: Icons.drop; onClicked: Dropper.pick(c => Prefs.change({ [own.setting]: c, palette: "" })) }
         Field {
             code: true
             id: field
             anchors.verticalCenter: parent.verticalCenter
             width: 130
             text: Prefs.now[own.setting]
-            input.onTextChanged: if (field.input.activeFocus && /^#[0-9a-f]{6}$/i.test(text)) Prefs.change({ [own.setting]: text.toLowerCase(), palette: "" })
-            Connections { target: Prefs; function onNowChanged(): void { if (!field.input.activeFocus) field.text = Prefs.now[own.setting]; } }
+            onTextChanged: if (field.activeFocus && /^#[0-9a-f]{6}$/i.test(text)) Prefs.change({ [own.setting]: text.toLowerCase(), palette: "" })
+            Connections { target: Prefs; function onNowChanged(): void { if (!field.activeFocus) field.text = Prefs.now[own.setting]; } }
         }
     }
 
@@ -65,6 +65,7 @@ Column {
             Repeater {
                 model: Tones.styles
                 Rectangle {
+                    Press { id: press; text: one.modelData.name ?? ""; onClicked: Prefs.change(Object.assign({ palette: one.modelData.id }, one.tones)) }
                     id: one
                     required property var modelData
                     readonly property var tones: Tones.set(modelData.id, root.found)
@@ -87,7 +88,6 @@ Column {
                     }
                     scale: press.pressed ? 0.97 : 1
                     Glide on scale { time: 0.14 }
-                    TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Prefs.change(Object.assign({ palette: one.modelData.id }, one.tones)) }
                 }
             }
         }
@@ -100,7 +100,7 @@ Column {
         Swatches { setting: "tint"; values: ["#f2383c", "#ff7a3d", "#f5c542", "#7ed957", "#3ddbc0", "#4ea1ff", "#9d7bff", "#ff6fb1", "#f4f4f2"] }
         Label { visible: root.found.length > 0; x: 0; text: "From wallpaper"; size: 12; color: Theme.soft }
         Swatches { visible: root.found.length > 0; setting: "tint"; values: root.found }
-        Line { name: "Pick from wallpaper"; Button { anchors.verticalCenter: parent.verticalCenter; size: 32; icon: Icons.picture; onTapped: Dropper.wall(c => Prefs.change({ tint: c, palette: "" })) } }
+        Line { name: "Pick from wallpaper"; Button { anchors.verticalCenter: parent.verticalCenter; size: 32; icon.name: Icons.picture; onClicked: Dropper.wall(c => Prefs.change({ tint: c, palette: "" })) } }
         Custom { name: "Custom"; setting: "tint"; note: Prefs.now.tintFollows ? "Changes with the wallpaper" : "" }
     }
     Group {
@@ -116,7 +116,7 @@ Column {
         Item { width: 1; height: 1 }
         Swatches { setting: "ink"; values: ["#f4f4f2", "#ffffff", "#d9d9d6", "#f3e9d8", "#dfe7f2"] }
         Custom { name: "Custom"; setting: "ink" }
-        Line { visible: Tones.contrast(Prefs.now.ink, Prefs.now.ground) < 60; name: "Hard to read on this background"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Increase contrast"; main: true; onTapped: Prefs.set("ink", String(Tones.readable(Prefs.now.ink, Prefs.now.ground, 75))) } }
+        Line { visible: Tones.contrast(Prefs.now.ink, Prefs.now.ground) < 60; name: "Hard to read on this background"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Increase contrast"; highlighted: true; onClicked: Prefs.set("ink", String(Tones.readable(Prefs.now.ink, Prefs.now.ground, 75))) } }
     }
 
     Group {
@@ -153,7 +153,7 @@ Column {
                 name: modelData.name
                 Repeater {
                     model: [{ text: "Follow", value: "" }, { text: "Black and white", value: "plain" }, ...(app.modelData.own ? [{ text: "Untouched", value: "own" }] : [])]
-                    Pick { required property var modelData; anchors.verticalCenter: parent?.verticalCenter; text: modelData.text; on: (Prefs.now.appLooks[app.modelData.id] ?? "") === modelData.value; onTapped: { const next = Object.assign({}, Prefs.now.appLooks); if (modelData.value) next[app.modelData.id] = modelData.value; else delete next[app.modelData.id]; Prefs.set("appLooks", next); } }
+                    Pick { required property var modelData; anchors.verticalCenter: parent?.verticalCenter; text: modelData.text; on: (Prefs.now.appLooks[app.modelData.id] ?? "") === modelData.value; onClicked: { const next = Object.assign({}, Prefs.now.appLooks); if (modelData.value) next[app.modelData.id] = modelData.value; else delete next[app.modelData.id]; Prefs.set("appLooks", next); } }
                 }
             }
         }

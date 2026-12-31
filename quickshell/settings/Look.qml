@@ -35,6 +35,7 @@ Column {
             Repeater {
                 model: ScriptModel { values: root.walls.all }
                 Item {
+                    Press { id: press; text: "Wallpaper"; onClicked: root.hang(wall.modelData) }
                     id: wall
                     required property string modelData
                     readonly property bool on: root.walls.now === modelData
@@ -50,14 +51,13 @@ Column {
                     Button {
                         anchors { right: parent.right; top: parent.top; margins: 8 }
                         size: 28
-                        icon: Icons.close
+                        icon.name: Icons.close
                         opacity: over.hovered && root.walls.all.length > 1 ? 1 : 0
                         visible: opacity > 0
-                        onTapped: Walls.drop(wall.modelData)
+                        onClicked: Walls.drop(wall.modelData)
                         Fade on opacity {}
                     }
                     HoverHandler { id: over }
-                    TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.hang(wall.modelData) }
                 }
             }
         }
@@ -79,7 +79,7 @@ Column {
             visible: Prefs.now.wallMode === "day"
             name: "Night, " + Night.hours.from + " to " + Night.hours.to
             picture: Prefs.now.wallNight ? "file://" + Prefs.now.wallNight : ""
-            Pick { anchors.verticalCenter: parent.verticalCenter; text: Prefs.now.wallNight ? "Change" : "Choose"; onTapped: root.choose(f => Prefs.set("wallNight", f)) }
+            Pick { anchors.verticalCenter: parent.verticalCenter; text: Prefs.now.wallNight ? "Change" : "Choose"; onClicked: root.choose(f => Prefs.set("wallNight", f)) }
         }
         Repeater {
             model: Quickshell.screens.length > 1 ? Quickshell.screens : []
@@ -90,16 +90,16 @@ Column {
                 function put(f: string): void { const next = Object.assign({}, Prefs.now.wallScreens); if (f) next[modelData.name] = f; else delete next[modelData.name]; Prefs.set("wallScreens", next); }
                 name: modelData.name.startsWith("eDP") ? "Laptop only" : "Only " + (modelData.model || modelData.name)
                 picture: file ? "file://" + file : ""
-                Button { visible: own.file !== ""; anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.close; onTapped: own.put("") }
-                Pick { anchors.verticalCenter: parent.verticalCenter; text: own.file ? "Change" : "Choose"; onTapped: root.choose(f => own.put(f)) }
+                Button { visible: own.file !== ""; anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.close; onClicked: own.put("") }
+                Pick { anchors.verticalCenter: parent.verticalCenter; text: own.file ? "Change" : "Choose"; onClicked: root.choose(f => own.put(f)) }
             }
         }
         Row {
             spacing: 6
-            Pick { text: "Gallery"; icon: Icons.picture; onTapped: { Prefs.shown = false; Ui.toggle("walls", ""); } }
-            Pick { visible: Prefs.now.wallMode === "slides"; text: "Next"; icon: Icons.next; onTapped: { Walls.next(); } }
-            Pick { text: "Add"; icon: Icons.plus; onTapped: Walls.add(f => { if (f) root.hang(f); }) }
-            Pick { text: "Set as login background"; icon: Icons.lock; onTapped: Launch.app(["kitty", "--title", "Login screen", "sh", "-c", '"$(readlink -f ~/.config/quickshell)/../sddm/install.sh"; read -r _'], "kitty", "") }
+            Pick { text: "Gallery"; icon.name: Icons.picture; onClicked: { Prefs.shown = false; Ui.toggle("walls", ""); } }
+            Pick { visible: Prefs.now.wallMode === "slides"; text: "Next"; icon.name: Icons.next; onClicked: { Walls.next(); } }
+            Pick { text: "Add"; icon.name: Icons.plus; onClicked: Walls.add(f => { if (f) root.hang(f); }) }
+            Pick { text: "Set as login background"; icon.name: Icons.lock; onClicked: Launch.app(["kitty", "--title", "Login screen", "sh", "-c", '"$(readlink -f ~/.config/quickshell)/../sddm/install.sh"; read -r _'], "kitty", "") }
         }
     }
 
@@ -114,6 +114,7 @@ Column {
             Repeater {
                 model: root.cursors
                 Rectangle {
+                    Press { text: tile.modelData.name ?? tile.modelData.id; onClicked: Prefs.set("cursor", tile.modelData.id) }
                     id: tile
                     required property var modelData
                     readonly property bool on: Prefs.now.cursor === modelData.id
@@ -127,7 +128,6 @@ Column {
                     Image { anchors { horizontalCenter: parent.horizontalCenter } y: 16; width: 44; height: 44; source: tile.modelData.picture; fillMode: Image.PreserveAspectFit }
                     Label { anchors.horizontalCenter: parent.horizontalCenter; y: 72; width: Math.min(implicitWidth, parent.width - 16); text: tile.modelData.name.replace(/^Bibata /, ""); size: 12; strong: tile.on }
                     HoverHandler { id: hover }
-                    TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Prefs.set("cursor", tile.modelData.id) }
                 }
             }
         }

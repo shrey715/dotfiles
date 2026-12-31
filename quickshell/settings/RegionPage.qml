@@ -31,7 +31,7 @@ Column {
         Column {
             width: parent.width
             spacing: 6
-            Field { id: search; width: parent.width; hint: "Search" }
+            Field { id: search; width: parent.width; placeholderText: "Search" }
             ListView {
                 id: zones
                 Free { view: zones }
@@ -42,6 +42,7 @@ Column {
                 rebound: Settle {}
                 model: ScriptModel { values: chooser.open ? chooser.values.filter(v => (v + chooser.title(v)).toLowerCase().includes(search.text.trim().toLowerCase().replace(/ /g, "_"))) : [] }
                 delegate: Rectangle {
+                    Press { text: value.modelData; onClicked: { root.open = ""; chooser.picked(value.modelData); } }
                     id: value
                     required property string modelData
                     readonly property bool on: modelData === chooser.chosen
@@ -51,7 +52,6 @@ Column {
                     color: on ? Theme.chosen : over.hovered ? Theme.raised : "transparent"
                     Label { x: 12; anchors.verticalCenter: parent.verticalCenter; text: chooser.title(value.modelData); color: Theme.ink }
                     HoverHandler { id: over }
-                    TapHandler { onTapped: { root.open = ""; chooser.picked(value.modelData); } }
                 }
             }
         }

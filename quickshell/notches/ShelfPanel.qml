@@ -39,8 +39,8 @@ Item {
             y: 10
             spacing: 6
             visible: Shelf.files.length > 0
-            Pick { text: "Copy"; onTapped: Shelf.copy() }
-            Pick { text: "Clear"; bad: true; onTapped: Shelf.clear() }
+            Pick { text: "Copy"; onClicked: Shelf.copy() }
+            Pick { text: "Clear"; bad: true; onClicked: Shelf.clear() }
         }
         Label { anchors.centerIn: parent; anchors.verticalCenterOffset: 14; visible: !Shelf.files.length; text: "Drop files here"; color: Theme.soft }
         ListView {
@@ -74,7 +74,7 @@ Item {
                     IconImage { visible: shot.status !== Image.Ready; anchors.centerIn: parent; implicitSize: 52; source: Shelf.sign(one.modelData) }
                 }
                 Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom; bottomMargin: 10 } width: Math.min(implicitWidth, parent.width - 10); text: one.name; elide: Text.ElideMiddle; size: 12 }
-                Button { anchors { right: parent.right; top: parent.top; margins: 4 } size: 22; icon: Icons.close; opacity: over.hovered && !hold.active ? 1 : 0; visible: opacity > 0; onTapped: Shelf.drop(one.modelData); Fade on opacity {} }
+                Button { anchors { right: parent.right; top: parent.top; margins: 4 } size: 22; icon.name: Icons.close; opacity: over.hovered && !hold.active ? 1 : 0; visible: opacity > 0; onClicked: Shelf.drop(one.modelData); Fade on opacity {} }
                 HoverHandler { id: over; cursorShape: Qt.OpenHandCursor }
                 TapHandler { gesturePolicy: TapHandler.DragThreshold; onTapped: { Ui.close(); Launch.file(one.modelData); } }
                 // Out to another app. Its picture goes along with the pointer.

@@ -25,7 +25,7 @@ Column {
         stdout: StdioCollector { onStreamFinished: { const said = text.trim(); if (said === "wrong") Ui.show({ kind: "words", icon: Icons.box, text: "Not a settings file", alert: true }, 3000); else if (said) Prefs.reread(); } }
     }
     Group {
-        Line { name: "Settings file"; note: Prefs.broken; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Edit"; icon: Icons.pen; onTapped: Prefs.edit() } Pick { anchors.verticalCenter: parent.verticalCenter; text: "Export"; onTapped: out.running = true } Pick { anchors.verticalCenter: parent.verticalCenter; text: "Import"; onTapped: back.running = true } }
+        Line { name: "Settings file"; note: Prefs.broken; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Edit"; icon.name: Icons.pen; onClicked: Prefs.edit() } Pick { anchors.verticalCenter: parent.verticalCenter; text: "Export"; onClicked: out.running = true } Pick { anchors.verticalCenter: parent.verticalCenter; text: "Import"; onClicked: back.running = true } }
         Line { name: "Import commands, startup apps and your QML"; Switch { anchors.verticalCenter: parent.verticalCenter; on: root.all; onToggled: root.all = !on } }
     }
     Repeater {
@@ -42,7 +42,7 @@ Column {
                     function words(v: var): string { return typeof v === "boolean" ? v ? "On" : "Off" : v === null || v === "" ? "None" : typeof v === "object" ? Array.isArray(v) ? v.length + (v.length === 1 ? " item" : " items") : "Custom" : String(v).split("\n")[0].slice(0, 40).replace(/^[a-z]/, c => c.toUpperCase()); }
                     name: Prefs.title(modelData)
                     Label { anchors.verticalCenter: parent.verticalCenter; text: one.words(Prefs.saved[one.modelData]); size: 13; color: Theme.soft }
-                    Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.again; onTapped: Prefs.reset([one.modelData]) }
+                    Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.again; onClicked: Prefs.reset([one.modelData]) }
                 }
             }
         }
@@ -51,7 +51,7 @@ Column {
         visible: Object.keys(Prefs.saved).length > 0
         text: root.sure ? "Confirm" : "Reset all settings"
         bad: true
-        onTapped: { if (root.sure) Prefs.reset(Object.keys(Prefs.saved).filter(k => k in Prefs.standard)); root.sure = !root.sure; unsure.restart(); }
+        onClicked: { if (root.sure) Prefs.reset(Object.keys(Prefs.saved).filter(k => k in Prefs.standard)); root.sure = !root.sure; unsure.restart(); }
         Timer { id: unsure; interval: 3000; onTriggered: root.sure = false }
     }
 }

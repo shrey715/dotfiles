@@ -18,6 +18,7 @@ FloatingWindow {
     minimumSize: Qt.size(760, 480)
     color: Theme.ground
     onClosed: Store.shown = false
+    function walk(by: int): void { for (let i = parts.findIndex(p => p.id === Store.view) + by; parts[i]; i += by) if (!parts[i].head) { Store.go(parts[i].id); return rows.itemAt(i).key.forceActiveFocus(Qt.TabFocusReason); } }
     readonly property var parts: [{ id: "discover", name: "Discover", icon: Icons.search }, { id: "updates", name: "Updates", icon: Icons.fetch, count: Store.count }, { id: "installed", name: "Installed", icon: Icons.check }, { head: "Kinds" }, ...Store.kinds.map(k => ({ id: k[0], name: k[1], icon: k[2] }))]
     readonly property string at: Store.app ? "app:" + Store.app.name : Store.view
 
@@ -25,7 +26,7 @@ FloatingWindow {
         id: side
         width: 224
         height: parent.height
-        Field { id: search; x: 14; y: 18; width: parent.width - 28; hint: "Search apps"; input.onTextChanged: Store.words = text; Connections { target: Store; function onWordsChanged(): void { if (search.text !== Store.words) search.text = Store.words; } } Component.onCompleted: input.forceActiveFocus() }
+        Field { id: search; x: 14; y: 18; width: parent.width - 28; placeholderText: "Search apps"; onTextChanged: Store.words = text; Connections { target: Store; function onWordsChanged(): void { if (search.text !== Store.words) search.text = Store.words; } } Component.onCompleted: forceActiveFocus() }
         Item {
             x: 14; y: 72
             width: parent.width - 28
@@ -49,6 +50,7 @@ FloatingWindow {
                     model: root.parts.length
                     Item {
                         id: one
+                        readonly property alias key: over
                         required property int index
                         readonly property var it: root.parts[index]
                         readonly property bool on: it.id === Store.view
@@ -59,8 +61,7 @@ FloatingWindow {
                         Icon { visible: !one.it.head; x: 12; anchors.verticalCenter: parent.verticalCenter; path: one.it.icon ?? ""; size: 17; lit: one.on; color: one.on ? Theme.ink : Theme.soft }
                         Label { visible: !one.it.head; x: 40; anchors.verticalCenter: parent.verticalCenter; text: one.it.name ?? ""; strong: one.on }
                         Label { visible: (one.it.count ?? 0) > 0; anchors { right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter } text: one.it.count ?? ""; size: 12; color: Theme.second; strong: true }
-                        HoverHandler { id: over; enabled: !one.it.head }
-                        TapHandler { enabled: !one.it.head; onTapped: Store.go(one.it.id) }
+                        Press { id: over; walk: root.walk; focusPolicy: one.on || activeFocus ? Qt.TabFocus : Qt.NoFocus; visible: !one.it.head; round: Theme.row(14); text: one.it.name ?? ""; onClicked: Store.go(one.it.id) }
                     }
                 }
             }
@@ -79,7 +80,7 @@ FloatingWindow {
         rebound: Settle {}
         property var kept: ({})                 // how far down each page was
         property string was: ""
-        Button { id: back; x: 28; y: 24; size: 34; icon: Icons.back; opacity: Store.app ? 1 : 0; visible: opacity > 0; Fade on opacity {} onTapped: Store.app = null }
+        Button { id: back; x: 28; y: 24; size: 34; icon.name: Icons.back; opacity: Store.app ? 1 : 0; visible: opacity > 0; Fade on opacity {} onClicked: Store.app = null }
         Title { x: 32; y: 24; visible: Store.app === null; opacity: page.opacity; size: 30; text: Store.view === "find" ? "Results" : root.parts.find(p => p.id === Store.view)?.name ?? "" }
         Loader {
             id: page
@@ -115,6 +116,7 @@ FloatingWindow {
                 Repeater {
                     model: Store.kinds
                     Rectangle {
+                        Press { id: press; text: wish.modelData[1] ?? ""; onClicked: Store.go(wish.modelData[0]) }
                         id: wish
                         required property var modelData
                         width: (wishes.width - 36) / 4
@@ -128,7 +130,6 @@ FloatingWindow {
                         Label { x: 16; anchors { bottom: parent.bottom; bottomMargin: 13 } text: wish.modelData[1]; strong: true }
                         DotIcon { anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } path: wish.modelData[2]; pitch: 3 }
                         HoverHandler { id: over }
-                        TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Store.go(wish.modelData[0]) }
                     }
                 }
             }
@@ -170,7 +171,7 @@ FloatingWindow {
                     width: parent.width
                     height: 34
                     Label { anchors.verticalCenter: parent.verticalCenter; text: "System and apps"; size: 16; strong: true }
-                    Pick { anchors { right: parent.right; verticalCenter: parent.verticalCenter } visible: Updates.count > 0 && !Updates.busy; main: true; text: "Update all"; onTapped: Updates.run(false) }
+                    Pick { anchors { right: parent.right; verticalCenter: parent.verticalCenter } visible: Updates.count > 0 && !Updates.busy; highlighted: true; text: "Update all"; onClicked: Updates.run(false) }
                 }
                 Label { visible: Updates.busy; width: parent.width; text: Updates.now ? "Installing " + Updates.now : Updates.text || "Preparing"; size: 13; color: Theme.soft }
                 DotBar { visible: Updates.busy; columns: Math.floor(parent.width / pitch); rows: 2; value: Updates.part; last: Theme.second }
@@ -197,7 +198,7 @@ FloatingWindow {
                         bad: !!Store.wrong[key] || news?.state === "failed"
                         note: Store.wrong[key] || (Store.jobs[key] ? Store.jobs[key].text : Store.checking ? "Looking for a newer version" : !news ? "" : news.state === "newer" ? (modelData.version ? modelData.version + " → " : "") + news.version + ", " + Files.size(news.size) : news.state === "current" ? "Up to date" : news.state === "failed" ? news.why : "Its maker doesn't say where updates are")
                         DotBar { visible: !!Store.jobs[im.key]; anchors.verticalCenter: parent.verticalCenter; columns: 16; rows: 2; pitch: 7; dot: 4; value: Store.jobs[im.key]?.part ?? 0; last: Theme.second }
-                        Pick { visible: im.news?.state === "newer" && !Store.jobs[im.key]; anchors.verticalCenter: parent.verticalCenter; text: "Update"; main: true; onTapped: Store.renew(Object.assign({}, im.news, { name: im.modelData.name })) }
+                        Pick { visible: im.news?.state === "newer" && !Store.jobs[im.key]; anchors.verticalCenter: parent.verticalCenter; text: "Update"; highlighted: true; onClicked: Store.renew(Object.assign({}, im.news, { name: im.modelData.name })) }
                     }
                 }
                 Label { topPadding: 6; width: parent.width; text: "A new version is only kept when its checksum is right."; size: 12; color: Theme.soft }
@@ -220,7 +221,7 @@ FloatingWindow {
                         name: modelData.name
                         icon: modelData.icon
                         note: ({ flatpak: "Flathub", apt: "Ubuntu" })[modelData.kind] + ", " + modelData.version.replace(/^\d+:/, "").replace(/[-+~].*$/, "")
-                        Button { anchors.verticalCenter: parent.verticalCenter; size: 30; flat: true; icon: Icons.bin; visible: !Store.jobs[app.modelData.kind + ":" + app.modelData.id]; onTapped: Store.drop(app.modelData.name, app.modelData) }
+                        Button { anchors.verticalCenter: parent.verticalCenter; size: 30; flat: true; icon.name: Icons.bin; visible: !Store.jobs[app.modelData.kind + ":" + app.modelData.id]; onClicked: Store.drop(app.modelData.name, app.modelData) }
                         Get { anchors.verticalCenter: parent.verticalCenter; name: app.modelData.name; from: app.modelData }
                     }
                 }
@@ -237,9 +238,9 @@ FloatingWindow {
                         name: modelData.name
                         icon: modelData.icon
                         note: [modelData.version, Files.size(modelData.size), modelData.launcher ? "" : "not in the launcher"].filter(Boolean).join(", ")
-                        Button { anchors.verticalCenter: parent.verticalCenter; size: 30; flat: true; icon: Icons.bin; onTapped: Store.shed(im2.modelData) }
-                        Pick { visible: !im2.modelData.launcher; anchors.verticalCenter: parent.verticalCenter; text: "Add to launcher"; onTapped: Store.run("image:" + im2.modelData.file, im2.modelData.name, ["add", "image", im2.modelData.file], false, null) }
-                        Pick { anchors.verticalCenter: parent.verticalCenter; text: "Open"; onTapped: Launch.file(im2.modelData.file) }
+                        Button { anchors.verticalCenter: parent.verticalCenter; size: 30; flat: true; icon.name: Icons.bin; onClicked: Store.shed(im2.modelData) }
+                        Pick { visible: !im2.modelData.launcher; anchors.verticalCenter: parent.verticalCenter; text: "Add to launcher"; onClicked: Store.run("image:" + im2.modelData.file, im2.modelData.name, ["add", "image", im2.modelData.file], false, null) }
+                        Pick { anchors.verticalCenter: parent.verticalCenter; text: "Open"; onClicked: Launch.file(im2.modelData.file) }
                     }
                 }
             }
@@ -260,5 +261,5 @@ FloatingWindow {
         Label { width: parent.width; text: (sure.what?.gone ?? []).slice(0, 24).join(", ") + ((sure.what?.gone.length ?? 0) > 24 ? " and " + (sure.what.gone.length - 24) + " more" : ""); size: 13; value: false; wrapMode: Text.Wrap; maximumLineCount: 8 }
     }
     Shortcut { sequence: "Escape"; enabled: Store.sure === null; onActivated: if (Store.app) Store.app = null; else if (Store.words) Store.words = ""; else Store.shown = false }
-    Shortcut { sequence: "Ctrl+F"; onActivated: search.input.forceActiveFocus() }
+    Shortcut { sequence: "Ctrl+F"; onActivated: search.forceActiveFocus() }
 }

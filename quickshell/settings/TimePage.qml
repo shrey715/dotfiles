@@ -29,6 +29,7 @@ Column {
                 Repeater {
                     model: root.week
                     Item {
+                        Press { onClicked: root.back = one.modelData.back }
                         id: one
                         required property var modelData
                         readonly property bool on: root.back === modelData.back
@@ -53,7 +54,6 @@ Column {
                         }
                         Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } text: one.modelData.name; size: 12; strong: one.on; color: one.on ? Theme.ink : Theme.soft }
                         HoverHandler { id: over }
-                        TapHandler { onTapped: root.back = one.modelData.back }
                     }
                 }
             }
@@ -79,6 +79,6 @@ Column {
     }
     Group {
         Line { name: "Record screen time"; Flip { setting: "screenTime" } }
-        Line { name: "Recorded days"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Clear"; bad: true; onTapped: Usage.clear() } }
+        Line { name: "Recorded days"; Pick { anchors.verticalCenter: parent.verticalCenter; text: "Clear"; bad: true; onClicked: Usage.clear() } }
     }
 }

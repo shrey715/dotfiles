@@ -281,7 +281,7 @@ PanelWindow {
                     TapHandler { onTapped: root.paint = dye.modelData }
                 }
             }
-            Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.drop; tone: root.paint; onTapped: Dropper.pick(c => root.paint = c) }
+            Button { anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.drop; tone: root.paint; onClicked: Dropper.pick(c => root.paint = c) }
             Line {}
             Repeater {
                 model: [3, 6, 11]
@@ -318,11 +318,11 @@ PanelWindow {
                 }
             }
             Line {}
-            Button { anchors.verticalCenter: parent.verticalCenter; size: 40; icon: Icons.undo; enabledHere: root.past.length > 0; onTapped: root.undo() }
+            Button { anchors.verticalCenter: parent.verticalCenter; size: 40; icon.name: Icons.undo; enabled: root.past.length > 0; onClicked: root.undo() }
             Item { width: 2; height: 1 }
-            Pick { anchors.verticalCenter: parent.verticalCenter; height: 40; text: "Copy"; onTapped: root.finish("copy") }
-            Pick { anchors.verticalCenter: parent.verticalCenter; height: 40; text: "Save"; main: true; onTapped: root.finish("save") }
-            Button { anchors.verticalCenter: parent.verticalCenter; size: 40; icon: Icons.close; onTapped: Shot.done("") }
+            Pick { anchors.verticalCenter: parent.verticalCenter; height: 40; text: "Copy"; onClicked: root.finish("copy") }
+            Pick { anchors.verticalCenter: parent.verticalCenter; height: 40; text: "Save"; highlighted: true; onClicked: root.finish("save") }
+            Button { anchors.verticalCenter: parent.verticalCenter; size: 40; icon.name: Icons.close; onClicked: Shot.done("") }
         }
     }
 }

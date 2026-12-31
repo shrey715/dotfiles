@@ -102,7 +102,7 @@ Row {
                 anchors.centerIn: parent
                 spacing: 14
                 Icon { anchors.horizontalCenter: parent.horizontalCenter; path: Icons.partly; size: 34; color: Theme.soft }
-                Pick { visible: !Prefs.now.place; anchors.horizontalCenter: parent.horizontalCenter; text: "Choose city"; onTapped: { Ui.close(); Prefs.visit("Weather"); } }
+                Pick { visible: !Prefs.now.place; anchors.horizontalCenter: parent.horizontalCenter; text: "Choose city"; onClicked: { Ui.close(); Prefs.visit("Weather"); } }
                 Label { visible: Prefs.now.place !== null; anchors.horizontalCenter: parent.horizontalCenter; text: "No connection"; size: 13; color: Theme.soft }
             }
             Item {
@@ -192,9 +192,9 @@ Row {
             Row {
                 anchors.horizontalCenter: parent.horizontalCenter
                 y: 184; spacing: 6
-                Button { size: 34; icon: Icons.previous; filled: true; enabledHere: Media.player?.canGoPrevious ?? false; onTapped: Media.player.previous() }
-                Button { size: 34; icon: Media.playing ? Icons.pause : Icons.play; filled: true; on: Media.player !== null; enabledHere: Media.player?.canTogglePlaying ?? false; onTapped: Media.player.togglePlaying() }
-                Button { size: 34; icon: Icons.next; filled: true; enabledHere: Media.player?.canGoNext ?? false; onTapped: Media.player.next() }
+                Button { size: 34; icon.name: Icons.previous; filled: true; enabled: Media.player?.canGoPrevious ?? false; onClicked: Media.player.previous() }
+                Button { size: 34; icon.name: Media.playing ? Icons.pause : Icons.play; filled: true; on: Media.player !== null; enabled: Media.player?.canTogglePlaying ?? false; onClicked: Media.player.togglePlaying() }
+                Button { size: 34; icon.name: Icons.next; filled: true; enabled: Media.player?.canGoNext ?? false; onClicked: Media.player.next() }
             }
         }
     }

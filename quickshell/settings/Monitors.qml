@@ -34,6 +34,7 @@ Column {
             Repeater {
                 model: table.live.map(s => s.name)
                 Rectangle {
+                    Press { text: String(screen.modelData); onClicked: Screens.picked = screen.modelData }
                     id: screen
                     required property string modelData
                     readonly property var s: Screens.draft.find(d => d.name === modelData) ?? null
@@ -57,7 +58,6 @@ Column {
                         Label { width: parent.width; horizontalAlignment: Text.AlignHCenter; text: screen.s ? screen.s.width + " × " + screen.s.height : ""; size: 11; color: Qt.alpha(Theme.ink, 0.65) }
                     }
                     HoverHandler { cursorShape: table.live.length > 1 ? Qt.OpenHandCursor : Qt.ArrowCursor }
-                    TapHandler { onTapped: Screens.picked = screen.modelData }
                     DragHandler {
                         id: drag
                         target: null
@@ -77,19 +77,19 @@ Column {
                 z: 3
                 visible: Screens.changed || Screens.left > 0
                 spacing: 8
-                Pick { visible: !Screens.left; text: "Apply"; main: true; onTapped: Screens.attempt() }
-                Pick { visible: !Screens.left; text: "Cancel"; onTapped: Screens.reset() }
-                Pick { visible: Screens.left > 0; text: "Keep"; main: true; onTapped: Screens.keep() }
-                Pick { visible: Screens.left > 0; text: "Revert  " + Screens.left; onTapped: Screens.revert() }
+                Pick { visible: !Screens.left; text: "Apply"; highlighted: true; onClicked: Screens.attempt() }
+                Pick { visible: !Screens.left; text: "Cancel"; onClicked: Screens.reset() }
+                Pick { visible: Screens.left > 0; text: "Keep"; highlighted: true; onClicked: Screens.keep() }
+                Pick { visible: Screens.left > 0; text: "Revert  " + Screens.left; onClicked: Screens.revert() }
             }
         }
         Item { width: 1; height: 4 }
         Row {
             visible: Screens.draft.length > 1
             spacing: 6
-            Pick { text: "Extend"; on: Screens.way === "both"; onTapped: Screens.arrange("both") }
-            Pick { text: "Mirror"; on: Screens.way === "same"; onTapped: Screens.arrange("same") }
-            Repeater { model: Screens.draft.map(s => s.name); Pick { required property string modelData; text: "Only " + (Screens.draft.find(s => s.name === modelData)?.title ?? "").replace("Laptop", "laptop"); on: Screens.way === modelData; onTapped: Screens.arrange(modelData) } }
+            Pick { text: "Extend"; on: Screens.way === "both"; onClicked: Screens.arrange("both") }
+            Pick { text: "Mirror"; on: Screens.way === "same"; onClicked: Screens.arrange("same") }
+            Repeater { model: Screens.draft.map(s => s.name); Pick { required property string modelData; text: "Only " + (Screens.draft.find(s => s.name === modelData)?.title ?? "").replace("Laptop", "laptop"); on: Screens.way === modelData; onClicked: Screens.arrange(modelData) } }
         }
     }
 
@@ -106,19 +106,19 @@ Column {
             Label { y: 14; text: many.name }
             Flow { id: flow; anchors { right: parent.right; rightMargin: 0 } y: 7; width: parent.width - 170; spacing: 6; layoutDirection: Qt.RightToLeft }
         }
-        Many { name: "Resolution"; Repeater { model: root.sizes.slice(0, 10).reverse(); Pick { required property string modelData; text: modelData.replace("x", " × "); on: root.it?.mode.split("@")[0] === modelData; onTapped: root.mode(root.it.modes.find(m => m.startsWith(modelData + "@"))) } } }
-        Many { name: "Refresh rate"; Repeater { model: [...root.rates].slice(0, 8).reverse(); Pick { required property string modelData; text: Math.round(Number(modelData)) + " Hz"; on: Math.abs(Number(root.it?.mode.split("@")[1]) - Number(modelData)) < 0.02; onTapped: root.mode(root.it.mode.split("@")[0] + "@" + modelData) } } }
-        Many { name: "Scale"; Repeater { model: [2, 1.6, 1.333333, 1.25, 1]; Pick { required property real modelData; text: Math.round(modelData * 100) + "%"; on: Math.abs((root.it?.scale ?? 1) - modelData) < 0.01; onTapped: Screens.change(root.it.name, { scale: modelData }) } } }
-        Many { name: "Colors"; Repeater { model: [{ t: "Wide", v: "wide" }, { t: "DCI-P3", v: "dcip3" }, { t: "EDID", v: "edid" }, { t: "sRGB", v: "srgb" }, { t: "Automatic", v: "auto" }]; Pick { required property var modelData; text: modelData.t; on: !root.it?.icc && root.it?.cm === modelData.v; onTapped: Screens.change(root.it.name, { cm: modelData.v, icc: "" }) } } }
+        Many { name: "Resolution"; Repeater { model: root.sizes.slice(0, 10).reverse(); Pick { required property string modelData; text: modelData.replace("x", " × "); on: root.it?.mode.split("@")[0] === modelData; onClicked: root.mode(root.it.modes.find(m => m.startsWith(modelData + "@"))) } } }
+        Many { name: "Refresh rate"; Repeater { model: [...root.rates].slice(0, 8).reverse(); Pick { required property string modelData; text: Math.round(Number(modelData)) + " Hz"; on: Math.abs(Number(root.it?.mode.split("@")[1]) - Number(modelData)) < 0.02; onClicked: root.mode(root.it.mode.split("@")[0] + "@" + modelData) } } }
+        Many { name: "Scale"; Repeater { model: [2, 1.6, 1.333333, 1.25, 1]; Pick { required property real modelData; text: Math.round(modelData * 100) + "%"; on: Math.abs((root.it?.scale ?? 1) - modelData) < 0.01; onClicked: Screens.change(root.it.name, { scale: modelData }) } } }
+        Many { name: "Colors"; Repeater { model: [{ t: "Wide", v: "wide" }, { t: "DCI-P3", v: "dcip3" }, { t: "EDID", v: "edid" }, { t: "sRGB", v: "srgb" }, { t: "Automatic", v: "auto" }]; Pick { required property var modelData; text: modelData.t; on: !root.it?.icc && root.it?.cm === modelData.v; onClicked: Screens.change(root.it.name, { cm: modelData.v, icc: "" }) } } }
         Line {
             name: "Color profile"
             Label { anchors.verticalCenter: parent.verticalCenter; visible: !!root.it?.icc; text: (root.it?.icc ?? "").split("/").pop(); size: 13; color: Theme.soft }
-            Button { visible: !!root.it?.icc; anchors.verticalCenter: parent.verticalCenter; size: 30; icon: Icons.close; onTapped: Screens.change(root.it.name, { icc: "" }) }
-            Pick { anchors.verticalCenter: parent.verticalCenter; text: "Browse"; onTapped: profile.running = true }
+            Button { visible: !!root.it?.icc; anchors.verticalCenter: parent.verticalCenter; size: 30; icon.name: Icons.close; onClicked: Screens.change(root.it.name, { icc: "" }) }
+            Pick { anchors.verticalCenter: parent.verticalCenter; text: "Browse"; onClicked: profile.running = true }
         }
         Line { name: "HDR"; Switch { anchors.verticalCenter: parent.verticalCenter; on: root.it?.cm === "hdr"; onToggled: Screens.change(root.it.name, on ? { cm: "auto" } : { cm: "hdr", deep: true, icc: "" }) } }
         Line { name: "10-bit color"; Switch { anchors.verticalCenter: parent.verticalCenter; on: root.it?.deep ?? false; onToggled: Screens.change(root.it.name, { deep: !on }) } }
-        Many { name: "Adaptive sync"; Repeater { model: [{ t: "Full screen only", v: 2 }, { t: "Always", v: 1 }, { t: "Off", v: 0 }]; Pick { required property var modelData; text: modelData.t; on: root.it?.vrr === modelData.v; onTapped: Screens.change(root.it.name, { vrr: modelData.v }) } } }
-        Many { name: "Rotation"; Repeater { model: [{ t: "Right", v: 3 }, { t: "Upside down", v: 2 }, { t: "Left", v: 1 }, { t: "None", v: 0 }]; Pick { required property var modelData; text: modelData.t; on: root.it?.turn === modelData.v; onTapped: Screens.change(root.it.name, { turn: modelData.v }) } } }
+        Many { name: "Adaptive sync"; Repeater { model: [{ t: "Full screen only", v: 2 }, { t: "Always", v: 1 }, { t: "Off", v: 0 }]; Pick { required property var modelData; text: modelData.t; on: root.it?.vrr === modelData.v; onClicked: Screens.change(root.it.name, { vrr: modelData.v }) } } }
+        Many { name: "Rotation"; Repeater { model: [{ t: "Right", v: 3 }, { t: "Upside down", v: 2 }, { t: "Left", v: 1 }, { t: "None", v: 0 }]; Pick { required property var modelData; text: modelData.t; on: root.it?.turn === modelData.v; onClicked: Screens.change(root.it.name, { turn: modelData.v }) } } }
     }
 }

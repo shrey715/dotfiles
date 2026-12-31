@@ -17,6 +17,8 @@ Item {
     width: parent?.width ?? 0
     height: says ? 54 : 44
     // With only a switch in it, all of the row switches it.
+    // It is said by the name of the row.
+    onFlipChanged: if (flip) flip.text = Qt.binding(() => root.name)
     readonly property Item flip: controls.length === 1 && controls[0] instanceof Switch ? controls[0] : null
     Rectangle { anchors { fill: parent; leftMargin: -10; rightMargin: -10 } radius: Theme.row(14); color: Theme.raised; opacity: over.hovered && root.flip && !root.idle ? 0.45 : 0; visible: opacity > 0; Fade on opacity {} }
     HoverHandler { id: over }
@@ -35,11 +37,11 @@ Item {
         property string setting
         property bool shown
         size: 26
-        icon: Icons.undo
+        icon.name: Icons.undo
         opacity: shown && setting !== "" && Prefs.changed([setting]) ? 1 : 0
         visible: opacity > 0
         Fade on opacity {}
-        onTapped: Prefs.reset([setting])
+        onClicked: Prefs.reset([setting])
     }
     Row { id: side; anchors.right: parent.right; height: parent.height; spacing: 6; enabled: !root.idle; opacity: root.idle ? 0.4 : 1; Fade on opacity {} }
 }

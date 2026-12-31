@@ -58,7 +58,7 @@ PanelWindow {
         if (!chosen || list.length < 2) return;
         if (chosen.preset) Flavors.drop(chosen.preset); else Walls.drop(chosen.file);
     }
-    function name(what: string): void { naming = what; field.text = what === "rename" ? chosen.name : ""; field.input.forceActiveFocus(); field.input.selectAll(); }
+    function name(what: string): void { naming = what; field.text = what === "rename" ? chosen.name : ""; field.forceActiveFocus(); field.selectAll(); }
     function named(text: string): void {
         if (text.trim()) go(naming === "rename" ? Flavors.rename(chosen.preset, text) : Flavors.saveAs(text));
         naming = "";
@@ -197,12 +197,12 @@ PanelWindow {
                     anchors.horizontalCenter: parent.horizontalCenter
                     visible: !root.naming
                     spacing: 8
-                    Pick { visible: !root.tab; text: "Add"; icon: Icons.plus; onTapped: root.add() }
-                    Pick { visible: root.inUse && Flavors.edited; text: "Save changes"; main: true; onTapped: Flavors.save() }
-                    Pick { visible: root.inUse && Flavors.edited; text: "Undo changes"; icon: Icons.undo; onTapped: Flavors.undo() }
-                    Pick { visible: root.tab === 1 && (root.inUse || !Flavors.active); text: "Save as new"; icon: Icons.plus; onTapped: root.name("new") }
-                    Pick { visible: root.tab === 1; text: "Rename"; icon: Icons.pen; onTapped: root.name("rename") }
-                    Pick { visible: root.list.length > 1; text: "Delete"; icon: Icons.close; bad: true; onTapped: root.drop() }
+                    Pick { visible: !root.tab; text: "Add"; icon.name: Icons.plus; onClicked: root.add() }
+                    Pick { visible: root.inUse && Flavors.edited; text: "Save changes"; highlighted: true; onClicked: Flavors.save() }
+                    Pick { visible: root.inUse && Flavors.edited; text: "Undo changes"; icon.name: Icons.undo; onClicked: Flavors.undo() }
+                    Pick { visible: root.tab === 1 && (root.inUse || !Flavors.active); text: "Save as new"; icon.name: Icons.plus; onClicked: root.name("new") }
+                    Pick { visible: root.tab === 1; text: "Rename"; icon.name: Icons.pen; onClicked: root.name("rename") }
+                    Pick { visible: root.list.length > 1; text: "Delete"; icon.name: Icons.close; bad: true; onClicked: root.drop() }
                 }
                 Field {
                     id: field
@@ -210,8 +210,8 @@ PanelWindow {
                     visible: root.naming !== ""
                     width: 260
                     height: 34
-                    hint: root.naming === "rename" ? "New name" : "Name of the new preset"
-                    input.Keys.onEscapePressed: root.named("")
+                    placeholderText: root.naming === "rename" ? "New name" : "Name of the new preset"
+                    Keys.onEscapePressed: root.named("")
                     onAccepted: root.named(text)
                 }
             }

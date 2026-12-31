@@ -19,14 +19,14 @@ Column {
             name: "Durations"
             Repeater {
                 model: Prefs.now.quietTimes
-                Pick { required property int modelData; anchors.verticalCenter: parent?.verticalCenter; text: Notifs.lasting(modelData); icon: Icons.close; bad: true; onTapped: Prefs.set("quietTimes", Prefs.now.quietTimes.filter(t => t !== modelData)) }
+                Pick { required property int modelData; anchors.verticalCenter: parent?.verticalCenter; text: Notifs.lasting(modelData); icon.name: Icons.close; bad: true; onClicked: Prefs.set("quietTimes", Prefs.now.quietTimes.filter(t => t !== modelData)) }
             }
             Field {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: Prefs.now.quietTimes.length < 5
                 width: 92
                 height: 32
-                hint: "45 min"
+                placeholderText: "45 min"
                 onAccepted: { const t = Times.time(text); if (!t || t.ms < 60000) return; Prefs.set("quietTimes", [...new Set([...Prefs.now.quietTimes, Math.round(t.ms / 60000)])].sort((a, b) => a - b)); text = ""; }
             }
         }
@@ -53,7 +53,7 @@ Column {
                         anchors.verticalCenter: parent?.verticalCenter
                         text: modelData
                         on: app.now === modelData
-                        onTapped: Prefs.change({ noticeMuted: [...Prefs.now.noticeMuted.filter(a => a !== app.modelData), ...(modelData === "Off" ? [app.modelData] : [])], noticeAlways: [...Prefs.now.noticeAlways.filter(a => a !== app.modelData), ...(modelData === "Always" ? [app.modelData] : [])] })
+                        onClicked: Prefs.change({ noticeMuted: [...Prefs.now.noticeMuted.filter(a => a !== app.modelData), ...(modelData === "Off" ? [app.modelData] : [])], noticeAlways: [...Prefs.now.noticeAlways.filter(a => a !== app.modelData), ...(modelData === "Always" ? [app.modelData] : [])] })
                     }
                 }
             }

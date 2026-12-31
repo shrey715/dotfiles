@@ -98,6 +98,8 @@ Item {
         spacing: 12
         Repeater { model: ScriptModel { values: root.full ? Jobs.list.filter(j => j.grown).slice(0, 3) : [] } Progress { required property var modelData; job: modelData; small: true; width: work.width } }
     }
+    // Its places are one stop for Tab, and the arrows go from one to the next.
+    function walk(from: int, by: int): void { for (let i = from + by; rows[i]; i += by) if (!rows[i].head) return list.itemAtIndex(i)?.key.forceActiveFocus(Qt.TabFocusReason); }
     ListView {
         id: list
         Free { view: list }
@@ -122,8 +124,11 @@ Item {
         rebound: Settle {}
         model: ScriptModel { values: root.rows; objectProp: "path" }
         delegate: Rectangle {
+            Press { id: key_; enabled: !one.head; focusPolicy: one.on || activeFocus ? Qt.TabFocus : Qt.NoFocus; walk: by => root.walk(one.index, by); text: one.it.name ?? ""; onClicked: root.choose(one.it, false) }
             id: one
             required property var modelData
+            required property int index
+            readonly property alias key: key_
             readonly property var it: root.rows.find(r => r.path === modelData.path && r.head === modelData.head) ?? modelData
             readonly property bool head: !!modelData.head
             readonly property bool on: !head && root.place === modelData.path
@@ -137,9 +142,8 @@ Item {
             Icon { visible: !one.head; x: 12; anchors.verticalCenter: parent.verticalCenter; path: one.it.icon ?? ""; size: 17; lit: one.on; color: one.on ? Theme.ink : one.it.on ? Theme.second : Theme.soft }
             Label { id: called; visible: !one.head; x: 40; width: parent.width - 48 - (out.visible ? 28 : 0); y: note.visible ? 1 : (parent.height - height) / 2; text: one.it.name ?? ""; strong: one.on; color: Theme.ink }
             Label { id: note; visible: text !== ""; x: 40; y: 17; width: called.width; text: one.it.note ?? ""; size: 11; color: Theme.soft }
-            Button { id: out; visible: !!one.it.drive && !!one.it.part?.mount; anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter } size: 26; icon: Icons.eject; onTapped: Drives.eject(one.it.drive) }
+            Button { id: out; visible: !!one.it.drive && !!one.it.part?.mount; anchors { right: parent.right; rightMargin: 5; verticalCenter: parent.verticalCenter } size: 26; icon.name: Icons.eject; onClicked: Drives.eject(one.it.drive) }
             HoverHandler { id: spot; enabled: !one.head }
-            TapHandler { enabled: !one.head; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: root.choose(one.it, false) }
             TapHandler { enabled: !one.head && root.full; acceptedButtons: Qt.MiddleButton; onTapped: root.choose(one.it, true) }
             TapHandler { enabled: !one.head && root.full; acceptedButtons: Qt.RightButton; onTapped: point => { const p = one.mapToItem(null, point.position.x, point.position.y); root.menu(root.choices(one.it), p.x, p.y); } }
             DropArea { id: into; anchors.fill: parent; enabled: !one.head && root.full && one.modelData.path !== "recent" && !!one.modelData.path; keys: ["text/uri-list"]; onDropped: drop => { drop.accept(); root.dropped(drop.urls, one.modelData.path); } }

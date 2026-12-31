@@ -40,7 +40,7 @@ Row {
             HoverHandler { id: over; cursorShape: Qt.PointingHandCursor }
             TapHandler { acceptedButtons: Qt.LeftButton; onTapped: { Tasks.show(one.modelData); root.done(); } }
             TapHandler { acceptedButtons: Qt.MiddleButton; onTapped: one.modelData.close() }
-            Button { anchors { right: parent.right; rightMargin: 6 } y: 5; size: 26; icon: Icons.close; opacity: over.hovered ? 1 : 0; onTapped: one.modelData.close() }
+            Button { anchors { right: parent.right; rightMargin: 6 } y: 5; size: 26; icon.name: Icons.close; opacity: over.hovered ? 1 : 0; onClicked: one.modelData.close() }
         }
     }
 }

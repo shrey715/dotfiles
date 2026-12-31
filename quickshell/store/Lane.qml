@@ -22,9 +22,9 @@ Column {
         Row {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 4
-            Pick { visible: root.kind !== ""; anchors.verticalCenter: parent.verticalCenter; height: 28; text: "All"; onTapped: Store.go(root.kind) }
-            Button { anchors.verticalCenter: parent.verticalCenter; size: 28; flat: true; icon: Icons.back; enabledHere: view.contentX > 4; onTapped: view.slide(-1) }
-            Button { anchors.verticalCenter: parent.verticalCenter; size: 28; flat: true; icon: Icons.more; enabledHere: view.contentX < view.contentWidth - view.width - 4; onTapped: view.slide(1) }
+            Pick { visible: root.kind !== ""; anchors.verticalCenter: parent.verticalCenter; height: 28; text: "All"; onClicked: Store.go(root.kind) }
+            Button { anchors.verticalCenter: parent.verticalCenter; size: 28; flat: true; icon.name: Icons.back; enabled: view.contentX > 4; onClicked: view.slide(-1) }
+            Button { anchors.verticalCenter: parent.verticalCenter; size: 28; flat: true; icon.name: Icons.more; enabled: view.contentX < view.contentWidth - view.width - 4; onClicked: view.slide(1) }
         }
     }
     Flickable {

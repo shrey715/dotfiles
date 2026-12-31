@@ -59,7 +59,7 @@ Column {
         icon: Icons.search
         value: (root.zoom - 1) / 2
         said: Math.round(root.zoom * 100) + "%"
-        onMoved: value => { root.zoom = 1 + value * 2; soon.restart(); }
+        onMoved: { root.zoom = 1 + value * 2; soon.restart(); }
     }
-    Pick { visible: root.file in Prefs.now.wallCrops; text: "Reset position"; icon: Icons.again; onTapped: { root.zoom = 1; root.across = root.down = 0.5; root.keep(); } }
+    Pick { visible: root.file in Prefs.now.wallCrops; text: "Reset position"; icon.name: Icons.again; onClicked: { root.zoom = 1; root.across = root.down = 0.5; root.keep(); } }
 }

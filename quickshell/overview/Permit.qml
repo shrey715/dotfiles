@@ -68,16 +68,16 @@ PanelWindow {
                     id: word
                     width: parent.width
                     hidden: !(root.flow?.responseVisible ?? false)
-                    hint: (root.flow?.inputPrompt ?? "").replace(/:\s*$/, "") || "Password"
-                    onAccepted: text => Services.Permit.answer(text)
+                    placeholderText: (root.flow?.inputPrompt ?? "").replace(/:\s*$/, "") || "Password"
+                    onGiven: text => Services.Permit.answer(text)
                     Keys.onEscapePressed: Services.Permit.refuse()
                 }
                 Label { visible: text !== ""; width: parent.width; wrapMode: Text.Wrap; size: 13; color: root.flow?.failed || root.flow?.supplementaryIsError ? Theme.alert : Theme.soft; text: root.flow?.supplementaryMessage || (root.flow?.failed ? "Incorrect password" : "") }
                 Row {
                     anchors.right: parent.right
                     spacing: 8
-                    Pick { text: "Cancel"; onTapped: Services.Permit.refuse() }
-                    Pick { text: "Authenticate"; on: word.text !== ""; onTapped: if (word.text) { Services.Permit.answer(word.text); word.text = ""; } }
+                    Pick { text: "Cancel"; onClicked: Services.Permit.refuse() }
+                    Pick { text: "Authenticate"; on: word.text !== ""; onClicked: if (word.text) { Services.Permit.answer(word.text); word.text = ""; } }
                 }
             }
         }

@@ -23,6 +23,7 @@ Item {
     Repeater {
         model: root.values
         Item {
+            Press { id: press; round: Theme.pic(14); text: one.modelData.text ?? one.modelData.name ?? ""; onClicked: one.modelData.run() }
             id: one
             required property var modelData
             width: root.each
@@ -40,7 +41,6 @@ Item {
             }
             Label { anchors { horizontalCenter: parent.horizontalCenter; bottom: parent.bottom } width: Math.min(implicitWidth, parent.width); text: one.modelData.text; size: 13; strong: one.modelData.on; color: one.modelData.on ? Theme.ink : Theme.soft }
             HoverHandler { id: over }
-            TapHandler { id: press; gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: one.modelData.run() }
         }
     }
 }

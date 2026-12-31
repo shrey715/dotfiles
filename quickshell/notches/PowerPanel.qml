@@ -63,10 +63,10 @@ Column {
                 spacing: 6
                 Repeater {
                     model: [{ text: "30 min", minutes: 30 }, { text: "1 hour", minutes: 60 }, { text: "3 hours", minutes: 180 }, { text: "Indefinitely", minutes: 0 }]
-                    Pick { required property var modelData; text: modelData.text; on: modelData.minutes === 0 && Awake.until === 0; onTapped: Awake.start(modelData.minutes) }
+                    Pick { required property var modelData; text: modelData.text; on: modelData.minutes === 0 && Awake.until === 0; onClicked: Awake.start(modelData.minutes) }
                 }
             }
-            Pick { text: "Include lid close"; on: Awake.lid; onTapped: Awake.lid = !Awake.lid }
+            Pick { text: "Include lid close"; on: Awake.lid; onClicked: Awake.lid = !Awake.lid }
         }
     }
     Entry { visible: Limit.can; icon: Icons.bolt; name: "Limit charge to " + Limit.end + "%"; onTapped: Limit.toggle(); side: Switch { anchors.verticalCenter: parent.verticalCenter; on: Limit.on; onToggled: Limit.toggle() } }
@@ -80,6 +80,6 @@ Column {
         height: 64
         radius: Theme.round
         color: Theme.card; border { width: Theme.hair; color: Theme.line }
-        Slider { x: 12; y: 12; width: parent.width - 24; icon: Icons.sun; value: Brightness.value; onMoved: value => Brightness.set(value) }
+        Slider { x: 12; y: 12; width: parent.width - 24; icon: Icons.sun; value: Brightness.value; onMoved: Brightness.set(value) }
     }
 }

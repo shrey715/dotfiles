@@ -36,7 +36,7 @@ FloatingWindow {
         quiet = command?.quiet ?? false;
         keys = command?.keys ?? "";
         Commands.problem = "";
-        if (!command) name.input.forceActiveFocus();
+        if (!command) name.forceActiveFocus();
     }
     function save(): void { Commands.save({ name: name.text.trim(), about: about.text.trim(), run: run.text.trim(), ask: ask.text.trim(), quiet, keys }, old); }
 
@@ -58,8 +58,8 @@ FloatingWindow {
         height: parent.height
 
         Title { x: 22; y: 22; text: "Commands"; size: 30 }
-        Button { anchors { right: parent.right; rightMargin: 14 } y: 22; size: 38; icon: Icons.plus; on: root.fresh; onTapped: root.open(null) }
-        Field { id: search; x: 16; y: 74; width: parent.width - 30; hint: "Search" }
+        Button { anchors { right: parent.right; rightMargin: 14 } y: 22; size: 38; icon.name: Icons.plus; on: root.fresh; onClicked: root.open(null) }
+        Field { id: search; x: 16; y: 74; width: parent.width - 30; placeholderText: "Search" }
 
         ListView {
             id: view
@@ -78,6 +78,7 @@ FloatingWindow {
             displaced: Transition { NumberAnimation { property: "y"; duration: Theme.t(240); easing.type: Easing.OutCubic } NumberAnimation { property: "opacity"; to: 1; duration: Theme.t(100) } }
 
             delegate: Rectangle {
+                Press { text: row.modelData.name ?? ""; onClicked: root.open(row.modelData) }
                 id: row
                 required property var modelData
                 readonly property bool picked: modelData.name === root.old
@@ -98,7 +99,6 @@ FloatingWindow {
                 }
                 Label { id: badge; visible: text !== ""; anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter } text: (row.modelData.keys ?? "").replace(/SUPER/, "Super").replace(/SHIFT/, "⇧").replace(/CTRL/, "Ctrl").replace(/ALT/, "Alt").replace(/ \+ /g, " "); size: 11; color: Qt.alpha(row.face, 0.7) }
                 HoverHandler { id: hover }
-                TapHandler { onTapped: root.open(row.modelData) }
             }
         }
         Label { anchors.horizontalCenter: view.horizontalCenter; y: view.y + 40; visible: !root.found.length; text: Commands.list.length ? "No results" : "No commands"; color: Theme.soft }
@@ -132,7 +132,7 @@ FloatingWindow {
             }
             Item { width: 1; height: 4 }
             Head { text: "Command  $1 $@" }
-            Field { id: run; code: true; width: parent.width; lines: 9; onAccepted: root.save() }
+            Area { id: run; code: true; width: parent.width; lines: 9; onAccepted: root.save() }
             Item { width: 1; height: 4 }
 
             Row {
@@ -175,6 +175,7 @@ FloatingWindow {
                 Repeater {
                     model: [{ text: "Terminal", quiet: false }, { text: "Background", quiet: true }]
                     Rectangle {
+                        Press { text: way.modelData.text ?? way.modelData.name ?? ""; onClicked: root.quiet = way.modelData.quiet }
                         id: way
                         required property var modelData
                         readonly property bool on: root.quiet === modelData.quiet
@@ -186,7 +187,6 @@ FloatingWindow {
                         Glide on radius {}
                         Label { id: label; anchors.centerIn: parent; text: way.modelData.text; size: 13; strong: true; color: Theme.ink }
                         HoverHandler { id: over }
-                        TapHandler { onTapped: root.quiet = way.modelData.quiet }
                     }
                 }
             }
@@ -194,34 +194,19 @@ FloatingWindow {
 
         Label { x: 28; anchors { bottom: parent.bottom; bottomMargin: 74 } width: parent.width - 56; text: Commands.problem; size: 13; color: Theme.alert }
 
-        component Do: Rectangle {
-            id: does
-            property string text
-            property bool main: false
-            property bool bad: false
-            signal tapped
-            width: said.implicitWidth + 36
-            height: 40
-            radius: Theme.knob(40)
-            color: bad ? Theme.alert : main ? Theme.accent : on.hovered ? Qt.lighter(Theme.raised, 1.35) : Theme.raised
-            Behavior on color { ColorAnimation { duration: Theme.fast } }
-            Glide on width {}
-            Label { id: said; anchors.centerIn: parent; text: does.text; strong: true; color: does.bad || does.main ? Theme.upon : Theme.ink }
-            HoverHandler { id: on }
-            TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: does.tapped() }
-        }
+        component Do: Pick { implicitHeight: 40; room: 36; size: 14; Glide on implicitWidth {} }
         Row {
             anchors { right: parent.right; rightMargin: 24; bottom: parent.bottom; bottomMargin: 22 }
             spacing: 8
-            Do { visible: !root.fresh; text: "Run"; onTapped: Commands.run(root.old, "") }
-            Do { text: done.running ? "Saved" : "Save"; main: true; onTapped: root.save() }
+            Do { visible: !root.fresh; text: "Run"; onClicked: Commands.run(root.old, "") }
+            Do { text: done.running ? "Saved" : "Save"; highlighted: true; onClicked: root.save() }
         }
         Do {
             x: 24
             anchors { bottom: parent.bottom; bottomMargin: 22 }
             visible: !root.fresh
             text: "Delete"
-            onTapped: Commands.remove(root.old)
+            onClicked: Commands.remove(root.old)
         }
     }
 }
