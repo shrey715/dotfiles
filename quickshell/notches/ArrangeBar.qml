@@ -13,6 +13,10 @@ Item {
     property var gap: null                   // { side, at }: where it would go
     signal lifted(kind: string, x: real, y: real)
     signal put_down
+    signal asked(kind: string, side: string, index: int, x: real, y: real)      // for its menu
+    function shift(kind: string, side: string, to: int): void { const next = Prefs.sides[side].filter(k => k !== kind); next.splice(to, 0, kind); store(Object.assign({}, Prefs.sides, { [side]: next })); }
+    function send(kind: string, side: string): void { const all = {}; for (const s of ["left", "middle", "right"]) all[s] = Prefs.sides[s].filter(k => k !== kind); all[side].push(kind); store(all); }
+    function take(kind: string): void { const was = Prefs.now.barSides; gap = null; put(kind); Undo.offer((names.kinds[kind]?.name ?? kind) + " removed", () => Prefs.set("barSides", was), null); }
     readonly property int tall: 46
     height: tall
     ArrangePiece { id: names; visible: false }
@@ -79,6 +83,7 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         kind: one.modelData
                         opacity: one.mine ? 0 : 1
+                        TapHandler { acceptedButtons: Qt.RightButton; onTapped: point => { const p = piece.mapToItem(null, point.position.x, point.position.y); root.asked(one.modelData, side.name, one.index, p.x, p.y); } }
                         DragHandler {
                             target: null
                             cursorShape: Qt.ClosedHandCursor

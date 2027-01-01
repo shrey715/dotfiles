@@ -12,6 +12,7 @@ Row {
     property bool quiet: false               // while arranging
     property string held: ""                 // the card being dragged
     signal dropped(card: string)
+    signal asked(card: string, index: int, x: real, y: real)     // for its menu, while arranging
     readonly property int tall: 236
     readonly property date now: clock.date
     readonly property var kinds: ({ today, weather: sky, system: machine, network, music: song })
@@ -37,6 +38,7 @@ Row {
             transform: Translate { x: drag.active ? drag.activeTranslation.x : 0 }
             opacity: drag.active ? 0.92 : 1
             Loader { id: inside; anchors.fill: parent; enabled: !root.quiet; sourceComponent: root.kinds[card.modelData] }
+            TapHandler { enabled: root.quiet; acceptedButtons: Qt.RightButton; onTapped: point => { const p = card.mapToItem(null, point.position.x, point.position.y); root.asked(card.modelData, card.index, p.x, p.y); } }
             DragHandler {
                 id: drag
                 enabled: root.quiet

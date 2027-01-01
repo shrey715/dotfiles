@@ -248,7 +248,7 @@ FloatingWindow {
             }
         }
     }
-    Choices { id: menu }
+    PopMenu { id: menu }
     Sheet {
         id: sure
         f: root.twin

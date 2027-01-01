@@ -3,9 +3,8 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtQuick.Templates as T
 import qs
-import qs.parts
 
-// The menu under the pointer: Qt's Menu, drawn our way. A click beside it or Escape closes it, and the arrow keys go along it.
+// The menu under the pointer, in Files and while you arrange things: Qt's Menu, drawn our way. A click beside it or Escape closes it, and the arrow keys go along it.
 T.Menu {
     id: root
     property var rows: []

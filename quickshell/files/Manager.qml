@@ -318,7 +318,7 @@ FloatingWindow {
 
     // ---- over it: the menu, and what asks for something
 
-    Choices { id: menu; onGone: root.pane?.focusHere() }
+    PopMenu { id: menu; onGone: root.pane?.focusHere() }
     Batch { id: batch; onGone: root.pane?.focusHere() }
     Properties { id: props; onGone: root.pane?.focusHere() }
     Sheet {
