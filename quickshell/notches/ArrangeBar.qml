@@ -83,6 +83,8 @@ Item {
                         anchors.verticalCenter: parent.verticalCenter
                         kind: one.modelData
                         opacity: one.mine ? 0 : 1
+                        onHoveredChanged: if (hovered) root.pointed = piece; else if (root.pointed === piece) root.pointed = null
+                        Component.onDestruction: if (root.pointed === piece) root.pointed = null
                         TapHandler { acceptedButtons: Qt.RightButton; onTapped: point => { const p = piece.mapToItem(null, point.position.x, point.position.y); root.asked(one.modelData, side.name, one.index, p.x, p.y); } }
                         DragHandler {
                             target: null
@@ -104,4 +106,24 @@ Item {
     Side { id: left; name: "left"; x: Theme.edge }
     Side { id: middle; name: "middle"; anchors.horizontalCenter: parent.horizontalCenter }
     Side { id: right; name: "right"; anchors { right: parent.right; rightMargin: Theme.edge } }
+
+    // What a piece is, under it. Here and not in the piece, because a notch cuts off what is outside of it.
+    property ArrangePiece pointed: null
+    property string said: ""
+    onPointedChanged: if (pointed) { said = pointed.it?.name ?? ""; label.keep = pointed.mapToItem(root, pointed.width / 2, 0).x; }
+    Rectangle {
+        id: label
+        property real keep: 0
+        x: Math.max(8, Math.min(root.width - width - 8, keep - width / 2))
+        y: root.tall + 10
+        width: word.implicitWidth + 24
+        height: 30
+        radius: Theme.knob(30)
+        color: Theme.raised
+        border { width: 1; color: Qt.alpha(Theme.ink, 0.22) }
+        opacity: root.pointed && !root.carried ? 1 : 0
+        visible: opacity > 0
+        Fade on opacity {}
+        Label { id: word; anchors.centerIn: parent; text: root.said; size: 13; strong: true; value: false }
+    }
 }

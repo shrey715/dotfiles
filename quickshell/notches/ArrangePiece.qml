@@ -8,6 +8,7 @@ Rectangle {
     id: root
     property string kind
     property bool lifted: false
+    readonly property alias hovered: over.hovered
     readonly property var it: kinds[kind] ?? null
     readonly property var kinds: ({
         workspaces: { name: "Workspaces", icon: "" }, title: { name: "Window title", icon: "" }, music: { name: "Media", icon: "" }, date: { name: "Date", icon: "" }, clock: { name: "Clock", icon: "" },
@@ -32,12 +33,5 @@ Rectangle {
         Columns { visible: root.kind === "music"; anchors.verticalCenter: parent.verticalCenter; columns: 10; rows: 6; pitch: 3; dot: 2; values: [.3, .6, .9, .5, .7, .4, .8, .6, .3, .5] }
         Dots { visible: root.kind === "clock" || root.kind === "battery"; anchors.verticalCenter: parent.verticalCenter; text: root.kind === "clock" ? Prefs.clock(new Date()) : String(Power.percent); pitch: 2; dot: 1.5; unlit: 0; colon: Theme.second }
         Icon { visible: !!root.it?.icon; anchors.verticalCenter: parent.verticalCenter; path: root.it?.icon ?? ""; size: 17 }
-    }
-    Rectangle {
-        visible: over.hovered && !root.lifted && root.it !== null
-        anchors { top: parent.bottom; topMargin: 14; horizontalCenter: parent.horizontalCenter }
-        width: name.implicitWidth + 20; height: 26; radius: Theme.knob(26)
-        color: Theme.ground
-        Label { id: name; anchors.centerIn: parent; text: root.it?.name ?? ""; size: 12 }
     }
 }
