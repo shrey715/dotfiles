@@ -35,7 +35,7 @@ Singleton {
         { name: "Widgets", group: "Desktop", words: "tiles desktop arrange grid quote clock columns rows corner", keys: ["quoteEvery", "quoteKind", "deskTiles", "deskSize", "deskGlass", "deskFill", "deskPicture"] },
         { name: "Top bar", group: "Desktop", words: "clock tray status height order hide auto floating tiled dots lights glow", keys: ["barHeight", "barGlass", "barTitle", "barMusic", "barDate", "barSeconds", "barAway", "barAwayFree", "barStay", "barSides", "glowCall", "glowCharge", "glowNotice"] },
         { name: "Dock", group: "Desktop", words: "taskbar pin icons size hide auto floating tiled", keys: ["dockSize", "dockHide", "dockHideFree", "dockStay", "dockGrow", "dockOthers", "dockPreviews", "dockCarry", "dockClick", "dockMiddle", "dockHere"] },
-        { name: "Notifications", group: "Desktop", words: "quiet mute do not disturb", keys: ["noticeTime", "noticeFull", "noticeMuted", "noticeAlways", "quietTimes", "quietMorning", "quietPlan", "quietFrom", "quietTo"] },
+        { name: "Notifications", group: "Desktop", words: "quiet mute do not disturb history", keys: ["noticeTime", "noticePast", "noticeFull", "noticeMuted", "noticeAlways", "quietTimes", "quietMorning", "quietPlan", "quietFrom", "quietTo"] },
         { name: "Weather", group: "Desktop", words: "city place temperature", keys: ["place"] },
         { name: "Calendars", group: "Desktop", words: "events google ical ics appointment reminder", keys: ["remind"] },
         { name: "Windows", group: "Windows", words: "gaps border corners blur shadow focus tiling opacity", keys: ["gapIn", "gapOut", "border", "corner", "blur", "shadow", "dim", "fade", "layout", "follow", "snap", "edges", "edgeSnap", "snapStrip", "snapAssist", "snapLink"] },
@@ -76,7 +76,7 @@ Singleton {
             { kind: "system", x: 0, y: -1, w: 2, h: 1 }, { kind: "sound", x: 2, y: -1, w: 2, h: 1 }
         ], deskSize: 1, deskGlass: 0.72, deskPicture: "", boardCards: ["today", "weather", "system", "network", "music"],
         callMe: "", quoteEvery: 0, quoteKind: "",
-        noticeTime: 5.5, noticeFull: false, noticeMuted: [], noticeAlways: [],
+        noticeTime: 5.5, noticePast: true, noticeFull: false, noticeMuted: [], noticeAlways: [],
         quietTimes: [30, 60, 180], quietMorning: "08:00", quietPlan: false, quietFrom: "22:00", quietTo: "07:00",
         corners: {},
         barHeight: 36, barGlass: 1, barTitle: true, barMusic: true, barDate: "ddd d", barSeconds: false, barAway: "never", barAwayFree: "never", barStay: 0.6,

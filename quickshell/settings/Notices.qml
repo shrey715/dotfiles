@@ -34,6 +34,7 @@ Column {
     }
     Group {
         Line { name: "Duration"; Choice { setting: "noticeTime"; values: [{ text: "3 s", value: 3 }, { text: "5.5 s", value: 5.5 }, { text: "10 s", value: 10 }, { text: "20 s", value: 20 }] } }
+        Line { name: "History"; Flip { setting: "noticePast" } }
     }
     Group {
         title: "Apps"

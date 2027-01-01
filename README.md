@@ -32,7 +32,7 @@ The colors can also come from the wallpaper: eight sets of background, text and 
 | --- | --- |
 | ![Player with lyrics, weather, calendar and events](screenshots/hub.webp) | ![Control panel](screenshots/control.webp) |
 
-- Notifications, clipboard history, emoji, a color picker, and a do not disturb that ends by itself
+- Notifications with a history of 24 hours, clipboard history, emoji, a color picker, and a do not disturb that ends by itself
 - Colored dots while an app uses your camera (green), microphone (orange), screen (violet) or location (blue)
 - A file shelf in the middle notch: drop files on it, drag them out again later, or drop them on your phone to send them
 - Your phone through KDE Connect

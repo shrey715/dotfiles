@@ -11,15 +11,17 @@ import qs.widgets
 // Behind the clock: music, notifications and the month.
 Column {
     id: root
+    readonly property bool past: Ui.past && Prefs.now.noticePast
+    Component.onDestruction: Ui.past = false
     width: Theme.panel
     spacing: Theme.gap
     move: Transition { NumberAnimation { property: "y"; duration: Theme.t(300); easing.type: Easing.OutCubic } }
 
     Rectangle {
         width: parent.width
-        height: !Media.player ? 0 : (Media.playing ? 148 : 92) + (Lyrics.there ? 88 : 0)
+        height: !Media.player || root.past ? 0 : (Media.playing ? 148 : 92) + (Lyrics.there ? 88 : 0)
         visible: height > 0
-        opacity: Media.player ? 1 : 0
+        opacity: Media.player && !root.past ? 1 : 0
         radius: Theme.round
         color: Theme.card; border { width: Theme.hair; color: Theme.line }
         clip: true
@@ -33,14 +35,16 @@ Column {
     Item {
         width: parent.width
         height: 34
-        Title { x: 6; anchors.verticalCenter: parent.verticalCenter; text: "Notifications"; color: Theme.soft }
+        Button { id: back; visible: root.past; anchors.verticalCenter: parent.verticalCenter; size: 34; icon.name: Icons.back; text: "Back"; onClicked: Ui.past = false }
+        Title { x: root.past ? 44 : 6; anchors.verticalCenter: parent.verticalCenter; text: root.past ? "History" : "Notifications"; color: Theme.soft }
         Row {
             anchors { right: parent.right; verticalCenter: parent.verticalCenter }
             spacing: 6
-            Label { anchors.verticalCenter: parent.verticalCenter; visible: text !== "" && !Undo.last; text: Notifs.said; size: 13; color: Theme.soft }
+            Label { anchors.verticalCenter: parent.verticalCenter; visible: text !== "" && !Undo.last && !root.past; text: Notifs.said; size: 13; color: Theme.soft }
             Back { brief: true; anchors.verticalCenter: parent.verticalCenter }
-            Button { size: 34; icon.name: Icons.close; opacity: Notifs.list.length ? 1 : 0; visible: opacity > 0; onClicked: Notifs.clear(); Fade on opacity {} }
-            Button { size: 34; icon.name: Notifs.quiet ? Icons.bellOff : Icons.bell; on: Notifs.quiet; onClicked: Notifs.hush(!Notifs.quiet, 0) }
+            Button { size: 34; icon.name: Icons.close; opacity: (root.past ? Past.list : Notifs.list).length ? 1 : 0; visible: opacity > 0; text: "Clear all"; onClicked: root.past ? Past.clear() : Notifs.clear(); Fade on opacity {} }
+            Button { visible: Prefs.now.noticePast && !root.past; size: 34; icon.name: Icons.past; onClicked: Ui.past = true }
+            Button { visible: !root.past; size: 34; icon.name: Notifs.quiet ? Icons.bellOff : Icons.bell; on: Notifs.quiet; onClicked: Notifs.hush(!Notifs.quiet, 0) }
         }
     }
 
@@ -48,7 +52,7 @@ Column {
     Item {
         id: spans
         property string chosen: ""
-        readonly property bool open: Notifs.asked
+        readonly property bool open: Notifs.asked && !root.past
         width: parent.width
         height: open ? 32 : 0
         visible: height > 0
@@ -73,7 +77,7 @@ Column {
         id: list
         Free { view: list }
         width: parent.width
-        height: Math.min(250, contentHeight)
+        height: root.past ? 0 : Math.min(250, contentHeight)
         visible: height > 0
         clip: true
         spacing: 8
@@ -96,7 +100,18 @@ Column {
         }
     }
 
-    Sky { visible: Weather.now !== null }
-    MonthCard {}
-    DayCard {}
+    Loader {
+        active: root.past
+        visible: active
+        width: parent.width
+        sourceComponent: Item {
+            implicitHeight: Past.list.length ? Math.min(560, all.contentHeight) : 120
+            Glide on implicitHeight { time: 0.26 }
+            PastList { id: all; anchors.fill: parent }
+            Label { anchors.centerIn: parent; visible: !Past.list.length; text: "No notifications in the last 24 hours"; color: Theme.soft }
+        }
+    }
+    Sky { visible: Weather.now !== null && !root.past }
+    MonthCard { visible: !root.past }
+    DayCard { visible: !root.past }
 }

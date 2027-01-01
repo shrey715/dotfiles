@@ -136,6 +136,7 @@ ShellRoot {
         function hide(): void { Services.Hide.flip(); }
         function arrange(what: string): void { Ui.arrange(what, ""); }
         function clear(): void { Services.Notifs.clear(); }
+        function history(): void { Ui.history(); }
         function say(icon: string, text: string): void { Ui.show({ kind: "words", icon: Icons[icon] ?? Icons.bell, text }, 1800); }
     }
 }

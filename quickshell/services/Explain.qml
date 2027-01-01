@@ -53,7 +53,7 @@ Singleton {
         screenTime: "Kept on this computer only",
         tbDouble: "On the title bar",
         barAway: "While windows lie side by side", barAwayFree: "While windows lie freely", dockHide: "While windows lie side by side", dockHideFree: "While windows lie freely",
-        glowCall: "The bar glows along its edge", glowNotice: "Not only the ones above",
+        glowCall: "The bar glows along its edge", noticePast: "The last 24 hours, on this computer only", glowNotice: "Not only the ones above",
         dotCamera: "A dot in the bar while an app uses it", dotMic: "A dot in the bar while an app uses it", dotScreen: "A dot in the bar while it is shared", dotPlace: "A dot in the bar while an app uses it",
         vaultIdle: "After you haven't used the computer for this long",
         deskGlass: "Less lets more of the wallpaper through",

@@ -119,7 +119,7 @@ Item {
             spacing: 6
             visible: (root.copy?.choices.length ?? 0) > 0 || (root.copy?.reply ?? false) && !answer.visible
             // A message of your phone, or a chat. The answer is typed in the list, where the keyboard is.
-            Pick { visible: (root.copy?.reply ?? false) && !answer.visible; height: 30; text: "Reply"; onClicked: { Notifs.replying = root.it; if (!root.brief) { root.done(); Ui.side = 0; Ui.toggle("hub", Ui.screen); } } }
+            Pick { visible: (root.copy?.reply ?? false) && !answer.visible; height: 30; text: "Reply"; onClicked: { Notifs.replying = root.it; if (!root.brief) { root.done(); Ui.toggle("hub", Ui.screen); } } }
             Repeater {
                 model: root.copy?.choices ?? []
                 Rectangle {

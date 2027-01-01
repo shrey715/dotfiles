@@ -55,6 +55,7 @@ Singleton {
     readonly property string pause: "M6 5h2.4v10H6zM11.6 5H14v10h-2.4z"
     readonly property string next: "M5 5v10l7-5zM13.5 5h1.6v10h-1.6z"
     readonly property string previous: "M15 5v10L8 10zM4.9 5h1.6v10H4.9z"
+    readonly property string past: "M4.3 6.6A7 7 0 1 1 3 10M3.8 3.2V7H7.6M10 6V10.2L12.8 11.9"
     readonly property string cog: "M8.6 3H11.4L11.8 5L13.4 5.9L15.4 5.3L16.8 7.7L15.3 9.1V10.9L16.8 12.3L15.4 14.7L13.4 14.1L11.8 15L11.4 17H8.6L8.2 15L6.6 14.1L4.6 14.7L3.2 12.3L4.7 10.9V9.1L3.2 7.7L4.6 5.3L6.6 5.9L8.2 5ZM7.8 10A2.2 2.2 0 1 0 12.2 10A2.2 2.2 0 1 0 7.8 10"
     readonly property string arrow: "M5 3.5L15.5 10L10.5 11.2L8 16Z"
     readonly property string picture: "M3 4.5H17V15.5H3ZM3 13L7.5 8.8L11 12L13 10.3L17 13.6M12.4 7.4A0.9 0.9 0 1 0 14.2 7.4A0.9 0.9 0 1 0 12.4 7.4"
@@ -108,7 +109,7 @@ Singleton {
     readonly property var said: ({
         [close]: "Close", [back]: "Back", [more]: "Next", [up]: "Up", [down]: "Down", [plus]: "Add", [minus]: "Less", [undo]: "Undo", [again]: "Refresh", [bin]: "Delete",
         [play]: "Play", [pause]: "Pause", [next]: "Next track", [previous]: "Previous track", [mic]: "Mute microphone", [micOff]: "Unmute microphone", [sound]: "Mute", [muted]: "Unmute",
-        [cog]: "Settings", [sliders]: "Options", [search]: "Search", [list]: "Show as a list", [grid]: "Show as icons", [tiled]: "Split view", [info]: "Details", [pin]: "Pin", [eject]: "Eject",
+        [past]: "Notification history", [cog]: "Settings", [sliders]: "Options", [search]: "Search", [list]: "Show as a list", [grid]: "Show as icons", [tiled]: "Split view", [info]: "Details", [pin]: "Pin", [eject]: "Eject",
         [drop]: "Pick a color", [pen]: "Edit", [check]: "Done", [clip]: "Copy", [full]: "Full screen", [folder]: "Open folder", [window]: "Open", [send]: "Send", [bell]: "Notifications", [bellOff]: "Do not disturb",
         [fetch]: "Download", [power]: "Power", [lock]: "Lock", [moon]: "Night", [eye]: "Show", [leave]: "Leave", [picture]: "Picture", [wall]: "Wallpaper", [person]: "Person", [dots]: "More"
     })

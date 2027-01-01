@@ -13,6 +13,9 @@ Singleton {
     property bool keyed: false    // with the keyboard. Who does that knows what comes, so it is there at once
     property int way: 0           // which way to leave is chosen first
     property int tab: 0           // inside the network page
+    property bool past: false     // the panel behind the clock shows what came in the last 24 hours
+    onOpenChanged: if (open !== "hub" && open !== "") past = false
+    function history(): void { past = true; if (open !== "hub") toggle("hub", ""); }
     property var tray: null       // the app whose menu is open
     property string page: ""      // inside control: wifi or bluetooth
     property string screen: ""
