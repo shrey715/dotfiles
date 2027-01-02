@@ -5,7 +5,7 @@ import qs
 import qs.parts
 import qs.services
 
-// How round or square everything is: all of it at once, or each kind of thing by itself
+// How round or square everything is, all of it at once or each kind of thing by itself, and whether it is outlined
 Column {
     id: root
     spacing: 34
@@ -42,6 +42,35 @@ Column {
         Level { name: "Lists"; setting: "roundRows"; high: 1.4; step: 0.05; shown: Math.round(Prefs.now.roundRows * 100); unit: " %" }
         Level { name: "Pictures"; setting: "roundPictures"; high: 1.4; step: 0.05; shown: Math.round(Prefs.now.roundPictures * 100); unit: " %" }
         Level { name: "Windows"; setting: "corner"; high: 30; note: "The corners of every app"; unit: " px" }
+    }
+    Group {
+        title: "Outlines"
+        Line { name: "Outlines"; setting: "hair"; Switch { anchors.verticalCenter: parent.verticalCenter; on: Prefs.now.hair > 0; onToggled: Prefs.set("hair", on ? 0 : 1) } }
+        Level { visible: Prefs.now.hair > 0; name: "Thickness"; setting: "hair"; low: 0.5; high: 2; step: 0.25; unit: " px" }
+        Line {
+            id: edge
+            visible: Prefs.now.hair > 0
+            name: "Color"
+            setting: "lineTone"
+            readonly property bool own: Prefs.now.lineTone.startsWith("#")
+            Pick { anchors.verticalCenter: parent.verticalCenter; text: "Text"; on: Prefs.now.lineTone === ""; onClicked: Prefs.set("lineTone", "") }
+            Pick { anchors.verticalCenter: parent.verticalCenter; text: "Accent"; on: Prefs.now.lineTone === "accent"; onClicked: Prefs.set("lineTone", "accent") }
+            Pick { anchors.verticalCenter: parent.verticalCenter; text: "Custom"; on: edge.own; onClicked: if (!edge.own) Prefs.set("lineTone", Tones.outline(Prefs.now)) }
+        }
+        Line {
+            visible: Prefs.now.hair > 0 && edge.own
+            name: "Custom color"
+            Button { anchors.verticalCenter: parent.verticalCenter; size: 32; icon.name: Icons.drop; onClicked: Dropper.pick(c => Prefs.set("lineTone", c)) }
+            Field {
+                id: field
+                code: true
+                anchors.verticalCenter: parent.verticalCenter
+                width: 130
+                text: Prefs.now.lineTone
+                onTextChanged: if (activeFocus && /^#[0-9a-f]{6}$/i.test(text)) Prefs.set("lineTone", text.toLowerCase())
+                Connections { target: Prefs; function onNowChanged(): void { if (!field.activeFocus) field.text = Prefs.now.lineTone; } }
+            }
+        }
     }
     Pick { text: "Save in a preset"; icon.name: Icons.sliders; onClicked: Prefs.visit("Presets") }
 }
