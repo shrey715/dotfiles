@@ -22,7 +22,7 @@ Column {
     }
     property var chosen: null
     function choose(then: var): void { chosen = then; other.running = true; }
-    function hang(path: string): void { Paper.hang(path); }
+    function hang(path: string): void { Paper.hang(path, false); }
 
     Group {
         title: "Wallpaper"

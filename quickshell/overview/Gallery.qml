@@ -48,7 +48,7 @@ PanelWindow {
         if (!chosen) return;
         const it = chosen;
         Ui.close();
-        if (it.preset) { if (!inUse) Flavors.use(it.preset); } else if (it.file !== Paper.now) Paper.hang(it.file);
+        if (it.preset) { if (!inUse) Flavors.use(it.preset); } else if (it.file !== Paper.now) Paper.hang(it.file, false);
     }
     // The window to choose files would be behind this one.
     function add(): void { Ui.close(); Walls.add(f => { Ui.toggle("walls", root.monitor); if (f) fresh = f; }); }

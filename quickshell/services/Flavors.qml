@@ -58,6 +58,8 @@ Singleton {
             const from = !p || keys.includes(k) && (!loose.includes(k) || k in old) ? now : old;
             if (k in from) out[k] = from[k];
         }
+        // Named also when it is the usual one, or the wallpaper of the preset would choose it again.
+        if (keys.includes("tint")) out.tint = Prefs.now.tint;
         return { values: out, wallpaper: has("wallpaper") || !p ? Paper.now : p.wallpaper ?? "" };
     }
     readonly property bool edited: {
@@ -76,7 +78,7 @@ Singleton {
         const wall = picture(look);
         const values = full(look.values);
         Prefs.change(Prefs.pick(keys.filter(k => k in values), values));
-        if (has("wallpaper") && wall && wall !== Paper.now) Paper.hang(wall);
+        if (has("wallpaper") && wall && wall !== Paper.now) Paper.hang(wall, "tint" in look.values);
     }
     function turn(run: var): void { next = run; turning = true; soon.restart(); }
 

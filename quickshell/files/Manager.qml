@@ -145,7 +145,7 @@ FloatingWindow {
                 one && { icon: Icons.eye, text: "Quick look", key: "Space", run: () => p.look(one) },
                 { icon: Icons.phone, text: "Send to phone", run: () => Phones.give(files.map(Files.address).join(" ")) },
                 { icon: Icons.fetch, text: "Put on the shelf", run: () => Shelf.add(files.map(Files.address)) },
-                one && kind === "picture" && { icon: Icons.picture, text: "Use as wallpaper", run: () => Paper.hang(one.path) },
+                one && kind === "picture" && { icon: Icons.picture, text: "Use as wallpaper", run: () => Paper.hang(one.path, false) },
                 one?.dir && { icon: Icons.pin, text: "Add bookmark", run: () => side.add(one.path) },
                 { icon: Icons.prompt, text: "Open terminal here", run: () => root.terminal(one?.dir ? one.path : f.place) },
                 one && !one.dir && { icon: Icons.lock, text: "Edit as administrator", run: () => Launch.app(["kitty", "--title", "Edit as administrator", "sudoedit", "--", one.path], "kitty", "") },

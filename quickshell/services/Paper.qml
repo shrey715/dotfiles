@@ -14,7 +14,10 @@ Singleton {
     readonly property string fitted: ready[Quickshell.screens[0]?.name ?? ""] ?? now      // as it is on the first screen
     property var ready: ({})         // by screen
     Process { running: true; command: ["readlink", "-f", Prefs.home + "/.config/wallpaper.jpg"]; stdout: StdioCollector { onStreamFinished: { root.now = text.trim(); if (root.now) root.look(); } } }
-    function hang(path: string): void {
+    // `keep`: what chose it brings its own colors, so they aren't taken from the picture even if they follow it.
+    property bool keeps: false
+    function hang(path: string, keep: bool): void {
+        keeps = keep;
         now = path;
         hung();
         Quickshell.execDetached(["sh", "-c", 'ln -sfn "$1" ~/.config/wallpaper.jpg', "hang", path]);

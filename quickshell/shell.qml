@@ -97,7 +97,7 @@ ShellRoot {
         function open(part: string): void { Ui.close(); Services.Prefs.visit(part); }
         // For the launcher: an empty word in a .desktop file gets lost on the way
         function front(): void { Ui.close(); Services.Prefs.visit(""); }
-        function wallpaper(file: string): void { Services.Paper.hang(file); }
+        function wallpaper(file: string): void { Services.Paper.hang(file, false); }
         function flavor(name: string): void { const f = Services.Flavors.list.find(f => f.name === name); if (f) Services.Flavors.use(f); }
         function set(name: string, value: string): void { if (name in Services.Prefs.standard) Services.Prefs.set(name, typeof Services.Prefs.standard[name] === "string" ? value : JSON.parse(value)); }
     }

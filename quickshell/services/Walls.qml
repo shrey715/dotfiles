@@ -51,11 +51,11 @@ EOF
     function drop(file: string): void {
         const all = files, rest = files.filter(f => f !== file), hung = file === Paper.now;
         if (!file || !rest.length) return;
-        if (hung) Paper.hang(rest[Math.min(rest.length - 1, files.indexOf(file))]);
+        if (hung) Paper.hang(rest[Math.min(rest.length - 1, files.indexOf(file))], false);
         Undo.finish();
         leaving = file;
         files = rest;
-        Undo.offer("Wallpaper deleted", () => { root.leaving = ""; root.files = all; if (hung) Paper.hang(file); }, () => { Quickshell.execDetached(["gio", "trash", "--", file]); root.leaving = ""; });
+        Undo.offer("Wallpaper deleted", () => { root.leaving = ""; root.files = all; if (hung) Paper.hang(file, false); }, () => { Quickshell.execDetached(["gio", "trash", "--", file]); root.leaving = ""; });
     }
 
     // ---- how light the wallpaper is, for what is written on it without a tile behind
@@ -99,7 +99,7 @@ EOF
             }
         }
     }
-    Connections { target: Paper; function onHung(): void { root.colors = []; if (Prefs.now.tintFollows) root.follow = true; root.sample(); } }
+    Connections { target: Paper; function onHung(): void { root.colors = []; root.follow = Prefs.now.tintFollows && !Paper.keeps; root.sample(); } }
     Process {
         id: look
         command: [Prefs.ask, "wallpapers"]
@@ -110,7 +110,7 @@ EOF
                 const list = said.all.filter(f => f !== said.now);
                 if (!list.length) return;
                 const at = said.all.indexOf(said.now);
-                Paper.hang(Prefs.now.wallMix ? list[Math.floor(Math.random() * list.length)] : said.all[(at + 1) % said.all.length]);
+                Paper.hang(Prefs.now.wallMix ? list[Math.floor(Math.random() * list.length)] : said.all[(at + 1) % said.all.length], false);
             }
         }
     }
