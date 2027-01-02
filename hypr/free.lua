@@ -96,10 +96,8 @@ hl.on("window.move_to_workspace", function(window)
 end)
 
 require("common").free = function(id) return free[id] == true end
-return function()
-    local space = hl.get_active_workspace()
-    if not space or space.id < 1 then return end
-    local id, on, n = space.id, not free[space.id], 0
+local function change(space, on)
+    local id, n = space.id, 0
     free[id] = on or nil
     for _, window in ipairs(hl.get_windows() or {}) do
         if window.workspace and window.workspace.id == id and window.floating ~= on and (on or windows.tagged(window, "free")) then windows.set(window, on, n); n = n + 1 end
@@ -109,4 +107,10 @@ return function()
     opens()
     keep()
     hl.exec_cmd("qs ipc call notch say " .. (on and "free" or "tiled") .. " '" .. (on and "Floating workspace" or "Tiled workspace") .. "'")
+end
+-- For a window that goes into a place on the screen (windows.lua): the others have to make room for it.
+require("common").loosen = function(space) if space and space.id > 0 and not free[space.id] then change(space, true) end end
+return function()
+    local space = hl.get_active_workspace()
+    if space and space.id > 0 then change(space, not free[space.id]) end
 end

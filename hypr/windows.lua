@@ -171,13 +171,15 @@ function M.dropped(address, spot, layout)
     put(window, "back")
 end
 
--- From the menu of a window. A tiled one floats from then on.
+-- From the menu of a window. Its whole workspace floats from then on, or tiled ones would lie behind it.
 function M.into(address, spot, layout)
     local window = hl.get_window("address:" .. address)
     if not window or not P.known(spot) then return end
     if window.fullscreen > 0 then hl.dispatch(hl.dsp.window.fullscreen({ mode = window.fullscreen == 2 and "fullscreen" or "maximized", window = by(window) })) end
+    if C.loosen then C.loosen(window.workspace); window = hl.get_window(by(window)) end
     if not window.floating then M.set(window, true); window = hl.get_window(by(window)) end
     put(window, spot)
+    hl.dispatch(hl.dsp.window.bring_to_top({ window = by(window) }))
     offer(window, spot, layout)
 end
 
