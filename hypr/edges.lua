@@ -2,6 +2,7 @@
 -- Near the top a strip shows more ways to divide the screen, and the part under the pointer is where the window goes.
 -- quickshell/desk/Edge.qml shows where it would go. The title bars keep the mouse button to themselves, so this
 -- watches the pointer: a window that moves along with it is being dragged, and one that stays behind was let go.
+-- While the pointer rests, it is moved by a pixel and back at once, to see whether the window still comes along.
 if edge_snap == false then return end
 
 local windows = require("windows")
@@ -80,6 +81,17 @@ local function drop()
     layout = nil
 end
 
+local function holding(window, at)
+    local m = hl.get_monitor_at_cursor()
+    if not m then return true end
+    local x = xy(window.at)
+    hl.dispatch(hl.dsp.cursor.move({ x = at.x + (at.x < m.x + 40 and 1 or -1), y = at.y }))
+    local now = hl.get_window("address:" .. window.address)
+    local moved = now and xy(now.at) ~= x
+    hl.dispatch(hl.dsp.cursor.move({ x = at.x, y = at.y }))
+    return moved
+end
+
 local function sized()
     if not sizing then return end
     windows.stretch(sizing, true)
@@ -129,8 +141,8 @@ local function follow()
     local dx, dy = cx and at.x - cx or 0, cy and at.y - cy or 0
     if math.abs(dx) + math.abs(dy) < 1 then
         still = still + 1
-        -- Resting at an edge puts it there. If you still hold it and go on, it has its own size again.
-        if held and zone and still == (layout and 18 or 10) then drop() end
+        -- Over a place you can look at where it would go for as long as you hold it.
+        if window and held and (zone or cells) and still % 4 == 0 and not holding(window, at) then drop() end
         if sizing and still == 12 then sized() end
         if still > 40 and not held then fast:set_enabled(false); slow:set_enabled(true) end
         if window then wx, wy = xy(window.at); ww, wh = xy(window.size) end
