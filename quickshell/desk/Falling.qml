@@ -7,22 +7,30 @@ import qs.services
 
 // Rain or snow on the wallpaper, under the widgets: what the weather is outside, or always. It costs nothing while it isn't
 // seen. Snow is slow, so 12 pictures a second are enough for it, and rain gets 20 instead of 60. There is none on battery, in a
-// game, while something covers it, or once nobody has touched the computer for two minutes.
+// game, while a tiled or fullscreen window covers it, or once nobody has touched the computer for two minutes.
 PanelWindow {
     id: root
     required property string monitor
     readonly property string kind: Prefs.now.wallWeather !== "live" ? Prefs.now.wallWeather : ({ Rain: "rain", Drizzle: "rain", Thunderstorm: "rain", Snow: "snow" })[Weather.now?.word] ?? ""
-    readonly property bool seen: !(Hyprland.monitors.values.find(m => m.name === monitor)?.activeWorkspace?.toplevels.values.length)
+    // A floating window, such as Settings, leaves most of the wallpaper free. One that isn't known yet counts as covering.
+    readonly property var space: Hyprland.monitors.values.find(m => m.name === monitor)?.activeWorkspace ?? null
+    readonly property bool seen: !space?.hasFullscreen && !(space?.toplevels.values.some(w => w.lastIpcObject?.floating !== true) ?? false)
+    Connections {
+        target: Hyprland
+        enabled: root.kind !== ""
+        function onRawEvent(event: HyprlandEvent): void { if (["openwindow", "changefloatingmode", "movewindow"].includes(event.name)) Hyprland.refreshToplevels(); }
+    }
+    onKindChanged: if (kind) Hyprland.refreshToplevels()
     readonly property bool on: kind !== "" && seen && Power.plugged && !Saver.on && !Game.on && !away.isIdle && Theme.pace > 0
     IdleMonitor { id: away; timeout: 120; enabled: root.kind !== "" }
-    visible: on || sky.opacity > 0
+    // It stays there, empty: shown again, it would be above the widgets.
     anchors { top: true; bottom: true; left: true; right: true }
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
     mask: Region {}
     WlrLayershell.layer: WlrLayer.Bottom
     WlrLayershell.namespace: "marks"
-    Component.onCompleted: Ui.under()
+    Component.onCompleted: { Hyprland.refreshToplevels(); Ui.under(); }
     ShaderEffect {
         id: sky
         anchors.fill: parent

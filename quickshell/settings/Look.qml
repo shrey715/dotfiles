@@ -70,7 +70,7 @@ Column {
             onTapped: open = !open
             Loader { width: parent.width; active: place.open; sourceComponent: CropView {} }
         }
-        Line { name: "Rain and snow"; note: Prefs.now.wallWeather && !Power.plugged ? "Not on battery" : ""; Choice { setting: "wallWeather"; values: [{ text: "Off", value: "" }, { text: "As outside", value: "live" }, { text: "Rain", value: "rain" }, { text: "Snow", value: "snow" }] } }
+        Line { name: "Rain and snow"; note: !Prefs.now.wallWeather ? "" : !Power.plugged ? "Not on battery" : Prefs.now.wallWeather !== "live" ? "" : !Prefs.now.place ? "No city chosen for the weather" : !Weather.now || /Rain|Drizzle|Snow|Thunder/.test(Weather.now.word) ? "" : Weather.now.word + " outside now"; Choice { setting: "wallWeather"; values: [{ text: "Off", value: "" }, { text: "As outside", value: "live" }, { text: "Rain", value: "rain" }, { text: "Snow", value: "snow" }] } }
         Line { name: "Mode"; Choice { setting: "wallMode"; values: [{ text: "Static", value: "one" }, { text: "Slideshow", value: "slides" }, { text: "Day and night", value: "day" }] } }
         Line { visible: Prefs.now.wallMode === "slides"; name: "Interval"; Choice { setting: "wallEvery"; values: [{ text: "5 min", value: 5 }, { text: "30 min", value: 30 }, { text: "1 hour", value: 60 }, { text: "1 day", value: 1440 }] } }
         Line { visible: Prefs.now.wallMode === "slides"; name: "Shuffle"; Flip { setting: "wallMix" } }

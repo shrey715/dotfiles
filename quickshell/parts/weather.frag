@@ -35,6 +35,6 @@ void main() {
     vec2 at = qt_TexCoord0 * vec2(wide, high);
     float v = snow > 0.5
         ? layer(at, 46.0, 34.0, 1.3, 0.05, 1.0) * 0.4 + layer(at, 82.0, 58.0, 2.1, 0.09, 2.0) * 0.6 + layer(at, 150.0, 92.0, 3.2, 0.12, 3.0) * 0.85
-        : layer(at, 40.0, 620.0, 0.9, 0.06, 1.0) * 0.35 + layer(at, 78.0, 860.0, 1.3, 0.08, 2.0) * 0.6;
+        : layer(at, 40.0, 620.0, 1.2, 0.06, 1.0) * 0.5 + layer(at, 78.0, 860.0, 1.8, 0.08, 2.0) * 0.9;
     fragColor = color * min(v, 1.0) * qt_Opacity;
 }
