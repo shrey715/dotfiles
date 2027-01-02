@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 
 import QtQuick
-import Quickshell.Hyprland
 import qs
 import qs.parts
 import qs.services
@@ -16,8 +15,7 @@ Rectangle {
     property int cell: 28
     property string monitor: ""
 
-    // Special workspaces are named "special:something".
-    readonly property var spaces: Hyprland.workspaces.values.filter(w => !w.name.startsWith("special") && (!root.monitor || w.monitor?.name === root.monitor))
+    readonly property var spaces: Tasks.spaces.filter(w => !root.monitor || w.monitor?.name === root.monitor)
     readonly property int current: spaces.findIndex(w => w.focused)
 
     implicitWidth: row.width + 8
@@ -52,7 +50,7 @@ Rectangle {
 
             Item {
                 id: space
-                required property HyprlandWorkspace modelData
+                required property var modelData
                 required property int index
 
                 width: Math.max(root.cell, label.implicitWidth + 16)
@@ -70,7 +68,7 @@ Rectangle {
                     Behavior on color { ColorAnimation { duration: Theme.t(140) } }
                 }
                 HoverHandler { id: hover }
-                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: space.modelData.activate() }
+                TapHandler { gesturePolicy: TapHandler.ReleaseWithinBounds; onTapped: Tasks.enter(space.modelData) }
             }
         }
     }

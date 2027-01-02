@@ -84,10 +84,10 @@ Column {
         width: parent.width - 20
         spacing: 6
         Repeater {
-            model: Hyprland.workspaces.values.filter(w => !w.name.startsWith("special"))
+            model: Tasks.spaces
             Rectangle {
                 id: space
-                required property HyprlandWorkspace modelData
+                required property var modelData
                 readonly property bool here: modelData.name === root.info.workspace?.name
                 width: 34
                 height: 34

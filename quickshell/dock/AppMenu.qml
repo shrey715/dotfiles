@@ -64,10 +64,10 @@ Column {
         spacing: 5
         Label { height: 32; verticalAlignment: Text.AlignVCenter; text: "Move to workspace"; size: 12; color: Theme.soft; rightPadding: 4 }
         Repeater {
-            model: Hyprland.workspaces.values.filter(w => !w.name.startsWith("special"))
+            model: Tasks.spaces
             Rectangle {
                 id: space
-                required property HyprlandWorkspace modelData
+                required property var modelData
                 readonly property bool here: Tasks.of(root.latest)?.workspace === modelData
                 width: 32
                 height: 32

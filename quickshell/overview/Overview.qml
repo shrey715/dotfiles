@@ -21,7 +21,7 @@ PanelWindow {
     property string inside: ""             // the workspace whose windows are spread out
     property int at: 0                     // chosen with the keys
 
-    readonly property var live: Hyprland.workspaces.values.filter(w => !w.name.startsWith("special") && w.monitor?.name === monitor)
+    readonly property var live: Tasks.spaces.filter(w => w.monitor?.name === monitor)
     // While this is open every workspace stays where it is: Hyprland drops one whose last window left, and all after it would
     // slide away under the pointer. New ones go to the end.
     property var places: []
