@@ -20,7 +20,7 @@ Rectangle {
     height: wide ? 132 : 84
     radius: Math.min(r(30), height / 2)
     color: Qt.alpha(full.ground, Math.max(0.6, full.deskGlass))
-    border { width: full.hair || 1; color: full.hair ? Qt.alpha(full.lineTone || full.ink, 0.75) : Qt.alpha(ink, 0.08) }
+    border { width: full.hair || 1; color: full.hair ? Qt.alpha(Tones.outline(full), 0.75) : Qt.alpha(ink, 0.08) }
     Glide on width { time: 0.26 }
     Glide on height { time: 0.26 }
 

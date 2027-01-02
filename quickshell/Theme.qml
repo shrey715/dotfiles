@@ -30,7 +30,8 @@ Singleton {
     function over(c: color): color { return weight(c) > 0.55 ? deep : pale; }            // what can be read on it
     readonly property bool thin: Prefs.now.digits === "thin"           // numbers in thin letters, not in dots
     readonly property real hair: Prefs.now.hair                        // the outline of cards, tiles and notches
-    readonly property color line: Prefs.now.lineTone ? Qt.alpha(Prefs.now.lineTone, 0.75) : mix(0.24)
+    // By the text, by the accent, or a color of its own
+    readonly property color line: Prefs.now.lineTone === "accent" ? Qt.alpha(Tones.between(ground, second), 0.75) : Prefs.now.lineTone ? Qt.alpha(Prefs.now.lineTone, 0.75) : mix(0.24)
     // Shape says what a thing is: panels, what you press, rows of a list and pictures. Each can be rounder or squarer (settings/Shape.qml).
     function r(n: real): real { return Math.round(n * Prefs.now.round); }
     function knob(high: real): real { return Math.round(high / 2 * Math.min(1, Prefs.now.roundButtons)); }

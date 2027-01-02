@@ -96,7 +96,7 @@ Singleton {
     }
     // The same line whichever of them changed. `lua` writes it once.
     function hex(v: string): string { return /^#[0-9a-f]{6}$/i.test(v) ? `"rgb(${v.slice(1)})"` : '"rgb(000000)"'; }
-    function borders(): string { return `hl.config({ ["general.col.active_border"] = ${hex(Prefs.now.lineTone || Prefs.now.ink)}, ["misc.background_color"] = ${hex(Prefs.now.ground)} })\n` + bars(); }
+    function borders(): string { return `hl.config({ ["general.col.active_border"] = ${hex(Tones.outline(Prefs.now))}, ["misc.background_color"] = ${hex(Prefs.now.ground)} })\n` + bars(); }
     function bars(): string {
         const g = Qt.color(Prefs.now.ground), i = Qt.color(Prefs.now.ink), mid = (a, b) => Math.round((a + (b - a) * 0.155) * 255).toString(16).padStart(2, "0");
         return `bar_options = { ground = ${hex(Prefs.now.ground)}, ink = ${hex(Prefs.now.ink)}, tint = ${hex(Prefs.now.tint)}, raised = "rgb(${mid(g.r, i.r)}${mid(g.g, i.g)}${mid(g.b, i.b)})", height = ${n(Prefs.now.tbHeight)}, title = ${b(Prefs.now.tbTitle)}, align = ${q(Prefs.now.tbAlign)}, size = ${n(Prefs.now.tbSize)}, side = ${q(Prefs.now.tbSide)}, double = ${q(Prefs.now.tbDouble)}, buttons = { ${(Array.isArray(Prefs.now.tbButtons) ? Prefs.now.tbButtons : []).map(k => q(k)).join(", ")} } }`;

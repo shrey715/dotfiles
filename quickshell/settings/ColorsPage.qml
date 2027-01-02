@@ -123,7 +123,17 @@ Column {
         title: "Style"
         Level { name: "Outline"; setting: "hair"; low: 0; high: 2; step: 0.25 }
         Level { name: "Surface contrast"; setting: "depth"; low: 0; high: 2; step: 0.1 }
-        Custom { visible: Prefs.now.hair > 0; name: "Outline color"; setting: "lineTone" }
+        Line {
+            id: edge
+            visible: Prefs.now.hair > 0
+            name: "Outline color"
+            setting: "lineTone"
+            readonly property bool own: Prefs.now.lineTone.startsWith("#")
+            Pick { anchors.verticalCenter: parent.verticalCenter; text: "Text"; on: Prefs.now.lineTone === ""; onClicked: Prefs.set("lineTone", "") }
+            Pick { anchors.verticalCenter: parent.verticalCenter; text: "Accent"; on: Prefs.now.lineTone === "accent"; onClicked: Prefs.set("lineTone", "accent") }
+            Pick { anchors.verticalCenter: parent.verticalCenter; text: "Custom"; on: edge.own; onClicked: if (!edge.own) Prefs.set("lineTone", Tones.outline(Prefs.now)) }
+        }
+        Custom { visible: Prefs.now.hair > 0 && edge.own; name: "Custom outline"; setting: "lineTone" }
         Line { name: "Fill with accent"; Flip { setting: "fillOn" } }
         Label { text: "Numbers"; topPadding: 8 }
         Samples { values: [["Dots", "dots", dotted], ["Thin", "thin", thin]].map(v => ({ text: v[0], draw: v[2], on: Prefs.now.digits === v[1], run: () => Prefs.set("digits", v[1]) })) }

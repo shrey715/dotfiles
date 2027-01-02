@@ -76,4 +76,8 @@ Singleton {
         const on = Qt.color(ground);
         return { ground: String(on), ink: String(readable(ink, on, 80)), tint: String(readable(tint, on, 45)) };
     }
+
+    // ---- the outline of a preset or of your settings. "accent" is the accent, a little into the background.
+    function between(ground: color, tint: color): color { const part = 0.66, one = (a, b) => a + (b - a) * part; return Qt.rgba(one(ground.r, tint.r), one(ground.g, tint.g), one(ground.b, tint.b), 1); }
+    function outline(of: var): string { return of.lineTone === "accent" ? String(between(Qt.color(of.ground), Qt.color(of.tint))) : of.lineTone || of.ink; }
 }
